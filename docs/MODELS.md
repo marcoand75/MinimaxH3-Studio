@@ -1,0 +1,91 @@
+# Asset Modello — Inventario Verificato e Convenzioni
+
+> Verifica effettuata il 2026-12-05 contro `M:\ComfyUI_windows_portable\ComfyUI\models`.
+> I file **non** vengono copiati né spostati: i path assoluti sono registrati in `config.json`
+> e resi visibili al motore via `engine/ComfyUI/extra_model_paths.yaml` (ADR-001).
+
+## Slot obbligatori (preconfigurati)
+
+| Slot | Categoria ComfyUI | Path assoluto | Dimensione | Nodo |
+| --- | --- | --- | --- | --- |
+| `unet_model` | `diffusion_models` | `M:\ComfyUI_windows_portable\ComfyUI\models\diffusion_models\MINIMAX-H3\minimax_h3_ref2va_pruned_int8_convrot.safetensors` | 19,53 GB | `UNETLoader` (127) |
+| `text_encoder` | `text_encoders` | `M:\ComfyUI_windows_portable\ComfyUI\models\text_encoders\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | 14,61 GB | `CLIPLoader` (128) |
+| `video_vae` | `vae` | `M:\ComfyUI_windows_portable\ComfyUI\models\vae\minimax_h3_video_vae_fp16.safetensors` | 4,85 GB | `VAELoader` (119) |
+| `audio_vae` | `vae` | `M:\ComfyUI_windows_portable\ComfyUI\models\vae\minimax_h3_audio_vae_fp32.safetensors` | 0,56 GB | `VAELoader` (120) |
+| `turbo_lora` | `loras` | `M:\ComfyUI_windows_portable\ComfyUI\models\loras\minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors` | 1,82 GB | `LoraLoaderModelOnly` (145) |
+
+Nota: l'UNet risiede nella sottocartella `MINIMAX-H3\` di `diffusion_models`. La modalità `direct`
+del linker registra esattamente quella cartella, quindi il nome file passato al loader è il
+basename (ComfyUI scansiona le cartelle registrate).
+
+## Varianti disponibili su `M:` (per switch a caldo)
+
+### UNet / Diffusion Models — `models\diffusion_models\MINIMAX-H3\`
+
+| File | Dimensione | Note |
+| --- | --- | --- |
+| `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | 19,53 GB | default del progetto (INT8 ConvRot) |
+| `minimax-h3-ref2va-nf4.safetensors` | 15,98 GB | variante NF4 |
+| `minimax_h3_fl2va_pruned_int8_convrot.safetensors` | 19,53 GB | first/last-frame-to-video (fl2va) |
+
+### Text Encoder — `models\text_encoders\`
+
+| File | Dimensione | Note |
+| --- | --- | --- |
+| `qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors` | 14,61 GB | default del progetto |
+| `qwen3vl_32b_minimax_h3-Q2_K_M.gguf` | 12,20 GB | GGUF Q2 (richiede `ComfyUI-GGUF` + type `minimax`) |
+| `MiniMax-H3-encoder-mmproj-F16.gguf` | 1,12 GB | mmproj associato all'encoder GGUF |
+| `qwen3vl_4b_int4_convrot.safetensors` | 2,62 GB | profilo leggero (solo H3-Image/4B) |
+| `qwen3vl_8b_w4a8.safetensors` | 5,88 GB | profilo intermedio |
+
+Per usare un encoder GGUF impostare `text_encoder` al file `.gguf` (copia opzionale del relativo
+mmproj nella stessa cartella `text_encoders`): `workflow_builder.py` commuta il nodo 128 su
+`CLIPLoaderGGUF` con `type: "minimax"`.
+
+### VAE — `models\vae\`
+
+| File | Dimensione | Uso |
+| --- | --- | --- |
+| `minimax_h3_video_vae_fp16.safetensors` | 4,85 GB | video (slot `video_vae`) |
+| `minimax_h3_video_vae_int8_convrot.safetensors` | 2,95 GB | video INT8 (VRAM ridotta) |
+| `minimax_h3_audio_vae_fp32.safetensors` | 0,56 GB | audio (slot `audio_vae`) |
+
+### Turbo LoRA — `models\loras\`
+
+| File | Dimensione | Note |
+| --- | --- | --- |
+| `minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors` | 1,82 GB | default (8 step) |
+| `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors` | 1,82 GB | 4 step |
+| `minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors` | 1,82 GB | fl2v |
+| `minimax_h3_turbo_4step_ema_ckpt850.safetensors` | 0,73 GB | variante pruned |
+| `minimax_h3_hyperflow_EMA600_pruned_r128_fro0995_turbo_lora.safetensors` | 0,84 GB | HyperFlow |
+
+Con LoRA turbo attiva gli step passano a `defaults.steps_turbo` (8) tramite il nodo switch 146.
+
+## Custom node obbligatori (installati nel mini-engine)
+
+| Custom node | Nodi | Fonte |
+| --- | --- | --- |
+| `H3-Optimizations` | `H3MemoryOptimization` (152), `H3AIMDOResidencyLimiter` (153), `H3SparseAttention` (154) | `M:\...\custom_nodes\H3-Optimizations` (copia via bootstrap, ADR-003) |
+| `ComfyUI-GGUF` | `UnetLoaderGGUF`, `CLIPLoaderGGUF` | `M:\...\custom_nodes\ComfyUI-GGUF` |
+
+`MiniMaxH3ReferenceToVideo` (136) è **nativo del core** (`comfy_extras/nodes_minimax_h3.py`):
+nessun custom node aggiuntivo richiesto.
+
+## Convenzioni prompt
+
+- Il nodo 136 presenta le reference al tokenizer **in ordine di caricamento** come
+  `<Picture 1>: ` + blocco vision (1-based per tipo: `<Picture i>`, `<Video k>`, `<Audio j>`).
+- I tag `<Image N>` scritti nel prompt sono testo semplice: restano la convenzione usata nel
+  workflow campione dell'utente e sono supportati come shorthand dalla UI, ma non vengono
+  interpretati come ancore visive dal core (ADR-004).
+- Lunghezza frame: `raw = max(5, round(sec*24)); frames = raw + (5 - (raw % 17)) % 17`
+  (replica del nodo `ComfyMathExpression` 131; 10s → 240 frame).
+
+## Validazioneheader
+
+`asset_manager.validate_model_header` verifica prima di ogni caricamento/registrazione:
+
+- `.safetensors`: 8 byte di lunghezza header JSON (little-endian), parse del metadata tensori,
+  coerenza header vs dimensione file;
+- `.gguf`: magic `GGUF` + versione (1..3).

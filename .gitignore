@@ -1,0 +1,50 @@
+# =====================================================================
+# MiniMax H3 Studio & API Server - .gitignore
+# =====================================================================
+
+# --- Runtime isolato (generato dal bootstrapper, mai versionato) ---
+runtime/
+!.gitkeep
+
+# --- Motore Mini-ComfyUI (installato da app/bootstrap_engine.py) ---
+engine/ComfyUI/*
+!engine/ComfyUI/.gitkeep
+!engine/ComfyUI/models_registry/
+!engine/ComfyUI/custom_nodes/
+engine/ComfyUI/models_registry/**
+engine/ComfyUI/custom_nodes/*
+!engine/ComfyUI/models_registry/**/
+!engine/ComfyUI/models_registry/**/.gitkeep
+!engine/ComfyUI/custom_nodes/**/
+!engine/ComfyUI/custom_nodes/**/.gitkeep
+
+# --- Output video, download temporanei, staging input ---
+outputs/*
+!outputs/.gitkeep
+temp_downloads/*
+!temp_downloads/.gitkeep
+data/inputs/*
+!data/inputs/.gitkeep
+
+# --- Stato runtime (SQLite WAL, log, file .part) ---
+data/*.db
+data/*.db-wal
+data/*.db-shm
+*.log
+*.part
+
+# --- Python / tooling ---
+__pycache__/
+*.py[cod]
+*.pyo
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# --- Editor / OS ---
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini

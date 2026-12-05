@@ -1,0 +1,104 @@
+# Contratto API
+
+Base URL: `http://<host>:<port>` (default `http://127.0.0.1:8000`).
+Autenticazione: header `X-API-Key` opzionale (obbligatoria se `network.api_key` non è vuoto).
+OpenAPI interattivo: `/docs`.
+
+## A. Controllo motore & modelli
+
+| Metodo | Endpoint | Payload | Descrizione |
+| --- | --- | --- | --- |
+| `GET` | `/api/v1/engine/status` | — | stato motore (`stopped`/`starting`/`ready`/`error`), PID, uptime, telemetria GPU/VRAM/RAM, job in coda, setup completato |
+| `POST` | `/api/v1/engine/start` | — | avvia il motore headless e attende readiness |
+| `POST` | `/api/v1/engine/stop` | — | termina il processo motore (libera il 100% VRAM) |
+| `POST` | `/api/v1/engine/restart` | — | stop + risync asset + start |
+| `POST` | `/api/v1/models/preload` | — | micro-grafo con i 4 loader per pre-caricare i pesi |
+| `POST` | `/api/v1/models/unload` | `{"unload_models": true, "free_memory": true}` | `POST /free` + gc: scarica UNet/CLIP/VAE mantenendo il server |
+| `GET` | `/api/v1/models/assets` | — | per-slot: path, formato, validità header, dimensione, tipo link |
+| `PUT` | `/api/v1/models/assets` | `{"slot": "unet_model", "path": "K:\\...\\m.gguf"}` | aggiorna un singolo percorso file, valida header, aggiorna i link |
+| `POST` | `/api/v1/models/download` | `{"url": "...", "target_path": "...", "slot": "...", "sha256": ""}` | download resiliente in background |
+
+### Esempio: cambio file UNet a un `.gguf`
+
+```bash
+curl -X PUT http://127.0.0.1:8000/api/v1/models/assets \
+  -H "Content-Type: application/json" \
+  -d "{\"slot\": \"unet_model\", \"path\": \"M:\\\\ComfyUI_windows_portable\\\\ComfyUI\\\\models\\\\diffusion_models\\\\MINIMAX-H3\\\\minimax-h3-ref2va-nf4.safetensors\"}"
+```
+
+Il builder commuta automaticamente `UNETLoader` → `UnetLoaderGGUF` per le estensioni `.gguf`.
+
+## B. Generazione & coda
+
+| Metodo | Endpoint | Descrizione |
+| --- | --- | --- |
+| `POST` | `/api/v1/generate` | asincrono: `202` + `{"job_id", "status", "queue_position"}` |
+| `POST` | `/api/v1/generate/sync` | sincrono: attende il completamento; `Accept: video/mp4` → stream MP4 |
+| `GET` | `/api/v1/jobs` | lista paginata `?status=running&limit=50&offset=0` |
+| `GET` | `/api/v1/jobs/{job_id}` | stato puntuale: `progress_pct`, `step`, `total_steps`, `node_executing`, `output_url`, `error` |
+| `DELETE` | `/api/v1/jobs/{job_id}` | rimuove da coda (`queued`) o interrompe (`running`) |
+| `GET` | `/api/v1/outputs/{filename}` | download/stream MP4 con Range |
+
+### Body `GenerateRequest`
+
+```json
+{
+  "prompt": "subject_definitions:\n* image_1: <Image 1> ...\n\nsummary: ... <Image 1> ...",
+  "ref_images": [
+    {"data": "data:image/png;base64,..."},
+    {"local_path": "M:\\refs\\env.png"},
+    {"url": "http://..."}
+  ],
+  "overrides": {
+    "use_turbo_lora": false,
+    "steps": 40,
+    "duration_sec": 10.0,
+    "aspect_ratio": "9:16 (Portrait Widescreen)",
+    "megapixels": 0.4,
+    "seed": -1,
+    "ref_image_size": "max",
+    "ref_resize_mp": 1.0,
+    "h3_optimizations": {"video_attention_budget": 0.15}
+  },
+  "webhook_url": null
+}
+```
+
+- `ref_images`: da 1 a 9 elementi; ciascuno con uno tra `data` (base64), `url`, `local_path`.
+- `overrides`: ogni chiave di `defaults` in `config.json` è sovrascrivibile; `seed = -1` = random.
+
+### Esempio cURL
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/generate \
+  -H "Content-Type: application/json" \
+  -d '{"prompt":"summary: cinematic shot of <Image 1> in <Image 2>","ref_images":[{"local_path":"M:\\\\refs\\\\person.png"},{"local_path":"M:\\\\refs\\\\cave.png"}]}'
+```
+
+## C. Sistema & configurazione
+
+| Metodo | Endpoint | Descrizione |
+| --- | --- | --- |
+| `GET` | `/api/v1/config` | intero `config.json` |
+| `PATCH` | `/api/v1/config` | patch parziale (`paths`/`network`/`engine`/`defaults`/`model_assets`) con salvataggio atomico |
+| `GET` | `/api/v1/fs/browse` | `?path=K:\\Models&ext=.safetensors,.gguf` — lista directory + file con dimensione |
+| `GET` | `/health` | health check |
+| `GET` | `/` | Web UI (SPA) |
+| `WS` | `/ws/events` | eventi: `telemetry` (2s), `engine_log`, `job_update`, `download_progress`, `setup_progress` |
+
+### Eventi WebSocket
+
+```json
+{"type": "telemetry",      "data": {"gpu": {...}, "ram_used_gb": 12.4, ...}}
+{"type": "engine_log",     "line": "..."}
+{"type": "job_update",     "job": {"job_id": "...", "status": "running", "progress_pct": 42.0, ...}}
+{"type": "download_progress", "data": {"task_id": "...", "status": "downloading", "progress_pct": 61.2, "speed_mbps": 38.4, "eta_sec": 120}}
+```
+
+## Errori
+
+- `400` body non valido o file modello con header invalido (`PUT /models/assets`).
+- `401` API Key mancante/errata (se configurata).
+- `404` job/output non trovato.
+- `502`-ish: errori motore propagati come `failed` sul job con `error_detail`
+  (nodo ComfyUI interessato + messaggio eccezione).
