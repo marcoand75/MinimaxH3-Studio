@@ -85,3 +85,34 @@ rispetto a `PLAN.md` e le verifiche effettuate contro l'installazione ComfyUI re
   `H3SparseAttention` (154) direttamente a `BasicGuider` (126).
 - **Conseguze:** il template è validabile contro `/object_info` reale; gli input `values.a` (131),
   `format.codec`/`codec` (149) e `multiple` (115) corrispondono agli schema verificati.
+
+## ADR-008 — Setup portabile con destinazione selezionabile e ambiente indipendente
+
+- **Stato:** accettata
+- **Contesto:** il piano prevede `start.bat` + bootstrapper runtime; l'utente richiede un setup
+  che permetta di definire la destinazione dell'app portabile, avvii l'ambiente indipendente
+  (venv) e salvi in configurazione ogni percorso selezionato.
+- **Decisione:** `app/portable_setup.py` (motore, testabile) + `setup/Setup.ps1` (UX Windows:
+  folder picker, banner, conferme) + installer Inno Setup 6 (pagina destinazione, task
+  motore/offline, privilegi lowest, `config.json` escluso dal payload). Il venv
+  `runtime/venv` è l'ambiente indipendente; il wheelhouse `wheels/` consente
+  l'installazione **offline** (`--offline`, `--no-index --find-links`).
+- **Conseguenze:** nessun privilegio amministratore; percorsi derivati dalla base directory
+  portabile ma tutti sovrascrivibili; auto-riparazione dei percorsi allo spostamento
+  dell'albero (`ConfigStore._self_heal`). `MINIMAX_CONFIG` permette al setup di operare
+  sulla configurazione della destinazione diversa dal sorgente.
+
+## ADR-009 — Aggiornamento incrementale con preservazione dei dati utente
+
+- **Stato:** accettata
+- **Contesto:** in caso di aggiornamento il setup deve segnalare l'installazione esistente,
+  installare solo le modifiche reali e mantenere configurazioni/dati utente.
+- **Decisione:** rilevamento esistenza (`app/main.py` + `app_version`), confronto versione
+  semver (`compare_versions`), backup `config.json.bak-<timestamp>`, delta sync via hash
+  SHA256 (`sync_changed_files`) con esclusione permanente dei dati utente
+  (`config.json`, `data/`, `models/`, `runtime/`, `engine/`, `outputs/`, `temp_downloads/`),
+  reinstallazione dipendenze solo se `requirements.txt` è cambiato (marker hash), motore
+  provisionato solo se assente.
+- **Conseguenze:** upgrade idempotente (verificato: seconda esecuzione = 0 file modificati),
+  nessuna perdita di API Key o percorsi personalizzati, versioning tracciato in `VERSION`
+  e `app_version`. Test automatizzato: `tests/test_portable_update.py`.

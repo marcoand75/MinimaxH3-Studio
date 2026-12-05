@@ -1,0 +1,31 @@
+# MiniMax H3 Studio & API Server
+
+Documentazione del progetto. Questa pagina è l'indice del sito; il README
+principale è in [README.md](../README.md) (italiano) e
+[README.en.md](../README.en.md) (English).
+
+## Percorsi di lettura consigliati
+
+| Se... | Vai a |
+| --- | --- |
+| vuoi **installare** o **aggiornare** | [Installazione e aggiornamento](INSTALLER.md) |
+| vuoi **usare** la UI/API | [Guida utente](USER_GUIDE.md) |
+| integri il server da script/n8n | [Riferimento API](API.md) |
+| vuoi capire **come è fatto** | [Architettura](ARCHITECTURE.md) |
+| ti servono i **modelli** | [Modelli e libreria M:](MODELS.md) |
+| pubblichi su GitHub | [Build](BUILD.md), [Release](RELEASE.md), [THIRD-PARTY-NOTICES](../THIRD-PARTY-NOTICES.txt) |
+| hai un problema | [FAQ](FAQ.md), [Deployment](DEPLOYMENT.md) |
+| vuoi sapere **perché** una scelta | [Decisioni architetturali](DECISIONS.md) |
+
+## In sintesi
+
+Server applicativo Windows (FastAPI) che incapsula un motore **Mini-ComfyUI
+headless** dedicato al workflow MiniMax H3 Reference-to-Video con audio stereo
+nativo:
+
+- Web UI completa (Setup Wizard + Studio + controllo motore + gestione modelli);
+- REST API e WebSocket per automazioni (n8n, script, app);
+- puntamento diretto dei modelli alla libreria `M:` (nessuna copia);
+- ottimizzazioni VRAM per GPU 8 GB (H3-Optimizations, Turbo LoRA);
+- setup portatile con aggiornamento incrementale che preserva i dati utente;
+- licenza MIT per il codice, attribuzioni verificate per le terze parti.

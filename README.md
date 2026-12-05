@@ -1,5 +1,12 @@
 # MiniMax H3 Studio & API Server
 
+[![CI](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/ci.yml)
+[![Docs](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/pages.yml/badge.svg)](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/pages.yml)
+[![Release](https://img.shields.io/github/v/release/marcoand75/MiniMaxH3-Studio?label=release)](https://github.com/marcoand75/MiniMaxH3-Studio/releases/latest)
+[![License](https://img.shields.io/github/license/marcoand75/MiniMaxH3-Studio)](https://github.com/marcoand75/MiniMaxH3-Studio/blob/main/LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.12%2F3.13-3776AB)](https://python.org)
+[![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6)](https://microsoft.com/windows)
+
 Server applicativo stand-alone (Windows 10/11 x64) che incapsula un motore **Mini-ComfyUI headless**
 dedicato al workflow **MiniMax H3 Reference-to-Video (`ref2va`)** con generazione audio stereo nativa,
 ed espone REST API + WebSocket per controllo remoto, coda job, telemetria e lifecycle dei modelli.
@@ -7,17 +14,37 @@ ed espone REST API + WebSocket per controllo remoto, coda job, telemetria e life
 - **Web UI** (Setup Wizard + Dashboard + Studio) servita su `http://127.0.0.1:8000`
 - **REST API** documentata su `/docs` (FastAPI/OpenAPI)
 - **WebSocket** eventi real-time su `/ws/events`
+- **App portatile**: setup con scelta della destinazione, ambiente indipendente (venv isolato,
+  installazione offline dal wheelhouse) e **aggiornamento incrementale** che preserva
+  configurazioni e dati utente — [`docs/INSTALLER.md`](docs/INSTALLER.md)
 
-## Avvio rapido
+> **English version:** [`README.en.md`](README.en.md) · **Sito documentazione:** `mkdocs serve`
+> (vedi [`docs/index.md`](docs/index.md))
+
+## Installazione (pacchetto portable o installer)
+
+```powershell
+# Pacchetto zip: estrai e lancia il setup (scegli destinazione, modelli, cartelle)
+Expand-Archive .\MiniMaxH3-Studio-1.0.0-portable.zip -DestinationPath C:\MiniMaxH3-Studio
+powershell -ExecutionPolicy Bypass -File C:\MiniMaxH3-Studio\setup\Setup.ps1
+
+# Oppure dal codice sorgente (questa cartella)
+setup\Setup.ps1
+```
+
+Il setup rileva la libreria modelli esistente (`M:\ComfyUI_windows_portable\ComfyUI\models`),
+precompila i 5 slot, crea il venv isolato, installa le dipendenze (anche offline dal
+wheelhouse `wheels/`) e provisiona il motore. Su un'installazione esistente esegue
+l'**aggiornamento incrementale**: solo i file realmente cambiati, con backup di `config.json`.
+
+## Avvio rapido (dopo il setup)
 
 ```bat
 start.bat
 ```
 
-Lo script verifica/crea il runtime Python isolato (`runtime\venv`), installa le dipendenze
-dell'orchestratore e avvia il server. Al primo avvio si apre automaticamente il **Setup Wizard**:
-i 5 file modello sono già preconfigurati con puntamento diretto alla libreria esistente
-`M:\ComfyUI_windows_portable\ComfyUI\models` (nessuna copia, nessuno spostamento).
+Al primo avvio si apre il browser su `http://127.0.0.1:8000`: se i 5 file modello sono
+stati rilevati si apre direttamente la Dashboard, altrimenti il **Setup Wizard**.
 
 ## Struttura
 
@@ -84,11 +111,20 @@ Contratto completo: `docs/API.md`.
 
 ## Documentazione
 
-- `docs/ARCHITECTURE.md` — componenti, flusso dati, porte, lifecycle
-- `docs/API.md` — contratto REST/WebSocket completo
-- `docs/MODELS.md` — inventario verificato dei modelli su `M:` e convenzioni
-- `docs/DEPLOYMENT.md` — installazione, prerequisiti, bootstrap motore, smoke test
-- `docs/DECISIONS.md` — decisioni architetturali (ADR) e scostamenti motivati dal piano
+| Documento | Contenuto |
+| --- | --- |
+| [`docs/INSTALLER.md`](docs/INSTALLER.md) | pacchetto portable, installer, aggiornamento incrementale, percorsi |
+| [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | guida utente completa (IT) |
+| [`docs/FAQ.md`](docs/FAQ.md) | domande frequenti |
+| [`docs/API.md`](docs/API.md) | contratto REST/WebSocket completo |
+| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | componenti, flusso dati, porte, lifecycle |
+| [`docs/MODELS.md`](docs/MODELS.md) | inventario verificato dei modelli su `M:` e convenzioni |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | prerequisiti, bootstrap motore, smoke test, troubleshooting |
+| [`docs/BUILD.md`](docs/BUILD.md) | build locale: wheelhouse, portable zip, installer |
+| [`docs/RELEASE.md`](docs/RELEASE.md) | processo di rilascio e versioning |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | decisioni architetturali (ADR) e scostamenti motivati dal piano |
+| [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) | attribuzioni e licenze verificate delle terze parti |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) | governo del progetto |
 
 ## Nota prompt
 

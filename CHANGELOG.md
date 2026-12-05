@@ -44,3 +44,19 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 - Step 6: verifica finale — `py_compile` OK su tutti i moduli, test offline 37 check PASS,
   bilanciamento tag HTML, cross-check simboli `main.py` ↔ moduli, `config.json`/template JSON
   validi, registry symlink funzionante verso `M:`.
+- Step 7: licenza e attribuzioni — `LICENSE` (MIT, marcoand75 2026),
+  `THIRD-PARTY-NOTICES.txt` con licenze verificate (ComfyUI GPL-3.0, ComfyUI-GGUF Apache-2.0,
+  modelli `minimax-h3-community-license-agreement`, dipendenze lette da PyPI, nota GPL-2.0+
+  exception di PyInstaller), `.gitattributes`, `VERSION` 1.0.0.
+- Step 8: setup portabile e packaging GitHub — `app/portable_setup.py` (rilevamento
+  installazione esistente, confronto versione semver, backup config, delta sync SHA256,
+  preservazione dati utente, venv isolato, dipendenze incrementali/offline da wheelhouse,
+  sync asset, motore solo se assente), `setup/Setup.ps1` (destinazione + folder picker per
+  ogni percorso + banner upgrade), installer Inno Setup, `tools/build_portable.ps1` e
+  `tools/build_installer.ps1`, `.github/` (CI, Pages mkdocs, release workflow, issue/PR
+  template, dependabot), `CONTRIBUTING`/`CODE_OF_CONDUCT`/`SECURITY` bilingui,
+  `requirements.txt`, `app/__main__.py`; `tests/test_portable_update.py` 15/15 PASS.
+- Step 9: documentazione utente/GitHub — `docs/INSTALLER.md`, `docs/USER_GUIDE.md`,
+  `docs/FAQ.md`, `docs/BUILD.md`, `docs/RELEASE.md`, `docs/RELEASE_NOTES/1.0.0.md`,
+  `docs/index.md`, `mkdocs.yml`, `README.en.md`, badge in `README.md`, nota embeddings e
+  licenza modelli in `docs/MODELS.md`, ADR-008/009 in `docs/DECISIONS.md`.

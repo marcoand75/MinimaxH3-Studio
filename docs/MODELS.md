@@ -62,6 +62,23 @@ mmproj nella stessa cartella `text_encoders`): `workflow_builder.py` commuta il 
 
 Con LoRA turbo attiva gli step passano a `defaults.steps_turbo` (8) tramite il nodo switch 146.
 
+### Embeddings — `models\embeddings\`
+
+File come `minimax_h3_art_is_explosion.safetensors` (stessa licenza community
+del set MiniMax-H3). Si invocano nel prompt con la sintassi
+`embedding:<nome_file_senza_estensione>` (es.
+`embedding:minimaxh3_art_is_explosion`). Aggiungendoli al catalogo
+(`model_assets.extra_models_catalog` in `config.json`) il linker li espone al
+motore nella categoria `embeddings`.
+
+## Licenza dei modelli
+
+I pesi MiniMax H3 su HuggingFace (`Comfy-Org/MiniMax-H3`, base
+`MiniMaxAI/MiniMax-H3`, Turbo LoRA `lightx2v/Minimax-h3-Turbo`) sono rilasciati
+sotto **minimax-h3-community-license-agreement**: verificare il testo completo
+prima di usi commerciali o redistribuzioni. Dettagli in
+`THIRD-PARTY-NOTICES.txt`.
+
 ## Custom node obbligatori (installati nel mini-engine)
 
 | Custom node | Nodi | Fonte |

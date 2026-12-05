@@ -1,0 +1,64 @@
+site_name: MiniMax H3 Studio & API Server
+site_description: Orchestratore Windows per MiniMax H3 Reference-to-Video con motore Mini-ComfyUI headless
+site_author: marcoand75
+repo_url: https://github.com/marcoand75/MiniMaxH3-Studio
+repo_name: marcoand75/MiniMaxH3-Studio
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  language: it
+  palette:
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Passa al tema chiaro
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Passa al tema scuro
+  features:
+    - navigation.instant
+    - navigation.tracking
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  icon:
+    repo: fontawesome/brands/github
+
+nav:
+  - Home: index.md
+  - Guida utente: USER_GUIDE.md
+  - Installazione e aggiornamento: INSTALLER.md
+  - FAQ: FAQ.md
+  - API: API.md
+  - Architettura: ARCHITECTURE.md
+  - Modelli: MODELS.md
+  - Deployment: DEPLOYMENT.md
+  - Build: BUILD.md
+  - Release: RELEASE.md
+  - Decisioni (ADR): DECISIONS.md
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+
+plugins:
+  - search
+
+extra:
+  version:
+    provider: mike
