@@ -1,0 +1,86 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to package (without the 'v' prefix), e.g. 1.0.0"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Package and publish (Windows)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Check that VERSION matches the tag
+        id: meta
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $tag = if ($env:GITHUB_REF -like 'refs/tags/*') { $env:GITHUB_REF -replace 'refs/tags/v', '' } else { $env:INPUT_VERSION }
+          if ($version -ne $tag) { throw "VERSION ($version) does not match the requested version ($tag)." }
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+      - name: Offline graph tests before packaging
+        shell: pwsh
+        run: |
+          python -m compileall -q app tests
+          python -c "import json; json.load(open('config.json', encoding='utf-8'))"
+          python tests/test_graph_offline.py
+
+      - name: Build wheelhouse (dipendenze offline)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path wheels -Force | Out-Null
+          python -m pip download -r requirements.txt -d wheels --only-binary=:all: --platform win_amd64 --python-version 3.12
+
+      - name: Build portable package (zip)
+        shell: pwsh
+        run: pwsh tools/build_portable.ps1 -WithWheelhouse
+
+      - name: Wheelhouse archive
+        shell: pwsh
+        run: Compress-Archive -Path wheels\* -DestinationPath "dist\MiniMaxH3-Studio-${{ steps.meta.outputs.version }}-wheels.zip" -CompressionLevel Optimal
+
+      - name: Collect the release notes
+        id: notes
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          $notes = "docs/RELEASE_NOTES/$version.md"
+          if (-not (Test-Path $notes)) { throw "Missing release notes: $notes" }
+          Copy-Item $notes "$env:RUNNER_TEMP/release-notes.md" -Force
+          "notes=$env:RUNNER_TEMP/release-notes.md" >> $env:GITHUB_OUTPUT
+
+      - name: Create GitHub release and upload assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.meta.outputs.version }}
+          name: MiniMax H3 Studio ${{ steps.meta.outputs.version }}
+          body_path: ${{ steps.notes.outputs.notes }}
+          draft: false
+          prerelease: false
+          files: |
+            dist/MiniMaxH3-Studio-${{ steps.meta.outputs.version }}-portable.zip
+            dist/MiniMaxH3-Studio-${{ steps.meta.outputs.version }}-wheels.zip
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

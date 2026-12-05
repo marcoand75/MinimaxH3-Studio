@@ -14,6 +14,7 @@ Comportamento (ADR-003):
 """
 
 import argparse
+import os
 import shutil
 import subprocess
 import sys
@@ -24,8 +25,14 @@ from app.config import (
     COMFYUI_GGUF_REPO,
     COMFYUI_REPO,
     H3_OPTIMIZATIONS_REPO,
-    config_store,
+    ConfigStore,
 )
+
+
+def _store() -> ConfigStore:
+    """Store della configurazione attiva (onora MINIMAX_CONFIG: setup portatile)."""
+    env_path = os.environ.get("MINIMAX_CONFIG")
+    return ConfigStore(Path(env_path)) if env_path else ConfigStore()
 
 # Sotto-cartelle della libreria custom_nodes da NON copiare nel mini-engine
 _EXCLUDE_DIRS = {".git", "__pycache__", "tests", "example_workflows", ".github"}
@@ -64,7 +71,7 @@ def install_mini_comfy_engine(
     skip_torch: bool = False,
     log: Optional[Callable[[str], None]] = None,
 ) -> None:
-    cfg = config_store.data
+    cfg = _store().data
     install_dir = Path(cfg.paths.install_dir)
     py_exe = str(install_dir / "runtime" / "venv" / "Scripts" / "python.exe")
     engine_root = install_dir / "engine"
@@ -122,7 +129,7 @@ def install_mini_comfy_engine(
 
 def check_engine(log: Optional[Callable[[str], None]] = None) -> dict:
     """Verifica la presenza delle componenti del motore (nessuna installazione)."""
-    cfg = config_store.data
+    cfg = _store().data
     comfy_dir = Path(cfg.paths.install_dir) / "engine" / "ComfyUI"
     custom_nodes = comfy_dir / "custom_nodes"
     status = {

@@ -1,0 +1,91 @@
+name: Bug report / Segnalazione bug
+description: Report a problem with MiniMax H3 Studio & API Server
+title: "[BUG] "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Grazie per la segnalazione. / Thanks for reporting.
+        Prima di aprire, verifica che il bug non sia già noto nelle issue e che
+        si ripeta con l'ultima versione (vedi `VERSION` o l'ultima release).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Cosa è successo / What happened
+      description: Descrizione del problema e comportamento atteso.
+      placeholder: "Il motore non si avvia e compare ... invece di ..."
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area interessata / Affected area
+      options:
+        - Installazione / runtime (start.bat, venv)
+        - Motore Mini-ComfyUI (bootstrap_engine, supervisor)
+        - Server API / coda job
+        - Web UI
+        - Generazione video/audio
+        - Modelli e percorsi (asset/linking)
+        - Documentazione
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Versione / Version
+      description: Contenuto di VERSION o tag della release.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: os
+    attributes:
+      label: Sistema operativo / OS
+      options:
+        - Windows 11
+        - Windows 10
+    validations:
+      required: true
+
+  - type: textarea
+    id: repro
+    attributes:
+      label: Passi per riprodurre / Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Ambiente / Environment
+      description: |
+        GPU e VRAM, versione driver NVIDIA, percorso e dimensioni dei 5 file
+        modello (da GET /api/v1/models/assets), eventuale errore dal log.
+      render: shell
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log rilevanti / Relevant logs
+      description: Console del motore (tab Motore & VRAM) o output del server.
+      render: shell
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: Ho verificato che non sia un problema di percorso modello (nessun errore "not found")
+          required: false
+        - label: Ho eseguito POST /api/v1/models/unload e/o il restart del motore prima di segnalare
+          required: false

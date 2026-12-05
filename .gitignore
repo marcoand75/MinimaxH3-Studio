@@ -43,6 +43,12 @@ venv/
 .mypy_cache/
 .ruff_cache/
 
+# --- Build/pacchetti (rigenerabili da tools/build_portable.ps1) ---
+dist/
+wheels/
+site/
+*.spec.cache
+
 # --- Editor / OS ---
 .vscode/
 .idea/

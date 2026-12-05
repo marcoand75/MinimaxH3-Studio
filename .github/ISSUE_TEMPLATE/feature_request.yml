@@ -1,0 +1,54 @@
+name: Feature request / Richiesta funzionalità
+description: Suggest an idea for MiniMax H3 Studio & API Server
+title: "[FEAT] "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Descrivi il problema che la funzionalità risolverebbe, non solo la
+        soluzione. / Describe the problem the feature would solve.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema / Problem
+      description: Quale limitazione incontri oggi?
+      placeholder: "Quando genero con 9 reference non posso ..."
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: Soluzione proposta / Proposed solution
+      description: Come dovrebbe funzionare l'API o la UI?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area / Area
+      options:
+        - Server API / coda job
+        - Web UI
+        - Motore ComfyUI / workflow
+        - Modelli (nuovi slot, GGUF, embedding)
+        - Packaging / distribuzione
+        - Documentazione
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternative considerate / Alternatives considered
+
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Contribuzione / Contribution
+      options:
+        - label: Posso aprire una pull request per implementarla (vedi CONTRIBUTING.md)
+          required: false

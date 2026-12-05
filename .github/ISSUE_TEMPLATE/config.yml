@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentazione / Documentation
+    url: https://github.com/marcoand75/MiniMaxH3-Studio/blob/main/README.md
+    about: README, guida utente, riferimento API, architettura.
+  - name: Discussioni / Discussions
+    url: https://github.com/marcoand75/MiniMaxH3-Studio/discussions
+    about: Domande, idee, confronti con la community.
+  - name: Sicurezza / Security
+    url: https://github.com/marcoand75/MiniMaxH3-Studio/security/advisories/new
+    about: Segnala vulnerabilità in privato (vedi SECURITY.md).

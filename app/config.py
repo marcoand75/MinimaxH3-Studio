@@ -143,6 +143,7 @@ class DefaultsConfig(BaseModel):
 
 class AppConfig(BaseModel):
     setup_completed: bool = False
+    app_version: str = ""
     paths: PathsConfig = Field(default_factory=PathsConfig)
     model_assets: ModelAssetsConfig = Field(default_factory=ModelAssetsConfig)
     network: NetworkConfig = Field(default_factory=NetworkConfig)
@@ -151,11 +152,30 @@ class AppConfig(BaseModel):
     defaults: DefaultsConfig = Field(default_factory=DefaultsConfig)
 
 
+# Sottocartelle predefinite per percorso (usate dall'auto-riparazione)
+_PATH_SUBDIRS = {
+    "temp_download_dir": "temp_downloads",
+    "output_dir": "outputs",
+    "input_staging_dir": "data/inputs",
+    "default_models_dir": "models",
+}
+
+
+def _default_config_path() -> Path:
+    """Percorso di config.json: la variabile d'ambiente MINIMAX_CONFIG ha la precedenza.
+
+    Usata dal setup portabile per operare sulla configurazione della cartella
+    di installazione destinazione invece di quella del codice sorgente.
+    """
+    env_path = os.environ.get("MINIMAX_CONFIG")
+    return Path(env_path) if env_path else CONFIG_FILE
+
+
 class ConfigStore:
     """Caricamento, validazione e salvataggio atomico della configurazione."""
 
-    def __init__(self, path: Path = CONFIG_FILE):
-        self.path = path
+    def __init__(self, path: Optional[Path] = None):
+        self.path = Path(path) if path else _default_config_path()
         self._config: AppConfig = self._load()
 
     def _load(self) -> AppConfig:
@@ -164,10 +184,46 @@ class ConfigStore:
             self.save(cfg)
             return cfg
         raw = json.loads(self.path.read_text(encoding="utf-8"))
-        return AppConfig.model_validate(raw)
+        cfg = AppConfig.model_validate(raw)
+        if self.path.parent == BASE_DIR:
+            cfg = self._self_heal(cfg)
+        return cfg
+
+    def _self_heal(self, cfg: AppConfig) -> AppConfig:
+        """Auto-riparazione percorsi per installazione portabile (ADR-008).
+
+        Se config.json sta accanto al codice ma paths.install_dir indica
+        un'altra cartella (copia/spostamento dell'albero portabile), riporta
+        install_dir e i path derivati sotto la cartella corrente. I path
+        personalizzati dall'utente (non sotto il vecchio install_dir) restano
+        intatti, così come i path assoluti dei file modello.
+        """
+        if cfg.paths.install_dir == str(BASE_DIR):
+            return cfg
+        old = cfg.paths.install_dir.rstrip("\\/")
+        changed = False
+        for field, subdir in _PATH_SUBDIRS.items():
+            value = getattr(cfg.paths, field).rstrip("\\/")
+            if value == old:
+                setattr(cfg.paths, field, str(BASE_DIR / subdir))
+                changed = True
+            elif value.lower().startswith(old.lower() + "\\"):
+                rel = value[len(old):].lstrip("\\/")
+                setattr(cfg.paths, field, str(BASE_DIR / rel))
+                changed = True
+        cfg.paths.install_dir = str(BASE_DIR)
+        self.save(cfg)
+        if changed:
+            print(f"[config] percorsi riallineati alla cartella portabile {BASE_DIR}")
+        return cfg
 
     @property
     def data(self) -> AppConfig:
+        return self._config
+
+    def reload(self) -> AppConfig:
+        """Ricarica la configurazione da disco (dopo modifiche esterne)."""
+        self._config = self._load()
         return self._config
 
     def save(self, cfg: Optional[AppConfig] = None) -> AppConfig:

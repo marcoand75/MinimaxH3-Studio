@@ -1,0 +1,25 @@
+name: Question / Domande
+description: Chiedi chiarimenti sull'uso o sull'architettura
+title: "[Q] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Prima di chiedere, controlla la documentazione: `README.md`,
+        `docs/USER_GUIDE.md` (uso), `docs/API.md` (endpoint), `docs/ARCHITECTURE.md`
+        (internals). / Check the documentation first.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Domanda / Question
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Contesto / Context
+      description: Cosa stavi cercando di fare? Quale endpoint/comando?
+      render: shell
