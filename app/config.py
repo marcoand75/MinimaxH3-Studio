@@ -1,0 +1,202 @@
+"""Configurazione applicativa: modelli Pydantic v2 e persistenza atomica di config.json.
+
+Tutte le scritture passano da file temporaneo + fsync + os.replace per evitare
+corruzioni del file di configurazione su interruzione repentina (ADR qualità).
+"""
+
+import json
+import os
+from pathlib import Path
+from typing import Any, Dict, List, Literal, Optional
+
+from pydantic import BaseModel, Field
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+CONFIG_FILE = BASE_DIR / "config.json"
+
+# Repository di riferimento per i custom node (fallback git, vedi ADR-003)
+COMFYUI_REPO = "https://github.com/Comfy-Org/ComfyUI.git"
+H3_OPTIMIZATIONS_REPO = "https://github.com/h3-optimizations/h3-optimizations.git"
+COMFYUI_GGUF_REPO = "https://github.com/city96/ComfyUI-GGUF.git"
+
+DEFAULT_MODEL_SOURCE = "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main"
+
+
+class ModelAssetSpec(BaseModel):
+    """Singolo file modello (.safetensors / .gguf) con percorso assoluto per-slot."""
+
+    path: str
+    source_url: str = ""
+    sha256: str = ""
+    format: Literal["safetensors", "gguf", "auto"] = "auto"
+
+    def detected_format(self) -> str:
+        if self.format != "auto":
+            return self.format
+        return "gguf" if self.path.lower().endswith(".gguf") else "safetensors"
+
+
+class PathsConfig(BaseModel):
+    install_dir: str = str(BASE_DIR)
+    default_models_dir: str = str(BASE_DIR / "models")
+    temp_download_dir: str = str(BASE_DIR / "temp_downloads")
+    output_dir: str = str(BASE_DIR / "outputs")
+    input_staging_dir: str = str(BASE_DIR / "data" / "inputs")
+
+
+class ModelAssetsConfig(BaseModel):
+    """I 5 slot obbligatori del workflow ref2va (UNet, CLIP, VAE video/audio, LoRA)."""
+
+    unet_model: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "diffusion_models" / "minimax_h3_ref2va_pruned_int8_convrot.safetensors"),
+            source_url=f"{DEFAULT_MODEL_SOURCE}/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+        )
+    )
+    text_encoder: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "text_encoders" / "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"),
+            source_url=f"{DEFAULT_MODEL_SOURCE}/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+        )
+    )
+    video_vae: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "vae" / "minimax_h3_video_vae_fp16.safetensors"),
+            source_url=f"{DEFAULT_MODEL_SOURCE}/vae/minimax_h3_video_vae_fp16.safetensors",
+        )
+    )
+    audio_vae: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "vae" / "minimax_h3_audio_vae_fp32.safetensors"),
+            source_url=f"{DEFAULT_MODEL_SOURCE}/vae/minimax_h3_audio_vae_fp32.safetensors",
+        )
+    )
+    turbo_lora: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "loras" / "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors"),
+            source_url=f"{DEFAULT_MODEL_SOURCE}/loras/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+        )
+    )
+    extra_models_catalog: List[Dict[str, str]] = Field(default_factory=list)
+
+
+class NetworkConfig(BaseModel):
+    host: str = "0.0.0.0"
+    port: int = 8000
+    api_key: str = ""
+    comfy_internal_host: str = "127.0.0.1"
+    comfy_internal_port: int = 8188
+
+
+class EngineConfig(BaseModel):
+    auto_start_on_boot: bool = True
+    idle_unload_timeout_sec: int = 0
+    cuda_device_id: int = 0
+    extra_cli_args: List[str] = Field(
+        default_factory=lambda: ["--disable-auto-launch", "--disable-metadata"]
+    )
+    # Cartella custom_nodes locale da cui copiare i custom node se presenti (ADR-003)
+    local_custom_nodes_source: str = ""
+
+
+class LinkingConfig(BaseModel):
+    """Strategia di collegamento dei file modello al motore (ADR-001).
+
+    - ``auto``: hardlink/symlink nello staging se possibile, altrimenti
+      registrazione diretta della cartella sorgente in extra_model_paths.yaml;
+    - ``registry``: solo staging (fallisce se il linking non è possibile);
+    - ``direct``: solo registrazione diretta (zero scritture sui file modello).
+    """
+
+    mode: Literal["auto", "registry", "direct"] = "auto"
+
+
+class H3OptimizationsConfig(BaseModel):
+    fused_qkv: str = "auto"
+    mlp_memory: str = "auto"
+    chunk_rows: int = 4096
+    preserve_precision: bool = True
+    precision_mode: str = "Auto"
+    qkv_streaming_mode: str = "Auto"
+    embedding_memory_mode: str = "Auto"
+    kitchen_v_memory_mode: str = "Lower VRAM (slower)"
+    vbar_residency: str = "0 blocks"
+    video_attention_budget: float = 0.15
+    denser_early_late_steps: bool = True
+
+
+class DefaultsConfig(BaseModel):
+    use_turbo_lora: bool = False
+    lora_strength: float = 1.0
+    steps_full: int = 40
+    steps_turbo: int = 8
+    sampler_name: str = "res_multistep"
+    scheduler: str = "beta"
+    denoise: float = 1.0
+    aspect_ratio: str = "9:16 (Portrait Widescreen)"
+    megapixels: float = 0.4
+    duration_sec: float = 10.0
+    fps: int = 24
+    ref_image_size: str = "max"
+    h3_optimizations: H3OptimizationsConfig = Field(default_factory=H3OptimizationsConfig)
+
+
+class AppConfig(BaseModel):
+    setup_completed: bool = False
+    paths: PathsConfig = Field(default_factory=PathsConfig)
+    model_assets: ModelAssetsConfig = Field(default_factory=ModelAssetsConfig)
+    network: NetworkConfig = Field(default_factory=NetworkConfig)
+    engine: EngineConfig = Field(default_factory=EngineConfig)
+    linking: LinkingConfig = Field(default_factory=LinkingConfig)
+    defaults: DefaultsConfig = Field(default_factory=DefaultsConfig)
+
+
+class ConfigStore:
+    """Caricamento, validazione e salvataggio atomico della configurazione."""
+
+    def __init__(self, path: Path = CONFIG_FILE):
+        self.path = path
+        self._config: AppConfig = self._load()
+
+    def _load(self) -> AppConfig:
+        if not self.path.exists():
+            cfg = AppConfig()
+            self.save(cfg)
+            return cfg
+        raw = json.loads(self.path.read_text(encoding="utf-8"))
+        return AppConfig.model_validate(raw)
+
+    @property
+    def data(self) -> AppConfig:
+        return self._config
+
+    def save(self, cfg: Optional[AppConfig] = None) -> AppConfig:
+        if cfg is not None:
+            self._config = cfg
+        tmp_path = self.path.with_suffix(".json.tmp")
+        payload = json.dumps(self._config.model_dump(), indent=2, ensure_ascii=False)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with open(tmp_path, "w", encoding="utf-8") as f:
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, self.path)
+        return self._config
+
+    def patch(self, updates: Dict[str, Any]) -> AppConfig:
+        merged = self._deep_merge(self._config.model_dump(), updates)
+        validated = AppConfig.model_validate(merged)
+        return self.save(validated)
+
+    @staticmethod
+    def _deep_merge(base: dict, override: dict) -> dict:
+        result = dict(base)
+        for k, v in override.items():
+            if isinstance(v, dict) and isinstance(result.get(k), dict):
+                result[k] = ConfigStore._deep_merge(result[k], v)
+            else:
+                result[k] = v
+        return result
+
+
+config_store = ConfigStore()

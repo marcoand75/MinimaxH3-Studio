@@ -1,0 +1,276 @@
+"""Gestione asset modello: validazione header, linking al motore, extra_model_paths.
+
+Strategia di linking (ADR-001, `linking.mode` in config.json):
+
+- ``registry`` — crea un link a livello di file nello staging
+  ``engine/ComfyUI/models_registry/<categoria>/<nome>``:
+  hardlink (stesso volume NTFS, zero privilegi) → symlink (fallback).
+- ``direct`` — registra direttamente la cartella del file sorgente in
+  ``engine/ComfyUI/extra_model_paths.yaml`` (``base_path`` = cartella del file,
+  categoria → ``.``): zero scritture sui file modello, zero privilegi.
+
+In entrambe le modalità il nome file passato ai loader ComfyUI è il basename,
+quindi `workflow_builder.py` non richiede adattamenti.
+"""
+
+import hashlib
+import logging
+import os
+import struct
+from pathlib import Path
+from typing import Dict, List, Optional, Tuple
+
+import yaml
+
+from app.config import AppConfig
+
+logger = logging.getLogger(__name__)
+
+# Slot configurabili -> categoria ComfyUI (chiave di extra_model_paths.yaml)
+SLOT_TO_COMFY_SUBDIR = {
+    "unet_model": "diffusion_models",
+    "text_encoder": "text_encoders",
+    "video_vae": "vae",
+    "audio_vae": "vae",
+    "turbo_lora": "loras",
+}
+
+REGISTRY_CATEGORIES = ("diffusion_models", "text_encoders", "vae", "loras", "embeddings")
+
+_MODEL_EXTENSIONS = {".safetensors", ".gguf", ".sft", ".pt", ".pth", ".ckpt"}
+
+
+def validate_model_header(file_path: Path) -> Tuple[bool, str]:
+    """Verifica rapida senza caricare il file in RAM: magic bytes + header."""
+    if not file_path.exists() or not file_path.is_file():
+        return False, "File non trovato su disco"
+    size = file_path.stat().st_size
+    if size < 1024:
+        return False, f"File troppo piccolo ({size} bytes), probabilmente troncato"
+
+    suffix = file_path.suffix.lower()
+    try:
+        with open(file_path, "rb") as f:
+            if suffix == ".gguf":
+                magic = f.read(4)
+                if magic != b"GGUF":
+                    return False, f"Header GGUF non valido (magic={magic!r})"
+                version = struct.unpack("<I", f.read(4))[0]
+                if version not in (1, 2, 3):
+                    return False, f"Versione GGUF non supportata: {version}"
+                return True, f"GGUF v{version} valido ({size / (1024**3):.2f} GB)"
+
+            elif suffix == ".safetensors":
+                header_len_bytes = f.read(8)
+                if len(header_len_bytes) < 8:
+                    return False, "Header safetensors incompleto"
+                header_len = struct.unpack("<Q", header_len_bytes)[0]
+                if header_len == 0 or header_len > 100 * 1024 * 1024 or header_len + 8 > size:
+                    return False, f"Lunghezza header safetensors anomala: {header_len}"
+                import json
+
+                header_json = json.loads(f.read(header_len).decode("utf-8"))
+                if not isinstance(header_json, dict) or len(header_json) == 0:
+                    return False, "Metadata tensori safetensors vuoti"
+                return True, f"Safetensors valido ({len(header_json)} tensori, {size / (1024**3):.2f} GB)"
+
+            else:
+                return False, f"Estensione non supportata: {suffix}"
+    except Exception as exc:
+        return False, f"Errore lettura header: {exc}"
+
+
+def compute_sha256(file_path: Path, block_size: int = 4 * 1024 * 1024) -> str:
+    """SHA256 completo di un file (usato raramente: file da decine di GB)."""
+    h = hashlib.sha256()
+    with open(file_path, "rb") as f:
+        while block := f.read(block_size):
+            h.update(block)
+    return h.hexdigest()
+
+
+class AssetLinker:
+    """Collega ogni singolo file modello al motore Mini-ComfyUI senza duplicarlo."""
+
+    def __init__(self, cfg: AppConfig):
+        self.cfg = cfg
+        self.comfy_dir = Path(cfg.paths.install_dir) / "engine" / "ComfyUI"
+        self.registry_dir = self.comfy_dir / "models_registry"
+        self.link_mode = cfg.linking.mode
+        self._last_results: Dict[str, dict] = {}
+
+    # ------------------------------------------------------------------ API
+
+    def sync_all_assets(self) -> Dict[str, dict]:
+        """Valida tutti gli slot, aggiorna i link e riscrive extra_model_paths.yaml."""
+        for subdir in REGISTRY_CATEGORIES:
+            (self.registry_dir / subdir).mkdir(parents=True, exist_ok=True)
+
+        linked: List[Tuple[str, str]] = []          # (categoria, nome file)
+        direct: Dict[str, Dict[str, str]] = {}     # entry extra_model_paths
+        results: Dict[str, dict] = {}
+
+        assets = self.cfg.model_assets
+        for slot, subdir in SLOT_TO_COMFY_SUBDIR.items():
+            spec = getattr(assets, slot)
+            src = Path(spec.path)
+            valid, msg = validate_model_header(src)
+            link_mode = "missing"
+            if valid:
+                link_mode = self._link_asset(slot, subdir, src, linked, direct)
+            results[slot] = {
+                "path": str(src),
+                "filename": src.name,
+                "format": spec.detected_format(),
+                "valid": valid,
+                "link_mode": link_mode,
+                "message": msg,
+                "size_gb": round(src.stat().st_size / (1024**3), 2) if src.is_file() else None,
+            }
+
+        self._sync_extra_catalog(linked, direct)
+        self._write_extra_model_paths_yaml(linked, direct)
+        self._last_results = results
+        return results
+
+    def loader_name(self, slot: str) -> str:
+        """Nome file visibile ai loader ComfyUI per lo slot (basename in tutte le modalità)."""
+        spec = getattr(self.cfg.model_assets, slot)
+        return Path(spec.path).name
+
+    def loader_names(self) -> Dict[str, str]:
+        return {slot: self.loader_name(slot) for slot in SLOT_TO_COMFY_SUBDIR}
+
+    def extra_model_paths_path(self) -> Path:
+        return self.comfy_dir / "extra_model_paths.yaml"
+
+    # ------------------------------------------------------------- internals
+
+    def _link_asset(
+        self,
+        slot: str,
+        subdir: str,
+        src: Path,
+        linked: List[Tuple[str, str]],
+        direct: Dict[str, Dict[str, str]],
+    ) -> str:
+        """Collega un singolo asset: staging (registry) o registrazione diretta."""
+        if self.link_mode == "direct":
+            self._register_direct(subdir, src, direct)
+            return "direct"
+
+        dst = self.registry_dir / subdir / src.name
+        try:
+            self._link_single_file(src, dst)
+            linked.append((subdir, src.name))
+            return "registry"
+        except OSError as exc:
+            if self.link_mode == "registry":
+                raise
+            logger.info(
+                "[assets] %s: link non possibile (%s), uso registrazione diretta della cartella",
+                slot,
+                exc,
+            )
+            self._register_direct(subdir, src, direct)
+            return "direct"
+
+    @staticmethod
+    def _link_single_file(src: Path, dst: Path) -> None:
+        """Crea (o aggiorna) il link di staging src -> dst."""
+        if dst.is_symlink() or dst.exists():
+            try:
+                if dst.resolve() == src.resolve():
+                    return
+            except OSError:
+                pass
+            dst.unlink()
+
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            # Hardlink: stesso volume NTFS, zero privilegi amministrativi
+            os.link(src, dst)
+        except OSError:
+            # Fallback symlink cross-volume (Windows Developer Mode o privilegi)
+            os.symlink(src, dst)
+
+    @staticmethod
+    def _register_direct(
+        subdir: str, src: Path, direct: Dict[str, Dict[str, str]]
+    ) -> None:
+        """Registra la cartella del file in extra_model_paths.yaml (nessuna scrittura sui modelli)."""
+        key = "minimax_h3_src_" + hashlib.sha1(
+            f"{src.parent}|{subdir}".encode("utf-8")
+        ).hexdigest()[:8]
+        direct[key] = {"base_path": str(src.parent), subdir: "."}
+
+    def _sync_extra_catalog(
+        self,
+        linked: List[Tuple[str, str]],
+        direct: Dict[str, Dict[str, str]],
+    ) -> Dict[str, int]:
+        """Collega anche le voci del catalogo extra (es. embeddings)."""
+        summary = {"total": 0, "ok": 0}
+        for entry in self.cfg.model_assets.extra_models_catalog or []:
+            path = entry.get("path", "")
+            subdir = entry.get("category", "embeddings")
+            if not path or subdir not in REGISTRY_CATEGORIES:
+                continue
+            summary["total"] += 1
+            src = Path(path)
+            valid, _ = validate_model_header(src)
+            if not valid:
+                continue
+            if self.link_mode == "direct":
+                self._register_direct(subdir, src, direct)
+            else:
+                try:
+                    self._link_single_file(src, self.registry_dir / subdir / src.name)
+                    linked.append((subdir, src.name))
+                except OSError:
+                    self._register_direct(subdir, src, direct)
+            summary["ok"] += 1
+        return summary
+
+    def _write_extra_model_paths_yaml(
+        self,
+        linked: List[Tuple[str, str]],
+        direct: Dict[str, Dict[str, str]],
+    ) -> None:
+        """Genera engine/ComfyUI/extra_model_paths.yaml (registry + cartelle dirette)."""
+        if not self.comfy_dir.exists():
+            return
+
+        data: Dict[str, dict] = {}
+        if linked:
+            categories = sorted({cat for cat, _ in linked})
+            entry: Dict[str, str] = {"base_path": str(self.registry_dir)}
+            for cat in categories:
+                entry[cat] = f"{cat}/"
+            data["minimax_h3_registry"] = entry
+        data.update(direct)
+
+        yaml_path = self.extra_model_paths_path()
+        yaml_path.write_text(
+            yaml.safe_dump(data, sort_keys=False, allow_unicode=True),
+            encoding="utf-8",
+        )
+        logger.info("[assets] extra_model_paths.yaml aggiornato (%d entry)", len(data))
+
+
+def list_available_files(directory: Path, extensions: Optional[set] = None) -> List[dict]:
+    """Elenca i file modello in una cartella (per il file-picker della UI)."""
+    exts = extensions or _MODEL_EXTENSIONS
+    out: List[dict] = []
+    if not directory.is_dir():
+        return out
+    for item in sorted(directory.iterdir(), key=lambda p: p.name.lower()):
+        if item.is_file() and item.suffix.lower() in exts:
+            try:
+                size_gb = round(item.stat().st_size / (1024**3), 2)
+            except OSError:
+                size_gb = None
+            out.append(
+                {"name": item.name, "path": str(item), "size_gb": size_gb}
+            )
+    return out

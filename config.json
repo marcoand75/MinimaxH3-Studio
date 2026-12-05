@@ -1,0 +1,90 @@
+{
+  "setup_completed": true,
+  "paths": {
+    "install_dir": "E:\\PWA\\MinimaxH3-Studio",
+    "default_models_dir": "E:\\PWA\\MinimaxH3-Studio\\models",
+    "temp_download_dir": "E:\\PWA\\MinimaxH3-Studio\\temp_downloads",
+    "output_dir": "E:\\PWA\\MinimaxH3-Studio\\outputs",
+    "input_staging_dir": "E:\\PWA\\MinimaxH3-Studio\\data\\inputs"
+  },
+  "model_assets": {
+    "unet_model": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "format": "auto",
+      "sha256": ""
+    },
+    "text_encoder": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "format": "auto",
+      "sha256": ""
+    },
+    "video_vae": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\\minimax_h3_video_vae_fp16.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+      "format": "auto",
+      "sha256": ""
+    },
+    "audio_vae": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\\minimax_h3_audio_vae_fp32.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+      "format": "auto",
+      "sha256": ""
+    },
+    "turbo_lora": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\loras\\minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+      "format": "auto",
+      "sha256": ""
+    },
+    "extra_models_catalog": []
+  },
+  "network": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "api_key": "",
+    "comfy_internal_host": "127.0.0.1",
+    "comfy_internal_port": 8188
+  },
+  "engine": {
+    "auto_start_on_boot": true,
+    "idle_unload_timeout_sec": 0,
+    "cuda_device_id": 0,
+    "extra_cli_args": [
+      "--disable-auto-launch",
+      "--disable-metadata"
+    ],
+    "local_custom_nodes_source": "M:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes"
+  },
+  "linking": {
+    "mode": "auto"
+  },
+  "defaults": {
+    "use_turbo_lora": false,
+    "lora_strength": 1.0,
+    "steps_full": 40,
+    "steps_turbo": 8,
+    "sampler_name": "res_multistep",
+    "scheduler": "beta",
+    "denoise": 1.0,
+    "aspect_ratio": "9:16 (Portrait Widescreen)",
+    "megapixels": 0.4,
+    "duration_sec": 10.0,
+    "fps": 24,
+    "ref_image_size": "max",
+    "h3_optimizations": {
+      "fused_qkv": "auto",
+      "mlp_memory": "auto",
+      "chunk_rows": 4096,
+      "preserve_precision": true,
+      "precision_mode": "Auto",
+      "qkv_streaming_mode": "Auto",
+      "embedding_memory_mode": "Auto",
+      "kitchen_v_memory_mode": "Lower VRAM (slower)",
+      "vbar_residency": "0 blocks",
+      "video_attention_budget": 0.15,
+      "denser_early_late_steps": true
+    }
+  }
+}
