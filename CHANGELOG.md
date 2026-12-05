@@ -38,3 +38,9 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   engine lifecycle, asset, generazione async/sync, jobs, config, fs/browse, WS, UI),
   `start.bat` (bootstrapper runtime + uvicorn), `tests/test_graph_offline.py` (test offline:
   **37 check PASS**, inclusa validazione header reale dei 5 file su `M:` e generazione grafo 1/9 ref).
+- Step 5: `app/ui/index.html` (SPA Setup Wizard + Studio + Motore & VRAM + Asset, Tailwind/Alpine
+  via CDN); corretti gli errori di sintassi Alpine del piano sui tag reference; aggiunto header
+  `X-API-Key` opzionale nella UI.
+- Step 6: verifica finale — `py_compile` OK su tutti i moduli, test offline 37 check PASS,
+  bilanciamento tag HTML, cross-check simboli `main.py` ↔ moduli, `config.json`/template JSON
+  validi, registry symlink funzionante verso `M:`.
