@@ -1,5 +1,6 @@
 {
   "setup_completed": true,
+  "app_version": "1.0.0",
   "paths": {
     "install_dir": "E:\\PWA\\MinimaxH3-Studio",
     "default_models_dir": "E:\\PWA\\MinimaxH3-Studio\\models",
@@ -11,32 +12,32 @@
     "unet_model": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned_int8_convrot.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "text_encoder": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "video_vae": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\\minimax_h3_video_vae_fp16.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "audio_vae": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\\minimax_h3_audio_vae_fp32.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "turbo_lora": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\loras\\minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "extra_models_catalog": []
   },
