@@ -1,0 +1,229 @@
+"""Supervisore del processo Mini-ComfyUI headless.
+
+Il processo figlio è associato a un Windows Job Object con
+JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: se l'orchestratore termina (anche per crash),
+il kernel chiude l'intero albero dei processi e libera immediatamente la VRAM.
+"""
+
+import asyncio
+import ctypes
+from ctypes import wintypes
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Callable, Optional
+
+import httpx
+
+from app.config import AppConfig
+
+# Costanti Win32 per Job Object (chiusura istantanea al termine del padre)
+JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
+JobObjectExtendedLimitInformation = 9
+
+
+class JOBOBJECT_BASIC_LIMIT_INFORMATION(ctypes.Structure):
+    _fields_ = [
+        ("PerProcessUserTimeLimit", wintypes.LARGE_INTEGER),
+        ("PerJobUserTimeLimit", wintypes.LARGE_INTEGER),
+        ("LimitFlags", wintypes.DWORD),
+        ("MinimumWorkingSetSize", ctypes.c_size_t),
+        ("MaximumWorkingSetSize", ctypes.c_size_t),
+        ("ActiveProcessLimit", wintypes.DWORD),
+        ("Affinity", ctypes.POINTER(wintypes.ULONG)),
+        ("PriorityClass", wintypes.DWORD),
+        ("SchedulingClass", wintypes.DWORD),
+    ]
+
+
+class IO_COUNTERS(ctypes.Structure):
+    _fields_ = [
+        ("ReadOperationCount", ctypes.c_uint64),
+        ("WriteOperationCount", ctypes.c_uint64),
+        ("OtherOperationCount", ctypes.c_uint64),
+        ("ReadTransferCount", ctypes.c_uint64),
+        ("WriteTransferCount", ctypes.c_uint64),
+        ("OtherTransferCount", ctypes.c_uint64),
+    ]
+
+
+class JOBOBJECT_EXTENDED_LIMIT_INFORMATION(ctypes.Structure):
+    _fields_ = [
+        ("BasicLimitInformation", JOBOBJECT_BASIC_LIMIT_INFORMATION),
+        ("IoInfo", IO_COUNTERS),
+        ("ProcessMemoryLimit", ctypes.c_size_t),
+        ("JobMemoryLimit", ctypes.c_size_t),
+        ("PeakProcessMemoryUsed", ctypes.c_size_t),
+        ("PeakJobMemoryUsed", ctypes.c_size_t),
+    ]
+
+
+class ComfyEngineSupervisor:
+    """Avvia/ferma/riavvia il motore Mini-ComfyUI e ne monitora il ciclo di vita."""
+
+    READINESS_TIMEOUT_SEC = 60.0
+
+    def __init__(self, cfg: AppConfig, log_cb: Optional[Callable[[str], None]] = None):
+        self.cfg = cfg
+        self.log_cb = log_cb
+        self.process: Optional[subprocess.Popen] = None
+        self.status: str = "stopped"  # stopped | starting | ready | error
+        self.started_at: Optional[float] = None
+        self._job_handle = None
+        self._log_task: Optional[asyncio.Task] = None
+        if sys.platform == "win32":
+            self._init_win32_job_object()
+
+    def _init_win32_job_object(self):
+        kernel32 = ctypes.windll.kernel32
+        self._job_handle = kernel32.CreateJobObjectW(None, None)
+        info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        kernel32.SetInformationJobObject(
+            self._job_handle,
+            JobObjectExtendedLimitInformation,
+            ctypes.byref(info),
+            ctypes.sizeof(info),
+        )
+
+    @property
+    def base_url(self) -> str:
+        return (
+            f"http://{self.cfg.network.comfy_internal_host}"
+            f":{self.cfg.network.comfy_internal_port}"
+        )
+
+    @property
+    def uptime_sec(self) -> Optional[float]:
+        return round(time.time() - self.started_at, 1) if self.started_at else None
+
+    # ------------------------------------------------------------------ API
+
+    async def start(self) -> dict:
+        if self.process and self.process.poll() is None:
+            return {"status": self.status, "pid": self.process.pid}
+
+        install_dir = Path(self.cfg.paths.install_dir)
+        py_exe = install_dir / "runtime" / "venv" / "Scripts" / "python.exe"
+        main_py = install_dir / "engine" / "ComfyUI" / "main.py"
+
+        if not py_exe.exists():
+            self.status = "error"
+            raise FileNotFoundError(
+                f"Runtime Python non trovato in {py_exe}. Eseguire start.bat."
+            )
+        if not main_py.exists():
+            self.status = "error"
+            raise FileNotFoundError(f"Motore Mini-ComfyUI non trovato in {main_py}")
+
+        cmd = [
+            str(py_exe),
+            "-s",
+            str(main_py),
+            "--listen",
+            self.cfg.network.comfy_internal_host,
+            "--port",
+            str(self.cfg.network.comfy_internal_port),
+            "--output-directory",
+            self.cfg.paths.output_dir,
+            "--input-directory",
+            self.cfg.paths.input_staging_dir,
+            "--cuda-device",
+            str(self.cfg.engine.cuda_device_id),
+            *self.cfg.engine.extra_cli_args,
+        ]
+
+        creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+        self.status = "starting"
+        self.process = subprocess.Popen(
+            cmd,
+            cwd=str(main_py.parent),
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            bufsize=1,
+            creationflags=creation_flags,
+        )
+
+        if sys.platform == "win32" and self._job_handle:
+            ctypes.windll.kernel32.AssignProcessToJobObject(
+                self._job_handle, int(self.process._handle)
+            )
+
+        self.started_at = time.time()
+        self._log_task = asyncio.create_task(self._stream_stdout())
+
+        # Attesa readiness HTTP (fino a 60s)
+        deadline = time.monotonic() + self.READINESS_TIMEOUT_SEC
+        async with httpx.AsyncClient(timeout=2.0) as client:
+            while time.monotonic() < deadline:
+                if self.process.poll() is not None:
+                    self.status = "error"
+                    raise RuntimeError(
+                        f"Motore terminato prematuramente (exit={self.process.returncode})"
+                    )
+                try:
+                    r = await client.get(f"{self.base_url}/system_stats")
+                    if r.status_code == 200:
+                        self.status = "ready"
+                        return {"status": "ready", "pid": self.process.pid}
+                except Exception:
+                    await asyncio.sleep(0.5)
+
+        self.status = "error"
+        raise TimeoutError("Timeout avvio motore Mini-ComfyUI")
+
+    async def stop(self, force: bool = False) -> dict:
+        if not self.process or self.process.poll() is not None:
+            self.status = "stopped"
+            self.process = None
+            self.started_at = None
+            return {"status": "stopped"}
+
+        self.process.terminate()
+        try:
+            await asyncio.to_thread(self.process.wait, 10)
+        except subprocess.TimeoutExpired:
+            self.process.kill()
+            await asyncio.to_thread(self.process.wait, 5)
+
+        self.process = None
+        self.status = "stopped"
+        self.started_at = None
+        return {"status": "stopped"}
+
+    async def restart(self) -> dict:
+        await self.stop()
+        await asyncio.sleep(1.0)
+        return await self.start()
+
+    async def stop_async_safe(self) -> dict:
+        """Stop idempotente, sicuro da chiamare nel lifespan shutdown."""
+        try:
+            return await self.stop()
+        except Exception:
+            self.status = "stopped"
+            return {"status": "stopped"}
+
+    # ------------------------------------------------------------- internals
+
+    async def _stream_stdout(self):
+        if not self.process or not self.process.stdout:
+            return
+        while True:
+            try:
+                line = await asyncio.to_thread(self.process.stdout.readline)
+            except Exception:
+                break
+            if not line:
+                break
+            if self.log_cb:
+                self.log_cb(line.rstrip())
+        if self.status in ("ready", "starting"):
+            self.status = "error"
+            if self.log_cb:
+                self.log_cb(
+                    f"[supervisor] processo motore terminato inaspettatamente "
+                    f"(exit={self.process.returncode if self.process else 'n/a'})"
+                )
