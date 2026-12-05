@@ -1,0 +1,20 @@
+/* ------------------------------------------------------------------ */
+/* MiniMax H3 Studio & API Server — .gitattributes                    */
+/* ------------------------------------------------------------------ */
+
+* text=auto eol=crlf
+*.{cmd,bat,ps1} text eol=crlf
+*.{sh} text eol=lf
+
+# Asset binari: mai toccati dagli EOL
+*.safetensors binary
+*.gguf binary
+*.png binary
+*.jpg binary
+*.ico binary
+*.zip binary
+*.7z binary
+*.db binary
+*.pyd binary
+*.dll binary
+*.exe binary

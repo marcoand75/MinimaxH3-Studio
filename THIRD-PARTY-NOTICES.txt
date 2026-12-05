@@ -1,0 +1,115 @@
+THIRD-PARTY NOTICES — MiniMax H3 Studio & API Server
+====================================================
+
+Questo file elenca le attribuzioni di terze parti del progetto. Il codice
+dell'orchestratore in `app/`, la Web UI, gli script e la documentazione sono
+opera originale di marcoand75 e sono rilasciati sotto licenza MIT (vedi
+`LICENSE`).
+
+Nessun componente di terze parti è copiato o ridistribuito all'interno di
+questo repository: il motore ComfyUI, i custom node e i file modello vengono
+installati o puntati localmente al primo avvio (vedi `docs/DEPLOYMENT.md` e
+`docs/MODELS.md`).
+
+--------------------------------------------------------------------------------
+1. MOTORE E CUSTOM NODE (installati al setup da app/bootstrap_engine.py,
+   oppure puntati da una installazione ComfyUI esistente)
+--------------------------------------------------------------------------------
+
+ComfyUI — core engine (https://github.com/comfyanonymous/ComfyUI)
+    Licenza: GNU GPL-3.0 (file LICENSE nella distribuzione ComfyUI).
+    Uso: motore headless `engine/ComfyUI`; contiene il nodo nativo
+    `MiniMaxH3ReferenceToVideo` (`comfy_extras/nodes_minimax_h3.py`).
+    Nota: il motore viene eseguito come processo separato; nessun codice
+    ComfyUI è incorporato nel codice MIT di questo repository.
+
+H3-Optimizations (custom node ComfyUI)
+    Fornisce: H3MemoryOptimization, H3AIMDOResidencyLimiter, H3SparseAttention.
+    Licenza: **da verificare** — nessun file LICENSE trovato nella copia
+    installata in M:\ComfyUI_windows_portable\ComfyUI\custom_nodes\
+    H3-Optimizations (tracciato come task pre-release; vedere docs/DECISIONS.md,
+    ADR-003). URL sorgente da confermare prima della pubblicazione GitHub.
+
+ComfyUI-GGUF (https://github.com/city96/ComfyUI-GGUF)
+    Licenza: Apache-2.0.
+    Fornisce: UnetLoaderGGUF, CLIPLoaderGGUF (loader per pesi .gguf).
+
+--------------------------------------------------------------------------------
+2. FILE MODELLO (puntati in locale da config.json — mai copiati nel repo)
+--------------------------------------------------------------------------------
+
+I file modello non sono distribuiti con questo repository. Sono riferiti per
+percorso assoluto dal `config.json` dell'utente. Provenienza e licenze:
+
+MiniMax H3 (modelli ref2va / fl2va, VAE video/audio, Turbo LoRA)
+    Host: https://huggingface.co/Comfy-Org/MiniMax-H3 (repackaging per ComfyUI)
+    Modello base: https://huggingface.co/MiniMaxAI/MiniMax-H3
+    Licenza dichiarata su HuggingFace: minimax-h3-community-license-agreement.
+    Turbo LoRA: lightx2v/Minimax-h3-Turbo (stessa licenza community).
+
+Qwen3-VL-32B (text encoder)
+    Host: https://huggingface.co/Qwen/Qwen3-VL-32B (quantizzazione nvfp4_awq
+    convertita da cybermotaz/Qwen3-VL-32B-Instruct-NVFP4 e ripacchettizzata da
+    Comfy-Org/MiniMax-H3). Licenza: Qwen license (Apache-2.0 per il codice;
+    verificare i termini del modello sulla scheda HuggingFace prima dell'uso
+    commerciale).
+
+Embeddings MiniMaxH3 (es. minimaxh3_art_is_explosion.safetensors)
+    Stessa licenza community del set MiniMax-H3; si invocano nel prompt con
+    `embedding:<nome_file>` (vedi docs/MODELS.md).
+
+--------------------------------------------------------------------------------
+3. DIPENDENZE PYTHON (requirements.txt — licenze verificate su PyPI)
+--------------------------------------------------------------------------------
+
+fastapi 0.165.x            MIT
+uvicorn[standard] 0.55.x   BSD-3-Clause
+pydantic 2.x               MIT
+pydantic-settings 2.x      MIT
+httpx 0.29.x               BSD-3-Clause
+aiofiles 25.x              Apache-2.0
+aiosqlite 0.22.x           MIT
+psutil 7.x                 BSD-3-Clause
+nvidia-ml-py 13.x          BSD-3-Clause (NVIDIA Management Library bindings)
+PyYAML 6.x                 MIT
+websockets 17.x            BSD-3-Clause
+python-multipart 0.0.x     Apache-2.0
+pyinstaller 6.x            GPL-2.0-or-later con eccezione bootloader
+    Nota: PyInstaller è usato solo come tool di build del pacchetto
+    distributivo. Il bootloader di PyInstaller è sotto licenza GPL-2.0 con
+    eccezione che consente la distribuzione di programmi prodotti con
+    PyInstaller senza estendere la GPL al codice proprio. Il binario
+    dell'orchestratore generato resta quindi redistribuibile sotto licenza
+    MIT. Il packaging è opzionale e non richiesto per eseguire il software.
+
+Dipendenze transitive (typing-extensions, anyio, sniffio, h11, starlette,
+certifi, idna, httpcore, click, h2, hyperframe, hpack, annotated-types,
+pydantic-core, python-dotenv, Pygments, MarkupSafe, six, iniconfig,
+packaging, pluggy, exceptiongroup, tomli, altgraph, pefile,
+pywin32-ctypes, importlib-metadata, zipp) sono coperte dalle rispettive
+licenze indicate nei relativi package (MIT/BSD/Apache-2.0).
+
+PyTorch (installato nel venv solo con il provisioning del motore)
+    Licenza: BSD-3-Clause (PyTorch License).
+
+--------------------------------------------------------------------------------
+4. WEB UI — ASSET VIA CDN (app/ui/index.html)
+--------------------------------------------------------------------------------
+
+Tailwind CSS (https://cdn.tailwindcss.com)     MIT
+Alpine.js (https://cdn.jsdelivr.net/npm/alpinejs@3)  MIT
+
+La Web UI è una SPA single-file senza build step; i due framework sono
+caricati via CDN a runtime (richiedono connessione alla prima apertura).
+
+--------------------------------------------------------------------------------
+5. NOTE DI CONFORMITÀ
+--------------------------------------------------------------------------------
+
+- Questo repository non contiene: file modello, pesi ComfyUI, binari del
+  motore, dati personali.
+- La nota "Licenza: da verificare" per H3-Optimizations va risolta prima del
+  primo rilascio pubblico; in dubbio, contattare l'autore del custom node.
+- La licenza dei modelli (minimax-h3-community-license-agreement) impone
+  termini d'uso propri: verificare il testo completo prima di qualsiasi uso
+  commerciale o redistribuzione degli output.
