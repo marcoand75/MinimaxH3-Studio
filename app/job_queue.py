@@ -108,7 +108,6 @@ class JobStore:
             ("progress_pct", "progress_pct"),
             ("step", "step"),
             ("total_steps", "total_steps"),
-            ("node_executing", None),
         ):
             if key in updates and col is not None:
                 fields.append(f"{col} = ?")
