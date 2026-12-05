@@ -82,9 +82,37 @@ def install_mini_comfy_engine(
     engine_root.mkdir(parents=True, exist_ok=True)
     custom_nodes.mkdir(parents=True, exist_ok=True)
 
-    # 1. Clone minimale ComfyUI core
-    if not comfy_dir.exists():
+    # 1. Clone minimale ComfyUI core.
+    #    La cartella engine/ComfyUI esiste già nel repository (placeholder
+    #    .gitkeep, models_registry, custom_nodes, extra_model_paths.yaml):
+    #    git clone richiede una cartella vuota, quindi i contenuti generati
+    #    vengono spostati in engine/.pre-clone e ripristinati dopo il clone.
+    if not (comfy_dir / "main.py").exists():
+        if comfy_dir.exists() and any(comfy_dir.iterdir()):
+            backup_dir = engine_root / ".pre-clone"
+            backup_dir.mkdir(parents=True, exist_ok=True)
+            for item in comfy_dir.iterdir():
+                target = backup_dir / item.name
+                if target.exists():
+                    if target.is_dir():
+                        shutil.rmtree(target, ignore_errors=True)
+                    else:
+                        target.unlink()
+                shutil.move(str(item), str(target))
+            print("[SETUP] contenuti esistenti spostati in engine\\.pre-clone")
+            if log:
+                log("[SETUP] contenuti esistenti spostati in engine\\.pre-clone")
         run_cmd(["git", "clone", "--depth", "1", COMFYUI_REPO, str(comfy_dir)], log=log)
+        # Ripristina sopra il clone le cartelle generate (non presenti nel repo)
+        backup_dir = engine_root / ".pre-clone"
+        if backup_dir.exists():
+            for item in backup_dir.iterdir():
+                target = comfy_dir / item.name
+                if not target.exists():
+                    shutil.move(str(item), str(target))
+                elif item.is_file():
+                    shutil.copy2(item, target)
+            print("[SETUP] models_registry/custom_nodes/extra_model_paths ripristinati")
 
     # 2. PyTorch CUDA + dipendenze core ComfyUI
     if not skip_torch:
