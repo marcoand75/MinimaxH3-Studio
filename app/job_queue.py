@@ -1,0 +1,204 @@
+"""Registro job persistente su SQLite in modalità WAL.
+
+La coda di esecuzione resta FIFO single-GPU in `main.py` (asyncio.Queue);
+questo modulo è lo **storico durevole** (ADR-005): ogni transizione di stato
+viene persistita, così `GET /api/v1/jobs` è paginabile e lo storico sopravvive
+al riavvio del server.
+"""
+
+import json
+import time
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import aiosqlite
+
+_SCHEMA = """
+CREATE TABLE IF NOT EXISTS jobs (
+    job_id TEXT PRIMARY KEY,
+    status TEXT NOT NULL,
+    prompt TEXT,
+    staged_images TEXT,
+    overrides TEXT,
+    webhook_url TEXT,
+    output_filename TEXT,
+    output_url TEXT,
+    error TEXT,
+    progress_pct REAL DEFAULT 0,
+    step INTEGER DEFAULT 0,
+    total_steps INTEGER DEFAULT 0,
+    created_at REAL,
+    updated_at REAL
+);
+CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
+CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS download_tasks (
+    task_id TEXT PRIMARY KEY,
+    slot TEXT,
+    url TEXT,
+    target_path TEXT,
+    status TEXT,
+    progress_pct REAL DEFAULT 0,
+    downloaded_bytes INTEGER DEFAULT 0,
+    total_bytes INTEGER DEFAULT 0,
+    error TEXT,
+    updated_at REAL
+);
+"""
+
+
+class JobStore:
+    """Accesso async a data/state.db (SQLite WAL)."""
+
+    def __init__(self, db_path: Path):
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._initialized = False
+
+    async def initialize(self):
+        if self._initialized:
+            return
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.executescript(_SCHEMA)
+            await db.commit()
+            await db.execute("PRAGMA journal_mode=WAL")
+        self._initialized = True
+
+    # ------------------------------------------------------------------ jobs
+
+    async def create_job(self, job: Dict[str, Any]) -> None:
+        await self.initialize()
+        now = time.time()
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.execute(
+                """INSERT OR REPLACE INTO jobs
+                   (job_id, status, prompt, staged_images, overrides, webhook_url,
+                    output_filename, output_url, error, progress_pct, step,
+                    total_steps, created_at, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    job["job_id"],
+                    job.get("status", "queued"),
+                    job.get("prompt", ""),
+                    json.dumps(job.get("staged_images", [])),
+                    json.dumps(job.get("overrides", {})),
+                    job.get("webhook_url"),
+                    job.get("output_filename"),
+                    job.get("output_url"),
+                    job.get("error"),
+                    float(job.get("progress_pct", 0.0)),
+                    int(job.get("step", 0)),
+                    int(job.get("total_steps", 0)),
+                    now,
+                    now,
+                ),
+            )
+            await db.commit()
+
+    async def update_job(self, job_id: str, updates: Dict[str, Any]) -> None:
+        await self.initialize()
+        fields: List[str] = []
+        values: List[Any] = []
+        for key, col in (
+            ("status", "status"),
+            ("output_filename", "output_filename"),
+            ("output_url", "output_url"),
+            ("error", "error"),
+            ("progress_pct", "progress_pct"),
+            ("step", "step"),
+            ("total_steps", "total_steps"),
+            ("node_executing", None),
+        ):
+            if key in updates and col is not None:
+                fields.append(f"{col} = ?")
+                values.append(updates[key])
+        if "staged_images" in updates:
+            fields.append("staged_images = ?")
+            values.append(json.dumps(updates["staged_images"]))
+        if "overrides" in updates:
+            fields.append("overrides = ?")
+            values.append(json.dumps(updates["overrides"]))
+        if not fields:
+            return
+        fields.append("updated_at = ?")
+        values.append(time.time())
+        values.append(job_id)
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.execute(
+                f"UPDATE jobs SET {', '.join(fields)} WHERE job_id = ?", values
+            )
+            await db.commit()
+
+    async def get_job(self, job_id: str) -> Optional[Dict[str, Any]]:
+        await self.initialize()
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute("SELECT * FROM jobs WHERE job_id = ?", (job_id,)) as cur:
+                row = await cur.fetchone()
+                return self._row_to_job(row) if row else None
+
+    async def list_jobs(
+        self, status: Optional[str] = None, limit: int = 50, offset: int = 0
+    ) -> Dict[str, Any]:
+        await self.initialize()
+        where = "WHERE status = ?" if status else ""
+        params: List[Any] = [status] if status else []
+        async with aiosqlite.connect(self.db_path) as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute(
+                f"SELECT COUNT(*) AS n FROM jobs {where}", params
+            ) as cur:
+                total = (await cur.fetchone())["n"]
+            async with db.execute(
+                f"SELECT * FROM jobs {where} ORDER BY created_at DESC LIMIT ? OFFSET ?",
+                params + [limit, offset],
+            ) as cur:
+                rows = await cur.fetchall()
+        return {
+            "total": total,
+            "limit": limit,
+            "offset": offset,
+            "jobs": [self._row_to_job(r) for r in rows],
+        }
+
+    async def delete_job(self, job_id: str) -> bool:
+        await self.initialize()
+        async with aiosqlite.connect(self.db_path) as db:
+            cur = await db.execute("DELETE FROM jobs WHERE job_id = ?", (job_id,))
+            await db.commit()
+            return cur.rowcount > 0
+
+    # ------------------------------------------------------------- download
+
+    async def upsert_download(self, task: Dict[str, Any]) -> None:
+        await self.initialize()
+        async with aiosqlite.connect(self.db_path) as db:
+            await db.execute(
+                """INSERT OR REPLACE INTO download_tasks
+                   (task_id, slot, url, target_path, status, progress_pct,
+                    downloaded_bytes, total_bytes, error, updated_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    task.get("task_id"),
+                    task.get("label") or task.get("slot"),
+                    task.get("url"),
+                    task.get("target_path"),
+                    task.get("status"),
+                    float(task.get("progress_pct", 0.0)),
+                    int(task.get("downloaded_bytes", 0)),
+                    int(task.get("total_bytes", 0)),
+                    task.get("error"),
+                    time.time(),
+                ),
+            )
+            await db.commit()
+
+    # ------------------------------------------------------------- helpers
+
+    @staticmethod
+    def _row_to_job(row) -> Dict[str, Any]:
+        data = dict(row)
+        data["staged_images"] = json.loads(data.get("staged_images") or "[]")
+        data["overrides"] = json.loads(data.get("overrides") or "{}")
+        return data

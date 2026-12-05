@@ -1,0 +1,150 @@
+"""Mutatore dinamico del grafo API MiniMax H3 (ref2va).
+
+Parte dal template `app/templates/h3_ref2va_api.json` e inietta:
+- loader UNet/CLIP con switch automatico Safetensors → GGUF (UnetLoaderGGUF/CLIPLoaderGGUF);
+- VAE video/audio e Turbo LoRA (+ steps commutati dal nodo switch 146);
+- risoluzione (115), durata (frame modulo 17, replica del nodo 131), seed, prompt (138);
+- ottimizzazioni H3 (152 Memory, 153 VBAR Residency, 154 Sparse Attention);
+- da 1 a 9 coppie LoadImage → ResizeImageMaskNode collegate a `ref_image_N` sul nodo 136.
+"""
+
+import copy
+import random
+from pathlib import Path
+from typing import Any, Dict, List
+
+from app.config import AppConfig
+
+
+def compute_h3_frame_length(duration_sec: float, fps: int = 24) -> int:
+    """Replica esatta dell'espressione del nodo 131: frame validi modulo 17."""
+    raw = max(5, round(duration_sec * fps))
+    return raw + (5 - (raw % 17)) % 17
+
+
+class H3WorkflowBuilder:
+    def __init__(self, base_template: Dict[str, Any], cfg: AppConfig):
+        self.base_template = base_template
+        self.cfg = cfg
+
+    def build(
+        self,
+        prompt: str,
+        staged_image_filenames: List[str],
+        overrides: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        if not (1 <= len(staged_image_filenames) <= 9):
+            raise ValueError("MiniMax H3 richiede da 1 a 9 immagini di riferimento")
+
+        wf = copy.deepcopy(self.base_template)
+        defaults = self.cfg.defaults
+        assets = self.cfg.model_assets
+
+        # 1. UNet Loader (switch automatico Safetensors vs GGUF)
+        unet_path = Path(overrides.get("unet_path") or assets.unet_model.path)
+        if unet_path.suffix.lower() == ".gguf":
+            wf["127"]["class_type"] = "UnetLoaderGGUF"
+            wf["127"]["inputs"] = {"unet_name": unet_path.name}
+        else:
+            wf["127"]["class_type"] = "UNETLoader"
+            wf["127"]["inputs"] = {"unet_name": unet_path.name, "weight_dtype": "default"}
+
+        # 2. Text Encoder Loader (switch automatico Safetensors vs GGUF)
+        clip_path = Path(overrides.get("text_encoder_path") or assets.text_encoder.path)
+        if clip_path.suffix.lower() == ".gguf":
+            wf["128"]["class_type"] = "CLIPLoaderGGUF"
+            wf["128"]["inputs"] = {"clip_name": clip_path.name, "type": "minimax"}
+        else:
+            wf["128"]["class_type"] = "CLIPLoader"
+            wf["128"]["inputs"] = {"clip_name": clip_path.name, "type": "minimax", "device": "default"}
+
+        # 3. Video & Audio VAE
+        wf["119"]["inputs"]["vae_name"] = Path(
+            overrides.get("video_vae_path") or assets.video_vae.path
+        ).name
+        wf["120"]["inputs"]["vae_name"] = Path(
+            overrides.get("audio_vae_path") or assets.audio_vae.path
+        ).name
+
+        # 4. Turbo LoRA & Steps (nodo switch 146 → 141/142)
+        use_turbo = bool(overrides.get("use_turbo_lora", defaults.use_turbo_lora))
+        wf["146"]["inputs"]["value"] = use_turbo
+        wf["145"]["inputs"]["lora_name"] = Path(
+            overrides.get("turbo_lora_path") or assets.turbo_lora.path
+        ).name
+        wf["145"]["inputs"]["strength_model"] = float(
+            overrides.get("lora_strength", defaults.lora_strength)
+        )
+
+        steps = int(overrides.get("steps") or (defaults.steps_turbo if use_turbo else defaults.steps_full))
+        wf["143"]["inputs"]["value"] = steps
+        wf["144"]["inputs"]["value"] = steps
+
+        # 5. Sampler, Scheduler & Seed
+        wf["123"]["inputs"]["sampler_name"] = overrides.get("sampler_name", defaults.sampler_name)
+        wf["124"]["inputs"]["scheduler"] = overrides.get("scheduler", defaults.scheduler)
+        wf["124"]["inputs"]["denoise"] = float(overrides.get("denoise", defaults.denoise))
+
+        seed = int(overrides.get("seed", -1))
+        if seed < 0:
+            seed = random.randint(1, 2**53 - 1)
+        wf["129"]["inputs"]["noise_seed"] = seed
+
+        # 6. Risoluzione, Durata & Prompt
+        wf["115"]["inputs"]["aspect_ratio"] = overrides.get(
+            "aspect_ratio", defaults.aspect_ratio
+        )
+        wf["115"]["inputs"]["megapixels"] = float(overrides.get("megapixels", defaults.megapixels))
+
+        duration_sec = float(overrides.get("duration_sec", defaults.duration_sec))
+        wf["132"]["inputs"]["value"] = duration_sec
+        wf["136"]["inputs"]["length"] = compute_h3_frame_length(duration_sec, defaults.fps)
+        wf["136"]["inputs"]["ref_image_size"] = overrides.get(
+            "ref_image_size", defaults.ref_image_size
+        )
+        wf["138"]["inputs"]["value"] = prompt
+
+        # 7. Ottimizzazioni VRAM H3 (nodi 152, 153, 154)
+        opt = defaults.h3_optimizations.model_dump()
+        opt.update(overrides.get("h3_optimizations") or {})
+        wf["152"]["inputs"].update(
+            {
+                "fused_qkv": opt["fused_qkv"],
+                "mlp_memory": opt["mlp_memory"],
+                "chunk_rows": int(opt["chunk_rows"]),
+                "preserve_precision": bool(opt["preserve_precision"]),
+                "precision_mode": opt["precision_mode"],
+                "qkv_streaming_mode": opt["qkv_streaming_mode"],
+                "embedding_memory_mode": opt["embedding_memory_mode"],
+                "kitchen_v_memory_mode": opt["kitchen_v_memory_mode"],
+            }
+        )
+        wf["153"]["inputs"]["residency"] = opt["vbar_residency"]
+        wf["154"]["inputs"]["video_budget"] = float(opt["video_attention_budget"])
+        wf["154"]["inputs"]["denser_early_late_steps"] = bool(opt["denser_early_late_steps"])
+
+        # 8. Iniezione dinamica 1..9 immagini di riferimento
+        #    Rimuove eventuali slot ref_image_0..8 preesistenti sul nodo 136
+        for idx in range(9):
+            wf["136"]["inputs"].pop(f"ref_image_{idx}", None)
+
+        resize_mp = float(overrides.get("ref_resize_mp", 1.0))
+        for idx, filename in enumerate(staged_image_filenames):
+            load_id = f"90{idx}"
+            resize_id = f"91{idx}"
+            wf[load_id] = {
+                "class_type": "LoadImage",
+                "inputs": {"image": filename, "upload": "image"},
+            }
+            wf[resize_id] = {
+                "class_type": "ResizeImageMaskNode",
+                "inputs": {
+                    "input": [load_id, 0],
+                    "resize_type": "scale total pixels",
+                    "resize_type.megapixels": resize_mp,
+                    "scale_method": "area",
+                },
+            }
+            wf["136"]["inputs"][f"ref_image_{idx}"] = [resize_id, 0]
+
+        return wf
