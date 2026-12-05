@@ -1,0 +1,556 @@
+"""Entrypoint FastAPI: server, lifecycle, endpoint REST/WebSocket.
+
+Implementa il contratto in docs/API.md. Il motore Mini-ComfyUI è gestito da
+`supervisor.py` su loopback; la coda di esecuzione è FIFO single-GPU
+(JOB_QUEUE + worker dedicato) con storico persistente su SQLite (job_queue.py).
+"""
+
+import asyncio
+import base64
+import json
+import shutil
+import time
+import uuid
+from contextlib import asynccontextmanager
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+import httpx
+from fastapi import Depends, FastAPI, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse
+from pydantic import BaseModel, Field
+
+from app.asset_manager import AssetLinker, validate_model_header
+from app.comfy_client import ComfyAPIClient
+from app.config import config_store
+from app.installer_manager import ResilientDownloader
+from app.job_queue import JobStore
+from app.supervisor import ComfyEngineSupervisor
+from app.telemetry import HardwareTelemetry
+from app.workflow_builder import H3WorkflowBuilder
+
+TEMPLATE_PATH = Path(__file__).parent / "templates" / "h3_ref2va_api.json"
+UI_INDEX_PATH = Path(__file__).parent / "ui" / "index.html"
+SYNC_JOB_TIMEOUT_SEC = 30 * 60
+
+
+class ConnectionHub:
+    """Hub WebSocket per telemetria, log motore, progresso job e download."""
+
+    def __init__(self):
+        self.clients: List[WebSocket] = []
+
+    async def connect(self, ws: WebSocket):
+        await ws.accept()
+        self.clients.append(ws)
+
+    def disconnect(self, ws: WebSocket):
+        if ws in self.clients:
+            self.clients.remove(ws)
+
+    def broadcast_sync(self, payload: dict):
+        for ws in list(self.clients):
+            asyncio.create_task(self._safe_send(ws, payload))
+
+    async def _safe_send(self, ws: WebSocket, payload: dict):
+        try:
+            await ws.send_json(payload)
+        except Exception:
+            self.disconnect(ws)
+
+
+hub = ConnectionHub()
+supervisor = ComfyEngineSupervisor(
+    config_store.data,
+    log_cb=lambda line: hub.broadcast_sync({"type": "engine_log", "line": line}),
+)
+comfy_client = ComfyAPIClient(
+    config_store.data.network.comfy_internal_host,
+    config_store.data.network.comfy_internal_port,
+)
+downloader = ResilientDownloader(
+    Path(config_store.data.paths.temp_download_dir),
+    broadcast_cb=hub.broadcast_sync,
+)
+job_store = JobStore(Path(config_store.data.paths.install_dir) / "data" / "state.db")
+telemetry = HardwareTelemetry(config_store.data.engine.cuda_device_id)
+
+JOBS: Dict[str, dict] = {}
+JOB_QUEUE: asyncio.Queue = asyncio.Queue()
+
+TERMINAL_JOB_STATES = {"completed", "failed", "cancelled"}
+
+
+def verify_api_key(x_api_key: Optional[str] = Header(default=None)):
+    expected = config_store.data.network.api_key
+    if expected and x_api_key != expected:
+        raise HTTPException(status_code=401, detail="API Key non valida o mancante")
+
+
+def get_hardware_telemetry() -> dict:
+    return telemetry.snapshot()
+
+
+# ------------------------------------------------------------------ worker
+
+async def queue_worker():
+    """Worker FIFO single-GPU: un job alla volta, con persistenza su SQLite."""
+    while True:
+        job_id = await JOB_QUEUE.get()
+        job = JOBS.get(job_id)
+        if not job or job["status"] == "cancelled":
+            JOB_QUEUE.task_done()
+            continue
+
+        try:
+            job["status"] = "running"
+            job["started_at"] = time.time()
+            hub.broadcast_sync({"type": "job_update", "job": job})
+            await job_store.update_job(job_id, {"status": "running"})
+
+            if supervisor.status != "ready":
+                await supervisor.start()
+
+            AssetLinker(config_store.data).sync_all_assets()
+            base_tpl = json.loads(TEMPLATE_PATH.read_text(encoding="utf-8"))
+            builder = H3WorkflowBuilder(base_tpl, config_store.data)
+            graph = builder.build(job["prompt"], job["staged_images"], job["overrides"])
+
+            def on_progress(p: dict):
+                job.update(p)
+                hub.broadcast_sync({"type": "job_update", "job": job})
+
+            history = await comfy_client.execute_prompt_and_wait(graph, progress_cb=on_progress)
+            outputs = history.get("outputs", {}).get("149", {})
+            videos = outputs.get("videos") or outputs.get("gifs") or []
+            if not videos:
+                raise RuntimeError("Nessun file video restituito dal nodo SaveVideo (149)")
+
+            filename = videos[0]["filename"]
+            job["status"] = "completed"
+            job["progress_pct"] = 100.0
+            job["output_filename"] = filename
+            job["output_url"] = f"/api/v1/outputs/{filename}"
+            job["finished_at"] = time.time()
+            hub.broadcast_sync({"type": "job_update", "job": job})
+            await job_store.update_job(
+                job_id,
+                {
+                    "status": "completed",
+                    "progress_pct": 100.0,
+                    "output_filename": filename,
+                    "output_url": job["output_url"],
+                },
+            )
+
+            if job.get("webhook_url"):
+                try:
+                    async with httpx.AsyncClient(timeout=10.0) as client:
+                        await client.post(job["webhook_url"], json=job)
+                except Exception as exc:
+                    print(f"[WARN] webhook fallito: {exc}")
+
+        except Exception as exc:
+            job["status"] = "failed"
+            job["error"] = str(exc)
+            job["finished_at"] = time.time()
+            hub.broadcast_sync({"type": "job_update", "job": job})
+            await job_store.update_job(
+                job_id, {"status": "failed", "error": str(exc)}
+            )
+        finally:
+            JOB_QUEUE.task_done()
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    await job_store.initialize()
+    worker_task = asyncio.create_task(queue_worker())
+    telemetry_task = telemetry.start(hub.broadcast_sync)
+    if config_store.data.setup_completed and config_store.data.engine.auto_start_on_boot:
+        try:
+            AssetLinker(config_store.data).sync_all_assets()
+            await supervisor.start()
+        except Exception as exc:
+            print(f"[WARN] Auto-start motore fallito: {exc}")
+    yield
+    worker_task.cancel()
+    telemetry.stop()
+    await supervisor.stop_async_safe()
+
+
+app = FastAPI(title="MiniMax H3 Studio & API Server", version="1.0.0", lifespan=lifespan)
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+# ------------------------------------------------------------------ schemi
+
+class RefImageInput(BaseModel):
+    data: Optional[str] = None          # Base64 ("data:image/png;base64,..." o raw)
+    url: Optional[str] = None           # URL HTTP/HTTPS raggiungibile dal server
+    local_path: Optional[str] = None    # Percorso locale sul server
+
+
+class GenerateRequest(BaseModel):
+    prompt: str
+    ref_images: List[RefImageInput] = Field(..., min_length=1, max_length=9)
+    overrides: Dict[str, Any] = Field(default_factory=dict)
+    webhook_url: Optional[str] = None
+
+
+class AssetUpdateRequest(BaseModel):
+    slot: str
+    path: str
+
+
+class DownloadAssetRequest(BaseModel):
+    slot: str
+    url: str
+    target_path: str
+    sha256: str = ""
+
+
+# ------------------------------------------------------------------ helper
+
+async def _stage_reference_images(refs: List[RefImageInput]) -> List[str]:
+    """Porta ogni reference in data/inputs/ e ritorna i nomi file per il grafo."""
+    staging_dir = Path(config_store.data.paths.input_staging_dir)
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    filenames = []
+
+    for idx, ref in enumerate(refs):
+        fname = f"ref_{uuid.uuid4().hex}_{idx}.png"
+        dst = staging_dir / fname
+        if ref.data:
+            raw_b64 = ref.data.split(",", 1)[-1]
+            dst.write_bytes(base64.b64decode(raw_b64))
+        elif ref.url:
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                r = await client.get(ref.url)
+                r.raise_for_status()
+                dst.write_bytes(r.content)
+        elif ref.local_path:
+            shutil.copy2(ref.local_path, dst)
+        else:
+            raise HTTPException(
+                status_code=400, detail=f"Reference #{idx+1} priva di data, url o local_path"
+            )
+        filenames.append(fname)
+    return filenames
+
+
+async def _create_job(
+    prompt: str, staged: List[str], overrides: dict, webhook_url: Optional[str]
+) -> dict:
+    job_id = uuid.uuid4().hex
+    job = {
+        "job_id": job_id,
+        "status": "queued",
+        "progress_pct": 0.0,
+        "step": 0,
+        "total_steps": 0,
+        "prompt": prompt,
+        "staged_images": staged,
+        "overrides": overrides,
+        "webhook_url": webhook_url,
+        "output_url": None,
+        "output_filename": None,
+        "error": None,
+        "created_at": time.time(),
+    }
+    JOBS[job_id] = job
+    await job_store.create_job(job)
+    return job
+
+
+async def _await_job_terminal(job_id: str, timeout_sec: float) -> dict:
+    """Attende lo stato terminale di un job (per /generate/sync)."""
+    deadline = time.monotonic() + timeout_sec
+    while time.monotonic() < deadline:
+        job = JOBS.get(job_id)
+        if job and job["status"] in TERMINAL_JOB_STATES:
+            return job
+        await asyncio.sleep(0.5)
+    raise HTTPException(status_code=504, detail="Timeout attesa completamento job")
+
+
+# ------------------------------------------------------- endpoint: engine
+
+@app.get("/api/v1/engine/status", dependencies=[Depends(verify_api_key)])
+async def engine_status():
+    return {
+        "engine_status": supervisor.status,
+        "pid": supervisor.process.pid if supervisor.process else None,
+        "uptime_sec": supervisor.uptime_sec,
+        "setup_completed": config_store.data.setup_completed,
+        "queue_size": JOB_QUEUE.qsize(),
+        "telemetry": get_hardware_telemetry(),
+    }
+
+
+@app.post("/api/v1/engine/start", dependencies=[Depends(verify_api_key)])
+async def engine_start():
+    AssetLinker(config_store.data).sync_all_assets()
+    result = await supervisor.start()
+    # Smoke test: verifica che i nodi richiesti siano registrati nel motore
+    try:
+        nodes_ok = await comfy_client.verify_required_nodes()
+        missing = [n for n, ok in nodes_ok.items() if not ok]
+        result["required_nodes"] = nodes_ok
+        if missing:
+            hub.broadcast_sync({"type": "engine_log", "line": f"[WARN] nodi mancanti: {missing}"})
+    except Exception as exc:
+        result["required_nodes"] = {"error": str(exc)}
+    return result
+
+
+@app.post("/api/v1/engine/stop", dependencies=[Depends(verify_api_key)])
+async def engine_stop():
+    return await supervisor.stop()
+
+
+@app.post("/api/v1/engine/restart", dependencies=[Depends(verify_api_key)])
+async def engine_restart():
+    AssetLinker(config_store.data).sync_all_assets()
+    return await supervisor.restart()
+
+
+@app.post("/api/v1/models/unload", dependencies=[Depends(verify_api_key)])
+async def models_unload():
+    return await comfy_client.unload_models_and_free_vram()
+
+
+@app.post("/api/v1/models/preload", dependencies=[Depends(verify_api_key)])
+async def models_preload():
+    linker = AssetLinker(config_store.data)
+    linker.sync_all_assets()
+    names = linker.loader_names()
+    return await comfy_client.preload_models(
+        names["unet_model"],
+        names["text_encoder"],
+        names["video_vae"],
+        names["audio_vae"],
+    )
+
+
+# --------------------------------------------------- endpoint: asset modello
+
+@app.get("/api/v1/models/assets", dependencies=[Depends(verify_api_key)])
+async def list_model_assets():
+    return AssetLinker(config_store.data).sync_all_assets()
+
+
+@app.put("/api/v1/models/assets", dependencies=[Depends(verify_api_key)])
+async def update_single_model_asset(req: AssetUpdateRequest):
+    if req.slot not in {"unet_model", "text_encoder", "video_vae", "audio_vae", "turbo_lora"}:
+        raise HTTPException(status_code=400, detail=f"Slot non valido: {req.slot}")
+    p = Path(req.path)
+    valid, msg = validate_model_header(p)
+    if not valid:
+        raise HTTPException(status_code=400, detail=f"File non valido: {msg}")
+    config_store.patch({"model_assets": {req.slot: {"path": str(p)}}})
+    return AssetLinker(config_store.data).sync_all_assets()
+
+
+@app.post("/api/v1/models/download", dependencies=[Depends(verify_api_key)])
+async def trigger_model_download(req: DownloadAssetRequest):
+    task_id = f"dl_{req.slot}_{uuid.uuid4().hex[:6]}"
+    target = Path(req.target_path)
+    downloader.temp_dir = Path(config_store.data.paths.temp_download_dir)
+
+    async def _run():
+        state = await downloader.download_file(
+            task_id, req.slot, req.url, target, expected_sha256=req.sha256
+        )
+        # Persiste lo stato finale nello storico download (SQLite)
+        await job_store.upsert_download(state.to_dict())
+
+    asyncio.create_task(_run())
+    return {"task_id": task_id, "status": "started", "target_path": str(target)}
+
+
+# ------------------------------------------------------ endpoint: generazione
+
+@app.post("/api/v1/generate", status_code=202, dependencies=[Depends(verify_api_key)])
+async def generate_video_async(request: Request):
+    """Accetta JSON o multipart/form-data (campo `payload` JSON + file ref_images)."""
+    content_type = request.headers.get("content-type", "")
+
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        payload = json.loads(form.get("payload", "{}"))
+        req = GenerateRequest(**{k: v for k, v in payload.items() if k != "ref_images"})
+        staged_extra: List[RefImageInput] = []
+        staging_dir = Path(config_store.data.paths.input_staging_dir)
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        for key in sorted(form.keys()):
+            if key.startswith("ref_images"):
+                upload = form[key]
+                if isinstance(upload, UploadFile):
+                    dst = staging_dir / f"ref_{uuid.uuid4().hex}_{len(staged_extra)}.png"
+                    dst.write_bytes(await upload.read())
+                    staged_extra.append(RefImageInput(local_path=str(dst)))
+        if staged_extra:
+            req = req.model_copy(update={"ref_images": staged_extra})
+    else:
+        body = await request.json()
+        req = GenerateRequest(**body)
+
+    staged = await _stage_reference_images(req.ref_images)
+    job = await _create_job(req.prompt, staged, req.overrides, req.webhook_url)
+    await JOB_QUEUE.put(job["job_id"])
+    hub.broadcast_sync({"type": "job_update", "job": job})
+    return {
+        "job_id": job["job_id"],
+        "status": "queued",
+        "queue_position": JOB_QUEUE.qsize(),
+    }
+
+
+@app.post("/api/v1/generate/sync", dependencies=[Depends(verify_api_key)])
+async def generate_video_sync(
+    request: Request, accept: Optional[str] = Header(default=None, alias="Accept")
+):
+    """Esegue un job attendendo il completamento (payload JSON o stream MP4)."""
+    content_type = request.headers.get("content-type", "")
+    if "multipart/form-data" in content_type:
+        form = await request.form()
+        payload = json.loads(form.get("payload", "{}"))
+        req = GenerateRequest(**{k: v for k, v in payload.items() if k != "ref_images"})
+    else:
+        body = await request.json()
+        req = GenerateRequest(**body)
+
+    staged = await _stage_reference_images(req.ref_images)
+    job = await _create_job(req.prompt, staged, req.overrides, req.webhook_url)
+    await JOB_QUEUE.put(job["job_id"])
+
+    timeout_sec = float(req.overrides.get("sync_timeout_sec", SYNC_JOB_TIMEOUT_SEC))
+    final_job = await _await_job_terminal(job["job_id"], timeout_sec)
+
+    if final_job["status"] != "completed":
+        raise HTTPException(
+            status_code=502,
+            detail={"job": final_job},
+        )
+
+    wants_video = accept and "video/mp4" in accept
+    output_dir = Path(config_store.data.paths.output_dir)
+    video_path = output_dir / final_job["output_filename"]
+    if wants_video and video_path.exists():
+        return FileResponse(video_path, media_type="video/mp4", filename=video_path.name)
+    return final_job
+
+
+@app.get("/api/v1/jobs", dependencies=[Depends(verify_api_key)])
+async def list_jobs(status: Optional[str] = None, limit: int = 50, offset: int = 0):
+    """Storico persistente (SQLite) con overlay dei job live della sessione."""
+    stored = await job_store.list_jobs(status=status, limit=limit, offset=offset)
+    # Overlay: i job live della sessione corrente hanno precedenza sullo storico
+    merged_jobs = []
+    for job in stored["jobs"]:
+        live = JOBS.get(job["job_id"])
+        if live:
+            merged_jobs.append({**job, **{k: v for k, v in live.items() if v is not None}})
+        else:
+            merged_jobs.append(job)
+    stored["jobs"] = merged_jobs
+    return stored
+
+
+@app.get("/api/v1/jobs/{job_id}", dependencies=[Depends(verify_api_key)])
+async def get_job(job_id: str):
+    if job_id in JOBS:
+        return JOBS[job_id]
+    stored = await job_store.get_job(job_id)
+    if not stored:
+        raise HTTPException(status_code=404, detail="Job non trovato")
+    return stored
+
+
+@app.delete("/api/v1/jobs/{job_id}", dependencies=[Depends(verify_api_key)])
+async def cancel_job(job_id: str):
+    job = JOBS.get(job_id) or await job_store.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job non trovato")
+    if job["status"] == "queued":
+        job["status"] = "cancelled"
+        await job_store.update_job(job_id, {"status": "cancelled"})
+    elif job["status"] == "running":
+        await comfy_client.interrupt_current_execution()
+        job["status"] = "cancelled"
+        await job_store.update_job(job_id, {"status": "cancelled"})
+    hub.broadcast_sync({"type": "job_update", "job": job})
+    return job
+
+
+@app.get("/api/v1/outputs/{filename}")
+async def serve_output_video(filename: str):
+    safe_path = (Path(config_store.data.paths.output_dir) / Path(filename).name).resolve()
+    if not safe_path.exists():
+        raise HTTPException(status_code=404, detail="Video non trovato")
+    return FileResponse(safe_path, media_type="video/mp4", filename=safe_path.name)
+
+
+# ------------------------------------------------- endpoint: configurazione
+
+@app.get("/api/v1/config", dependencies=[Depends(verify_api_key)])
+async def get_config():
+    return config_store.data.model_dump()
+
+
+@app.patch("/api/v1/config", dependencies=[Depends(verify_api_key)])
+async def patch_config(updates: Dict[str, Any]):
+    updated = config_store.patch(updates)
+    if "model_assets" in updates or "linking" in updates:
+        AssetLinker(updated).sync_all_assets()
+    return updated.model_dump()
+
+
+@app.get("/api/v1/fs/browse", dependencies=[Depends(verify_api_key)])
+async def browse_filesystem(path: str = "C:\\", ext: str = ".safetensors,.gguf"):
+    target = Path(path)
+    if not target.exists():
+        raise HTTPException(status_code=404, detail="Percorso non esistente")
+    if not target.is_dir():
+        raise HTTPException(status_code=400, detail="Il percorso non è una directory")
+    allowed_exts = {e.strip().lower() for e in ext.split(",") if e.strip()}
+    entries = []
+    for item in sorted(target.iterdir(), key=lambda p: (not p.is_dir(), p.name.lower())):
+        if item.is_dir():
+            entries.append({"name": item.name, "path": str(item), "is_dir": True})
+        elif not allowed_exts or item.suffix.lower() in allowed_exts:
+            entries.append(
+                {
+                    "name": item.name,
+                    "path": str(item),
+                    "is_dir": False,
+                    "size_gb": round(item.stat().st_size / (1024**3), 2),
+                }
+            )
+    return {"current_path": str(target), "parent": str(target.parent), "entries": entries}
+
+
+# --------------------------------------------------------- sistema & UI/WS
+
+@app.get("/health")
+async def health():
+    return {"status": "ok", "engine": supervisor.status}
+
+
+@app.websocket("/ws/events")
+async def websocket_events(ws: WebSocket):
+    await hub.connect(ws)
+    try:
+        while True:
+            await ws.receive_text()
+    except WebSocketDisconnect:
+        hub.disconnect(ws)
+
+
+@app.get("/", response_class=HTMLResponse)
+async def serve_ui():
+    if UI_INDEX_PATH.exists():
+        return UI_INDEX_PATH.read_text(encoding="utf-8")
+    return "<h1>MiniMax H3 Server Online - UI non trovata in app/ui/index.html</h1>"

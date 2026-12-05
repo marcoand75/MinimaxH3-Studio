@@ -22,3 +22,19 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   `docs/DECISIONS.md`, `docs/ARCHITECTURE.md`, `docs/API.md`, `docs/MODELS.md`, `docs/DEPLOYMENT.md`,
   struttura directory (`engine/ComfyUI/models_registry/{diffusion_models,text_encoders,vae,loras,embeddings}`,
   `data/inputs`, `outputs`, `temp_downloads`, `runtime`).
+- Step 2: `config.json` con puntamento diretto dei 5 slot a `M:\ComfyUI_windows_portable\ComfyUI\models`
+  (verificati su disco: UNet 19,53 GB, Text Encoder 14,61 GB, VAE video 4,85 GB, VAE audio 0,56 GB,
+  Turbo LoRA 1,82 GB); `app/config.py` (Pydantic v2 + `LinkingConfig` + scrittura atomica);
+  `app/asset_manager.py` (validazione header safetensors/GGUF, linker a livelli hardlink→symlink
+  → registrazione diretta, `extra_model_paths.yaml`); `app/installer_manager.py` (download con
+  HTTP Range resume, retry backoff, verifica header/SHA256).
+- Step 3: `app/supervisor.py` (Job Object KILL_ON_JOB_CLOSE, readiness, watchdog stdout),
+  `app/comfy_client.py` (HTTP/WS, `/free`, preload, smoke test nodi richiesti),
+  `app/workflow_builder.py` (mutatore grafo con switch GGUF e 1..9 reference),
+  `app/telemetry.py` (pynvml/psutil, campionamento 2s), `app/job_queue.py` (SQLite WAL).
+- Step 4: `app/templates/h3_ref2va_api.json` (template derivato dal workflow campione, verificato
+  nodo-per-nodo contro l'installazione reale), `app/bootstrap_engine.py` (copia custom node da
+  libreria locale `M:` con fallback git clone, `--check`), `app/main.py` (server FastAPI completo:
+  engine lifecycle, asset, generazione async/sync, jobs, config, fs/browse, WS, UI),
+  `start.bat` (bootstrapper runtime + uvicorn), `tests/test_graph_offline.py` (test offline:
+  **37 check PASS**, inclusa validazione header reale dei 5 file su `M:` e generazione grafo 1/9 ref).

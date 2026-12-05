@@ -80,7 +80,7 @@ nessun custom node aggiuntivo richiesto.
   workflow campione dell'utente e sono supportati come shorthand dalla UI, ma non vengono
   interpretati come ancore visive dal core (ADR-004).
 - Lunghezza frame: `raw = max(5, round(sec*24)); frames = raw + (5 - (raw % 17)) % 17`
-  (replica del nodo `ComfyMathExpression` 131; 10s → 240 frame).
+  (replica del nodo `ComfyMathExpression` 131; 10s → 243 frame, 5s → 124 frame).
 
 ## Validazioneheader
 

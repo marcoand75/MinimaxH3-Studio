@@ -1,0 +1,142 @@
+"""Test offline del grafo e del linker (senza FastAPI/ComfyUI installati).
+
+Eseguibile con il Python di sistema purché abbia pydantic + pyyaml:
+
+    py tests/test_graph_offline.py
+
+Verifica:
+1. caricamento/validazione di config.json (slot modello su M:);
+2. AssetLinker.sync_all_assets() sui file reali (validazione header, modalità link,
+   generazione extra_model_paths.yaml);
+3. H3WorkflowBuilder.build() con 1 e 9 reference (wiring ref_image_N, nodi 90x/91x,
+   frame length modulo 17, loader name, switch GGUF via override).
+"""
+
+import copy
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
+
+from app.asset_manager import AssetLinker  # noqa: E402
+from app.config import config_store  # noqa: E402
+from app.workflow_builder import H3WorkflowBuilder, compute_h3_frame_length  # noqa: E402
+
+FAILURES = []
+
+
+def check(name: str, cond: bool, detail: str = ""):
+    status = "PASS" if cond else "FAIL"
+    print(f"[{status}] {name}" + (f" — {detail}" if detail else ""))
+    if not cond:
+        FAILURES.append(name)
+
+
+def main() -> int:
+    # --- 1. config reale (da config.json, non i default) ---
+    cfg = config_store.data
+    check("config: install_dir puntato al progetto", str(BASE_DIR) in cfg.paths.install_dir,
+          cfg.paths.install_dir)
+    check("config: unet su M:",
+          "M:\\ComfyUI_windows_portable\\ComfyUI\\models" in cfg.model_assets.unet_model.path,
+          cfg.model_assets.unet_model.path)
+    check("config: linking mode auto", cfg.linking.mode == "auto")
+
+    # --- 2. asset linker sui file reali ---
+    linker = AssetLinker(cfg)
+    results = linker.sync_all_assets()
+    check("assets: 5 slot verificati", len(results) == 5, str(list(results)))
+    for slot, info in results.items():
+        check(f"assets[{slot}] valido", info["valid"] is True, info["message"])
+    yaml_path = linker.extra_model_paths_path()
+    check("assets: extra_model_paths.yaml scritto", yaml_path.exists(), str(yaml_path))
+    import yaml
+
+    yml = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+    has_registry = "minimax_h3_registry" in yml
+    has_direct = any(k.startswith("minimax_h3_src_") for k in yml)
+    check("assets: yaml ha registry o direct", has_registry or has_direct,
+          f"registry={has_registry} direct={has_direct}")
+
+    # --- 3. frame length (replica nodo 131) ---
+    check("frames 10s = 243", compute_h3_frame_length(10.0) == 243, str(compute_h3_frame_length(10.0)))
+    check("frames 5s = 124", compute_h3_frame_length(5.0) == 124, str(compute_h3_frame_length(5.0)))
+    for sec in (1.0, 2.5, 7.3, 15.0, 20.0):
+        f = compute_h3_frame_length(sec)
+        check(f"frames {sec}s modulo 17 == 5", f % 17 == 5 and f >= 5, str(f))
+
+    # --- 4. builder: template + 1 reference ---
+    template = json.loads((BASE_DIR / "app" / "templates" / "h3_ref2va_api.json").read_text(encoding="utf-8"))
+    builder = H3WorkflowBuilder(template, cfg)
+    wf = builder.build("prompt di test <Picture 1>", ["ref_a.png"], {"duration_sec": 10.0})
+
+    check("builder: 136 riceve solo ref_image_0",
+          "ref_image_0" in wf["136"]["inputs"] and "ref_image_1" not in wf["136"]["inputs"])
+    check("builder: nessun nodo 911 con 1 ref", "911" not in wf)
+    check("builder: LoadImage 900 RNAME", wf["900"]["inputs"]["image"] == "ref_a.png")
+    check("builder: 136.length = 243 (10s)", wf["136"]["inputs"]["length"] == 243)
+    check("builder: 127 loader basename", wf["127"]["inputs"]["unet_name"] ==
+          Path(cfg.model_assets.unet_model.path).name)
+    check("builder: 128 type minimax", wf["128"]["inputs"]["type"] == "minimax")
+    check("builder: prompt iniettato in 138", wf["138"]["inputs"]["value"] == "prompt di test <Picture 1>")
+    check("builder: 154 collegato a 126", wf["126"]["inputs"]["model"] == ["154", 0])
+    check("builder: seed random quando -1", isinstance(wf["129"]["inputs"]["noise_seed"], int)
+          and wf["129"]["inputs"]["noise_seed"] > 0)
+    check("builder: 119/120 dai config", wf["119"]["inputs"]["vae_name"] ==
+          Path(cfg.model_assets.video_vae.path).name)
+
+    # consistenza link: ogni riferimento punta a un nodo esistente
+    dangling = []
+    for nid, node in wf.items():
+        for k, v in (node.get("inputs") or {}).items():
+            if isinstance(v, list) and len(v) == 2 and isinstance(v[0], str):
+                if v[0] not in wf:
+                    dangling.append((nid, k, v))
+    check("builder: nessun link dangling", not dangling, str(dangling[:3]))
+
+    # --- 5. builder: 9 reference + turbo + GGUF override ---
+    wf9 = builder.build(
+        "prompt 9 ref",
+        [f"ref_{i}.png" for i in range(9)],
+        {"use_turbo_lora": True, "steps": 8,
+         "unet_path": "K:\\weird\\folder\\custom-unet.gguf",
+         "text_encoder_path": "D:\\te\\qwen3vl_32b_minimax_h3-Q2_K_M.gguf"},
+    )
+    check("builder: 9 ref collegati",
+          all(f"ref_image_{i}" in wf9["136"]["inputs"] for i in range(9)))
+    check("builder: switch GGUF UNet", wf9["127"]["class_type"] == "UnetLoaderGGUF"
+          and wf9["127"]["inputs"]["unet_name"] == "custom-unet.gguf")
+    check("builder: switch GGUF CLIP", wf9["128"]["class_type"] == "CLIPLoaderGGUF"
+          and wf9["128"]["inputs"]["clip_name"] == "qwen3vl_32b_minimax_h3-Q2_K_M.gguf"
+          and wf9["128"]["inputs"]["type"] == "minimax")
+    check("builder: turbo steps 8 su 143/144",
+          wf9["143"]["inputs"]["value"] == 8 and wf9["144"]["inputs"]["value"] == 8)
+    check("builder: switch 146 true", wf9["146"]["inputs"]["value"] is True)
+    check("builder: 145 usa lora config",
+          wf9["145"]["inputs"]["lora_name"] == Path(cfg.model_assets.turbo_lora.path).name)
+
+    # --- 6. validazioni input ---
+    try:
+        builder.build("x", [], {})
+        check("builder: rifiuta 0 reference", False)
+    except ValueError:
+        check("builder: rifiuta 0 reference", True)
+    try:
+        builder.build("x", [f"r{i}.png" for i in range(10)], {})
+        check("builder: rifiuta 10 reference", False)
+    except ValueError:
+        check("builder: rifiuta 10 reference", True)
+
+    print()
+    if FAILURES:
+        print(f"RISULTATO: {len(FAILURES)} FAIL — {FAILURES}")
+        return 1
+    print("RISULTATO: tutti i check PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

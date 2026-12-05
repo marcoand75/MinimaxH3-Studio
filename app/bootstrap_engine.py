@@ -1,0 +1,157 @@
+"""Provisioning automatico del motore Mini-ComfyUI + custom node essenziali.
+
+Uso:
+    python -m app.bootstrap_engine            # provisioning completo
+    python -m app.bootstrap_engine --check    # solo verifica componenti
+    python -m app.bootstrap_engine --skip-torch
+
+Comportamento (ADR-003):
+- ComfyUI core: clone `--depth 1` da Comfy-Org/ComfyUI (nodo nativo
+  MiniMaxH3ReferenceToVideo già incluso).
+- `H3-Optimizations` e `ComfyUI-GGUF`: copiati da `engine.local_custom_nodes_source`
+  (default: la libreria custom_nodes di M:\\ComfyUI_windows_portable\\ComfyUI) se
+  presenti, altrimenti git clone dagli URL di riferimento (da verificare).
+"""
+
+import argparse
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+from typing import Callable, List, Optional
+
+from app.config import (
+    COMFYUI_GGUF_REPO,
+    COMFYUI_REPO,
+    H3_OPTIMIZATIONS_REPO,
+    config_store,
+)
+
+# Sotto-cartelle della libreria custom_nodes da NON copiare nel mini-engine
+_EXCLUDE_DIRS = {".git", "__pycache__", "tests", "example_workflows", ".github"}
+
+
+def run_cmd(cmd: List[str], cwd: Optional[Path] = None, log: Optional[Callable[[str], None]] = None):
+    msg = f"[EXEC] {' '.join(cmd)}"
+    print(msg)
+    if log:
+        log(msg)
+    subprocess.run(cmd, cwd=str(cwd) if cwd else None, check=True)
+
+
+def _copy_custom_node(src: Path, dst: Path, log: Optional[Callable[[str], None]] = None) -> bool:
+    """Copia un custom node dalla libreria locale escludendo sviluppo/test."""
+    if dst.exists():
+        print(f"[SKIP] {dst.name} già presente")
+        return True
+    if not src.is_dir():
+        return False
+    msg = f"[COPY] {src} -> {dst}"
+    print(msg)
+    if log:
+        log(msg)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(
+        src,
+        dst,
+        ignore=shutil.ignore_patterns(*_EXCLUDE_DIRS, "*.pyc"),
+        dirs_exist_ok=True,
+    )
+    return True
+
+
+def install_mini_comfy_engine(
+    skip_torch: bool = False,
+    log: Optional[Callable[[str], None]] = None,
+) -> None:
+    cfg = config_store.data
+    install_dir = Path(cfg.paths.install_dir)
+    py_exe = str(install_dir / "runtime" / "venv" / "Scripts" / "python.exe")
+    engine_root = install_dir / "engine"
+    comfy_dir = engine_root / "ComfyUI"
+    custom_nodes = comfy_dir / "custom_nodes"
+    local_source = Path(cfg.engine.local_custom_nodes_source) if cfg.engine.local_custom_nodes_source else None
+
+    engine_root.mkdir(parents=True, exist_ok=True)
+    custom_nodes.mkdir(parents=True, exist_ok=True)
+
+    # 1. Clone minimale ComfyUI core
+    if not comfy_dir.exists():
+        run_cmd(["git", "clone", "--depth", "1", COMFYUI_REPO, str(comfy_dir)], log=log)
+
+    # 2. PyTorch CUDA + dipendenze core ComfyUI
+    if not skip_torch:
+        run_cmd([py_exe, "-m", "pip", "install", "--upgrade", "pip"], log=log)
+        run_cmd(
+            [
+                py_exe, "-m", "pip", "install",
+                "torch", "torchvision", "torchaudio",
+                "--index-url", "https://download.pytorch.org/whl/cu124",
+            ],
+            log=log,
+        )
+        run_cmd([py_exe, "-m", "pip", "install", "-r", str(comfy_dir / "requirements.txt")], log=log)
+
+    # 3. Custom node obbligatori: copia locale (default) o clone git
+    h3_opt_dir = custom_nodes / "h3-optimizations"
+    if not h3_opt_dir.exists():
+        copied = False
+        if local_source:
+            copied = _copy_custom_node(local_source / "H3-Optimizations", h3_opt_dir, log=log)
+        if not copied:
+            run_cmd(
+                ["git", "clone", "--depth", "1", H3_OPTIMIZATIONS_REPO, str(h3_opt_dir)], log=log
+            )
+        req = h3_opt_dir / "requirements.txt"
+        if req.exists():
+            run_cmd([py_exe, "-m", "pip", "install", "-r", str(req)], log=log)
+
+    gguf_dir = custom_nodes / "ComfyUI-GGUF"
+    if not gguf_dir.exists():
+        copied = False
+        if local_source:
+            copied = _copy_custom_node(local_source / "ComfyUI-GGUF", gguf_dir, log=log)
+        if not copied:
+            run_cmd(["git", "clone", "--depth", "1", COMFYUI_GGUF_REPO, str(gguf_dir)], log=log)
+        req = gguf_dir / "requirements.txt"
+        if req.exists():
+            run_cmd([py_exe, "-m", "pip", "install", "-r", str(req)], log=log)
+
+    print("[OK] Motore Mini-ComfyUI + h3-optimizations + ComfyUI-GGUF pronti.")
+
+
+def check_engine(log: Optional[Callable[[str], None]] = None) -> dict:
+    """Verifica la presenza delle componenti del motore (nessuna installazione)."""
+    cfg = config_store.data
+    comfy_dir = Path(cfg.paths.install_dir) / "engine" / "ComfyUI"
+    custom_nodes = comfy_dir / "custom_nodes"
+    status = {
+        "comfy_core": (comfy_dir / "main.py").exists(),
+        "h3_optimizations": (custom_nodes / "h3-optimizations").is_dir(),
+        "comfyui_gguf": (custom_nodes / "ComfyUI-GGUF").is_dir(),
+        "extra_model_paths": (comfy_dir / "extra_model_paths.yaml").exists(),
+        "runtime_venv": (Path(cfg.paths.install_dir) / "runtime" / "venv" / "Scripts" / "python.exe").exists(),
+    }
+    for key, ok in status.items():
+        print(f"[{'OK' if ok else 'MISSING'}] {key}")
+        if log:
+            log(f"[{'OK' if ok else 'MISSING'}] {key}")
+    return status
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description="Bootstrap motore Mini-ComfyUI")
+    parser.add_argument("--check", action="store_true", help="solo verifica componenti")
+    parser.add_argument("--skip-torch", action="store_true", help="salta installazione PyTorch")
+    args = parser.parse_args(argv)
+
+    if args.check:
+        status = check_engine()
+        return 0 if all(status.values()) else 1
+
+    install_mini_comfy_engine(skip_torch=args.skip_torch)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
