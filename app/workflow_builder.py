@@ -41,7 +41,10 @@ class H3WorkflowBuilder:
         assets = self.cfg.model_assets
 
         # 1. UNet Loader (switch automatico Safetensors vs GGUF)
-        unet_path = Path(overrides.get("unet_path") or assets.unet_model.path)
+        #    Profilo modello: 'standard' (int8_convrot, default) o 'fast' (w6a8)
+        profile = str(overrides.get("model_profile", "standard")).lower()
+        unet_spec = assets.unet_model_fast if profile == "fast" else assets.unet_model
+        unet_path = Path(overrides.get("unet_path") or unet_spec.path)
         if unet_path.suffix.lower() == ".gguf":
             wf["127"]["class_type"] = "UnetLoaderGGUF"
             wf["127"]["inputs"] = {"unet_name": unet_path.name}

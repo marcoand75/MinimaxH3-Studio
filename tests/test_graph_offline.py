@@ -48,7 +48,7 @@ def main() -> int:
     # --- 2. asset linker sui file reali ---
     linker = AssetLinker(cfg)
     results = linker.sync_all_assets()
-    check("assets: 5 slot verificati", len(results) == 5, str(list(results)))
+    check("assets: 6 slot verificati", len(results) == 6, str(list(results)))
     for slot, info in results.items():
         check(f"assets[{slot}] valido", info["valid"] is True, info["message"])
     yaml_path = linker.extra_model_paths_path()
@@ -87,6 +87,15 @@ def main() -> int:
           and wf["129"]["inputs"]["noise_seed"] > 0)
     check("builder: 119/120 dai config", wf["119"]["inputs"]["vae_name"] ==
           Path(cfg.model_assets.video_vae.path).name)
+    check("builder: 6 slot modello", hasattr(cfg.model_assets, "unet_model_fast"))
+
+    # switch GGUF + override path (indipendente dal profilo)
+    wf_std = builder.build("x", ["r.png"], {"model_profile": "standard"})
+    wf_fast = builder.build("x", ["r.png"], {"model_profile": "fast"})
+    check("builder: profilo standard usa unet_model",
+          wf_std["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model.path).name)
+    check("builder: profilo fast usa unet_model_fast",
+          wf_fast["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model_fast.path).name)
 
     # consistenza link: ogni riferimento punta a un nodo esistente
     dangling = []

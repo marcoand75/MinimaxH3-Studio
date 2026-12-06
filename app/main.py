@@ -122,6 +122,10 @@ async def queue_worker():
                 hub.broadcast_sync({"type": "job_update", "job": job})
 
             history = await comfy_client.execute_prompt_and_wait(graph, progress_cb=on_progress)
+            # Se l'utente ha annullato durante l'esecuzione, non estrarre output
+            if job["status"] == "cancelled":
+                hub.broadcast_sync({"type": "job_update", "job": job})
+                return
             outputs = history.get("outputs", {}).get("149", {})
             # Il core ComfyUI restituisce i video in 'images' (con animated=true)
             # nelle versioni recenti, in 'videos'/'gifs' nelle precedenti.
@@ -166,13 +170,19 @@ async def queue_worker():
                     print(f"[WARN] webhook fallito: {exc}")
 
         except Exception as exc:
-            job["status"] = "failed"
-            job["error"] = str(exc)
-            job["finished_at"] = time.time()
-            hub.broadcast_sync({"type": "job_update", "job": job})
-            await job_store.update_job(
-                job_id, {"status": "failed", "error": str(exc)}
-            )
+            # Un annullamento esplicito non deve essere marcato come errore
+            if job["status"] == "cancelled":
+                job["error"] = None
+                hub.broadcast_sync({"type": "job_update", "job": job})
+                await job_store.update_job(job_id, {"status": "cancelled"})
+            else:
+                job["status"] = "failed"
+                job["error"] = str(exc)
+                job["finished_at"] = time.time()
+                hub.broadcast_sync({"type": "job_update", "job": job})
+                await job_store.update_job(
+                    job_id, {"status": "failed", "error": str(exc)}
+                )
         finally:
             JOB_QUEUE.task_done()
 
@@ -357,7 +367,14 @@ async def list_model_assets():
 
 @app.put("/api/v1/models/assets", dependencies=[Depends(verify_api_key)])
 async def update_single_model_asset(req: AssetUpdateRequest):
-    if req.slot not in {"unet_model", "text_encoder", "video_vae", "audio_vae", "turbo_lora"}:
+    if req.slot not in {
+        "unet_model",
+        "unet_model_fast",
+        "text_encoder",
+        "video_vae",
+        "audio_vae",
+        "turbo_lora",
+    }:
         raise HTTPException(status_code=400, detail=f"Slot non valido: {req.slot}")
     p = Path(req.path)
     valid, msg = validate_model_header(p)
@@ -455,6 +472,16 @@ async def generate_video_sync(
     if wants_video and video_path.exists():
         return FileResponse(video_path, media_type="video/mp4", filename=video_path.name)
     return final_job
+
+
+@app.get("/api/v1/queue", dependencies=[Depends(verify_api_key)])
+async def get_queue():
+    """Coda attiva (queued + running) in ordine di esecuzione."""
+    active = [j for j in JOBS.values() if j["status"] in ("queued", "running")]
+    active.sort(key=lambda j: j.get("created_at", 0))
+    for pos, job in enumerate(active, start=1):
+        job["queue_position"] = pos
+    return {"count": len(active), "queue": active}
 
 
 @app.get("/api/v1/jobs", dependencies=[Depends(verify_api_key)])

@@ -24,9 +24,21 @@ basename (ComfyUI scansiona le cartelle registrate).
 
 | File | Dimensione | Note |
 | --- | --- | --- |
-| `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | 19,53 GB | default del progetto (INT8 ConvRot) |
+| `minimax_h3_ref2va_pruned_int8_convrot.safetensors` | 19,53 GB | **Standard** (default) |
+| `minimax_h3_ref2va_pruned_w6a8.safetensors` | 14,89 GB | **Fast** — w6a8, per GPU da 8 GB (ComfyUI 0.38+) |
 | `minimax-h3-ref2va-nf4.safetensors` | 15,98 GB | variante NF4 |
 | `minimax_h3_fl2va_pruned_int8_convrot.safetensors` | 19,53 GB | first/last-frame-to-video (fl2va) |
+
+### Profilo modello (Standard / Fast)
+
+Nel pannello **Parametri** della UI (o `overrides.model_profile` via API) si sceglie:
+
+| Profilo | Slot | Checkpoint | Quando |
+| --- | --- | --- | --- |
+| `standard` | `unet_model` | `pruned_int8_convrot` (19,5 GB) | qualità massima, ≥12 GB VRAM |
+| `fast` | `unet_model_fast` | `pruned_w6a8` (14,9 GB) | 8 GB VRAM, meno memoria, più adatto |
+
+Entrambi i file stanno su `M:` e sono puntati direttamente: nessun download all'avvio.
 
 ### Text Encoder — `models\text_encoders\`
 

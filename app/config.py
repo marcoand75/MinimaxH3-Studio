@@ -53,6 +53,13 @@ class ModelAssetsConfig(BaseModel):
             source_url=f"{DEFAULT_MODEL_SOURCE}/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
         )
     )
+    # Profilo "fast": checkpoint w6a8 (14,9 GB) per GPU con poca VRAM (8 GB)
+    unet_model_fast: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "diffusion_models" / "minimax_h3_ref2va_pruned_w6a8.safetensors"),
+            source_url=f"{DEFAULT_MODEL_SOURCE}/diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors",
+        )
+    )
     text_encoder: ModelAssetSpec = Field(
         default_factory=lambda: ModelAssetSpec(
             path=str(BASE_DIR / "models" / "text_encoders" / "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"),

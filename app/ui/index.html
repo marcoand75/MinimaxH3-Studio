@@ -76,6 +76,63 @@
       <!-- COLONNA SINISTRA -->
       <div class="xl:col-span-7 space-y-4">
 
+        <!-- 0. PARAMETRI -->
+        <div class="card rounded-xl p-4">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-2">Parametri</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+            <div>
+              <label class="block text-slate-400 mb-1">Modello</label>
+              <select x-model="genForm.model_profile" class="fld w-full rounded-md p-2">
+                <option value="standard">Standard (int8 · 19,5 GB)</option>
+                <option value="fast">Fast (w6a8 · 14,9 GB)</option>
+              </select>
+              <div class="text-[10px] text-slate-500 mt-0.5">Fast = meno VRAM, più adatto a 8 GB</div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Modalità</label>
+              <select x-model="genForm.use_turbo_lora" @change="genForm.steps = genForm.use_turbo_lora === 'true' ? 8 : 20" class="fld w-full rounded-md p-2">
+                <option value="false">Full Quality (20 step)</option>
+                <option value="true">Turbo LoRA (8 step)</option>
+              </select>
+              <div class="text-[10px] text-slate-500 mt-0.5">Turbo = più veloce, qualità base</div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Steps</label>
+              <input type="number" x-model.number="genForm.steps" min="1" max="100" class="fld w-full rounded-md p-2" />
+              <div class="text-[10px] text-slate-500 mt-0.5">Passi di campionamento</div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Durata (s)</label>
+              <input type="number" step="0.5" x-model.number="genForm.duration_sec" min="1" max="15" class="fld w-full rounded-md p-2" />
+              <div class="text-[10px] text-slate-500 mt-0.5">1–15 s · frame 17k+5</div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Formato</label>
+              <select x-model="genForm.aspect_ratio" class="fld w-full rounded-md p-2">
+                <option value="9:16 (Portrait Widescreen)">9:16 Verticale</option>
+                <option value="16:9 (Widescreen)">16:9 Orizzontale</option>
+                <option value="1:1 (Square)">1:1 Quadrato</option>
+              </select>
+              <div class="text-[10px] text-slate-500 mt-0.5">Rapporto d'aspetto</div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Megapixel</label>
+              <select x-model.number="genForm.megapixels" class="fld w-full rounded-md p-2">
+                <option :value="0.3">0.3 (Fast)</option>
+                <option :value="0.4">0.4 (Default)</option>
+                <option :value="0.6">0.6 (Medium)</option>
+                <option :value="0.98">0.98 (Max)</option>
+              </select>
+              <div class="text-[10px] text-slate-500 mt-0.5">Risoluzione totale</div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Seed</label>
+              <input type="number" x-model.number="genForm.seed" class="fld w-full rounded-md p-2" />
+              <div class="text-[10px] text-slate-500 mt-0.5">-1 = casuale</div>
+            </div>
+          </div>
+        </div>
+
         <!-- 1. REFERENCE -->
         <div class="card rounded-xl p-4">
           <div class="flex items-center justify-between mb-3">
@@ -94,11 +151,9 @@
                 <button @click="refImages.splice(idx,1)" class="absolute top-1 right-1 bg-rose-600/95 text-white w-5 h-5 rounded text-xs leading-none">&times;</button>
                 <div class="absolute bottom-0 left-0 right-0 bg-slate-900/95 p-1">
                   <select x-model="pb.roles[idx]" class="w-full bg-slate-950 text-[10px] rounded px-1 py-0.5 border border-slate-700">
-                    <option value="character">Personaggio</option>
-                    <option value="scene">Ambientazione</option>
-                    <option value="outfit">Abiti/Accessori</option>
-                    <option value="style">Stile</option>
-                    <option value="prop">Oggetto</option>
+                    <template x-for="r in allowedRoles()" :key="r.id">
+                      <option :value="r.id" x-text="r.label"></option>
+                    </template>
                   </select>
                 </div>
                 <button @click="insertTag(idx)" class="absolute bottom-9 left-1 bg-slate-900/95 hover:bg-indigo-600 text-[10px] px-1.5 py-0.5 rounded text-slate-200">+ tag</button>
@@ -113,6 +168,19 @@
           <div class="flex items-center justify-between">
             <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">2 · Prompt Builder guidato</h2>
             <button @click="resetBuilder()" class="text-[11px] text-slate-400 hover:text-white">↺ Azzera</button>
+          </div>
+
+          <!-- Prompt pronti (all'inizio) -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Prompt pronti</label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <template x-for="p in presets" :key="p.name">
+                <button @click="genForm.prompt = p.text; promptPresetsOpen = false" class="chip text-left text-[11px] px-2.5 py-2 rounded-md">
+                  <div class="font-semibold" x-text="p.name"></div>
+                  <div class="text-[10px] text-slate-400 leading-tight" x-text="p.desc"></div>
+                </button>
+              </template>
+            </div>
           </div>
 
           <!-- Template -->
@@ -140,6 +208,15 @@
                 </template>
               </div>
               <div class="text-[10px] text-slate-400 mt-1 leading-tight" x-text="preserveSummary()"></div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Uso della scena</label>
+              <select x-model="pb.sceneUse" class="fld w-full text-[11px] rounded-md p-2">
+                <template x-for="s in sceneUsageOptions" :key="s.id">
+                  <option :value="s.id" x-text="s.label"></option>
+                </template>
+              </select>
+              <div class="text-[10px] text-slate-400 mt-1 leading-tight" x-text="sceneUseHint()"></div>
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Movimento camera</label>
@@ -190,62 +267,11 @@
           </button>
         </div>
 
-        <!-- 3. PROMPT + PARAMETRI -->
+        <!-- 3. PROMPT -->
         <div class="card rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-300">3 · Prompt &amp; parametri</h2>
-            <button @click="promptPresetsOpen = !promptPresetsOpen" class="text-[11px] text-slate-400 hover:text-white">Prompt pronti ▾</button>
-          </div>
-
-          <div x-show="promptPresetsOpen" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <template x-for="p in promptPresets" :key="p.name">
-              <button @click="genForm.prompt = p.text; promptPresetsOpen = false" class="chip text-left text-[11px] px-2.5 py-2 rounded-md">
-                <div class="font-semibold" x-text="p.name"></div>
-                <div class="text-[10px] text-slate-400 leading-tight" x-text="p.desc"></div>
-              </button>
-            </template>
-          </div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-300">3 · Prompt &amp; generazione</h2>
 
           <textarea x-model="genForm.prompt" rows="9" class="fld w-full rounded-lg p-3 text-[11px] font-mono leading-relaxed"></textarea>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
-            <div>
-              <label class="block text-slate-400 mb-1">Modalità</label>
-              <select x-model="genForm.use_turbo_lora" @change="genForm.steps = genForm.use_turbo_lora === 'true' ? 8 : 40" class="fld w-full rounded-md p-2">
-                <option value="false">Full Quality (40 step)</option>
-                <option value="true">Turbo LoRA (8 step)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Steps</label>
-              <input type="number" x-model.number="genForm.steps" min="1" max="100" class="fld w-full rounded-md p-2" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Durata (s)</label>
-              <input type="number" step="0.5" x-model.number="genForm.duration_sec" min="1" max="15" class="fld w-full rounded-md p-2" />
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Formato</label>
-              <select x-model="genForm.aspect_ratio" class="fld w-full rounded-md p-2">
-                <option value="9:16 (Portrait Widescreen)">9:16 Verticale</option>
-                <option value="16:9 (Widescreen)">16:9 Orizzontale</option>
-                <option value="1:1 (Square)">1:1 Quadrato</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Megapixel</label>
-              <select x-model.number="genForm.megapixels" class="fld w-full rounded-md p-2">
-                <option :value="0.3">0.3 (Fast)</option>
-                <option :value="0.4">0.4 (Default)</option>
-                <option :value="0.6">0.6 (Medium)</option>
-                <option :value="0.98">0.98 (Max)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Seed (-1 random)</label>
-              <input type="number" x-model.number="genForm.seed" class="fld w-full rounded-md p-2" />
-            </div>
-          </div>
 
           <button @click="submitGeneration()" :disabled="submitting || !refImages.length"
                   class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-bold py-2.5 rounded-lg text-sm">
@@ -258,10 +284,8 @@
       <div class="xl:col-span-5 space-y-4">
         <div class="card rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Output job</h2>
-            <template x-if="activeJob && (activeJob.status==='running' || activeJob.status==='queued')">
-              <button @click="cancelJob(activeJob.job_id)" class="text-[11px] bg-rose-600 hover:bg-rose-500 px-2 py-1 rounded text-white font-semibold">Interrompi</button>
-            </template>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Coda &amp; avanzamento</h2>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300" x-text="queueJobs.length + ' in coda'"></span>
           </div>
 
           <template x-if="activeJob">
@@ -273,18 +297,54 @@
                   'text-amber-400': activeJob.status==='running' || activeJob.status==='queued',
                   'text-rose-400': activeJob.status==='failed'}"></span>
               </div>
-              <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                <div class="bg-indigo-500 h-2 transition-all duration-300" :style="'width:' + (activeJob.progress_pct||0) + '%'"></div>
+
+              <!-- blocchi step numerici -->
+              <div class="flex items-center gap-1">
+                <template x-for="b in blocksTotal()" :key="b">
+                  <div class="h-3 flex-1 rounded-sm"
+                       :class="b <= (activeJob.step||0) ? 'bg-emerald-500' : (b === (activeJob.step||0)+1 && activeJob.status==='running' ? 'bg-indigo-500 animate-pulse' : 'bg-slate-800')"></div>
+                </template>
               </div>
               <div class="flex justify-between font-mono text-slate-400">
-                <span x-text="'step ' + (activeJob.step||0) + '/' + (activeJob.total_steps||'-')"></span>
+                <span x-text="'step ' + (activeJob.step||0) + ' / ' + (activeJob.total_steps||'-')"></span>
                 <span x-text="(activeJob.progress_pct||0) + '%'"></span>
               </div>
+
+              <!-- tempi -->
+              <div class="grid grid-cols-3 gap-1 text-center font-mono text-[10px]">
+                <div class="bg-slate-950 border border-slate-800 rounded p-1">
+                  <div class="text-slate-500">passato</div>
+                  <div class="text-slate-200" x-text="elapsedText()"></div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded p-1">
+                  <div class="text-slate-500">ETA</div>
+                  <div class="text-amber-300" x-text="etaText()"></div>
+                </div>
+                <div class="bg-slate-950 border border-slate-800 rounded p-1">
+                  <div class="text-slate-500">fine ore</div>
+                  <div class="text-emerald-300" x-text="finishText()"></div>
+                </div>
+              </div>
+
               <p x-show="activeJob.error" class="text-rose-400 bg-rose-950/50 border border-rose-800 p-2 rounded font-mono break-all" x-text="activeJob.error"></p>
             </div>
           </template>
 
-          <div class="aspect-[9/16] max-h-[460px] mx-auto bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
+          <!-- lista coda -->
+          <div class="space-y-1 max-h-56 overflow-y-auto">
+            <template x-for="j in queueJobs" :key="j.job_id">
+              <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-[10px] font-mono">
+                <span class="w-4 text-center" x-text="j.status==='running' ? '▶' : (j.queue_position||'·')"></span>
+                <span class="flex-1 truncate text-slate-300" x-text="j.job_id.slice(0,8) + ' · ' + j.status"></span>
+                <span class="text-slate-500" x-text="(j.progress_pct||0) + '%'"></span>
+                <button x-show="j.status==='queued' || j.status==='running'" @click="cancelJob(j.job_id)"
+                        class="bg-rose-600/90 hover:bg-rose-500 text-white px-1.5 rounded">&times;</button>
+              </div>
+            </template>
+            <p x-show="!queueJobs.length" class="text-[10px] text-slate-600 italic">Coda vuota</p>
+          </div>
+
+          <div class="aspect-[9/16] max-h-[420px] mx-auto bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
             <template x-if="activeJob && activeJob.output_url">
               <video :src="activeJob.output_url" controls autoplay loop class="w-full h-full object-contain"></video>
             </template>
@@ -460,7 +520,7 @@ function h3App() {
     status: { engine_status: 'stopped', queue_size: 0, telemetry: {} },
     config: { paths: {}, model_assets: {}, network: {}, defaults: {}, app_version: '' },
     assetStatus: {}, assetInputs: {}, downloads: {}, logs: [],
-    refImages: [], submitting: false, activeJob: null,
+    refImages: [], submitting: false, activeJob: null, queueJobs: [], now: 0,
     toast: { show: false, message: '', type: 'info' },
     browser: { open: false, targetSlot: '', currentPath: 'C:\\', parent: 'C:\\', entries: [] },
     promptPresetsOpen: false,
@@ -473,20 +533,21 @@ function h3App() {
       { id: 'action', name: 'Azione dinamica', desc: 'Movimento e camera' },
       { id: 'product', name: 'Prodotto', desc: 'Oggetto in evidenza' }
     ],
-    promptPresets: [
-      { name: 'Caverna bioluminescente', desc: 'Personaggio #1 in ambiente #2', text: 'subject_definitions:\n* image_1: <Image 1> primary character reference.\n* image_2: <Image 2> environment and lighting reference.\n\nsummary: Cinematic 9:16 shot of <Image 1> inside the glowing cavern of <Image 2>.\n\noverall_soundscape: Roaring waterfall acoustics and stereo spatial audio.\nnon_diegetic_music: Atmospheric melodic house beat.' },
-      { name: 'Ritratto neon', desc: 'Primo piano con luci al neon', text: 'subject_definitions:\n* image_1: <Image 1> primary character reference.\n\nsummary: Tight cinematic portrait of <Image 1>, neon rim light, shallow depth of field.\n\noverall_soundscape: Quiet city ambience and stereo spatial audio.' },
-      { name: 'Azione 2 shot', desc: 'Due inquadrature dinamiche', text: 'subject_definitions:\n* image_1: <Image 1> primary character reference.\n* image_2: <Image 2> environment reference.\n\nsummary: Two-shot action sequence of <Image 1> moving through <Image 2>.\n\nintegrated_multimodal_description:\n[Shot 1] [0.00s-5.00s] Wide tracking shot.\n[Shot 2] [5.00s-10.00s] Close-up reaction.\n\noverall_soundscape: Impact sounds and stereo spatial audio.' }
-    ],
-    pb: { template: 'character_scene', roles: {}, preserve: { face: true, outfit: false, body: false }, camera: 'push', lighting: 'volumetric', music: 'ambient', textOverlay: '', extra: '' },
+    pb: { template: 'character_scene', roles: {}, preserve: { face: true, outfit: false, body: false }, sceneUse: 'reference', camera: 'push', lighting: 'volumetric', music: 'ambient', textOverlay: '', extra: '' },
     identityFlags: [
       { id: 'face', label: 'Volto' },
       { id: 'outfit', label: 'Indumenti' },
       { id: 'body', label: 'Corporatura' }
     ],
+    sceneUsageOptions: [
+      { id: 'reference', label: 'Riferimento/spunto' },
+      { id: 'preserve', label: 'Conserva fedelmente' },
+      { id: 'atmosphere', label: 'Solo atmosfera' }
+    ],
+    presets: [],
     genForm: {
       prompt: 'subject_definitions:\n* image_1: <Image 1> primary character reference.\n* image_2: <Image 2> environment and lighting reference.\n\nsummary: Cinematic continuous shot featuring <Image 1> inside <Image 2>.\n\noverall_soundscape: Ambient environmental sound and stereo spatial audio.',
-      use_turbo_lora: 'false', steps: 40, duration_sec: 10.0,
+      use_turbo_lora: 'false', steps: 20, duration_sec: 10.0, model_profile: 'standard',
       aspect_ratio: '9:16 (Portrait Widescreen)', megapixels: 0.4, seed: -1
     },
 
@@ -497,7 +558,53 @@ function h3App() {
       await this.pollStatus();
       if (!this.config.setup_completed) this.tab = 'setup';
       this.connectWS();
-      setInterval(() => this.pollStatus(), 3000);
+      this.now = Date.now() / 1000;
+      setInterval(() => { this.now = Date.now() / 1000; }, 1000);
+      setInterval(() => { this.pollStatus(); this.loadQueue(); }, 3000);
+      this.loadQueue();
+    },
+
+    async loadQueue() {
+      try {
+        const r = await fetch('/api/v1/queue', { headers: this.authHeaders() });
+        if (!r.ok) return;
+        const d = await r.json();
+        this.queueJobs = d.queue || [];
+      } catch (_) {}
+    },
+
+    blocksTotal() {
+      if (!this.activeJob) return 0;
+      return Math.max(1, Math.min(60, this.activeJob.total_steps || 8));
+    },
+
+    elapsedText() {
+      const j = this.activeJob;
+      if (!j || !j.started_at) return '—';
+      const s = Math.max(0, Math.floor(this.now - j.started_at));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    },
+
+    etaText() {
+      const j = this.activeJob;
+      if (!j || !j.started_at || !j.step) return '—';
+      const done = j.step, total = j.total_steps || done;
+      if (j.status === 'completed') return '00:00';
+      const per = (this.now - j.started_at) / done;
+      const s = Math.max(0, Math.round(per * (total - done)));
+      return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    },
+
+    finishText() {
+      const j = this.activeJob;
+      if (!j || !j.started_at || !j.step) return '—';
+      const done = j.step, total = j.total_steps || done;
+      if (j.status === 'completed') {
+        return new Date((j.finished_at || this.now) * 1000).toLocaleTimeString('it-IT');
+      }
+      const per = (this.now - j.started_at) / done;
+      const eta = per * (total - done);
+      return new Date((this.now + eta) * 1000).toLocaleTimeString('it-IT');
     },
 
     async loadPromptLibrary() {
@@ -506,10 +613,16 @@ function h3App() {
         if (!r.ok) return;
         const lib = await r.json();
         this.promptLibrary = lib;
+        this.presets = lib.presets || [];
         if (lib.compose && lib.compose.identity_flags) {
           this.identityFlags = ['face', 'outfit', 'body']
             .filter(id => lib.compose.identity_flags[id])
             .map(id => ({ id, label: lib.compose.identity_flags[id].label }));
+        }
+        if (lib.compose && lib.compose.scene_usage) {
+          this.sceneUsageOptions = Object.keys(lib.compose.scene_usage).map(id => ({
+            id, label: lib.compose.scene_usage[id].label
+          }));
         }
       } catch (_) { /* libreria non disponibile: si usa il fallback statico */ }
     },
@@ -549,6 +662,7 @@ function h3App() {
           this.$nextTick(() => { const b = document.getElementById('logBox'); if (b) b.scrollTop = b.scrollHeight; });
         } else if (msg.type === 'job_update') {
           if (this.activeJob && this.activeJob.job_id === msg.job.job_id) this.activeJob = msg.job;
+          this.loadQueue();
         } else if (msg.type === 'download_progress') {
           this.downloads['dl_' + msg.data.label] = msg.data;
           if (msg.data.status === 'completed') this.refreshAssets();
@@ -571,12 +685,29 @@ function h3App() {
 
     applyTemplate(id) {
       this.pb.template = id;
-      if (id === 'outfit_transfer' && this.refImages.length >= 2) {
-        this.pb.roles[0] = 'character'; this.pb.roles[1] = 'outfit';
-      } else if (id === 'character_scene' && this.refImages.length >= 2) {
-        this.pb.roles[0] = 'character'; this.pb.roles[1] = 'scene';
+      const tpl = (this.promptLibrary && this.promptLibrary.templates || []).find(t => t.id === id);
+      const allowed = tpl ? tpl.roles : [];
+      if (allowed.length) {
+        for (let i = 0; i < this.refImages.length; i++) {
+          if (!allowed.includes(this.pb.roles[i])) {
+            this.pb.roles[i] = allowed[i % allowed.length];
+          }
+        }
       }
       this.composePrompt();
+    },
+
+    allowedRoles() {
+      const tpl = (this.promptLibrary && this.promptLibrary.templates || []).find(t => t.id === this.pb.template);
+      const lib = this.promptLibrary || {};
+      const ids = tpl ? tpl.roles : ['character', 'scene'];
+      return ids.map(id => ({ id, label: (lib.roles && lib.roles[id] && lib.roles[id].label) || id }));
+    },
+
+    sceneUseHint() {
+      const lib = this.promptLibrary && this.promptLibrary.compose ? this.promptLibrary.compose.scene_usage : null;
+      const src = lib && lib[this.pb.sceneUse] ? lib[this.pb.sceneUse] : null;
+      return src ? src.text : '';
     },
 
     resetBuilder() {
@@ -677,7 +808,7 @@ function h3App() {
             use_turbo_lora: this.genForm.use_turbo_lora === 'true',
             steps: this.genForm.steps, duration_sec: this.genForm.duration_sec,
             aspect_ratio: this.genForm.aspect_ratio, megapixels: this.genForm.megapixels,
-            seed: this.genForm.seed
+            seed: this.genForm.seed, model_profile: this.genForm.model_profile
           }
         };
         const r = await fetch('/api/v1/generate', {
@@ -689,10 +820,16 @@ function h3App() {
         const res = await r.json();
         this.activeJob = { job_id: res.job_id, status: 'queued', progress_pct: 0 };
         this.notify('Job accodato: ' + res.job_id.slice(0, 8));
+        this.loadQueue();
       } catch (e) { this.notify(e.message, 'error'); } finally { this.submitting = false; }
     },
 
-    async cancelJob(id) { await fetch('/api/v1/jobs/' + id, { method: 'DELETE', headers: this.authHeaders() }); this.notify('Interruzione inviata'); },
+    async cancelJob(id) {
+      await fetch('/api/v1/jobs/' + id, { method: 'DELETE', headers: this.authHeaders() });
+      if (this.activeJob && this.activeJob.job_id === id) this.activeJob = { ...this.activeJob, status: 'cancelled' };
+      this.notify('Interruzione inviata');
+      this.loadQueue();
+    },
 
     async engineAction(endpoint) {
       this.notify('Esecuzione...');

@@ -47,6 +47,20 @@ Selezionabili singolarmente nella UI; il prompt si adatta:
 
 Nessun flag selezionato → `identity_none` (riferimento usato come guida libera).
 
+## Uso della scena (`compose.scene_usage`)
+
+| Modalità | Conservazione | Effetto |
+| --- | --- | --- |
+| **Riferimento/spunto** | `reference` | la scena è un punto di partenza, adattabile liberamente |
+| **Conserva fedelmente** | `fully_preserved` | layout, palette e luci fedeli al riferimento |
+| **Solo atmosfera** | `weak_reference` | solo mood e colori, ambientazione libera |
+
+## Ruoli per template
+
+Selezionando un template (es. *Personaggio + scena*) ogni immagine può assumere
+**solo** i ruoli previsti da quel template: il menu a tendina di ciascuna
+miniatura mostra esclusivamente quei ruoli.
+
 ## Placeholder nei template
 
 | Placeholder | Sostituito con |

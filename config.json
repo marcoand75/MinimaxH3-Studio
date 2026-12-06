@@ -9,11 +9,17 @@
     "input_staging_dir": "E:\\PWA\\MinimaxH3-Studio\\data\\inputs"
   },
   "model_assets": {
-    "unet_model": {
+"unet_model": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned_int8_convrot.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-      "sha256": "",
-      "format": "auto"
+      "format": "auto",
+      "sha256": ""
+    },
+    "unet_model_fast": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned_w6a8.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors",
+      "format": "auto",
+      "sha256": ""
     },
     "text_encoder": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
@@ -64,7 +70,7 @@
   "defaults": {
     "use_turbo_lora": false,
     "lora_strength": 1.0,
-    "steps_full": 40,
+    "steps_full": 20,
     "steps_turbo": 8,
     "sampler_name": "res_multistep",
     "scheduler": "beta",

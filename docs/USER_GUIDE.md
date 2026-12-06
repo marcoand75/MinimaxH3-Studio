@@ -47,7 +47,7 @@ Barra superiore: stato motore (pallino colorato), **VRAM** usata/totale,
    testuale; il conditioning visivo è sempre ancorato all'ordine delle
    immagini caricate.
 3. **Parametri**:
-   - **Modalità**: Full Quality (40 step) o Turbo LoRA (8 step);
+   - **Modalità**: Full Quality (20 step) o Turbo LoRA (8 step);
    - **Steps / Durata / Aspect Ratio / Megapixels / Seed** (-1 = casuale);
    - 10 s generano 243 frame (regola H3: `frames % 17 == 5`).
 4. **Genera Video + Audio Stereo**: il job entra in coda FIFO (un job alla
@@ -61,7 +61,7 @@ Barra superiore: stato motore (pallino colorato), **VRAM** usata/totale,
 | --- | --- | --- | --- | --- |
 | Prova rapida | 0.3 | 8 | on | 2-3 s |
 | Default | 0.4 | 8 | on | 5-10 s |
-| Massima qualità | 0.98 | 40 | off | 5 s |
+| Massima qualità | 0.98 | 20 | off | 5 s |
 | 9 reference | 0.4 | 8 | on | 5 s |
 
 ## 5. Tab Motore & VRAM

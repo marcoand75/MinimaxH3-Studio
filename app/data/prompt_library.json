@@ -210,6 +210,23 @@
       }
     },
     "identity_none": "No identity constraint: the reference is used as a loose visual guide.",
+    "scene_usage": {
+      "reference": {
+        "label": "Riferimento/spunto",
+        "retention": "reference",
+        "text": "Use the scene as a visual reference and starting point; adapt it freely to the new shot."
+      },
+      "preserve": {
+        "label": "Conserva fedelmente",
+        "retention": "fully_preserved",
+        "text": "Keep the scene layout, palette and lighting faithfully as in the reference."
+      },
+      "atmosphere": {
+        "label": "Solo atmosfera",
+        "retention": "weak_reference",
+        "text": "Borrow only the mood and colour atmosphere of the scene; the setting may change."
+      }
+    },
     "text_overlay": "On-screen text appears in English double quotes, verbatim: \"{text}\".",
     "extra": "Additional detail: {extra}.",
     "style_default": "Live-action, cinematic",

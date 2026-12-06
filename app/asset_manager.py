@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 # Slot configurabili -> categoria ComfyUI (chiave di extra_model_paths.yaml)
 SLOT_TO_COMFY_SUBDIR = {
     "unet_model": "diffusion_models",
+    "unet_model_fast": "diffusion_models",
     "text_encoder": "text_encoders",
     "video_vae": "vae",
     "audio_vae": "vae",
