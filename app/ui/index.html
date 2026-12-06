@@ -431,6 +431,51 @@
 
     <!-- ================= MOTORE ================= -->
     <section x-show="tab==='engine'" class="space-y-4">
+      <div class="card rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-indigo-300">Regole di generazione</h2>
+        <p class="text-[11px] text-slate-400">Regole fisse H3 (docs/RULES.md): Ref2VA pruned, text encoder su CPU, CFG 1.0, SageAttention, reserve-vram, resize reference.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
+          <div>
+            <label class="block text-slate-400 mb-1">Text encoder</label>
+            <select x-model="rules.text_encoder_device" class="fld w-full rounded-md p-2">
+              <option value="cpu">CPU / RAM (consigliato)</option>
+              <option value="default">Auto</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Attention backend</label>
+            <select x-model="rules.attention_backend" class="fld w-full rounded-md p-2">
+              <option value="sage">SageAttention</option>
+              <option value="comfykitchen">Comfy Kitchen</option>
+              <option value="default">Default</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Reserve VRAM (GB)</label>
+            <input type="number" step="0.1" min="0" max="0.95" x-model.number="rules.reserve_vram" class="fld w-full rounded-md p-2" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Resize reference</label>
+            <button @click="rules.ref_resize.enabled = !rules.ref_resize.enabled" :class="rules.ref_resize.enabled ? 'chip-on' : 'chip'" class="w-full text-[11px] px-2 py-2 rounded-md font-semibold">
+              <span x-text="rules.ref_resize.enabled ? '☑ Attivo' : '☐ Disattivo'"></span>
+            </button>
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">Max megapixel reference</label>
+            <input type="number" step="0.1" min="0.1" max="1.0" x-model.number="rules.ref_resize.max_megapixels" class="fld w-full rounded-md p-2" />
+          </div>
+          <div>
+            <label class="block text-slate-400 mb-1">CFG (fisso)</label>
+            <input type="text" value="1.0" disabled class="fld w-full rounded-md p-2 opacity-60" />
+          </div>
+        </div>
+        <div class="text-[10px] text-slate-400 leading-relaxed bg-slate-950 border border-slate-800 rounded p-2">
+          <span class="font-semibold text-slate-300">Note regole:</span>
+          Ref2VA pruned · Qwen3-VL-32B su CPU · CFG 1.0 · SageAttention (no ComfyKitchen su int8_convrot) · reserve-vram 0.9 · resize reference ≤ 1 MP/1024 px · limiti per fascia (6 GB: 2 ref/97 frame · 8 GB: 3 ref/158 frame · 10 GB: 5 ref/192 frame).
+        </div>
+        <button @click="saveRules()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-4 py-2 rounded-md">Salva regole e riavvia motore</button>
+      </div>
+
       <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-sm font-bold text-indigo-300">Ciclo di vita motore &amp; memoria GPU</h2>
@@ -583,7 +628,7 @@ function h3App() {
       { id:5, name:'Genera', desc:'Coda e output' }
     ],
     status: { engine_status:'stopped', queue_size:0, telemetry:{} },
-    config: { paths:{}, model_assets:{}, network:{}, defaults:{}, app_version:'', model_profiles:{}, preview:{} },
+    config: { paths:{}, model_assets:{}, network:{}, defaults:{}, app_version:'', model_profiles:{}, preview:{}, rules:{ref_resize:{}}, vram_tiers:{} },
     assetStatus:{}, assetInputs:{}, downloads:{}, logs:[],
     refImages:[], submitting:false, activeJob:null, queueJobs:[], historyJobs:[], now:0,
     previewEnabled:false, previewImage:null,
@@ -594,11 +639,16 @@ function h3App() {
     pb:{ template:'character_scene', roles:{}, preserve:{face:true,outfit:false,body:false}, sceneUse:'reference', camera:'push', lighting:'volumetric', music:'ambient', textOverlay:'', extra:'' },
     genForm:{ prompt:'', use_turbo_lora:'false', steps:20, duration_sec:10.0, model_profile:'standard',
       aspect_ratio:'9:16 (Portrait Widescreen)', megapixels:0.4, seed:-1 },
+    rules:{ text_encoder_device:'cpu', attention_backend:'sage', reserve_vram:0.9, ref_resize:{enabled:true,max_megapixels:1.0} },
 
     async init() {
       await this.loadPromptLibrary();
       await this.loadConfig();
       this.previewEnabled = !!(this.config.preview && this.config.preview.enabled);
+      if (this.config.rules) {
+        this.rules = Object.assign({}, this.rules, this.config.rules);
+        this.rules.ref_resize = Object.assign({ enabled:true, max_megapixels:1.0 }, this.config.rules.ref_resize || {});
+      }
       await this.refreshAssets();
       await this.pollStatus();
       this.loadQueue(); this.loadHistory();
@@ -701,7 +751,9 @@ function h3App() {
       try{
         const payload={ prompt:this.genForm.prompt, ref_images:this.refImages.map(i=>({data:i.data})),
           overrides:{ use_turbo_lora:this.genForm.use_turbo_lora==='true', steps:this.genForm.steps, duration_sec:this.genForm.duration_sec,
-            aspect_ratio:this.genForm.aspect_ratio, megapixels:this.genForm.megapixels, seed:this.genForm.seed, model_profile:this.genForm.model_profile } };
+            aspect_ratio:this.genForm.aspect_ratio, megapixels:this.genForm.megapixels, seed:this.genForm.seed, model_profile:this.genForm.model_profile,
+            max_refs:(this.config.vram_tiers&&this.config.vram_tiers[this.genForm.model_profile])?this.config.vram_tiers[this.genForm.model_profile].max_refs:0,
+            max_frames:(this.config.vram_tiers&&this.config.vram_tiers[this.genForm.model_profile])?this.config.vram_tiers[this.genForm.model_profile].max_frames:0 } };
         const r=await fetch('/api/v1/generate',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},this.authHeaders()),body:JSON.stringify(payload)});
         if(!r.ok) throw new Error(await r.text());
         const res=await r.json();
@@ -737,6 +789,12 @@ function h3App() {
       }
       this.activeJob=null; this.tab='studio'; this.step=3; this.maxStep=4;
       this.notify('Job ricaricato nello Studio');
+    },
+
+    async saveRules(){
+      await fetch('/api/v1/config',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},this.authHeaders()),body:JSON.stringify({rules:this.rules})});
+      this.notify('Regole salvate: riavvio motore...');
+      await this.engineAction('/api/v1/engine/restart');
     },
 
     async togglePreview(){

@@ -58,13 +58,21 @@ class H3WorkflowBuilder:
             wf["127"]["inputs"] = {"unet_name": unet_path.name, "weight_dtype": "default"}
 
         # 2. Text Encoder Loader (switch automatico Safetensors vs GGUF)
+        #    Regola: Qwen3-VL-32B sempre su CPU/RAM (mai in VRAM).
         clip_path = Path(overrides.get("text_encoder_path") or assets.text_encoder.path)
+        te_device = overrides.get("text_encoder_device") or getattr(
+            getattr(self.cfg, "rules", None), "text_encoder_device", "cpu"
+        )
         if clip_path.suffix.lower() == ".gguf":
             wf["128"]["class_type"] = "CLIPLoaderGGUF"
             wf["128"]["inputs"] = {"clip_name": clip_path.name, "type": "minimax"}
         else:
             wf["128"]["class_type"] = "CLIPLoader"
-            wf["128"]["inputs"] = {"clip_name": clip_path.name, "type": "minimax", "device": "default"}
+            wf["128"]["inputs"] = {
+                "clip_name": clip_path.name,
+                "type": "minimax",
+                "device": te_device,
+            }
 
         # 3. Video & Audio VAE
         wf["119"]["inputs"]["vae_name"] = Path(
@@ -105,6 +113,11 @@ class H3WorkflowBuilder:
         wf["115"]["inputs"]["megapixels"] = float(overrides.get("megapixels", defaults.megapixels))
 
         duration_sec = float(overrides.get("duration_sec", defaults.duration_sec))
+        max_frames = int(overrides.get("max_frames") or 0)
+        if max_frames > 0:
+            # Limite per fascia VRAM: riduce la durata ai frame massimi consentiti
+            while compute_h3_frame_length(duration_sec, defaults.fps) > max_frames and duration_sec > 1.0:
+                duration_sec = round(duration_sec - 0.5, 2)
         wf["132"]["inputs"]["value"] = duration_sec
         wf["136"]["inputs"]["length"] = compute_h3_frame_length(duration_sec, defaults.fps)
         wf["136"]["inputs"]["ref_image_size"] = overrides.get(
@@ -138,6 +151,17 @@ class H3WorkflowBuilder:
         wf["136"]["inputs"].pop("ref_images", None)
 
         resize_mp = float(overrides.get("ref_resize_mp", 1.0))
+        # Regola resize reference: mai oltre il limite del profilo (default 1 MP)
+        rules = getattr(self.cfg, "rules", None)
+        rr = getattr(rules, "ref_resize", None) if rules is not None else None
+        if rr is not None and getattr(rr, "enabled", False):
+            resize_mp = min(resize_mp, float(getattr(rr, "max_megapixels", 1.0)))
+        max_refs = int(overrides.get("max_refs") or 0)
+        if max_refs > 0 and len(staged_image_filenames) > max_refs:
+            raise ValueError(
+                f"Il profilo selezionato consente max {max_refs} immagini di riferimento "
+                f"(ne hai caricate {len(staged_image_filenames)})"
+            )
         ref_images_links = []
         for idx, filename in enumerate(staged_image_filenames):
             load_id = f"90{idx}"

@@ -134,6 +134,18 @@ class ComfyEngineSupervisor:
             *self.cfg.engine.extra_cli_args,
         ]
 
+        # Regole motore: reserve-vram e backend attention (docs/RULES.md)
+        rules = getattr(self.cfg, "rules", None)
+        if rules is not None:
+            reserve = float(getattr(rules, "reserve_vram", 0.0) or 0.0)
+            if reserve > 0:
+                cmd += ["--reserve-vram", f"{reserve:.2f}"]
+            backend = str(getattr(rules, "attention_backend", "default") or "default").lower()
+            if backend == "sage":
+                cmd += ["--use-sage-attention"]
+            elif backend == "comfykitchen":
+                cmd += ["--use-ck-attention"]
+
         # Anteprima di generazione a bassa risoluzione (VHS latent preview):
         # il motore emette frame JPEG durante il campionamento.
         preview = getattr(self.cfg, "preview", None)

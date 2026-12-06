@@ -67,6 +67,25 @@ class ModelAssetsConfig(BaseModel):
             source_url="https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/main/minimax-h3-ref2va-nf4.safetensors",
         )
     )
+    # Profili GGUF per fascia VRAM (unsloth/MiniMax-H3-GGUF)
+    unet_model_6gb: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "diffusion_models" / "MINIMAX-H3" / "minimax_h3_ref2va_pruned-Q2_K.gguf"),
+            source_url="https://huggingface.co/unsloth/MiniMax-H3-GGUF/resolve/main/minimax_h3_ref2va_pruned-Q2_K.gguf",
+        )
+    )
+    unet_model_8gb: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "diffusion_models" / "MINIMAX-H3" / "minimax_h3_ref2va_pruned-Q3_K.gguf"),
+            source_url="https://huggingface.co/unsloth/MiniMax-H3-GGUF/resolve/main/minimax_h3_ref2va_pruned-Q3_K.gguf",
+        )
+    )
+    unet_model_10gb: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "diffusion_models" / "MINIMAX-H3" / "minimax_h3_ref2va_pruned-Q4_K.gguf"),
+            source_url="https://huggingface.co/unsloth/MiniMax-H3-GGUF/resolve/main/minimax_h3_ref2va_pruned-Q4_K.gguf",
+        )
+    )
     text_encoder: ModelAssetSpec = Field(
         default_factory=lambda: ModelAssetSpec(
             path=str(BASE_DIR / "models" / "text_encoders" / "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"),
@@ -164,6 +183,38 @@ class ModelProfileSpec(BaseModel):
     note: str = ""
 
 
+class RefResizeConfig(BaseModel):
+    """Resize obbligatorio delle reference prima del nodo (regola H3)."""
+
+    enabled: bool = True
+    max_long_side: int = 1024
+    max_megapixels: float = 1.0
+
+
+class RulesConfig(BaseModel):
+    """Regole fisse di generazione (documentate in docs/RULES.md)."""
+
+    ref2va_only: bool = True
+    text_encoder_device: str = "cpu"   # cpu | default
+    cfg: float = 1.0
+    attention_backend: str = "sage"    # sage | comfykitchen | default
+    reserve_vram: float = 0.9
+    ref_resize: RefResizeConfig = Field(default_factory=RefResizeConfig)
+
+
+class VramTierSpec(BaseModel):
+    """Preset per fascia VRAM (modello, VAE, risoluzione, limiti)."""
+
+    label: str = ""
+    profile: str = ""
+    video_vae: str = ""
+    resolution: str = ""
+    megapixels: float = 0.4
+    max_refs: int = 3
+    max_frames: int = 158
+    max_duration: float = 6.5
+
+
 class PreviewConfig(BaseModel):
     """Anteprima di generazione a bassa risoluzione (VHS latent preview)."""
 
@@ -184,6 +235,15 @@ class AppConfig(BaseModel):
         }
     )
     preview: PreviewConfig = Field(default_factory=PreviewConfig)
+    rules: RulesConfig = Field(default_factory=RulesConfig)
+    vram_tiers: Dict[str, VramTierSpec] = Field(
+        default_factory=lambda: {
+            "6gb": VramTierSpec(label="6 GB", profile="6gb", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="768x432", megapixels=0.33, max_refs=2, max_frames=97, max_duration=4.0),
+            "8gb": VramTierSpec(label="8 GB", profile="8gb", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="864x480", megapixels=0.4, max_refs=3, max_frames=158, max_duration=6.5),
+            "10gb": VramTierSpec(label="10 GB", profile="10gb", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="1280x720", megapixels=0.98, max_refs=5, max_frames=192, max_duration=8.0),
+            "12gb": VramTierSpec(label="12 GB", profile="10gb", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="1344x768", megapixels=0.98, max_refs=5, max_frames=192, max_duration=8.0),
+        }
+    )
     network: NetworkConfig = Field(default_factory=NetworkConfig)
     engine: EngineConfig = Field(default_factory=EngineConfig)
     linking: LinkingConfig = Field(default_factory=LinkingConfig)

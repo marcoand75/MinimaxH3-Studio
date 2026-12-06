@@ -48,8 +48,12 @@ def main() -> int:
     # --- 2. asset linker sui file reali ---
     linker = AssetLinker(cfg)
     results = linker.sync_all_assets()
-    check("assets: 7 slot verificati", len(results) == 7, str(list(results)))
+    check("assets: 10 slot verificati", len(results) == 10, str(list(results)))
+    check("assets: profilo 10gb non scaricato (config-only)",
+        "unet_model_10gb" in results and results["unet_model_10gb"]["valid"] is False)
     for slot, info in results.items():
+        if slot == "unet_model_10gb":
+            continue  # profilo 12 GB: presente in config ma non scaricato
         check(f"assets[{slot}] valido", info["valid"] is True, info["message"])
     yaml_path = linker.extra_model_paths_path()
     check("assets: extra_model_paths.yaml scritto", yaml_path.exists(), str(yaml_path))
@@ -88,7 +92,9 @@ def main() -> int:
     check("builder: 119/120 dai config", wf["119"]["inputs"]["vae_name"] ==
           Path(cfg.model_assets.video_vae.path).name)
     check("builder: 6 slot modello", hasattr(cfg.model_assets, "unet_model_fast"))
-    check("builder: 3 profili modello", len(cfg.model_profiles) == 3, str(list(cfg.model_profiles)))
+    check("builder: 6 profili modello", len(cfg.model_profiles) == 6, str(list(cfg.model_profiles)))
+    check("builder: 4 fasce VRAM", len(cfg.vram_tiers) == 4, str(list(cfg.vram_tiers)))
+    check("builder: regole attive", cfg.rules.text_encoder_device == "cpu" and cfg.rules.attention_backend == "sage" and cfg.rules.reserve_vram == 0.9)
 
     # switch GGUF + override path (indipendente dal profilo)
     wf_std = builder.build("x", ["r.png"], {"model_profile": "standard"})
