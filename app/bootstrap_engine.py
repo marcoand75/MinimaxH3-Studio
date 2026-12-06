@@ -114,14 +114,19 @@ def install_mini_comfy_engine(
                     shutil.copy2(item, target)
             print("[SETUP] models_registry/custom_nodes/extra_model_paths ripristinati")
 
-    # 2. PyTorch CUDA + dipendenze core ComfyUI
+    # 2. PyTorch CUDA + dipendenze core ComfyUI.
+    #    Il core ComfyUI attuale (comfy-kitchen/comfy-aimdo) richiede un torch
+    #    recente: la stable cu124 (torch 2.6) non è compatibile con
+    #    comfy_kitchen.backends.eager (infer_schema rifiuta list[int]).
+    #    Si installa la stable cu130 (torch 2.9.x, wheel win_amd64 disponibili),
+    #    coerente con la direzione CUDA 13 della libreria M:.
     if not skip_torch:
         run_cmd([py_exe, "-m", "pip", "install", "--upgrade", "pip"], log=log)
         run_cmd(
             [
                 py_exe, "-m", "pip", "install",
                 "torch", "torchvision", "torchaudio",
-                "--index-url", "https://download.pytorch.org/whl/cu124",
+                "--index-url", "https://download.pytorch.org/whl/cu130",
             ],
             log=log,
         )
