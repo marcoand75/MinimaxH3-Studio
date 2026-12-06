@@ -1,0 +1,282 @@
+{
+  "app": {
+    "name": "MiniMax H3 Studio",
+    "subtitle": { "it": "Reference-to-Video · Audio Stereo", "en": "Reference-to-Video · Stereo Audio" }
+  },
+  "nav": {
+    "studio":  { "it": "Studio", "en": "Studio" },
+    "history": { "it": "Storico", "en": "History" },
+    "engine":  { "it": "Motore", "en": "Engine" },
+    "assets":  { "it": "Modelli", "en": "Models" },
+    "setup":   { "it": "Setup", "en": "Setup" },
+    "about":   { "it": "Info", "en": "About" }
+  },
+  "top": {
+    "engine_ready":   { "it": "Motore attivo", "en": "Engine ready" },
+    "engine_start":   { "it": "Avvio in corso", "en": "Starting" },
+    "engine_error":   { "it": "Errore", "en": "Error" },
+    "engine_stopped": { "it": "Fermo", "en": "Stopped" },
+    "queue":  { "it": "Coda", "en": "Queue" },
+    "vram":   { "it": "VRAM", "en": "VRAM" },
+    "ram":    { "it": "RAM", "en": "RAM" },
+    "refresh":{ "it": "Aggiorna", "en": "Refresh" },
+    "theme_light": { "it": "Tema chiaro", "en": "Light theme" },
+    "theme_dark":  { "it": "Tema scuro", "en": "Dark theme" },
+    "lang": { "it": "Lingua", "en": "Language" }
+  },
+  "steps": {
+    "1": { "name": { "it": "Qualità", "en": "Quality" }, "desc": { "it": "Modello, durata, formato", "en": "Model, duration, format" } },
+    "2": { "name": { "it": "Immagini", "en": "Images" }, "desc": { "it": "Carica e assegna ruoli", "en": "Upload and assign roles" } },
+    "3": { "name": { "it": "Prompt", "en": "Prompt" }, "desc": { "it": "Componi o scegli", "en": "Compose or choose" } },
+    "4": { "name": { "it": "Anteprima", "en": "Review" }, "desc": { "it": "Verifica e conferma", "en": "Check and confirm" } },
+    "5": { "name": { "it": "Genera", "en": "Generate" }, "desc": { "it": "Coda e output", "en": "Queue and output" } },
+    "prev": { "it": "Indietro", "en": "Back" },
+    "next": { "it": "Avanti", "en": "Next" },
+    "done": { "it": "Fatto", "en": "Done" }
+  },
+  "params": {
+    "title": { "it": "Parametri", "en": "Parameters" },
+    "model": { "it": "Modello", "en": "Model" },
+    "mode":  { "it": "Modalità", "en": "Mode" },
+    "mode_full": { "it": "Full Quality (20 step)", "en": "Full Quality (20 steps)" },
+    "mode_turbo": { "it": "Turbo LoRA (8 step)", "en": "Turbo LoRA (8 steps)" },
+    "steps": { "it": "Steps", "en": "Steps" },
+    "steps_h": { "it": "Passi di campionamento", "en": "Sampling steps" },
+    "duration": { "it": "Durata (s)", "en": "Duration (s)" },
+    "duration_h": { "it": "1–15 s · frame 17k+5", "en": "1–15 s · frames 17k+5" },
+    "format": { "it": "Formato", "en": "Format" },
+    "mp": { "it": "Megapixel", "en": "Megapixels" },
+    "mp_h": { "it": "Risoluzione totale", "en": "Total resolution" },
+    "seed": { "it": "Seed", "en": "Seed" },
+    "seed_h": { "it": "-1 = casuale", "en": "-1 = random" },
+    "preview": { "it": "Anteprima", "en": "Preview" },
+    "preview_on": { "it": "☑ Live ~300 px", "en": "☑ Live ~300 px" },
+    "preview_off": { "it": "☐ Live ~300 px", "en": "☐ Live ~300 px" },
+    "preview_h": { "it": "Frame a ~300 px durante i passi", "en": "Frames at ~300 px during steps" },
+    "vram_hint": { "it": "VRAM consigliata", "en": "Recommended VRAM" }
+  },
+  "images": {
+    "title": { "it": "2 · Immagini di riferimento", "en": "2 · Reference images" },
+    "add":   { "it": "+ Aggiungi", "en": "+ Add" },
+    "template": { "it": "Modello di scena (determina i ruoli disponibili)", "en": "Scene model (defines available roles)" },
+    "empty": { "it": "Carica almeno 1 immagine e assegna il ruolo.", "en": "Upload at least 1 image and assign its role." },
+    "role": { "it": "Ruolo", "en": "Role" },
+    "tag":  { "it": "+ tag", "en": "+ tag" }
+  },
+  "prompt": {
+    "title": { "it": "3 · Prompt", "en": "3 · Prompt" },
+    "presets": { "it": "Prompt pronti", "en": "Ready prompts" },
+    "camera": { "it": "Camera", "en": "Camera" },
+    "light":  { "it": "Luce", "en": "Light" },
+    "music":  { "it": "Musica", "en": "Music" },
+    "scene":  { "it": "Uso scena", "en": "Scene use" },
+    "keep":   { "it": "Conservazione personaggio", "en": "Character retention" },
+    "text":   { "it": "Testo a schermo", "en": "On-screen text" },
+    "text_ph":{ "it": "es. IL FUTURO È ORA", "en": "e.g. THE FUTURE IS NOW" },
+    "extra":  { "it": "Note extra", "en": "Extra notes" },
+    "extra_ph": { "it": "es. pioggia, riflessi", "en": "e.g. rain, reflections" },
+    "compose":{ "it": "▶ Componi prompt dai parametri", "en": "▶ Compose prompt from settings" },
+    "composed": { "it": "Prompt composto", "en": "Prompt composed" },
+    "need_img": { "it": "Carica almeno un'immagine", "en": "Upload at least one image" },
+    "label": { "it": "Prompt (inglese, regole MiniMax H3)", "en": "Prompt (English, MiniMax H3 rules)" }
+  },
+  "review": {
+    "title": { "it": "4 · Anteprima e conferma", "en": "4 · Review and confirm" },
+    "model": { "it": "Modello", "en": "Model" },
+    "duration": { "it": "Durata", "en": "Duration" },
+    "format": { "it": "Formato", "en": "Format" },
+    "images": { "it": "Immagini", "en": "Images" }
+  },
+  "gen": {
+    "title": { "it": "5 · Generazione", "en": "5 · Generation" },
+    "start": { "it": "Genera Video + Audio Stereo", "en": "Generate Video + Stereo Audio" },
+    "sending": { "it": "Invio...", "en": "Submitting..." },
+    "new": { "it": "↺ Nuovo job", "en": "↺ New job" },
+    "note": { "it": "Coda FIFO: un job alla volta. Annulla dal pannello a destra o dallo Storico.", "en": "FIFO queue: one job at a time. Cancel from the right panel or History." }
+  },
+  "queue": {
+    "title": { "it": "Coda & avanzamento", "en": "Queue & progress" },
+    "count": { "it": "in coda", "en": "queued" },
+    "empty": { "it": "Coda vuota", "en": "Queue empty" },
+    "step": { "it": "step", "en": "step" },
+    "elapsed": { "it": "passato", "en": "elapsed" },
+    "eta": { "it": "ETA", "en": "ETA" },
+    "finish": { "it": "fine ore", "en": "finish at" },
+    "no_video": { "it": "Nessun video nella sessione", "en": "No video in this session" },
+    "download": { "it": "Scarica MP4", "en": "Download MP4" },
+    "running": { "it": "in esecuzione", "en": "running" },
+    "queued": { "it": "in coda", "en": "queued" },
+    "completed": { "it": "completato", "en": "completed" },
+    "failed": { "it": "errore", "en": "failed" },
+    "cancelled": { "it": "annullato", "en": "cancelled" }
+  },
+  "history": {
+    "title": { "it": "Storico job", "en": "Job history" },
+    "desc": { "it": "Ricarica un job nello Studio o rieseguilo.", "en": "Reload a job into the Studio or run it again." },
+    "reload": { "it": "Ricarica", "en": "Reload" },
+    "rerun": { "it": "Esegui", "en": "Run again" },
+    "empty": { "it": "Nessun job nello storico.", "en": "No jobs in history." },
+    "col_id": { "it": "ID", "en": "ID" },
+    "col_status": { "it": "Stato", "en": "Status" },
+    "col_date": { "it": "Data", "en": "Date" },
+    "col_dur": { "it": "Durata", "en": "Duration" },
+    "col_model": { "it": "Modello", "en": "Model" },
+    "col_imgs": { "it": "Immagini", "en": "Images" },
+    "col_actions": { "it": "Azioni", "en": "Actions" },
+    "reloaded": { "it": "Job ricaricato nello Studio", "en": "Job reloaded into Studio" },
+    "rerun_ok": { "it": "Job rieseguito", "en": "Job re-run" },
+    "rerun_err": { "it": "Immagini di riferimento non più disponibili", "en": "Reference images no longer available" },
+    "interrupted": { "it": "interrotto", "en": "interrupted" }
+  },
+  "engine": {
+    "rules_title": { "it": "Regole di generazione", "en": "Generation rules" },
+    "rules_desc": { "it": "Regole fisse H3 (docs/RULES.md): Ref2VA pruned, text encoder su CPU, CFG 1.0, SageAttention, reserve-vram, resize reference.", "en": "Fixed H3 rules (docs/RULES.md): Ref2VA pruned, text encoder on CPU, CFG 1.0, SageAttention, reserve-vram, reference resize." },
+    "te_device": { "it": "Text encoder", "en": "Text encoder" },
+    "te_cpu": { "it": "CPU / RAM (consigliato)", "en": "CPU / RAM (recommended)" },
+    "te_auto": { "it": "Auto", "en": "Auto" },
+    "attn": { "it": "Attention backend", "en": "Attention backend" },
+    "attn_sage": { "it": "SageAttention", "en": "SageAttention" },
+    "attn_ck": { "it": "Comfy Kitchen", "en": "Comfy Kitchen" },
+    "attn_def": { "it": "Default", "en": "Default" },
+    "reserve": { "it": "Reserve VRAM (GB)", "en": "Reserve VRAM (GB)" },
+    "resize": { "it": "Resize reference", "en": "Reference resize" },
+    "resize_on": { "it": "☑ Attivo", "en": "☑ Enabled" },
+    "resize_off": { "it": "☐ Disattivo", "en": "☐ Disabled" },
+    "resize_mp": { "it": "Max megapixel reference", "en": "Max reference megapixels" },
+    "cfg": { "it": "CFG (fisso)", "en": "CFG (fixed)" },
+    "rules_notes": { "it": "Note regole", "en": "Rule notes" },
+    "rules_notes_txt": {
+      "it": "Ref2VA pruned · Qwen3-VL-32B su CPU · CFG 1.0 · SageAttention (no ComfyKitchen su int8_convrot) · reserve-vram 0.9 · resize reference ≤ 1 MP/1024 px · limiti per fascia (6 GB: 2 ref/97 frame · 8 GB: 3 ref/158 frame · 10 GB: 5 ref/192 frame).",
+      "en": "Ref2VA pruned · Qwen3-VL-32B on CPU · CFG 1.0 · SageAttention (no ComfyKitchen on int8_convrot) · reserve-vram 0.9 · reference resize ≤ 1 MP/1024 px · tier limits (6 GB: 2 ref/97 frames · 8 GB: 3 ref/158 frames · 10 GB: 5 ref/192 frames)."
+    },
+    "save": { "it": "Salva regole e riavvia motore", "en": "Save rules and restart engine" },
+    "life_title": { "it": "Ciclo di vita motore & memoria GPU", "en": "Engine lifecycle & GPU memory" },
+    "life_desc": { "it": "Avvia/ferma Mini-ComfyUI e scarica i pesi dalla VRAM.", "en": "Start/stop Mini-ComfyUI and unload weights from VRAM." },
+    "start": { "it": "Start", "en": "Start" },
+    "stop": { "it": "Stop (Free 100%)", "en": "Stop (Free 100%)" },
+    "restart": { "it": "Restart", "en": "Restart" },
+    "unload": { "it": "Unload Models", "en": "Unload models" },
+    "preload": { "it": "Preload", "en": "Preload" },
+    "console": { "it": "Console motore (real-time)", "en": "Engine console (real-time)" },
+    "clear": { "it": "Pulisci", "en": "Clear" }
+  },
+  "assets": {
+    "title": { "it": "File modello per-slot", "en": "Per-slot model files" },
+    "desc": { "it": "Percorso assoluto. I .gguf commutano i loader. I modelli sono opzionali: ne basta uno valido.", "en": "Absolute path. .gguf switches loaders. Models are optional: one valid file is enough." },
+    "check": { "it": "Verifica integrità", "en": "Verify integrity" },
+    "browse": { "it": "Sfoglia", "en": "Browse" },
+    "apply": { "it": "Applica", "en": "Apply" },
+    "saved": { "it": "collegato", "en": "linked" },
+    "dirs_title": { "it": "Directory di sistema & rete", "en": "System directories & network" },
+    "temp": { "it": "Download temporanei", "en": "Temporary downloads" },
+    "out": { "it": "Output video", "en": "Video output" },
+    "port": { "it": "Porta server", "en": "Server port" },
+    "apikey": { "it": "API Key", "en": "API key" },
+    "apikey_h": { "it": "vuota = LAN libera", "en": "empty = open LAN" },
+    "save_all": { "it": "Salva configurazione", "en": "Save configuration" },
+    "saved_all": { "it": "Configurazione salvata", "en": "Configuration saved" },
+    "picker_title": { "it": "Seleziona file modello", "en": "Select model file" },
+    "up": { "it": ".. Su", "en": ".. Up" },
+    "go": { "it": "Vai", "en": "Go" }
+  },
+  "setup": {
+    "title": { "it": "Setup guidato & download", "en": "Guided setup & downloads" },
+    "desc": { "it": "Verifica o scarica i file mancanti con resume HTTP e controllo integrità.", "en": "Verify or download missing files with HTTP resume and integrity checks." },
+    "download": { "it": "Scarica", "en": "Download" },
+    "download_all": { "it": "Scarica tutti i mancanti", "en": "Download all missing" },
+    "complete": { "it": "Completa & avvia motore", "en": "Complete & start engine" },
+    "started": { "it": "Download avviato per", "en": "Download started for" }
+  },
+  "about": {
+    "title": { "it": "Informazioni", "en": "About" },
+    "intro": {
+      "it": "Server applicativo Windows che incapsula un motore Mini-ComfyUI headless dedicato al workflow MiniMax H3 Reference-to-Video (ref2va) con audio stereo nativo.",
+      "en": "Windows application server embedding a headless Mini-ComfyUI engine dedicated to the MiniMax H3 Reference-to-Video (ref2va) workflow with native stereo audio."
+    },
+    "features": { "it": "Funzionalità", "en": "Features" },
+    "features_list": {
+      "it": [
+        "Flusso guidato in 5 passaggi (Qualità → Immagini → Prompt → Anteprima → Genera)",
+        "Prompt Ref2VA generati con le regole ufficiali MiniMax H3 (6 sezioni, inglese)",
+        "Multi-riferimento: Personaggio 1, Personaggio 2, Scena, Abiti, Stile, Oggetto",
+        "Coda FIFO con annullo, blocchi step, ETA e ora di fine stimata",
+        "Anteprima live a ~300 px (VHS latent preview)",
+        "Storico job con ricarica ed esecuzione",
+        "Regole motore selezionabili (text encoder CPU, SageAttention, reserve VRAM, resize ref)",
+        "Design system chiaro/scuro, bilingue IT/EN, accessibile"
+      ],
+      "en": [
+        "Guided 5-step flow (Quality → Images → Prompt → Review → Generate)",
+        "Ref2VA prompts generated with the official MiniMax H3 rules (6 sections, English)",
+        "Multi-reference: Character 1, Character 2, Scene, Outfit, Style, Object",
+        "FIFO queue with cancel, step blocks, ETA and estimated finish time",
+        "Live preview at ~300 px (VHS latent preview)",
+        "Job history with reload and re-run",
+        "Selectable engine rules (text encoder on CPU, SageAttention, reserve VRAM, ref resize)",
+        "Light/dark design system, IT/EN bilingual, accessible"
+      ]
+    },
+    "docs": { "it": "Documentazione", "en": "Documentation" },
+    "docs_links": [
+      { "file": "docs/USER_GUIDE.md",   "it": "Guida utente", "en": "User guide" },
+      { "file": "docs/RULES.md",        "it": "Regole motore", "en": "Engine rules" },
+      { "file": "docs/PROMPT_LIBRARY.md", "it": "Libreria prompt", "en": "Prompt library" },
+      { "file": "docs/API.md",          "it": "Riferimento API", "en": "API reference" },
+      { "file": "README.md",            "it": "README (italiano)", "en": "README (Italian)" },
+      { "file": "README.en.md",         "it": "README (inglese)", "en": "README (English)" }
+    ],
+    "version": { "it": "Versione", "en": "Version" },
+    "license": { "it": "Licenza", "en": "License" },
+    "license_val": { "it": "MIT (codice) · modelli: minimax-h3-community-license-agreement", "en": "MIT (code) · models: minimax-h3-community-license-agreement" },
+    "third": { "it": "Terze parti", "en": "Third parties" },
+    "author": { "it": "Autore", "en": "Author" },
+    "author_val": "marcoand75",
+    "close": { "it": "Chiudi", "en": "Close" }
+  },
+  "roles": {
+    "character": { "it": "Personaggio", "en": "Character" },
+    "character2": { "it": "Personaggio 2", "en": "Character 2" },
+    "scene": { "it": "Ambientazione", "en": "Scene" },
+    "outfit": { "it": "Abiti/Accessori", "en": "Outfit/Accessories" },
+    "style": { "it": "Stile", "en": "Style" },
+    "prop": { "it": "Oggetto", "en": "Object" }
+  },
+  "toast": {
+    "ok": { "it": "Completato", "en": "Done" },
+    "running": { "it": "Esecuzione...", "en": "Working..." },
+    "queued": { "it": "Job accodato", "en": "Job queued" },
+    "cancelled": { "it": "Interruzione inviata", "en": "Cancellation sent" },
+    "config_saved": { "it": "Configurazione salvata", "en": "Configuration saved" },
+    "preview_restart": { "it": "Anteprima attiva: riavvio motore...", "en": "Preview enabled: restarting engine..." }
+  },
+  "templates": {
+    "character_scene": {
+      "name": { "it": "Personaggio + scena", "en": "Character + scene" },
+      "desc": { "it": "Soggetto in un ambiente", "en": "Subject in an environment" }
+    },
+    "two_characters": {
+      "name": { "it": "Due personaggi", "en": "Two characters" },
+      "desc": { "it": "Personaggio 1 + Personaggio 2 in scena", "en": "Character 1 + Character 2 in scene" }
+    },
+    "outfit_transfer": {
+      "name": { "it": "Abiti/accessori", "en": "Outfit/accessories" },
+      "desc": { "it": "Trasferisci il look da #2", "en": "Transfer the look from #2" }
+    },
+    "identity": {
+      "name": { "it": "Identità protetta", "en": "Identity preserved" },
+      "desc": { "it": "Stesso volto, nuovo contesto", "en": "Same face, new context" }
+    },
+    "portrait": {
+      "name": { "it": "Ritratto cinematico", "en": "Cinematic portrait" },
+      "desc": { "it": "Primo piano espressivo", "en": "Expressive close-up" }
+    },
+    "action": {
+      "name": { "it": "Azione dinamica", "en": "Dynamic action" },
+      "desc": { "it": "Movimento e camera", "en": "Movement and camera" }
+    },
+    "product": {
+      "name": { "it": "Prodotto", "en": "Product" },
+      "desc": { "it": "Oggetto in evidenza", "en": "Object in focus" }
+    }
+  }
+}

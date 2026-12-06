@@ -110,6 +110,14 @@ def main() -> int:
     check("builder: profilo ultra usa unet_model_ultra",
           wf_ultra["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model_ultra.path).name)
 
+    # build NF4/full + Turbo LoRA => LoRA disattivata automaticamente
+    wf_nf4 = builder.build("x", ["r.png"], {"use_turbo_lora": True, "model_profile": "ultra"})
+    check("builder: turbo LoRA disattivata su build NF4",
+          wf_nf4.get("_turbo_skipped") is True and wf_nf4["146"]["inputs"]["value"] is False)
+    wf_ok = builder.build("x", ["r.png"], {"use_turbo_lora": True, "model_profile": "fast"})
+    check("builder: turbo LoRA attiva su build pruned",
+          wf_ok.get("_turbo_skipped") is None and wf_ok["146"]["inputs"]["value"] is True)
+
     # consistenza link: ogni riferimento punta a un nodo esistente
     dangling = []
     for nid, node in wf.items():

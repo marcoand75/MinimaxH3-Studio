@@ -50,6 +50,13 @@ class H3WorkflowBuilder:
         slot_name = profiles[profile].slot if profile in profiles else "unet_model"
         unet_spec = getattr(assets, slot_name, assets.unet_model)
         unet_path = Path(overrides.get("unet_path") or unet_spec.path)
+
+        # Le Turbo LoRA sono distillate sui build "pruned": su build diversi
+        # (NF4 / bf16 full) i tensori adaln non corrispondono e l'applicazione
+        # fallisce. In questi casi la LoRA viene disattivata automaticamente.
+        build_family = unet_path.name.lower()
+        incompatible_turbo = any(tag in build_family for tag in ("nf4", "bf16"))
+        turbo_skipped = False
         if unet_path.suffix.lower() == ".gguf":
             wf["127"]["class_type"] = "UnetLoaderGGUF"
             wf["127"]["inputs"] = {"unet_name": unet_path.name}
@@ -84,6 +91,9 @@ class H3WorkflowBuilder:
 
         # 4. Turbo LoRA & Steps (nodo switch 146 → 141/142)
         use_turbo = bool(overrides.get("use_turbo_lora", defaults.use_turbo_lora))
+        if use_turbo and incompatible_turbo:
+            use_turbo = False
+            turbo_skipped = True
         wf["146"]["inputs"]["value"] = use_turbo
         wf["145"]["inputs"]["lora_name"] = Path(
             overrides.get("turbo_lora_path") or assets.turbo_lora.path
@@ -182,4 +192,6 @@ class H3WorkflowBuilder:
             ref_images_links.append([resize_id, 0])
         wf["136"]["inputs"]["ref_images"] = ref_images_links
 
+        if turbo_skipped:
+            wf["_turbo_skipped"] = True
         return wf

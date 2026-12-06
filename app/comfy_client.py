@@ -127,7 +127,10 @@ class ComfyAPIClient:
                 if data.get("prompt_id") != prompt_id:
                     continue
 
-                if m_type == "progress" and progress_cb:
+                if m_type == "executing" and data.get("node") and progress_cb:
+                    # Nodo in esecuzione: la UI mostra lo schema parlante
+                    progress_cb({"node": str(data.get("node"))})
+                elif m_type == "progress" and progress_cb:
                     step = data.get("value", 0)
                     total = data.get("max", 1)
                     progress_cb(

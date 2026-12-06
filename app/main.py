@@ -29,6 +29,7 @@ from app.job_queue import JobStore
 from app.supervisor import ComfyEngineSupervisor
 from app.telemetry import HardwareTelemetry
 from app.workflow_builder import H3WorkflowBuilder
+from app.workflow_nodes import label_for, stage_info
 
 TEMPLATE_PATH = Path(__file__).parent / "templates" / "h3_ref2va_api.json"
 UI_INDEX_PATH = Path(__file__).parent / "ui" / "index.html"
@@ -116,9 +117,22 @@ async def queue_worker():
             base_tpl = json.loads(TEMPLATE_PATH.read_text(encoding="utf-8"))
             builder = H3WorkflowBuilder(base_tpl, config_store.data)
             graph = builder.build(job["prompt"], job["staged_images"], job["overrides"])
+            if graph.pop("_turbo_skipped", False):
+                job["note"] = (
+                    "Turbo LoRA disattivata: il modello selezionato usa una build "
+                    "diversa (NF4/full) e le LoRA dist non sono compatibili."
+                )
+                hub.broadcast_sync({"type": "job_update", "job": job})
 
             def on_progress(p: dict):
                 job.update(p)
+                if p.get("node"):
+                    lang = "it"
+                    info = label_for(str(p["node"]), lang)
+                    job["node"] = str(p["node"])
+                    job["node_label"] = info["label"]
+                    job["node_stage"] = info["stage"]
+                    job["node_stage_label"] = stage_info(info["stage"], lang)
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 if p.get("preview"):
                     hub.broadcast_sync(

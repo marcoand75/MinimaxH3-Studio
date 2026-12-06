@@ -18,19 +18,49 @@
     "note": "Le reference image sono presentate automaticamente come <Picture i> in ordine di caricamento."
   },
   "sections": [
-    { "id": "subject_definitions", "order": 1, "label": "Definizioni soggetti" },
-    { "id": "summary", "order": 2, "label": "Sintesi" },
-    { "id": "retention_analysis", "order": 3, "label": "Analisi conservazione" },
-    { "id": "detailed_description", "order": 4, "label": "Descrizione dettagliata" },
-    { "id": "overall_soundscape", "order": 5, "label": "Paesaggio sonoro" },
-    { "id": "non_diegetic_music", "order": 6, "label": "Musica" }
+    {
+      "id": "subject_definitions",
+      "order": 1,
+      "label": "Definizioni soggetti"
+    },
+    {
+      "id": "summary",
+      "order": 2,
+      "label": "Sintesi"
+    },
+    {
+      "id": "retention_analysis",
+      "order": 3,
+      "label": "Analisi conservazione"
+    },
+    {
+      "id": "detailed_description",
+      "order": 4,
+      "label": "Descrizione dettagliata"
+    },
+    {
+      "id": "overall_soundscape",
+      "order": 5,
+      "label": "Paesaggio sonoro"
+    },
+    {
+      "id": "non_diegetic_music",
+      "order": 6,
+      "label": "Musica"
+    }
   ],
   "roles": {
     "character": {
       "label": "Personaggio",
-      "definition": "primary character reference",
+      "definition": "Subject 1, primary character reference",
       "retention": "fully_preserved",
-      "retention_text": "Keep the identity, face, hair and body proportions exactly as in the reference."
+      "retention_text": "Keep the identity, face, hair and body proportions of Subject 1 exactly as in the reference."
+    },
+    "character2": {
+      "label": "Personaggio 2",
+      "definition": "Subject 2, second character reference",
+      "retention": "fully_preserved",
+      "retention_text": "Keep the identity, face, hair and body proportions of Subject 2 exactly as in the reference."
     },
     "scene": {
       "label": "Ambientazione",
@@ -58,20 +88,62 @@
     }
   },
   "cameras": {
-    "static": { "label": "Statica", "shot": "static locked-off shot", "movement": "The camera remains still." },
-    "push": { "label": "Push-in lento", "shot": "medium shot", "movement": "The camera slowly pushes in towards the subject." },
-    "pan": { "label": "Panoramica", "shot": "wide shot", "movement": "The camera pans smoothly from left to right." },
-    "orbit": { "label": "Orbita", "shot": "medium-wide shot", "movement": "The camera orbits slowly around the subject." },
-    "handheld": { "label": "Handheld", "shot": "medium close-up", "movement": "The camera follows the action with subtle handheld movement." },
-    "tracking": { "label": "Tracking", "shot": "full shot", "movement": "The camera tracks the subject laterally at a steady pace." }
+    "static": {
+      "label": "Statica",
+      "shot": "static locked-off shot",
+      "movement": "The camera remains still."
+    },
+    "push": {
+      "label": "Push-in lento",
+      "shot": "medium shot",
+      "movement": "The camera slowly pushes in towards the subject."
+    },
+    "pan": {
+      "label": "Panoramica",
+      "shot": "wide shot",
+      "movement": "The camera pans smoothly from left to right."
+    },
+    "orbit": {
+      "label": "Orbita",
+      "shot": "medium-wide shot",
+      "movement": "The camera orbits slowly around the subject."
+    },
+    "handheld": {
+      "label": "Handheld",
+      "shot": "medium close-up",
+      "movement": "The camera follows the action with subtle handheld movement."
+    },
+    "tracking": {
+      "label": "Tracking",
+      "shot": "full shot",
+      "movement": "The camera tracks the subject laterally at a steady pace."
+    }
   },
   "lightings": {
-    "natural": { "label": "Luce naturale", "text": "Natural soft daylight with gentle shadows." },
-    "volumetric": { "label": "Volumetrica", "text": "Volumetric lighting with visible light shafts and soft haze." },
-    "neon": { "label": "Neon", "text": "Neon rim lighting with a saturated cyberpunk palette." },
-    "sunset": { "label": "Golden hour", "text": "Warm golden-hour sunlight with long soft shadows." },
-    "studio": { "label": "Studio", "text": "Clean studio lighting with soft key and fill." },
-    "moonlight": { "label": "Luna", "text": "Cool moonlight with deep blue shadows." }
+    "natural": {
+      "label": "Luce naturale",
+      "text": "Natural soft daylight with gentle shadows."
+    },
+    "volumetric": {
+      "label": "Volumetrica",
+      "text": "Volumetric lighting with visible light shafts and soft haze."
+    },
+    "neon": {
+      "label": "Neon",
+      "text": "Neon rim lighting with a saturated cyberpunk palette."
+    },
+    "sunset": {
+      "label": "Golden hour",
+      "text": "Warm golden-hour sunlight with long soft shadows."
+    },
+    "studio": {
+      "label": "Studio",
+      "text": "Clean studio lighting with soft key and fill."
+    },
+    "moonlight": {
+      "label": "Luna",
+      "text": "Cool moonlight with deep blue shadows."
+    }
   },
   "musics": {
     "none": {
@@ -115,16 +187,35 @@
       "id": "character_scene",
       "name": "Personaggio + scena",
       "desc": "Soggetto in un ambiente",
-      "roles": ["character", "scene"],
+      "roles": [
+        "character",
+        "scene"
+      ],
       "summary": "Cinematic continuous shot featuring {character} inside {scene}.",
       "retention": "{character} is fully preserved; {scene} is partially preserved and adapted to the new framing.",
       "shots": "{style}, {shot} frames {character} in {scene}. {movement} {action}"
     },
     {
+      "id": "two_characters",
+      "name": "Due personaggi",
+      "desc": "Personaggio 1 + Personaggio 2 in scena",
+      "roles": [
+        "character",
+        "character2",
+        "scene"
+      ],
+      "summary": "Cinematic scene with {character} and {character2} inside {scene}.",
+      "retention": "{character} is fully preserved; {character2} is fully preserved; {scene} is partially preserved and adapted to the new framing.",
+      "shots": "{style}, {shot} frames {character} and {character2} inside {scene}. {movement} {action}"
+    },
+    {
       "id": "outfit_transfer",
       "name": "Abiti/accessori",
       "desc": "Trasferisci il look da #2",
-      "roles": ["character", "outfit"],
+      "roles": [
+        "character",
+        "outfit"
+      ],
       "summary": "Dress {character} with the clothing and accessories of {outfit}, keeping the pose and framing natural.",
       "retention": "{character} is fully preserved; the garments and accessories of {outfit} are transferred with consistent fit and materials.",
       "shots": "{style}, {shot} frames {character} wearing the outfit of {outfit} in {scene}. {movement} {action}"
@@ -133,7 +224,10 @@
       "id": "identity",
       "name": "Identità protetta",
       "desc": "Stesso volto, nuovo contesto",
-      "roles": ["character", "scene"],
+      "roles": [
+        "character",
+        "scene"
+      ],
       "summary": "Place {character} in a new cinematic context while preserving identity and facial features exactly.",
       "retention": "{character} is fully preserved (identity, face, hair, body proportions); only the context changes.",
       "shots": "{style}, {shot} frames {character} in {scene}. {movement} {action}"
@@ -142,7 +236,9 @@
       "id": "portrait",
       "name": "Ritratto cinematico",
       "desc": "Primo piano espressivo",
-      "roles": ["character"],
+      "roles": [
+        "character"
+      ],
       "summary": "Cinematic close-up portrait of {character} with shallow depth of field.",
       "retention": "{character} is fully preserved; the expression and micro-details are the focus.",
       "shots": "{style}, {shot} frames {character} with a shallow depth of field. {movement} {action}"
@@ -151,7 +247,10 @@
       "id": "action",
       "name": "Azione dinamica",
       "desc": "Movimento e camera",
-      "roles": ["character", "scene"],
+      "roles": [
+        "character",
+        "scene"
+      ],
       "summary": "Dynamic action sequence featuring {character} moving through {scene}.",
       "retention": "{character} is fully preserved; {scene} is partially preserved to support the action.",
       "shots": "{style}, {shot} frames {character} in motion inside {scene}. {movement} {action}"
@@ -160,7 +259,10 @@
       "id": "product",
       "name": "Prodotto",
       "desc": "Oggetto in evidenza",
-      "roles": ["prop", "scene"],
+      "roles": [
+        "prop",
+        "scene"
+      ],
       "summary": "Premium product shot of {prop} in the setting of {scene}.",
       "retention": "{prop} is fully preserved (shape, colour, materials); {scene} is partially preserved.",
       "shots": "{style}, {shot} frames {prop} in {scene}. {movement} {action}"

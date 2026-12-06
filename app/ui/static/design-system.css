@@ -1,0 +1,140 @@
+/* MiniMax H3 Studio — Design System
+ * ==========================================================================
+ * Design system condiviso per le app di marcoand75 (v1.0).
+ * Tema chiaro di default, tema scuro selezionabile, bilingue IT/EN.
+ *
+ * Principi
+ *  - Light-first: default "light", override "dark" persistito (localStorage)
+ *  - Accessibilità: contrasto ≥ 4.5:1 sul testo, focus ring visibile,
+ *    target ≥ 24px, mai solo colore (icona + etichetta), aria-label sui
+ *    controlli icona, prefers-reduced-motion rispettato
+ *  - Tipografia: system-ui (Segoe UI su Windows), scale 12/13/14/16/20/24
+ *  - Spaziature: scala 4px (0.25rem step)
+ *  - Raggi: card 16px, controlli 10px, pill 999px
+ *  - Ombre: soft, un solo livello elevato per superficie
+ *  - Movimento: 150-200ms ease-out; nessuna animazione con reduced-motion
+ *  - Layout: header app + tab bar + contenuto scrollabile + status bar
+ *  - Componenti: btn (primary/secondary/ghost/danger), chip, tab, card,
+ *    stepper, field, table, toast, modal
+ */
+:root {
+  color-scheme: light;
+  --app-bg: #f6f7fb;
+  --app-surface: #ffffff;
+  --app-surface-2: #f1f3f9;
+  --app-border: #d9dde8;
+  --app-text: #101426;
+  --app-text-2: #4b5169;
+  --app-text-3: #7a80a0;
+  --app-brand: #4f46e5;
+  --app-brand-2: #7c3aed;
+  --app-brand-ink: #ffffff;
+  --app-accent: #0ea5e9;
+  --app-success: #059669;
+  --app-warn: #b45309;
+  --app-danger: #dc2626;
+  --app-ring: rgba(79, 70, 229, .45);
+  --app-shadow: 0 8px 24px -12px rgba(16, 20, 38, .25);
+  --app-radius-card: 16px;
+  --app-radius-ctrl: 10px;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --app-bg: #0b1020;
+  --app-surface: #121830;
+  --app-surface-2: #1a2138;
+  --app-border: #2a3352;
+  --app-text: #eef1fa;
+  --app-text-2: #b3bad6;
+  --app-text-3: #8a92b8;
+  --app-brand: #6366f1;
+  --app-brand-2: #8b5cf6;
+  --app-brand-ink: #ffffff;
+  --app-accent: #38bdf8;
+  --app-success: #10b981;
+  --app-warn: #f59e0b;
+  --app-danger: #ef4444;
+  --app-ring: rgba(99, 102, 241, .5);
+  --app-shadow: 0 10px 30px -14px rgba(0, 0, 0, .8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+*:focus-visible {
+  outline: 2px solid var(--app-ring);
+  outline-offset: 2px;
+}
+
+body {
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+.app-card {
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  box-shadow: var(--app-shadow);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 34px;
+  padding: .5rem .9rem;
+  border-radius: var(--app-radius-ctrl);
+  border: 1px solid transparent;
+  font-size: .8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter .15s ease-out, background .15s ease-out;
+}
+.btn:disabled { opacity: .5; cursor: not-allowed; }
+.btn-primary { background: linear-gradient(135deg, var(--app-brand), var(--app-brand-2)); color: var(--app-brand-ink); }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); }
+.btn-secondary { background: var(--app-surface-2); color: var(--app-text); border-color: var(--app-border); }
+.btn-ghost { background: transparent; color: var(--app-text-2); }
+.btn-ghost:hover { background: var(--app-surface-2); color: var(--app-text); }
+.btn-danger { background: var(--app-danger); color: #fff; }
+
+.fld {
+  background: var(--app-surface-2);
+  border: 1px solid var(--app-border);
+  color: var(--app-text);
+  border-radius: var(--app-radius-ctrl);
+  min-height: 34px;
+}
+.fld:focus { border-color: var(--app-brand); box-shadow: 0 0 0 3px var(--app-ring); outline: none; }
+
+.tab-on { background: linear-gradient(135deg, var(--app-brand), var(--app-brand-2)); color: var(--app-brand-ink); }
+.tab-off { color: var(--app-text-2); }
+.tab-off:hover { background: var(--app-surface-2); color: var(--app-text); }
+
+.chip { border: 1px solid var(--app-border); background: var(--app-surface-2); color: var(--app-text-2); border-radius: 999px; }
+.chip:hover { border-color: var(--app-brand); color: var(--app-text); }
+.chip-on { border-color: var(--app-brand); background: color-mix(in oklab, var(--app-brand) 14%, var(--app-surface)); color: var(--app-text); box-shadow: 0 0 0 1px var(--app-brand) inset; }
+
+.step-dot {
+  width: 1.75rem; height: 1.75rem; border-radius: 9999px;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: .7rem; color: var(--app-brand-ink);
+}
+.step-dot[data-state="done"] { background: var(--app-success); }
+.step-dot[data-state="active"] { background: linear-gradient(135deg, var(--app-brand), var(--app-brand-2)); }
+.step-dot[data-state="todo"] { background: var(--app-surface-2); color: var(--app-text-3); border: 1px solid var(--app-border); }
+
+.app-hdr-accent { background: linear-gradient(90deg, var(--app-brand), var(--app-brand-2), var(--app-accent)); }
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--app-border); border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: var(--app-text-3); }
+
+[hidden] { display: none !important; }
+[x-cloak] { display: none !important; }
