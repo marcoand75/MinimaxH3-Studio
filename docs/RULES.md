@@ -37,6 +37,28 @@ Queste regole sono **fisse nel motore** (config `rules` + `vram_tiers`) e selezi
 2. Tab **Studio → 1 Qualità**: il profilo selezionato mostra VRAM consigliata e limiti (ref/frame); i limiti vengono applicati al job (`max_refs`, `max_frames`).
 3. Il resize delle reference è automatico e limitato al max del profilo.
 
+## Stato verifica GGUF (2026-12-06)
+
+Verifica effettiva dei GGUF scaricati/caricabili nel motore ComfyUI 0.47 + ComfyUI-GGUF:
+
+| File | Metadati | Esito |
+| --- | --- | --- |
+| `unsloth/MiniMax-H3-GGUF` (`Q2_K`, `Q3_K`, `Q4_K`) | **0 KV** (`general.architecture` assente) | ❌ `UnetLoaderGGUF`: "Unknown model architecture" |
+| `realrebelai/MiniMax-H3_GGUFs` (`REF2VA-Q3_K_M`) | `general.architecture = "wan"` (errato) | ❌ architettura non H3 |
+| `unsloth` text encoder `qwen3vl_32b_minimax_h3-Q2_K_M.gguf` | 0 KV | ❌ `CLIPLoaderGGUF` non rileva qwen3vl |
+
+**Profili GGUF 6/8/10 GB** marcati `verified: false` in `config.json` e mostrati con ⚠ nella UI.
+
+**DiT verificati e funzionanti** (safetensors, tutti Ref2VA pruned):
+
+| Profilo | File | VRAM |
+| --- | --- | --- |
+| `standard` | `minimax_h3_ref2va_pruned_int8_convrot.safetensors` (19,53 GB) | 12 GB+ |
+| `fast` | `minimax_h3_ref2va_pruned_w6a8.safetensors` (14,89 GB) | 8 GB |
+| `ultra` | `minimax-h3-ref2va-nf4.safetensors` (15,98 GB) | 6 GB · offload |
+
+Per usare un GGUF DiT serve un file con `general.architecture = minimax_h3` e metadati completi.
+
 ## File modello
 
 - GGUF DiT: `M:\ComfyUI_windows_portable\ComfyUI\models\diffusion_models\MINIMAX-H3\` (Q2_K, Q3_K scaricati; Q4_K solo in `config.json`).

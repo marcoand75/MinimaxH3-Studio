@@ -95,6 +95,9 @@ def main() -> int:
     check("builder: 6 profili modello", len(cfg.model_profiles) == 6, str(list(cfg.model_profiles)))
     check("builder: 4 fasce VRAM", len(cfg.vram_tiers) == 4, str(list(cfg.vram_tiers)))
     check("builder: regole attive", cfg.rules.text_encoder_device == "cpu" and cfg.rules.attention_backend == "sage" and cfg.rules.reserve_vram == 0.9)
+    check("builder: profili GGUF non verificati",
+        sum(1 for p in cfg.model_profiles.values() if not p.verified) == 3,
+        str({k: v.verified for k, v in cfg.model_profiles.items()}))
 
     # switch GGUF + override path (indipendente dal profilo)
     wf_std = builder.build("x", ["r.png"], {"model_profile": "standard"})

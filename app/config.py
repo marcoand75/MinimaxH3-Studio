@@ -181,6 +181,7 @@ class ModelProfileSpec(BaseModel):
     label: str = ""
     vram: str = ""
     note: str = ""
+    verified: bool = True
 
 
 class RefResizeConfig(BaseModel):

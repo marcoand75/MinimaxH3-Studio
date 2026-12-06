@@ -705,8 +705,15 @@ function h3App() {
 
     get usableProfiles(){
       const profs=this.config.model_profiles||{}; const out=[];
-      for(const id of ['standard','fast','ultra']){ const p=profs[id]; if(!p) continue; const info=this.assetStatus[p.slot]; if(info&&info.valid) out.push({id,label:p.label||id,vram:p.vram||'',note:p.note||''}); }
-      if(!out.length) out.push({id:'standard',label:'Standard · int8 (19,5 GB)',vram:'12 GB+',note:''});
+      for(const id of ['standard','fast','ultra','6gb','8gb','10gb']){
+        const p=profs[id]; if(!p) continue;
+        const info=this.assetStatus[p.slot];
+        if(info&&info.valid){
+          const warn=(p.verified===false)?' ⚠':'';
+          out.push({id,label:(p.label||id)+warn,vram:p.vram||'',note:(p.note||'')+(p.verified===false?' · non verificato (metadati GGUF)':'')});
+        }
+      }
+      if(!out.length) out.push({id:'standard',label:'Standard (int8 · 19,5 GB)',vram:'12 GB+',note:''});
       return out;
     },
     profileHint(){ const p=this.usableProfiles.find(x=>x.id===this.genForm.model_profile)||this.usableProfiles[0]; return p?(p.note||'')+(p.vram?' · VRAM consigliata '+p.vram:''):''; },

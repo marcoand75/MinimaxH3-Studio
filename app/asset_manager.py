@@ -50,6 +50,11 @@ def usable_profiles(cfg) -> List[str]:
             out.append(pid)
     return out
 
+
+def verified_profiles(cfg) -> List[str]:
+    """Profili con file presente e verificati (GGUF con metadati corretti)."""
+    return [p for p in usable_profiles(cfg) if getattr(cfg.model_profiles[p], "verified", True)]
+
 REGISTRY_CATEGORIES = ("diffusion_models", "text_encoders", "vae", "loras", "embeddings")
 
 _MODEL_EXTENSIONS = {".safetensors", ".gguf", ".sft", ".pt", ".pth", ".ckpt"}
