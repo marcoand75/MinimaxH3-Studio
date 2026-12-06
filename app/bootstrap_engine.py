@@ -103,13 +103,21 @@ def install_mini_comfy_engine(
             if log:
                 log("[SETUP] contenuti esistenti spostati in engine\\.pre-clone")
         run_cmd(["git", "clone", "--depth", "1", COMFYUI_REPO, str(comfy_dir)], log=log)
-        # Ripristina sopra il clone le cartelle generate (non presenti nel repo)
+        # Ripristina sopra il clone le cartelle generate (non presenti nel repo).
+        # Se il clone ha creato una cartella con lo stesso nome (es. custom_nodes
+        # vuota), i contenuti del backup vengono spostati dentro (merge), così
+        # i placeholder versionati (.gitkeep) non vengono persi.
         backup_dir = engine_root / ".pre-clone"
         if backup_dir.exists():
             for item in backup_dir.iterdir():
                 target = comfy_dir / item.name
                 if not target.exists():
                     shutil.move(str(item), str(target))
+                elif item.is_dir() and target.is_dir():
+                    for inner in item.iterdir():
+                        dest_inner = target / inner.name
+                        if not dest_inner.exists():
+                            shutil.move(str(inner), str(dest_inner))
                 elif item.is_file():
                     shutil.copy2(item, target)
             print("[SETUP] models_registry/custom_nodes/extra_model_paths ripristinati")

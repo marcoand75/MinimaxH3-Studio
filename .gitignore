@@ -8,6 +8,7 @@ runtime/
 
 # --- Motore Mini-ComfyUI (installato da app/bootstrap_engine.py) ---
 engine/ComfyUI/*
+engine/.pre-clone/
 !engine/ComfyUI/.gitkeep
 !engine/ComfyUI/models_registry/
 !engine/ComfyUI/custom_nodes/
