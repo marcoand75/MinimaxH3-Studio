@@ -115,7 +115,8 @@ Contratto completo: `docs/API.md`.
 | --- | --- |
 | [`docs/INSTALLER.md`](docs/INSTALLER.md) | pacchetto portable, installer, aggiornamento incrementale, percorsi |
 | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | guida utente completa (IT) |
-| [`docs/PROMPT_LIBRARY.md`](docs/PROMPT_LIBRARY.md) | libreria parametrica di testi e prompt (`app/data/prompt_library.json`) |
+| [`docs/PROMPT_LIBRARY.md`](docs/PROMPT_LIBRARY.md) | libreria parametrica di testi e prompt |
+| [`docs/RULES.md`](docs/RULES.md) | regole di generazione H3 (Ref2VA, CPU text encoder, SageAttention, resize ref, fasce VRAM) |
 | [`docs/FAQ.md`](docs/FAQ.md) | domande frequenti |
 | [`docs/API.md`](docs/API.md) | contratto REST/WebSocket completo |
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | componenti, flusso dati, porte, lifecycle |

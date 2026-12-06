@@ -70,12 +70,10 @@ Al riavvio del server i job rimasti `queued`/`running` vengono marcati `interrup
 
 ## 5. Tab Motore & VRAM
 
-- **Start Engine**: avvia/riavvia il processo ComfyUI (attesa readiness).
-- **Stop Engine (Free 100%)**: termina il processo e libera tutta la VRAM.
-- **Restart Engine**: stop + risincronizzazione modelli + start.
-- **Unload Models (Mantieni Server)**: `POST /free` — scarica UNet/CLIP/VAE
-  dalla VRAM senza riavviare (utile tra job lunghi).
-- **Preload Models**: carica i pesi in anticipo (primo job più veloce).
+- **Regole di generazione**: text encoder su CPU, attention backend (SageAttention), reserve VRAM (0.9 GB), resize reference + max megapixel, CFG 1.0 (fisso). **Salva regole e riavvia motore** applica le modifiche. Dettagli in [`RULES.md`](RULES.md).
+- **Start / Stop (Free 100%) / Restart**: ciclo di vita del processo ComfyUI.
+- **Unload Models**: `POST /free` scarica i pesi dalla VRAM senza riavviare.
+- **Preload Models**: carica i pesi in anticipo.
 - **Console Output**: log del motore in tempo reale.
 
 ## 6. Tab Modelli & Percorsi
