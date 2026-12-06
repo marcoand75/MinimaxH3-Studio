@@ -168,6 +168,18 @@ class JobStore:
             await db.commit()
             return cur.rowcount > 0
 
+    async def mark_stale_running(self) -> int:
+        """Segna come 'interrupted' i job rimasti queued/running dopo un riavvio."""
+        await self.initialize()
+        async with aiosqlite.connect(self.db_path) as db:
+            cur = await db.execute(
+                "UPDATE jobs SET status = 'interrupted', updated_at = ? "
+                "WHERE status IN ('queued', 'running')",
+                (time.time(),),
+            )
+            await db.commit()
+            return cur.rowcount
+
     # ------------------------------------------------------------- download
 
     async def upsert_download(self, task: Dict[str, Any]) -> None:

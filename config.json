@@ -9,23 +9,23 @@
     "input_staging_dir": "E:\\PWA\\MinimaxH3-Studio\\data\\inputs"
   },
   "model_assets": {
-"unet_model": {
+    "unet_model": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned_int8_convrot.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "unet_model_fast": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned_w6a8.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "unet_model_ultra": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax-h3-ref2va-nf4.safetensors",
       "source_url": "https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/main/minimax-h3-ref2va-nf4.safetensors",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "text_encoder": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
@@ -53,30 +53,6 @@
     },
     "extra_models_catalog": []
   },
-  "network": {
-    "host": "0.0.0.0",
-    "port": 8000,
-    "api_key": "",
-    "comfy_internal_host": "127.0.0.1",
-    "comfy_internal_port": 8188
-  },
-  "engine": {
-    "auto_start_on_boot": true,
-    "idle_unload_timeout_sec": 0,
-    "cuda_device_id": 0,
-    "extra_cli_args": [
-      "--disable-auto-launch",
-      "--disable-metadata"
-    ],
-    "local_custom_nodes_source": "M:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes"
-  },
-  "linking": {
-    "mode": "auto"
-  },
-  "preview": {
-    "enabled": false,
-    "max_size": 300
-  },
   "model_profiles": {
     "standard": {
       "slot": "unet_model",
@@ -96,6 +72,30 @@
       "vram": "6 GB · offload",
       "note": "Offload accettabile"
     }
+  },
+  "preview": {
+    "enabled": true,
+    "max_size": 300
+  },
+  "network": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "api_key": "",
+    "comfy_internal_host": "127.0.0.1",
+    "comfy_internal_port": 8188
+  },
+  "engine": {
+    "auto_start_on_boot": true,
+    "idle_unload_timeout_sec": 0,
+    "cuda_device_id": 0,
+    "extra_cli_args": [
+      "--disable-auto-launch",
+      "--disable-metadata"
+    ],
+    "local_custom_nodes_source": "M:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes"
+  },
+  "linking": {
+    "mode": "auto"
   },
   "defaults": {
     "use_turbo_lora": false,

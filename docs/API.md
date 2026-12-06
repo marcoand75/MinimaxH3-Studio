@@ -38,6 +38,8 @@ Il builder commuta automaticamente `UNETLoader` → `UnetLoaderGGUF` per le este
 | `GET` | `/api/v1/queue` | coda attiva (`queued` + `running`) con `queue_position` |
 | `GET` | `/api/v1/jobs/{job_id}` | stato puntuale: `progress_pct`, `step`, `total_steps`, `started_at`, `finished_at`, `output_url`, `error` |
 | `DELETE` | `/api/v1/jobs/{job_id}` | rimuove da coda (`queued`) o interrompe (`running`) |
+| `POST` | `/api/v1/jobs/{job_id}/rerun` | riesegue un job dello storico (nuovo job, `202`) |
+| `GET` | `/api/v1/inputs/{filename}` | immagine di riferimento già caricata (anteprima/ricarica) |
 | `GET` | `/api/v1/prompt-library` | libreria parametrica di testi/prompt (`app/data/prompt_library.json`) |
 | `GET` | `/api/v1/outputs/{filename}` | download/stream MP4 con Range |
 

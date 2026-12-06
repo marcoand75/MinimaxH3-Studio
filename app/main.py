@@ -194,6 +194,9 @@ async def queue_worker():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     await job_store.initialize()
+    stale = await job_store.mark_stale_running()
+    if stale:
+        print(f"[WARN] {stale} job rimasti in esecuzione al riavvio marcati 'interrupted'")
     worker_task = asyncio.create_task(queue_worker())
     telemetry_task = telemetry.start(hub.broadcast_sync)
     if config_store.data.setup_completed and config_store.data.engine.auto_start_on_boot:
@@ -539,6 +542,40 @@ def _serve_output(filename: str, subfolder: str = "") -> FileResponse:
     if not str(candidate).startswith(str(base)) or not candidate.exists():
         raise HTTPException(status_code=404, detail="Video non trovato")
     return FileResponse(candidate, media_type="video/mp4", filename=candidate.name)
+
+
+@app.get("/api/v1/inputs/{filename}")
+async def serve_staged_input(filename: str):
+    """Immagine di riferimento già caricata (per anteprima/ricarica job)."""
+    base = Path(config_store.data.paths.input_staging_dir).resolve()
+    candidate = (base / Path(filename).name).resolve()
+    if not str(candidate).startswith(str(base)) or not candidate.exists():
+        raise HTTPException(status_code=404, detail="Immagine non trovata")
+    return FileResponse(candidate)
+
+
+@app.post("/api/v1/jobs/{job_id}/rerun", status_code=202, dependencies=[Depends(verify_api_key)])
+async def rerun_job(job_id: str):
+    """Riesegue un job esistente (storico) creandone uno nuovo."""
+    job = JOBS.get(job_id) or await job_store.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job non trovato")
+    staged = list(job.get("staged_images") or [])
+    missing = [f for f in staged if not (Path(config_store.data.paths.input_staging_dir) / f).exists()]
+    if missing:
+        raise HTTPException(
+            status_code=410,
+            detail={"message": "Immagini di riferimento non più disponibili", "missing": missing},
+        )
+    new_job = await _create_job(
+        job.get("prompt", ""),
+        staged,
+        job.get("overrides") or {},
+        job.get("webhook_url"),
+    )
+    await JOB_QUEUE.put(new_job["job_id"])
+    hub.broadcast_sync({"type": "job_update", "job": new_job})
+    return {"job_id": new_job["job_id"], "status": "queued", "source_job_id": job_id}
 
 
 @app.get("/api/v1/outputs/{filename}")

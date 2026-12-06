@@ -37,25 +37,27 @@ Premi **Completa Setup & Avvia Motore**: il server genera
 Barra superiore: stato motore (pallino colorato), **VRAM** usata/totale,
 **RAM**, **job in coda**. Polling ogni 3 s + eventi WebSocket real-time.
 
-## 4. Tab Studio & API — generazione video
+## 4. Tab Studio & API — flusso guidato a 5 step
 
-1. **Immagini di riferimento (1-9)**: "+ Aggiungi Immagini" (multi-selezione).
-   Ogni miniatura ha badge `<Image N>`, pulsante **+ Tag** (inserisce il tag
-   nel prompt) e **×** (rimuove). L'ordine di caricamento è l'ordine con cui il
-   modello vede le reference (`<Picture 1>`, `<Picture 2>`, ...).
-2. **Prompt**: testo strutturato libero. I tag `<Image N>` sono la convenzione
-   testuale; il conditioning visivo è sempre ancorato all'ordine delle
-   immagini caricate.
-3. **Parametri**:
-   - **Modello**: Standard (int8, 19,5 GB · 12 GB+ VRAM) / Fast (w6a8, 14,9 GB · 8 GB) / Ultra (NF4, 16 GB · 6 GB con offload). Compaiono solo i modelli presenti su disco;
-    - **Anteprima live**: frame a ~300 px durante i passi (VHS latent preview). Se attiva, il motore viene riavviato con `--preview-method latent`; richiede il custom node `ComfyUI-VideoHelperSuite`;
-    - **Modalità**: Full Quality (20 step) o Turbo LoRA (8 step);
-   - **Steps / Durata / Aspect Ratio / Megapixels / Seed** (-1 = casuale);
-   - 10 s generano 243 frame (regola H3: `frames % 17 == 5`).
-4. **Genera Video + Audio Stereo**: il job entra in coda FIFO (un job alla
-   volta sulla GPU). Barra di avanzamento passo-passo, player MP4 integrato,
-   pulsante **Scarica MP4**.
-5. **Interrompi**: annulla il job in esecuzione (interrupt del sampler).
+Lo Studio e' organizzato come procedura guidata con indicatore orizzontale in alto:
+
+1. **Qualita'** — modello (Standard/Fast/Ultra con VRAM consigliata), modalita' (Full 20 step / Turbo 8), steps, durata, formato, megapixel, seed, anteprima live;
+2. **Immagini** — carica 1-9 immagini, scegli il modello di scena (Personaggio + scena, Abiti/accessori, ...) e assegna a ogni miniatura uno dei ruoli previsti; puoi tornare qui in qualsiasi momento per cambiare solo i tag associativi;
+3. **Prompt** — prompt pronti, opzioni (camera, luce, musica, uso scena, conservazione Volto/Indumenti/Corporatura, testo a schermo, note) e composizione automatica;
+4. **Anteprima** — riepilogo parametri, miniature con ruoli e prompt completo;
+5. **Genera** — avvio job; coda FIFO con avanzamento a blocchi, percentuale, tempo passato/ETA/ora di fine stimata, anteprima live ~300 px e player MP4.
+
+I passaggi completati restano cliccabili: puoi cambiare tag associativi o parametri senza ricominciare.
+
+### Storico job
+
+Il tab **Storico** elenca tutti i job (stato, data, durata, modello, numero immagini) con azioni:
+
+- **Ricarica**: riporta prompt, parametri e immagini nello Studio (passaggio 3);
+- **Esegui**: riesegue il job creandone uno nuovo in coda;
+- **×**: elimina il job.
+
+Al riavvio del server i job rimasti `queued`/`running` vengono marcati `interrupted`.
 
 ### Parametri consigliati (8 GB VRAM)
 

@@ -138,7 +138,7 @@ class ComfyEngineSupervisor:
         # il motore emette frame JPEG durante il campionamento.
         preview = getattr(self.cfg, "preview", None)
         if preview is not None and getattr(preview, "enabled", False):
-            cmd += ["--preview-method", "latent"]
+            cmd += ["--preview-method", "latent2rgb"]
 
         creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         self.status = "starting"
