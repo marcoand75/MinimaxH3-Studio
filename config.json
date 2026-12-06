@@ -73,6 +73,10 @@
   "linking": {
     "mode": "auto"
   },
+  "preview": {
+    "enabled": false,
+    "max_size": 300
+  },
   "model_profiles": {
     "standard": {
       "slot": "unet_model",

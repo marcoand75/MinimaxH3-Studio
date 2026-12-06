@@ -120,6 +120,10 @@ async def queue_worker():
             def on_progress(p: dict):
                 job.update(p)
                 hub.broadcast_sync({"type": "job_update", "job": job})
+                if p.get("preview"):
+                    hub.broadcast_sync(
+                        {"type": "preview", "job_id": job_id, "image": p["preview"]}
+                    )
 
             history = await comfy_client.execute_prompt_and_wait(graph, progress_cb=on_progress)
             # Se l'utente ha annullato durante l'esecuzione, non estrarre output

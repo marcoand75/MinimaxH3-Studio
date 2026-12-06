@@ -165,6 +165,11 @@ def install_mini_comfy_engine(
         if req.exists():
             run_cmd([py_exe, "-m", "pip", "install", "-r", str(req)], log=log)
 
+    # 4. Anteprima di generazione: VideoHelperSuite (VHS latent preview)
+    vhs_dir = custom_nodes / "ComfyUI-VideoHelperSuite"
+    if not vhs_dir.exists() and local_source:
+        _copy_custom_node(local_source / "ComfyUI-VideoHelperSuite", vhs_dir, log=log)
+
     print("[OK] Motore Mini-ComfyUI + h3-optimizations + ComfyUI-GGUF pronti.")
 
 

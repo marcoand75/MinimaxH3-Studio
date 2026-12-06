@@ -134,6 +134,12 @@ class ComfyEngineSupervisor:
             *self.cfg.engine.extra_cli_args,
         ]
 
+        # Anteprima di generazione a bassa risoluzione (VHS latent preview):
+        # il motore emette frame JPEG durante il campionamento.
+        preview = getattr(self.cfg, "preview", None)
+        if preview is not None and getattr(preview, "enabled", False):
+            cmd += ["--preview-method", "latent"]
+
         creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         self.status = "starting"
         self.process = subprocess.Popen(

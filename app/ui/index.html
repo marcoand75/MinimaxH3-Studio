@@ -139,6 +139,13 @@
               <input type="number" x-model.number="genForm.seed" class="fld w-full rounded-md p-2" />
               <div class="text-[10px] text-slate-500 mt-0.5">-1 = casuale</div>
             </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Anteprima</label>
+              <button @click="togglePreview()" :class="previewEnabled ? 'chip-on' : 'chip'" class="w-full text-[11px] px-2 py-2 rounded-md font-semibold">
+                <span x-text="previewEnabled ? '☑ Anteprima live' : '☐ Anteprima live'"></span>
+              </button>
+              <div class="text-[10px] text-slate-500 mt-0.5">Frame a ~300 px durante i passi</div>
+            </div>
           </div>
         </div>
 
@@ -353,6 +360,13 @@
             <p x-show="!queueJobs.length" class="text-[10px] text-slate-600 italic">Coda vuota</p>
           </div>
 
+          <!-- anteprima live -->
+          <template x-if="previewEnabled && previewImage">
+            <div class="bg-slate-950 border border-slate-800 rounded-lg p-2 flex justify-center">
+              <img :src="previewImage" class="rounded" style="max-width:300px; max-height:300px; width:auto; height:auto;" />
+            </div>
+          </template>
+
           <div class="aspect-[9/16] max-h-[420px] mx-auto bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
             <template x-if="activeJob && activeJob.output_url">
               <video :src="activeJob.output_url" controls autoplay loop class="w-full h-full object-contain"></video>
@@ -530,6 +544,7 @@ function h3App() {
     config: { paths: {}, model_assets: {}, network: {}, defaults: {}, app_version: '' },
     assetStatus: {}, assetInputs: {}, downloads: {}, logs: [],
     refImages: [], submitting: false, activeJob: null, queueJobs: [], now: 0,
+    previewEnabled: false, previewImage: null,
     toast: { show: false, message: '', type: 'info' },
     browser: { open: false, targetSlot: '', currentPath: 'C:\\', parent: 'C:\\', entries: [] },
     promptPresetsOpen: false,
@@ -563,6 +578,7 @@ function h3App() {
     async init() {
       await this.loadPromptLibrary();
       await this.loadConfig();
+      this.previewEnabled = !!(this.config.preview && this.config.preview.enabled);
       await this.refreshAssets();
       await this.pollStatus();
       if (!this.config.setup_completed) this.tab = 'setup';
@@ -571,6 +587,21 @@ function h3App() {
       setInterval(() => { this.now = Date.now() / 1000; }, 1000);
       setInterval(() => { this.pollStatus(); this.loadQueue(); }, 3000);
       this.loadQueue();
+    },
+
+    async togglePreview() {
+      const next = !this.previewEnabled;
+      await fetch('/api/v1/config', {
+        method: 'PATCH',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, this.authHeaders()),
+        body: JSON.stringify({ preview: { enabled: next } })
+      });
+      this.previewEnabled = next;
+      if (next) {
+        this.notify('Anteprima attiva: riavvia il motore per applicarla');
+        await this.engineAction('/api/v1/engine/restart');
+      }
+      this.previewImage = null;
     },
 
     async loadQueue() {
@@ -692,6 +723,8 @@ function h3App() {
         } else if (msg.type === 'job_update') {
           if (this.activeJob && this.activeJob.job_id === msg.job.job_id) this.activeJob = msg.job;
           this.loadQueue();
+        } else if (msg.type === 'preview') {
+          if (msg.job_id === (this.activeJob && this.activeJob.job_id)) this.previewImage = msg.image;
         } else if (msg.type === 'download_progress') {
           this.downloads['dl_' + msg.data.label] = msg.data;
           if (msg.data.status === 'completed') this.refreshAssets();

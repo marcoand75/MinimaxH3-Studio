@@ -95,7 +95,15 @@ curl -X POST http://127.0.0.1:8000/api/v1/generate \
 {"type": "engine_log",     "line": "..."}
 {"type": "job_update",     "job": {"job_id": "...", "status": "running", "progress_pct": 42.0, ...}}
 {"type": "download_progress", "data": {"task_id": "...", "status": "downloading", "progress_pct": 61.2, "speed_mbps": 38.4, "eta_sec": 120}}
+{"type": "preview", "job_id": "...", "image": "data:image/jpeg;base64,..."}
 ```
+
+### Anteprima di generazione
+
+Con `preview.enabled = true` in `config.json` (o toggle nella UI) il motore viene avviato con
+`--preview-method latent` e VideoHelperSuite emette frame JPEG a bassa risoluzione (~300 px)
+durante i passi: l'orchestratore li inoltra come eventi `preview` e la UI li mostra nel pannello
+di avanzamento. Il riavvio del motore applica il flag.
 
 ## Errori
 

@@ -164,6 +164,13 @@ class ModelProfileSpec(BaseModel):
     note: str = ""
 
 
+class PreviewConfig(BaseModel):
+    """Anteprima di generazione a bassa risoluzione (VHS latent preview)."""
+
+    enabled: bool = False
+    max_size: int = 300
+
+
 class AppConfig(BaseModel):
     setup_completed: bool = False
     app_version: str = ""
@@ -176,6 +183,7 @@ class AppConfig(BaseModel):
             "ultra": ModelProfileSpec(slot="unet_model_ultra", label="Ultra · NF4 (16,0 GB)", vram="6 GB · offload", note="Offload accettabile"),
         }
     )
+    preview: PreviewConfig = Field(default_factory=PreviewConfig)
     network: NetworkConfig = Field(default_factory=NetworkConfig)
     engine: EngineConfig = Field(default_factory=EngineConfig)
     linking: LinkingConfig = Field(default_factory=LinkingConfig)

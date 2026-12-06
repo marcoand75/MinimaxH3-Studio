@@ -48,6 +48,7 @@ Barra superiore: stato motore (pallino colorato), **VRAM** usata/totale,
    immagini caricate.
 3. **Parametri**:
    - **Modello**: Standard (int8, 19,5 GB · 12 GB+ VRAM) / Fast (w6a8, 14,9 GB · 8 GB) / Ultra (NF4, 16 GB · 6 GB con offload). Compaiono solo i modelli presenti su disco;
+    - **Anteprima live**: frame a ~300 px durante i passi (VHS latent preview). Se attiva, il motore viene riavviato con `--preview-method latent`; richiede il custom node `ComfyUI-VideoHelperSuite`;
     - **Modalità**: Full Quality (20 step) o Turbo LoRA (8 step);
    - **Steps / Durata / Aspect Ratio / Megapixels / Seed** (-1 = casuale);
    - 10 s generano 243 frame (regola H3: `frames % 17 == 5`).

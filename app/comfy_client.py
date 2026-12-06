@@ -110,6 +110,15 @@ class ComfyAPIClient:
             while True:
                 raw_msg = await ws.recv()
                 if isinstance(raw_msg, bytes):
+                    # Frame di anteprima VHS: [4B type=1][4B index][16B node_id][JPEG]
+                    if len(raw_msg) > 24 and raw_msg[:4] == b"\x00\x00\x00\x01":
+                        jpeg = raw_msg[24:]
+                        if jpeg:
+                            import base64 as _b64
+
+                            data_url = "data:image/jpeg;base64," + _b64.b64encode(jpeg).decode()
+                            if progress_cb:
+                                progress_cb({"preview": data_url})
                     continue
                 msg = json.loads(raw_msg)
                 m_type = msg.get("type")
