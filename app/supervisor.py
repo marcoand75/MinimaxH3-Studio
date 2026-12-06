@@ -87,6 +87,24 @@ class ComfyEngineSupervisor:
             ctypes.sizeof(info),
         )
 
+    def _log(self, message: str) -> None:
+        if self.log_cb:
+            self.log_cb(message)
+
+    @staticmethod
+    def _module_available(py_exe: Path, module: str) -> bool:
+        """True se il modulo è importabile nel venv del motore."""
+        try:
+            r = subprocess.run(
+                [str(py_exe), "-c", f"import {module}"],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=30,
+            )
+            return r.returncode == 0
+        except Exception:
+            return False
+
     @property
     def base_url(self) -> str:
         return (
@@ -142,7 +160,13 @@ class ComfyEngineSupervisor:
                 cmd += ["--reserve-vram", f"{reserve:.2f}"]
             backend = str(getattr(rules, "attention_backend", "default") or "default").lower()
             if backend == "sage":
-                cmd += ["--use-sage-attention"]
+                if self._module_available(py_exe, "sageattention"):
+                    cmd += ["--use-sage-attention"]
+                else:
+                    self._log(
+                        "[supervisor] SageAttention richiesto ma non installato: "
+                        "il motore userà l'attention di default"
+                    )
             elif backend == "comfykitchen":
                 cmd += ["--use-ck-attention"]
 
