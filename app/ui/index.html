@@ -3,657 +3,774 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MiniMax H3 Studio & API Server</title>
+  <title>MiniMax H3 Studio</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
   <style>
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+    .app-shadow { box-shadow: 0 10px 40px -12px rgba(0,0,0,.7); }
+    .card { background: linear-gradient(180deg,#111827 0%,#0f172a 100%); border:1px solid #1e293b; }
+    .chip { border:1px solid #334155; background:#1e293b; color:#cbd5e1; }
+    .chip:hover { border-color:#6366f1; color:#e0e7ff; }
+    .chip-on { border-color:#6366f1; background:#312e81; color:#e0e7ff; box-shadow:0 0 0 1px #6366f1 inset; }
+    .tab-on { background:#4f46e5; color:#fff; }
+    .fld { background:#0b1120; border:1px solid #1e293b; color:#e2e8f0; }
+    .fld:focus { outline:none; border-color:#6366f1; box-shadow:0 0 0 2px rgba(99,102,241,.25); }
+    .btn { border-radius:.5rem; font-weight:600; transition:all .15s; }
+    .btn:active { transform: translateY(1px); }
+    [x-cloak] { display:none !important; }
   </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased" x-data="h3App()" x-init="init()">
+<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden" x-data="h3App()" x-init="init()">
 
-  <!-- TOP NAVBAR -->
-  <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-2.5 h-2.5 rounded-full"
-             :class="{
-               'bg-emerald-400 animate-pulse': status.engine_status === 'ready',
-               'bg-amber-400 animate-spin': status.engine_status === 'starting',
-               'bg-rose-500': status.engine_status === 'error',
-               'bg-slate-500': status.engine_status === 'stopped'
-             }"></div>
-        <span class="font-bold tracking-wide text-sm uppercase text-indigo-400">MiniMax H3 Studio</span>
-        <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono" x-text="'Engine: ' + status.engine_status.toUpperCase()"></span>
+<div class="flex flex-col h-screen">
+
+  <!-- ================= TITOLO APP ================= -->
+  <header class="flex items-center justify-between px-4 h-12 bg-slate-900 border-b border-slate-800 shrink-0">
+    <div class="flex items-center gap-3">
+      <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-xs">H3</div>
+      <div>
+        <div class="text-sm font-bold leading-none">MiniMax H3 Studio</div>
+        <div class="text-[10px] text-slate-400 leading-none mt-0.5">Reference-to-Video · Audio Stereo</div>
       </div>
-
-      <!-- TELEMETRIA COMPATTA -->
-      <div class="hidden md:flex items-center gap-6 text-xs font-mono text-slate-300">
-        <template x-if="status.telemetry && status.telemetry.gpu && status.telemetry.gpu.available">
-          <div>
-            <span class="text-slate-400">VRAM:</span>
-            <span class="text-indigo-300 font-semibold" x-text="status.telemetry.gpu.vram_used_mb + ' / ' + status.telemetry.gpu.vram_total_mb + ' MB'"></span>
-          </div>
-        </template>
-        <div>
-          <span class="text-slate-400">RAM:</span>
-          <span class="text-emerald-300 font-semibold" x-text="(status.telemetry && status.telemetry.ram_used_gb) + ' / ' + (status.telemetry && status.telemetry.ram_total_gb) + ' GB'"></span>
-        </div>
-        <div>
-          <span class="text-slate-400">Coda:</span>
-          <span class="text-amber-300 font-semibold" x-text="status.queue_size + ' job'"></span>
-        </div>
+      <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono" x-text="'v' + (config.app_version || '1.0.0')"></span>
+    </div>
+    <div class="flex items-center gap-4 text-[11px] font-mono">
+      <div class="flex items-center gap-1.5">
+        <div class="w-2 h-2 rounded-full" :class="{
+          'bg-emerald-400': status.engine_status === 'ready',
+          'bg-amber-400 animate-pulse': status.engine_status === 'starting',
+          'bg-rose-500': status.engine_status === 'error',
+          'bg-slate-500': status.engine_status === 'stopped'}"></div>
+        <span class="text-slate-300" x-text="status.engine_status.toUpperCase()"></span>
       </div>
-
-      <!-- NAV TABS -->
-      <nav class="flex items-center gap-1 text-xs">
-        <button @click="tab = 'studio'" :class="tab === 'studio' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded font-medium">Studio & API</button>
-        <button @click="tab = 'engine'" :class="tab === 'engine' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded font-medium">Motore & VRAM</button>
-        <button @click="tab = 'assets'" :class="tab === 'assets' ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded font-medium">Modelli & Percorsi</button>
-        <button @click="tab = 'setup'" :class="tab === 'setup' ? 'bg-amber-600 text-white' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded font-medium">Setup Wizard</button>
-      </nav>
+      <template x-if="status.telemetry && status.telemetry.gpu && status.telemetry.gpu.available">
+        <div class="text-slate-400">VRAM <span class="text-indigo-300 font-semibold" x-text="status.telemetry.gpu.vram_used_mb + '/' + status.telemetry.gpu.vram_total_mb + ' MB'"></span></div>
+      </template>
+      <div class="text-slate-400">RAM <span class="text-emerald-300 font-semibold" x-text="(status.telemetry && status.telemetry.ram_used_gb) + ' GB'"></span></div>
     </div>
   </header>
 
-  <!-- NOTIFICA GLOBALE -->
-  <div x-show="toast.show" x-transition class="fixed bottom-4 right-4 z-50 max-w-md px-4 py-3 rounded-lg shadow-xl border text-xs font-medium"
-       :class="toast.type === 'error' ? 'bg-rose-950 border-rose-700 text-rose-200' : 'bg-slate-900 border-indigo-600 text-slate-100'">
-    <div class="flex items-center justify-between gap-4">
-      <span x-text="toast.message"></span>
-      <button @click="toast.show = false" class="text-slate-400 hover:text-white">&times;</button>
+  <!-- ================= TAB BAR ================= -->
+  <nav class="flex items-center gap-1 px-3 h-11 bg-slate-900/60 border-b border-slate-800 shrink-0 text-xs">
+    <button @click="tab='studio'" :class="tab==='studio' ? 'tab-on' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded-md font-semibold">Studio</button>
+    <button @click="tab='engine'" :class="tab==='engine' ? 'tab-on' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded-md font-semibold">Motore &amp; VRAM</button>
+    <button @click="tab='assets'" :class="tab==='assets' ? 'tab-on' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded-md font-semibold">Modelli</button>
+    <button @click="tab='setup'" :class="tab==='setup' ? 'tab-on' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded-md font-semibold">Setup</button>
+    <div class="ml-auto flex items-center gap-2 text-[11px] text-slate-400">
+      <span x-text="'Coda: ' + status.queue_size"></span>
+      <button @click="refreshAll()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">↻ Aggiorna</button>
     </div>
-  </div>
+  </nav>
 
-  <main class="max-w-7xl mx-auto p-4 space-y-6">
+  <!-- ================= AREA CONTENUTI ================= -->
+  <main class="flex-1 overflow-y-auto p-4">
 
-    <!-- ===================================================================== -->
-    <!-- TAB 1: STUDIO GENERAZIONE MULTI-REFERENCE                             -->
-    <!-- ===================================================================== -->
-    <section x-show="tab === 'studio'" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      <!-- COLONNA SINISTRA: INPUT & PARAMETRI -->
-      <div class="lg:col-span-7 space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-indigo-300 uppercase tracking-wider">1. Immagini di Riferimento (1 - 9)</h2>
-            <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded font-medium">
-              + Aggiungi Immagini
+    <!-- ============ STUDIO ============ -->
+    <section x-show="tab==='studio'" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+
+      <!-- COLONNA SINISTRA -->
+      <div class="xl:col-span-7 space-y-4">
+
+        <!-- 1. REFERENCE -->
+        <div class="card rounded-xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-300">1 · Immagini di riferimento (1–9)</h2>
+            <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded-md font-semibold">
+              + Aggiungi immagini
               <input type="file" multiple accept="image/*" class="hidden" @change="handleImageUpload($event)" />
             </label>
           </div>
 
-          <!-- GRIGLIA THUMBNAIL REFERENCE -->
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-3" x-show="refImages.length > 0">
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-3" x-show="refImages.length">
             <template x-for="(img, idx) in refImages" :key="idx">
-              <div class="relative group border border-slate-700 rounded-lg overflow-hidden bg-slate-950">
+              <div class="relative rounded-lg overflow-hidden border border-slate-700 bg-slate-950 group">
                 <img :src="img.preview" class="w-full h-24 object-cover" />
-                <div class="absolute top-1 left-1 bg-indigo-600/90 text-[10px] font-mono px-1.5 py-0.5 rounded text-white"
-                     x-text="'<Image ' + (idx + 1) + '>'"></div>
-                <button @click="insertTag('<Image ' + (idx + 1) + '>')"
-                        class="absolute bottom-1 left-1 bg-slate-900/90 hover:bg-indigo-600 text-[10px] px-1.5 py-0.5 rounded text-slate-200">
-                  + Tag
-                </button>
-                <button @click="refImages.splice(idx, 1)"
-                        class="absolute top-1 right-1 bg-rose-600/90 text-white w-5 h-5 rounded text-xs flex items-center justify-center">
-                  &times;
-                </button>
+                <span class="absolute top-1 left-1 bg-indigo-600/95 text-[10px] font-mono px-1.5 py-0.5 rounded text-white" x-text="'#' + (idx+1)"></span>
+                <button @click="refImages.splice(idx,1)" class="absolute top-1 right-1 bg-rose-600/95 text-white w-5 h-5 rounded text-xs leading-none">&times;</button>
+                <div class="absolute bottom-0 left-0 right-0 bg-slate-900/95 p-1">
+                  <select x-model="pb.roles[idx]" class="w-full bg-slate-950 text-[10px] rounded px-1 py-0.5 border border-slate-700">
+                    <option value="character">Personaggio</option>
+                    <option value="scene">Ambientazione</option>
+                    <option value="outfit">Abiti/Accessori</option>
+                    <option value="style">Stile</option>
+                    <option value="prop">Oggetto</option>
+                  </select>
+                </div>
+                <button @click="insertTag(idx)" class="absolute bottom-9 left-1 bg-slate-900/95 hover:bg-indigo-600 text-[10px] px-1.5 py-0.5 rounded text-slate-200">+ tag</button>
               </div>
             </template>
           </div>
-          <p x-show="refImages.length === 0" class="text-xs text-slate-500 italic">
-            Nessuna immagine caricata. Carica almeno 1 immagine (es. personaggio + ambienti) e richiama i tag <Image 1>, <Image 2> nel prompt.
-          </p>
+          <p x-show="!refImages.length" class="text-xs text-slate-500 italic">Carica almeno 1 immagine. Assegna un ruolo a ciascuna: il Prompt Builder comporrà il testo per te.</p>
+        </div>
 
-          <!-- PROMPT -->
-          <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Prompt Strutturato (usa <Image 1>, <Image 2>, ...)</label>
-            <textarea x-model="genForm.prompt" rows="7"
-                      class="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-xs font-mono text-slate-200 focus:border-indigo-500 focus:outline-none"></textarea>
+        <!-- 2. PROMPT BUILDER -->
+        <div class="card rounded-xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">2 · Prompt Builder guidato</h2>
+            <button @click="resetBuilder()" class="text-[11px] text-slate-400 hover:text-white">↺ Azzera</button>
           </div>
 
-          <!-- SETTINGS GENERAZIONE -->
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+          <!-- Template -->
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Modello di scena</label>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              <template x-for="t in templates" :key="t.id">
+                <button @click="applyTemplate(t.id)" :class="pb.template===t.id ? 'chip-on' : 'chip'" class="text-left text-[11px] px-2.5 py-2 rounded-md">
+                  <div class="font-semibold" x-text="t.name"></div>
+                  <div class="text-[10px] text-slate-400 leading-tight mt-0.5" x-text="t.desc"></div>
+                </button>
+              </template>
+            </div>
+          </div>
+
+          <!-- Flag / opzioni -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-slate-400 mb-1">Modalità Turbo LoRA</label>
-              <select x-model="genForm.use_turbo_lora" @change="genForm.steps = genForm.use_turbo_lora === 'true' ? 8 : 40"
-                      class="w-full bg-slate-950 border border-slate-800 rounded p-2">
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Conservazione del personaggio</label>
+              <div class="flex flex-wrap gap-1.5">
+                <template x-for="f in identityFlags" :key="f.id">
+                  <button @click="pb.preserve[f.id] = !pb.preserve[f.id]" :class="pb.preserve[f.id] ? 'chip-on' : 'chip'" class="text-[11px] px-2.5 py-1.5 rounded-md font-semibold">
+                    <span x-text="(pb.preserve[f.id] ? '☑ ' : '☐ ') + f.label"></span>
+                  </button>
+                </template>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-1 leading-tight" x-text="preserveSummary()"></div>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Movimento camera</label>
+              <select x-model="pb.camera" class="fld w-full text-[11px] rounded-md p-2">
+                <option value="static">Statica</option>
+                <option value="push">Push-in lento</option>
+                <option value="pan">Panoramica laterale</option>
+                <option value="orbit">Orbita</option>
+                <option value="handheld">Handheld</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Illuminazione</label>
+              <select x-model="pb.lighting" class="fld w-full text-[11px] rounded-md p-2">
+                <option value="natural">Luce naturale</option>
+                <option value="volumetric">Volumetrica</option>
+                <option value="neon">Neon</option>
+                <option value="sunset">Golden hour</option>
+                <option value="studio">Studio</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Colonna sonora</label>
+              <select x-model="pb.music" class="fld w-full text-[11px] rounded-md p-2">
+                <option value="none">Nessuna musica</option>
+                <option value="ambient">Ambient</option>
+                <option value="cinematic">Orchestrale cinematica</option>
+                <option value="electronic">Elettronica</option>
+                <option value="lofi">Lo-fi</option>
+                <option value="jazz">Jazz</option>
+                <option value="rock">Rock</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Testo a schermo (opzionale)</label>
+            <input type="text" x-model="pb.textOverlay" placeholder="es. IL FUTURO È ORA" class="fld w-full text-[11px] rounded-md p-2" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Note extra (opzionale)</label>
+            <input type="text" x-model="pb.extra" placeholder="es. pioggia leggera, riflessi bagnati" class="fld w-full text-[11px] rounded-md p-2" />
+          </div>
+
+          <button @click="composePrompt()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-md">
+            ▶ Componi prompt dai parametri
+          </button>
+        </div>
+
+        <!-- 3. PROMPT + PARAMETRI -->
+        <div class="card rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-300">3 · Prompt &amp; parametri</h2>
+            <button @click="promptPresetsOpen = !promptPresetsOpen" class="text-[11px] text-slate-400 hover:text-white">Prompt pronti ▾</button>
+          </div>
+
+          <div x-show="promptPresetsOpen" class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <template x-for="p in promptPresets" :key="p.name">
+              <button @click="genForm.prompt = p.text; promptPresetsOpen = false" class="chip text-left text-[11px] px-2.5 py-2 rounded-md">
+                <div class="font-semibold" x-text="p.name"></div>
+                <div class="text-[10px] text-slate-400 leading-tight" x-text="p.desc"></div>
+              </button>
+            </template>
+          </div>
+
+          <textarea x-model="genForm.prompt" rows="9" class="fld w-full rounded-lg p-3 text-[11px] font-mono leading-relaxed"></textarea>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
+            <div>
+              <label class="block text-slate-400 mb-1">Modalità</label>
+              <select x-model="genForm.use_turbo_lora" @change="genForm.steps = genForm.use_turbo_lora === 'true' ? 8 : 40" class="fld w-full rounded-md p-2">
                 <option value="false">Full Quality (40 step)</option>
                 <option value="true">Turbo LoRA (8 step)</option>
               </select>
             </div>
             <div>
               <label class="block text-slate-400 mb-1">Steps</label>
-              <input type="number" x-model.number="genForm.steps" min="1" max="100"
-                     class="w-full bg-slate-950 border border-slate-800 rounded p-2" />
+              <input type="number" x-model.number="genForm.steps" min="1" max="100" class="fld w-full rounded-md p-2" />
             </div>
             <div>
-              <label class="block text-slate-400 mb-1">Durata (secondi)</label>
-              <input type="number" step="0.5" x-model.number="genForm.duration_sec" min="1" max="15"
-                     class="w-full bg-slate-950 border border-slate-800 rounded p-2" />
+              <label class="block text-slate-400 mb-1">Durata (s)</label>
+              <input type="number" step="0.5" x-model.number="genForm.duration_sec" min="1" max="15" class="fld w-full rounded-md p-2" />
             </div>
             <div>
-              <label class="block text-slate-400 mb-1">Aspect Ratio</label>
-              <select x-model="genForm.aspect_ratio" class="w-full bg-slate-950 border border-slate-800 rounded p-2">
-                <option value="9:16 (Portrait Widescreen)">9:16 (Portrait)</option>
-                <option value="16:9 (Widescreen)">16:9 (Landscape)</option>
-                <option value="1:1 (Square)">1:1 (Square)</option>
+              <label class="block text-slate-400 mb-1">Formato</label>
+              <select x-model="genForm.aspect_ratio" class="fld w-full rounded-md p-2">
+                <option value="9:16 (Portrait Widescreen)">9:16 Verticale</option>
+                <option value="16:9 (Widescreen)">16:9 Orizzontale</option>
+                <option value="1:1 (Square)">1:1 Quadrato</option>
               </select>
             </div>
             <div>
-              <label class="block text-slate-400 mb-1">Megapixels</label>
-              <select x-model.number="genForm.megapixels" class="w-full bg-slate-950 border border-slate-800 rounded p-2">
-                <option :value="0.3">0.3 MP (Fast)</option>
-                <option :value="0.4">0.4 MP (Default 8GB)</option>
-                <option :value="0.6">0.6 MP (Medium)</option>
-                <option :value="0.98">0.98 MP (768p Max)</option>
+              <label class="block text-slate-400 mb-1">Megapixel</label>
+              <select x-model.number="genForm.megapixels" class="fld w-full rounded-md p-2">
+                <option :value="0.3">0.3 (Fast)</option>
+                <option :value="0.4">0.4 (Default)</option>
+                <option :value="0.6">0.6 (Medium)</option>
+                <option :value="0.98">0.98 (Max)</option>
               </select>
             </div>
             <div>
-              <label class="block text-slate-400 mb-1">Seed (-1 = Random)</label>
-              <input type="number" x-model.number="genForm.seed"
-                     class="w-full bg-slate-950 border border-slate-800 rounded p-2" />
+              <label class="block text-slate-400 mb-1">Seed (-1 random)</label>
+              <input type="number" x-model.number="genForm.seed" class="fld w-full rounded-md p-2" />
             </div>
           </div>
 
-          <div class="pt-2 flex items-center gap-3">
-            <button @click="submitGeneration()" :disabled="submitting || refImages.length === 0"
-                    class="flex-1 bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-semibold py-2.5 px-4 rounded-lg text-sm transition">
-              <span x-text="submitting ? 'Invio Job in corso...' : 'Genera Video + Audio Stereo'"></span>
-            </button>
-          </div>
+          <button @click="submitGeneration()" :disabled="submitting || !refImages.length"
+                  class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-bold py-2.5 rounded-lg text-sm">
+            <span x-text="submitting ? 'Invio...' : 'Genera Video + Audio Stereo'"></span>
+          </button>
         </div>
       </div>
 
-      <!-- COLONNA DESTRA: PLAYER RISULTATO & SNIPPET API -->
-      <div class="lg:col-span-5 space-y-4">
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+      <!-- COLONNA DESTRA -->
+      <div class="xl:col-span-5 space-y-4">
+        <div class="card rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm font-semibold text-emerald-300 uppercase tracking-wider">Output & Avanzamento Job</h2>
-            <template x-if="activeJob && (activeJob.status === 'running' || activeJob.status === 'queued')">
-              <button @click="cancelJob(activeJob.job_id)" class="text-xs bg-rose-600 hover:bg-rose-500 px-2.5 py-1 rounded text-white">
-                Interrompi
-              </button>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Output job</h2>
+            <template x-if="activeJob && (activeJob.status==='running' || activeJob.status==='queued')">
+              <button @click="cancelJob(activeJob.job_id)" class="text-[11px] bg-rose-600 hover:bg-rose-500 px-2 py-1 rounded text-white font-semibold">Interrompi</button>
             </template>
           </div>
 
           <template x-if="activeJob">
-            <div class="space-y-2 text-xs">
+            <div class="space-y-2 text-[11px]">
               <div class="flex justify-between font-mono text-slate-400">
-                <span x-text="'ID: ' + activeJob.job_id.slice(0, 12)"></span>
+                <span x-text="'ID ' + activeJob.job_id.slice(0,10)"></span>
                 <span class="uppercase font-bold" :class="{
-                  'text-emerald-400': activeJob.status === 'completed',
-                  'text-amber-400': activeJob.status === 'running' || activeJob.status === 'queued',
-                  'text-rose-400': activeJob.status === 'failed'
-                }" x-text="activeJob.status"></span>
+                  'text-emerald-400': activeJob.status==='completed',
+                  'text-amber-400': activeJob.status==='running' || activeJob.status==='queued',
+                  'text-rose-400': activeJob.status==='failed'}"></span>
               </div>
               <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-                <div class="bg-indigo-500 h-2 transition-all duration-300" :style="'width:' + (activeJob.progress_pct || 0) + '%'"></div>
+                <div class="bg-indigo-500 h-2 transition-all duration-300" :style="'width:' + (activeJob.progress_pct||0) + '%'"></div>
               </div>
-              <div class="flex justify-between text-[11px] text-slate-400 font-mono">
-                <span x-text="'Step: ' + (activeJob.step || 0) + ' / ' + (activeJob.total_steps || '-')"></span>
-                <span x-text="(activeJob.progress_pct || 0) + '%'"></span>
+              <div class="flex justify-between font-mono text-slate-400">
+                <span x-text="'step ' + (activeJob.step||0) + '/' + (activeJob.total_steps||'-')"></span>
+                <span x-text="(activeJob.progress_pct||0) + '%'"></span>
               </div>
-              <p x-show="activeJob.error" class="text-rose-400 bg-rose-950/50 border border-rose-800 p-2 rounded font-mono" x-text="activeJob.error"></p>
+              <p x-show="activeJob.error" class="text-rose-400 bg-rose-950/50 border border-rose-800 p-2 rounded font-mono break-all" x-text="activeJob.error"></p>
             </div>
           </template>
 
-          <div class="aspect-[9/16] max-h-[420px] mx-auto bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
+          <div class="aspect-[9/16] max-h-[460px] mx-auto bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
             <template x-if="activeJob && activeJob.output_url">
               <video :src="activeJob.output_url" controls autoplay loop class="w-full h-full object-contain"></video>
             </template>
             <template x-if="!activeJob || !activeJob.output_url">
-              <span class="text-xs text-slate-600">Nessun video generato nella sessione corrente</span>
+              <span class="text-xs text-slate-600">Nessun video nella sessione</span>
             </template>
           </div>
 
           <template x-if="activeJob && activeJob.output_url">
-            <a :href="activeJob.output_url" download class="block text-center bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold py-2 rounded-lg">
-              Scarica MP4
-            </a>
+            <a :href="activeJob.output_url" download class="block text-center bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-lg">Scarica MP4</a>
           </template>
         </div>
 
-        <!-- SNIPPET API -->
-        <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
-          <h3 class="text-xs font-semibold text-slate-400 uppercase">Chiamata REST API Equivalente</h3>
-          <pre class="bg-slate-950 p-3 rounded text-[11px] font-mono text-indigo-300 overflow-x-auto" x-text="buildCurlPreview()"></pre>
+        <div class="card rounded-xl p-4 space-y-2">
+          <h3 class="text-[11px] font-bold text-slate-400 uppercase">Chiamata API equivalente</h3>
+          <pre class="bg-slate-950 p-3 rounded text-[10px] font-mono text-indigo-300 overflow-x-auto whitespace-pre-wrap" x-text="buildCurlPreview()"></pre>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 2: CONTROLLO MOTORE, VRAM & LOG LIVE                              -->
-    <!-- ===================================================================== -->
-    <section x-show="tab === 'engine'" class="space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
+    <!-- ============ MOTORE ============ -->
+    <section x-show="tab==='engine'" class="space-y-4">
+      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-sm font-semibold text-indigo-300 uppercase">Controllo Ciclo di Vita Motore & Memoria GPU</h2>
-          <p class="text-xs text-slate-400 mt-0.5">Gestisci l'esecuzione di Mini-ComfyUI e forza lo scaricamento dei pesi dalla VRAM/RAM.</p>
+          <h2 class="text-sm font-bold text-indigo-300">Ciclo di vita motore &amp; memoria GPU</h2>
+          <p class="text-[11px] text-slate-400">Avvia/ferma Mini-ComfyUI e scarica i pesi dalla VRAM.</p>
         </div>
-        <div class="flex flex-wrap gap-2 text-xs font-semibold">
-          <button @click="engineAction('/api/v1/engine/start')" class="bg-emerald-600 hover:bg-emerald-500 px-3.5 py-2 rounded-lg text-white">Start Engine</button>
-          <button @click="engineAction('/api/v1/engine/stop')" class="bg-rose-600 hover:bg-rose-500 px-3.5 py-2 rounded-lg text-white">Stop Engine (Free 100%)</button>
-          <button @click="engineAction('/api/v1/engine/restart')" class="bg-amber-600 hover:bg-amber-500 px-3.5 py-2 rounded-lg text-white">Restart Engine</button>
-          <button @click="engineAction('/api/v1/models/unload')" class="bg-indigo-600 hover:bg-indigo-500 px-3.5 py-2 rounded-lg text-white">Unload Models (Mantieni Server)</button>
-          <button @click="engineAction('/api/v1/models/preload')" class="bg-slate-700 hover:bg-slate-600 px-3.5 py-2 rounded-lg text-white">Preload Models</button>
+        <div class="flex flex-wrap gap-2 text-[11px] font-bold">
+          <button @click="engineAction('/api/v1/engine/start')" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-2 rounded-md text-white">Start</button>
+          <button @click="engineAction('/api/v1/engine/stop')" class="bg-rose-600 hover:bg-rose-500 px-3 py-2 rounded-md text-white">Stop (Free 100%)</button>
+          <button @click="engineAction('/api/v1/engine/restart')" class="bg-amber-600 hover:bg-amber-500 px-3 py-2 rounded-md text-white">Restart</button>
+          <button @click="engineAction('/api/v1/models/unload')" class="bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-md text-white">Unload Models</button>
+          <button @click="engineAction('/api/v1/models/preload')" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-md text-white">Preload</button>
         </div>
       </div>
-
-      <!-- CONSOLE LOG LIVE -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
+      <div class="card rounded-xl p-4 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold uppercase text-slate-400">Console Output Motore (Real-Time)</span>
-          <button @click="logs = []" class="text-xs text-slate-400 hover:text-white">Pulisci Console</button>
+          <span class="text-[11px] font-bold uppercase text-slate-400">Console motore (real-time)</span>
+          <button @click="logs=[]" class="text-[11px] text-slate-400 hover:text-white">Pulisci</button>
         </div>
-        <div id="logBox" class="bg-slate-950 border border-slate-800 rounded-lg p-3 h-96 overflow-y-auto font-mono text-[11px] text-slate-300 space-y-1">
-          <template x-for="(line, i) in logs" :key="i">
-            <div x-text="line"></div>
-          </template>
+        <div id="logBox" class="bg-slate-950 border border-slate-800 rounded-lg p-3 h-[28rem] overflow-y-auto font-mono text-[10px] text-slate-300 space-y-0.5">
+          <template x-for="(line,i) in logs" :key="i"><div x-text="line"></div></template>
         </div>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 3: GESTIONE SINGOLI FILE MODELLO (.SAFETENSORS / .GGUF) & PERCORSI-->
-    <!-- ===================================================================== -->
-    <section x-show="tab === 'assets'" class="space-y-4">
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
+    <!-- ============ MODELLI ============ -->
+    <section x-show="tab==='assets'" class="space-y-4">
+      <div class="card rounded-xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-sm font-semibold text-indigo-300 uppercase">Mappatura Individuale File Modello (.safetensors / .gguf)</h2>
-            <p class="text-xs text-slate-400">Seleziona il percorso esatto di ciascun file su qualsiasi disco. I file .gguf attivano automaticamente i loader GGUF.</p>
+            <h2 class="text-sm font-bold text-indigo-300">File modello per-slot (.safetensors / .gguf)</h2>
+            <p class="text-[11px] text-slate-400">Percorso assoluto su qualsiasi disco. I .gguf commutano i loader automaticamente.</p>
           </div>
-          <button @click="refreshAssets()" class="text-xs bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded">Verifica Integrità File</button>
+          <button @click="refreshAssets()" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded">Verifica integrità</button>
         </div>
-
-        <div class="space-y-3">
+        <div class="space-y-2">
           <template x-for="(info, slot) in assetStatus" :key="slot">
             <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2">
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
-                  <span class="text-xs font-bold uppercase text-indigo-400 font-mono" x-text="slot"></span>
-                  <span class="text-[11px] px-2 py-0.5 rounded font-mono"
-                        :class="info.valid ? 'bg-emerald-950 text-emerald-300 border border-emerald-800' : 'bg-rose-950 text-rose-300 border border-rose-800'"
-                        x-text="info.valid ? '✓ ' + info.message : '✗ ' + info.message"></span>
+                  <span class="text-[11px] font-bold uppercase text-indigo-400 font-mono" x-text="slot"></span>
+                  <span class="text-[10px] px-2 py-0.5 rounded font-mono border"
+                        :class="info.valid ? 'bg-emerald-950 text-emerald-300 border-emerald-800' : 'bg-rose-950 text-rose-300 border-rose-800'"
+                        x-text="(info.valid ? '✓ ' : '✗ ') + info.message"></span>
                 </div>
-                <span class="text-[11px] font-mono text-slate-400 uppercase" x-text="'Formato: ' + info.format + (info.link_mode ? ' / ' + info.link_mode : '')"></span>
+                <span class="text-[10px] font-mono text-slate-400 uppercase" x-text="info.format + (info.link_mode ? ' · ' + info.link_mode : '')"></span>
               </div>
-
               <div class="flex gap-2">
-                <input type="text" x-model="assetInputs[slot]"
-                       class="flex-1 bg-slate-900 border border-slate-700 rounded px-3 py-1.5 text-xs font-mono text-slate-200" />
-                <button @click="openFileBrowser(slot, assetInputs[slot])"
-                        class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded text-xs font-medium">
-                  Sfoglia...
-                </button>
-                <button @click="saveSingleAsset(slot)"
-                        class="bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded text-xs font-semibold text-white">
-                  Applica
-                </button>
+                <input type="text" x-model="assetInputs[slot]" class="fld flex-1 rounded px-3 py-1.5 text-[11px] font-mono" />
+                <button @click="openFileBrowser(slot, assetInputs[slot])" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded text-[11px] font-semibold">Sfoglia</button>
+                <button @click="saveSingleAsset(slot)" class="bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded text-[11px] font-bold text-white">Applica</button>
               </div>
             </div>
           </template>
         </div>
       </div>
 
-      <!-- PERCORSI SISTEMA & RETE -->
-      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-4">
-        <h2 class="text-sm font-semibold text-indigo-300 uppercase">Directory di Sistema & Rete API</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
-          <div>
-            <label class="block text-slate-400 mb-1">Cartella Download Temporanea</label>
-            <input type="text" x-model="config.paths.temp_download_dir" class="w-full bg-slate-950 border border-slate-800 rounded p-2 font-mono" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Cartella Output Video MP4</label>
-            <input type="text" x-model="config.paths.output_dir" class="w-full bg-slate-950 border border-slate-800 rounded p-2 font-mono" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Porta Server API</label>
-            <input type="number" x-model.number="config.network.port" class="w-full bg-slate-950 border border-slate-800 rounded p-2 font-mono" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">API Key (Opzionale, vuota = accesso libero LAN)</label>
-            <input type="text" x-model="config.network.api_key" class="w-full bg-slate-950 border border-slate-800 rounded p-2 font-mono" />
-          </div>
+      <div class="card rounded-xl p-4 space-y-3">
+        <h2 class="text-sm font-bold text-indigo-300">Directory di sistema &amp; rete</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
+          <div><label class="block text-slate-400 mb-1">Download temporanei</label><input type="text" x-model="config.paths.temp_download_dir" class="fld w-full rounded p-2 font-mono" /></div>
+          <div><label class="block text-slate-400 mb-1">Output video</label><input type="text" x-model="config.paths.output_dir" class="fld w-full rounded p-2 font-mono" /></div>
+          <div><label class="block text-slate-400 mb-1">Porta server</label><input type="number" x-model.number="config.network.port" class="fld w-full rounded p-2 font-mono" /></div>
+          <div><label class="block text-slate-400 mb-1">API Key (vuota = LAN libera)</label><input type="text" x-model="config.network.api_key" class="fld w-full rounded p-2 font-mono" /></div>
         </div>
-        <button @click="saveSystemConfig()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg">
-          Salva Configurazione
-        </button>
+        <button @click="saveSystemConfig()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-4 py-2 rounded-md">Salva configurazione</button>
       </div>
     </section>
 
-    <!-- ===================================================================== -->
-    <!-- TAB 4: SETUP WIZARD & DOWNLOAD MANAGER                                -->
-    <!-- ===================================================================== -->
-    <section x-show="tab === 'setup'" class="space-y-4">
-      <div class="bg-slate-900 border border-amber-700/50 rounded-xl p-5 space-y-5">
+    <!-- ============ SETUP ============ -->
+    <section x-show="tab==='setup'" class="space-y-4">
+      <div class="card rounded-xl p-5 space-y-4 border-amber-700/40">
         <div>
-          <h2 class="text-base font-bold text-amber-300">Setup Guidato & Download Componenti</h2>
-          <p class="text-xs text-slate-400 mt-1">
-            Verifica o scarica automaticamente i pesi mancanti nella cartella temporanea con supporto HTTP Resume e controllo integrità header.
-          </p>
+          <h2 class="text-base font-bold text-amber-300">Setup guidato &amp; download componenti</h2>
+          <p class="text-[11px] text-slate-400">Verifica o scarica i file mancanti con resume HTTP e controllo integrità header.</p>
         </div>
-
-        <div class="space-y-3">
+        <div class="space-y-2">
           <template x-for="(info, slot) in assetStatus" :key="slot">
             <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2">
-              <div class="flex items-center justify-between text-xs">
-                <div class="flex items-center gap-2">
+              <div class="flex items-center justify-between text-[11px]">
+                <div class="flex items-center gap-2 min-w-0">
                   <span x-text="info.valid ? '✅' : '⏳'"></span>
-                  <span class="font-bold font-mono text-slate-200" x-text="slot"></span>
-                  <span class="text-slate-400 font-mono text-[11px]" x-text="info.path"></span>
+                  <span class="font-bold font-mono" x-text="slot"></span>
+                  <span class="text-slate-400 font-mono text-[10px] truncate" x-text="info.path"></span>
                 </div>
-                <button x-show="!info.valid" @click="triggerAssetDownload(slot)"
-                        class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded text-xs font-semibold">
-                  Scarica / Riprendi
-                </button>
+                <button x-show="!info.valid" @click="triggerAssetDownload(slot)" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded font-bold shrink-0">Scarica</button>
               </div>
-
-              <!-- BARRA DOWNLOAD SE ATTIVA -->
               <template x-if="downloads['dl_' + slot]">
-                <div class="space-y-1 text-[11px] font-mono">
-                  <div class="w-full bg-slate-800 rounded-full h-2">
-                    <div class="bg-emerald-500 h-2 rounded-full transition-all" :style="'width:' + downloads['dl_' + slot].progress_pct + '%'"></div>
-                  </div>
+                <div class="space-y-1 text-[10px] font-mono">
+                  <div class="w-full bg-slate-800 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full transition-all" :style="'width:' + downloads['dl_' + slot].progress_pct + '%'"></div></div>
                   <div class="flex justify-between text-slate-400">
-                    <span x-text="downloads['dl_' + slot].status + ' (' + downloads['dl_' + slot].progress_pct + '%)'"></span>
-                    <span x-text="downloads['dl_' + slot].speed_mbps + ' MB/s — ETA: ' + (downloads['dl_' + slot].eta_sec ?? '-') + 's'"></span>
+                    <span x-text="downloads['dl_' + slot].status + ' ' + downloads['dl_' + slot].progress_pct + '%'"></span>
+                    <span x-text="downloads['dl_' + slot].speed_mbps + ' MB/s · ETA ' + (downloads['dl_' + slot].eta_sec ?? '-') + 's'"></span>
                   </div>
-                  <p x-show="downloads['dl_' + slot].error" class="text-rose-400" x-text="downloads['dl_' + slot].error"></p>
                 </div>
               </template>
             </div>
           </template>
         </div>
-
-        <div class="flex justify-end gap-3 pt-2">
-          <button @click="downloadAllMissing()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold px-4 py-2 rounded-lg">
-            Scarica Tutti i File Mancanti
-          </button>
-          <button @click="completeSetup()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold px-4 py-2 rounded-lg">
-            Completa Setup & Avvia Motore
-          </button>
+        <div class="flex justify-end gap-2">
+          <button @click="downloadAllMissing()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-4 py-2 rounded-md">Scarica tutti i mancanti</button>
+          <button @click="completeSetup()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-4 py-2 rounded-md">Completa &amp; avvia motore</button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- MODALE FILE BROWSER SERVER-SIDE -->
-  <div x-show="browser.open" class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-xl max-w-2xl w-full p-4 space-y-3">
-      <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-indigo-300">Seleziona File Modello (.safetensors / .gguf)</h3>
-        <button @click="browser.open = false" class="text-slate-400 hover:text-white text-lg">&times;</button>
-      </div>
-      <div class="flex gap-2 text-xs">
-        <button @click="browsePath(browser.parent)" class="bg-slate-800 px-2.5 py-1.5 rounded">.. Su</button>
-        <input type="text" x-model="browser.currentPath" @keyup.enter="browsePath(browser.currentPath)"
-               class="flex-1 bg-slate-950 border border-slate-700 rounded px-2.5 py-1.5 font-mono" />
-        <button @click="browsePath(browser.currentPath)" class="bg-indigo-600 px-3 py-1.5 rounded text-white">Vai</button>
-      </div>
-      <div class="max-h-80 overflow-y-auto divide-y divide-slate-800 border border-slate-800 rounded bg-slate-950 text-xs font-mono">
-        <template x-for="entry in browser.entries" :key="entry.path">
-          <div @click="entry.is_dir ? browsePath(entry.path) : selectBrowsedFile(entry.path)"
-               class="px-3 py-2 hover:bg-slate-800 cursor-pointer flex justify-between items-center">
-            <span x-text="(entry.is_dir ? '📁 ' : '📦 ') + entry.name"></span>
-            <span class="text-slate-500" x-text="entry.is_dir ? '' : entry.size_gb + ' GB'"></span>
-          </div>
-        </template>
-      </div>
+  <!-- ================= STATUS BAR ================= -->
+  <footer class="h-7 bg-slate-900 border-t border-slate-800 flex items-center gap-4 px-4 text-[10px] font-mono text-slate-400 shrink-0">
+    <span x-text="'Engine ' + status.engine_status"></span>
+    <span x-text="'Queue ' + status.queue_size"></span>
+    <span class="ml-auto" x-text="activeJob ? ('Job ' + activeJob.status + ' ' + (activeJob.progress_pct||0) + '%') : 'Pronto'"></span>
+  </footer>
+</div>
+
+<!-- TOAST -->
+<div x-show="toast.show" x-transition class="fixed bottom-10 right-4 z-50 max-w-md px-4 py-3 rounded-lg shadow-xl border text-xs font-semibold"
+     :class="toast.type==='error' ? 'bg-rose-950 border-rose-700 text-rose-200' : 'bg-slate-900 border-indigo-600 text-slate-100'">
+  <div class="flex items-center justify-between gap-4">
+    <span x-text="toast.message"></span>
+    <button @click="toast.show=false" class="text-slate-400 hover:text-white">&times;</button>
+  </div>
+</div>
+
+<!-- FILE BROWSER -->
+<div x-show="browser.open" x-cloak class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+  <div class="card rounded-xl max-w-2xl w-full p-4 space-y-3">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-bold text-indigo-300">Seleziona file modello</h3>
+      <button @click="browser.open=false" class="text-slate-400 hover:text-white text-lg">&times;</button>
+    </div>
+    <div class="flex gap-2 text-[11px]">
+      <button @click="browsePath(browser.parent)" class="bg-slate-800 px-2.5 py-1.5 rounded">.. Su</button>
+      <input type="text" x-model="browser.currentPath" @keyup.enter="browsePath(browser.currentPath)" class="fld flex-1 rounded px-2.5 py-1.5 font-mono" />
+      <button @click="browsePath(browser.currentPath)" class="bg-indigo-600 px-3 py-1.5 rounded text-white font-semibold">Vai</button>
+    </div>
+    <div class="max-h-80 overflow-y-auto divide-y divide-slate-800 border border-slate-800 rounded bg-slate-950 text-[11px] font-mono">
+      <template x-for="entry in browser.entries" :key="entry.path">
+        <div @click="entry.is_dir ? browsePath(entry.path) : selectBrowsedFile(entry.path)" class="px-3 py-2 hover:bg-slate-800 cursor-pointer flex justify-between items-center">
+          <span x-text="(entry.is_dir ? '📁 ' : '📦 ') + entry.name"></span>
+          <span class="text-slate-500" x-text="entry.is_dir ? '' : entry.size_gb + ' GB'"></span>
+        </div>
+      </template>
     </div>
   </div>
+</div>
 
-  <script>
-    function h3App() {
-      return {
-        tab: 'studio',
-        status: { engine_status: 'stopped', queue_size: 0, telemetry: {} },
-        config: { paths: {}, model_assets: {}, network: {}, defaults: {}, setup_completed: false },
-        assetStatus: {},
-        assetInputs: {},
-        downloads: {},
-        logs: [],
-        refImages: [],
-        submitting: false,
-        activeJob: null,
-        toast: { show: false, message: '', type: 'info' },
-        browser: { open: false, targetSlot: '', currentPath: 'C:\\', parent: 'C:\\', entries: [] },
-        genForm: {
-          prompt: 'subject_definitions:\n* image_1: <Image 1> Primary character reference.\n* image_2: <Image 2> Environment and lighting reference.\n\nsummary: Cinematic continuous shot featuring <Image 1> inside <Image 2>.\n\noverall_soundscape: Ambient environmental sound and stereo spatial audio.',
-          use_turbo_lora: 'false',
-          steps: 40,
-          duration_sec: 10.0,
-          aspect_ratio: '9:16 (Portrait Widescreen)',
-          megapixels: 0.4,
-          seed: -1
-        },
+<script>
+function h3App() {
+  return {
+    tab: 'studio',
+    status: { engine_status: 'stopped', queue_size: 0, telemetry: {} },
+    config: { paths: {}, model_assets: {}, network: {}, defaults: {}, app_version: '' },
+    assetStatus: {}, assetInputs: {}, downloads: {}, logs: [],
+    refImages: [], submitting: false, activeJob: null,
+    toast: { show: false, message: '', type: 'info' },
+    browser: { open: false, targetSlot: '', currentPath: 'C:\\', parent: 'C:\\', entries: [] },
+    promptPresetsOpen: false,
+    promptLibrary: null,
+    templates: [
+      { id: 'character_scene', name: 'Personaggio + scena', desc: 'Soggetto in un ambiente' },
+      { id: 'outfit_transfer', name: 'Abiti/accessori', desc: 'Trasferisci look da #2' },
+      { id: 'identity', name: 'Identità protetta', desc: 'Stesso volto, nuovo contesto' },
+      { id: 'portrait', name: 'Ritratto cinematico', desc: 'Primo piano espressivo' },
+      { id: 'action', name: 'Azione dinamica', desc: 'Movimento e camera' },
+      { id: 'product', name: 'Prodotto', desc: 'Oggetto in evidenza' }
+    ],
+    promptPresets: [
+      { name: 'Caverna bioluminescente', desc: 'Personaggio #1 in ambiente #2', text: 'subject_definitions:\n* image_1: <Image 1> primary character reference.\n* image_2: <Image 2> environment and lighting reference.\n\nsummary: Cinematic 9:16 shot of <Image 1> inside the glowing cavern of <Image 2>.\n\noverall_soundscape: Roaring waterfall acoustics and stereo spatial audio.\nnon_diegetic_music: Atmospheric melodic house beat.' },
+      { name: 'Ritratto neon', desc: 'Primo piano con luci al neon', text: 'subject_definitions:\n* image_1: <Image 1> primary character reference.\n\nsummary: Tight cinematic portrait of <Image 1>, neon rim light, shallow depth of field.\n\noverall_soundscape: Quiet city ambience and stereo spatial audio.' },
+      { name: 'Azione 2 shot', desc: 'Due inquadrature dinamiche', text: 'subject_definitions:\n* image_1: <Image 1> primary character reference.\n* image_2: <Image 2> environment reference.\n\nsummary: Two-shot action sequence of <Image 1> moving through <Image 2>.\n\nintegrated_multimodal_description:\n[Shot 1] [0.00s-5.00s] Wide tracking shot.\n[Shot 2] [5.00s-10.00s] Close-up reaction.\n\noverall_soundscape: Impact sounds and stereo spatial audio.' }
+    ],
+    pb: { template: 'character_scene', roles: {}, preserve: { face: true, outfit: false, body: false }, camera: 'push', lighting: 'volumetric', music: 'ambient', textOverlay: '', extra: '' },
+    identityFlags: [
+      { id: 'face', label: 'Volto' },
+      { id: 'outfit', label: 'Indumenti' },
+      { id: 'body', label: 'Corporatura' }
+    ],
+    genForm: {
+      prompt: 'subject_definitions:\n* image_1: <Image 1> primary character reference.\n* image_2: <Image 2> environment and lighting reference.\n\nsummary: Cinematic continuous shot featuring <Image 1> inside <Image 2>.\n\noverall_soundscape: Ambient environmental sound and stereo spatial audio.',
+      use_turbo_lora: 'false', steps: 40, duration_sec: 10.0,
+      aspect_ratio: '9:16 (Portrait Widescreen)', megapixels: 0.4, seed: -1
+    },
 
-        async init() {
-          await this.loadConfig();
-          await this.refreshAssets();
-          await this.pollStatus();
-          if (!this.config.setup_completed) this.tab = 'setup';
-          this.connectWS();
-          setInterval(() => this.pollStatus(), 3000);
-        },
+    async init() {
+      await this.loadPromptLibrary();
+      await this.loadConfig();
+      await this.refreshAssets();
+      await this.pollStatus();
+      if (!this.config.setup_completed) this.tab = 'setup';
+      this.connectWS();
+      setInterval(() => this.pollStatus(), 3000);
+    },
 
-        notify(msg, type = 'info') {
-          this.toast = { show: true, message: msg, type };
-          setTimeout(() => { this.toast.show = false; }, 5000);
-        },
+    async loadPromptLibrary() {
+      try {
+        const r = await fetch('/api/v1/prompt-library', { headers: this.authHeaders() });
+        if (!r.ok) return;
+        const lib = await r.json();
+        this.promptLibrary = lib;
+        if (lib.compose && lib.compose.identity_flags) {
+          this.identityFlags = ['face', 'outfit', 'body']
+            .filter(id => lib.compose.identity_flags[id])
+            .map(id => ({ id, label: lib.compose.identity_flags[id].label }));
+        }
+      } catch (_) { /* libreria non disponibile: si usa il fallback statico */ }
+    },
 
-        authHeaders() {
-          return this.config.network && this.config.network.api_key
-            ? { 'X-API-Key': this.config.network.api_key }
-            : {};
-        },
+    notify(msg, type = 'info') {
+      this.toast = { show: true, message: msg, type };
+      setTimeout(() => { this.toast.show = false; }, 5000);
+    },
 
-        async loadConfig() {
-          const r = await fetch('/api/v1/config', { headers: this.authHeaders() });
-          this.config = await r.json();
-        },
+    authHeaders() {
+      return this.config.network && this.config.network.api_key ? { 'X-API-Key': this.config.network.api_key } : {};
+    },
 
-        async refreshAssets() {
-          const r = await fetch('/api/v1/models/assets', { headers: this.authHeaders() });
-          this.assetStatus = await r.json();
-          for (const [k, v] of Object.entries(this.assetStatus)) {
-            this.assetInputs[k] = v.path;
-          }
-        },
+    async refreshAll() { await this.loadConfig(); await this.refreshAssets(); await this.pollStatus(); },
 
-        async pollStatus() {
-          try {
-            const r = await fetch('/api/v1/engine/status', { headers: this.authHeaders() });
-            this.status = await r.json();
-          } catch (_) {}
-        },
+    async loadConfig() {
+      const r = await fetch('/api/v1/config', { headers: this.authHeaders() });
+      this.config = await r.json();
+    },
+    async refreshAssets() {
+      const r = await fetch('/api/v1/models/assets', { headers: this.authHeaders() });
+      this.assetStatus = await r.json();
+      for (const [k, v] of Object.entries(this.assetStatus)) this.assetInputs[k] = v.path;
+    },
+    async pollStatus() {
+      try { const r = await fetch('/api/v1/engine/status', { headers: this.authHeaders() }); this.status = await r.json(); } catch (_) {}
+    },
 
-        connectWS() {
-          const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
-          const ws = new WebSocket(`${proto}//${location.host}/ws/events`);
-          ws.onmessage = (ev) => {
-            const msg = JSON.parse(ev.data);
-            if (msg.type === 'engine_log') {
-              this.logs.push(msg.line);
-              if (this.logs.length > 500) this.logs.shift();
-              this.$nextTick(() => {
-                const box = document.getElementById('logBox');
-                if (box) box.scrollTop = box.scrollHeight;
-              });
-            } else if (msg.type === 'job_update') {
-              if (this.activeJob && this.activeJob.job_id === msg.job.job_id) {
-                this.activeJob = msg.job;
-              }
-            } else if (msg.type === 'download_progress') {
-              const key = 'dl_' + msg.data.label;
-              this.downloads[key] = msg.data;
-              if (msg.data.status === 'completed') this.refreshAssets();
-            }
-          };
-          ws.onclose = () => setTimeout(() => this.connectWS(), 3000);
-        },
-
-        handleImageUpload(event) {
-          const files = Array.from(event.target.files).slice(0, 9 - this.refImages.length);
-          for (const file of files) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-              this.refImages.push({ preview: e.target.result, data: e.target.result });
-            };
-            reader.readAsDataURL(file);
-          }
-          event.target.value = '';
-        },
-
-        insertTag(tag) {
-          this.genForm.prompt += ` ${tag} `;
-        },
-
-        async submitGeneration() {
-          this.submitting = true;
-          try {
-            const payload = {
-              prompt: this.genForm.prompt,
-              ref_images: this.refImages.map(i => ({ data: i.data })),
-              overrides: {
-                use_turbo_lora: this.genForm.use_turbo_lora === 'true',
-                steps: this.genForm.steps,
-                duration_sec: this.genForm.duration_sec,
-                aspect_ratio: this.genForm.aspect_ratio,
-                megapixels: this.genForm.megapixels,
-                seed: this.genForm.seed
-              }
-            };
-            const r = await fetch('/api/v1/generate', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', ...this.authHeaders() },
-              body: JSON.stringify(payload)
-            });
-            if (!r.ok) throw new Error(await r.text());
-            const res = await r.json();
-            this.activeJob = { job_id: res.job_id, status: 'queued', progress_pct: 0 };
-            this.notify('Job accodato: ' + res.job_id.slice(0, 8));
-          } catch (e) {
-            this.notify(e.message, 'error');
-          } finally {
-            this.submitting = false;
-          }
-        },
-
-        async cancelJob(jobId) {
-          await fetch(`/api/v1/jobs/${jobId}`, { method: 'DELETE', headers: this.authHeaders() });
-          this.notify('Richiesta interruzione inviata');
-        },
-
-        async engineAction(endpoint) {
-          this.notify('Esecuzione comando motore...');
-          try {
-            const r = await fetch(endpoint, { method: 'POST', headers: this.authHeaders() });
-            if (!r.ok) throw new Error(await r.text());
-            await this.pollStatus();
-            this.notify('Operazione completata');
-          } catch (e) {
-            this.notify(e.message, 'error');
-          }
-        },
-
-        async saveSingleAsset(slot) {
-          try {
-            const r = await fetch('/api/v1/models/assets', {
-              method: 'PUT',
-              headers: { 'Content-Type': 'application/json', ...this.authHeaders() },
-              body: JSON.stringify({ slot, path: this.assetInputs[slot] })
-            });
-            if (!r.ok) throw new Error((await r.json()).detail);
-            this.assetStatus = await r.json();
-            this.notify(`File ${slot} collegato con successo`);
-          } catch (e) {
-            this.notify(e.message, 'error');
-          }
-        },
-
-        async saveSystemConfig() {
-          const r = await fetch('/api/v1/config', {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', ...this.authHeaders() },
-            body: JSON.stringify({ paths: this.config.paths, network: this.config.network })
-          });
-          this.config = await r.json();
-          this.notify('Configurazione salvata');
-        },
-
-        async triggerAssetDownload(slot) {
-          const spec = this.config.model_assets[slot];
-          await fetch('/api/v1/models/download', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', ...this.authHeaders() },
-            body: JSON.stringify({
-              slot,
-              url: spec.source_url,
-              target_path: this.assetInputs[slot],
-              sha256: spec.sha256 || ''
-            })
-          });
-          this.notify(`Download avviato per ${slot}`);
-        },
-
-        async downloadAllMissing() {
-          for (const [slot, info] of Object.entries(this.assetStatus)) {
-            if (!info.valid) await this.triggerAssetDownload(slot);
-          }
-        },
-
-        async completeSetup() {
-          await fetch('/api/v1/config', {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json', ...this.authHeaders() },
-            body: JSON.stringify({ setup_completed: true })
-          });
-          await this.engineAction('/api/v1/engine/start');
-          this.tab = 'studio';
-        },
-
-        async openFileBrowser(slot, currentFilePath) {
-          this.browser.targetSlot = slot;
-          const folder = currentFilePath ? currentFilePath.replace(/[\\/][^\\/]+$/, '') : 'C:\\';
-          this.browser.open = true;
-          await this.browsePath(folder);
-        },
-
-        async browsePath(dirPath) {
-          const r = await fetch(`/api/v1/fs/browse?path=${encodeURIComponent(dirPath)}`, {
-            headers: this.authHeaders()
-          });
-          if (!r.ok) return;
-          const data = await r.json();
-          this.browser.currentPath = data.current_path;
-          this.browser.parent = data.parent;
-          this.browser.entries = data.entries;
-        },
-
-        selectBrowsedFile(filePath) {
-          this.assetInputs[this.browser.targetSlot] = filePath;
-          this.browser.open = false;
-        },
-
-        buildCurlPreview() {
-          return `curl -X POST http://${location.host}/api/v1/generate \\
-  -H "Content-Type: application/json" \\
-  -d '${JSON.stringify({
-    prompt: this.genForm.prompt.slice(0, 60) + '...',
-    ref_images: [{ local_path: "M:\\\\refs\\\\person.png" }],
-    overrides: {
-      use_turbo_lora: this.genForm.use_turbo_lora === 'true',
-      steps: this.genForm.steps,
-      duration_sec: this.genForm.duration_sec,
-      megapixels: this.genForm.megapixels
-    }
-  }, null, 2)}'`;
+    connectWS() {
+      const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const ws = new WebSocket(proto + '//' + location.host + '/ws/events');
+      ws.onmessage = (ev) => {
+        const msg = JSON.parse(ev.data);
+        if (msg.type === 'engine_log') {
+          this.logs.push(msg.line);
+          if (this.logs.length > 500) this.logs.shift();
+          this.$nextTick(() => { const b = document.getElementById('logBox'); if (b) b.scrollTop = b.scrollHeight; });
+        } else if (msg.type === 'job_update') {
+          if (this.activeJob && this.activeJob.job_id === msg.job.job_id) this.activeJob = msg.job;
+        } else if (msg.type === 'download_progress') {
+          this.downloads['dl_' + msg.data.label] = msg.data;
+          if (msg.data.status === 'completed') this.refreshAssets();
         }
       };
+      ws.onclose = () => setTimeout(() => this.connectWS(), 3000);
+    },
+
+    handleImageUpload(event) {
+      const files = Array.from(event.target.files).slice(0, 9 - this.refImages.length);
+      for (const file of files) {
+        const reader = new FileReader();
+        reader.onload = (e) => this.refImages.push({ preview: e.target.result, data: e.target.result });
+        reader.readAsDataURL(file);
+      }
+      event.target.value = '';
+    },
+
+    insertTag(idx) { this.genForm.prompt += ' <Image ' + (idx + 1) + '> '; },
+
+    applyTemplate(id) {
+      this.pb.template = id;
+      if (id === 'outfit_transfer' && this.refImages.length >= 2) {
+        this.pb.roles[0] = 'character'; this.pb.roles[1] = 'outfit';
+      } else if (id === 'character_scene' && this.refImages.length >= 2) {
+        this.pb.roles[0] = 'character'; this.pb.roles[1] = 'scene';
+      }
+      this.composePrompt();
+    },
+
+    resetBuilder() {
+      this.pb = { template: 'character_scene', roles: {}, preserve: { face: true, outfit: false, body: false }, camera: 'push', lighting: 'volumetric', music: 'ambient', textOverlay: '', extra: '' };
+      this.composePrompt();
+    },
+
+    preserveSummary() {
+      const on = this.identityFlags.filter(f => this.pb.preserve[f.id]).map(f => f.label.toLowerCase());
+      return on.length ? 'Conservo: ' + on.join(', ') : 'Nessun vincolo di conservazione';
+    },
+
+    preserveTexts() {
+      const lib = this.promptLibrary && this.promptLibrary.compose ? this.promptLibrary.compose.identity_flags : null;
+      const out = [];
+      for (const f of this.identityFlags) {
+        if (!this.pb.preserve[f.id]) continue;
+        const src = lib && lib[f.id] ? lib[f.id] : null;
+        out.push(src ? src.text : f.label);
+      }
+      return out;
+    },
+
+    composePrompt() {
+      const n = this.refImages.length;
+      if (!n) { this.notify('Carica almeno un\'immagine', 'error'); return; }
+      const lib = this.promptLibrary || {};
+      const rolesLib = lib.roles || {};
+      const lines = ['subject_definitions:'];
+      for (let i = 0; i < n; i++) {
+        const roleId = this.pb.roles[i] || (i === 0 ? 'character' : 'scene');
+        const role = rolesLib[roleId] || { definition: roleId };
+        lines.push('* image_' + (i + 1) + ': <Picture ' + (i + 1) + '> ' + role.definition + '.');
+      }
+
+      const tpl = (lib.templates || []).find(t => t.id === this.pb.template) || { summary: 'Cinematic shot featuring {character}.', retention: '', shots: '{style}, {shot} frames {character}. {movement} {action}' };
+      const cam = (lib.cameras || {})[this.pb.camera] || { shot: 'medium shot', movement: '' };
+      const light = (lib.lightings || {})[this.pb.lighting] || { text: '' };
+      const mus = (lib.musics || {})[this.pb.music] || { score: 'N/A', soundscape: '' };
+      const style = (lib.compose && lib.compose.style_default) || 'Live-action, cinematic';
+
+      const names = {};
+      for (let i = 0; i < n; i++) {
+        const roleId = this.pb.roles[i] || (i === 0 ? 'character' : 'scene');
+        names[roleId] = '<Picture ' + (i + 1) + '>';
+      }
+      const fill = (s) => (s || '')
+        .replace(/\{character\}/g, names.character || '<Picture 1>')
+        .replace(/\{scene\}/g, names.scene || '<Picture 2>')
+        .replace(/\{outfit\}/g, names.outfit || '<Picture 2>')
+        .replace(/\{prop\}/g, names.prop || '<Picture 1>')
+        .replace(/\{style\}/g, style)
+        .replace(/\{shot\}/g, cam.shot || 'medium shot')
+        .replace(/\{movement\}/g, cam.movement || '')
+        .replace(/\{action\}/g, (lib.compose && lib.compose.action_default) || '');
+
+      const summary = fill(tpl.summary);
+      const retention = fill(tpl.retention);
+      const shots = fill(tpl.shots);
+
+      const out = [];
+      out.push('summary: ' + summary);
+      out.push('');
+      out.push('retention_analysis:');
+      const texts = this.preserveTexts();
+      const charTag = names.character || '<Picture 1>';
+      if (texts.length) {
+        out.push('* ' + charTag + ': fully_preserved — ' + texts.join(' '));
+      } else if (lib.compose && lib.compose.identity_none) {
+        out.push('* ' + charTag + ': ' + lib.compose.identity_none);
+      }
+      if (retention) out.push('* ' + (names.scene || '<Picture 2>') + ': ' + retention);
+      out.push('');
+      out.push('detailed_description:');
+      out.push('[Shot 1] ' + shots);
+      if (this.pb.textOverlay) {
+        out.push((lib.compose && lib.compose.text_overlay ? lib.compose.text_overlay : 'On-screen text: "{text}".').replace('{text}', this.pb.textOverlay));
+      }
+      if (this.pb.extra) {
+        out.push((lib.compose && lib.compose.extra ? lib.compose.extra : 'Additional detail: {extra}.').replace('{extra}', this.pb.extra));
+      }
+      out.push('');
+      out.push('overall_soundscape: ' + (mus.soundscape || 'Ambient environmental sound and stereo spatial audio.'));
+      out.push('');
+      out.push('non_diegetic_music: ' + (mus.score || 'N/A'));
+
+      this.genForm.prompt = ['subject_definitions:', ...lines.slice(1), '', ...out].join('\n');
+      this.notify('Prompt composto');
+    },
+
+    async submitGeneration() {
+      this.submitting = true;
+      try {
+        const payload = {
+          prompt: this.genForm.prompt,
+          ref_images: this.refImages.map(i => ({ data: i.data })),
+          overrides: {
+            use_turbo_lora: this.genForm.use_turbo_lora === 'true',
+            steps: this.genForm.steps, duration_sec: this.genForm.duration_sec,
+            aspect_ratio: this.genForm.aspect_ratio, megapixels: this.genForm.megapixels,
+            seed: this.genForm.seed
+          }
+        };
+        const r = await fetch('/api/v1/generate', {
+          method: 'POST',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, this.authHeaders()),
+          body: JSON.stringify(payload)
+        });
+        if (!r.ok) throw new Error(await r.text());
+        const res = await r.json();
+        this.activeJob = { job_id: res.job_id, status: 'queued', progress_pct: 0 };
+        this.notify('Job accodato: ' + res.job_id.slice(0, 8));
+      } catch (e) { this.notify(e.message, 'error'); } finally { this.submitting = false; }
+    },
+
+    async cancelJob(id) { await fetch('/api/v1/jobs/' + id, { method: 'DELETE', headers: this.authHeaders() }); this.notify('Interruzione inviata'); },
+
+    async engineAction(endpoint) {
+      this.notify('Esecuzione...');
+      try {
+        const r = await fetch(endpoint, { method: 'POST', headers: this.authHeaders() });
+        if (!r.ok) throw new Error(await r.text());
+        await this.pollStatus(); this.notify('Completato');
+      } catch (e) { this.notify(e.message, 'error'); }
+    },
+
+    async saveSingleAsset(slot) {
+      try {
+        const r = await fetch('/api/v1/models/assets', {
+          method: 'PUT',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, this.authHeaders()),
+          body: JSON.stringify({ slot, path: this.assetInputs[slot] })
+        });
+        if (!r.ok) throw new Error((await r.json()).detail);
+        this.assetStatus = await r.json(); this.notify('File ' + slot + ' collegato');
+      } catch (e) { this.notify(e.message, 'error'); }
+    },
+
+    async saveSystemConfig() {
+      const r = await fetch('/api/v1/config', {
+        method: 'PATCH',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, this.authHeaders()),
+        body: JSON.stringify({ paths: this.config.paths, network: this.config.network })
+      });
+      this.config = await r.json(); this.notify('Configurazione salvata');
+    },
+
+    async triggerAssetDownload(slot) {
+      const spec = this.config.model_assets[slot];
+      await fetch('/api/v1/models/download', {
+        method: 'POST',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, this.authHeaders()),
+        body: JSON.stringify({ slot, url: spec.source_url, target_path: this.assetInputs[slot], sha256: spec.sha256 || '' })
+      });
+      this.notify('Download avviato per ' + slot);
+    },
+
+    async downloadAllMissing() { for (const [slot, info] of Object.entries(this.assetStatus)) if (!info.valid) await this.triggerAssetDownload(slot); },
+
+    async completeSetup() {
+      await fetch('/api/v1/config', {
+        method: 'PATCH',
+        headers: Object.assign({ 'Content-Type': 'application/json' }, this.authHeaders()),
+        body: JSON.stringify({ setup_completed: true })
+      });
+      await this.engineAction('/api/v1/engine/start');
+      this.tab = 'studio';
+    },
+
+    async openFileBrowser(slot, currentFilePath) {
+      this.browser.targetSlot = slot;
+      const folder = currentFilePath ? currentFilePath.replace(/[\\/][^\\/]+$/, '') : 'C:\\';
+      this.browser.open = true;
+      await this.browsePath(folder);
+    },
+    async browsePath(dirPath) {
+      const r = await fetch('/api/v1/fs/browse?path=' + encodeURIComponent(dirPath), { headers: this.authHeaders() });
+      if (!r.ok) return;
+      const d = await r.json();
+      this.browser.currentPath = d.current_path; this.browser.parent = d.parent; this.browser.entries = d.entries;
+    },
+    selectBrowsedFile(fp) { this.assetInputs[this.browser.targetSlot] = fp; this.browser.open = false; },
+
+    buildCurlPreview() {
+      return 'curl -X POST http://' + location.host + '/api/v1/generate \\\n' +
+        '  -H "Content-Type: application/json" \\\n' +
+        '  -d \'' + JSON.stringify({
+          prompt: this.genForm.prompt.slice(0, 60) + '...',
+          ref_images: [{ local_path: 'M:\\\\refs\\\\person.png' }],
+          overrides: { use_turbo_lora: this.genForm.use_turbo_lora === 'true', steps: this.genForm.steps, duration_sec: this.genForm.duration_sec, megapixels: this.genForm.megapixels }
+        }, null, 2) + '\'';
     }
-  </script>
+  };
+}
+</script>
 </body>
 </html>

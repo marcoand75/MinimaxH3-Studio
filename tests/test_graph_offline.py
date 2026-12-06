@@ -74,7 +74,7 @@ def main() -> int:
     wf = builder.build("prompt di test <Picture 1>", ["ref_a.png"], {"duration_sec": 10.0})
 
     check("builder: 136 riceve solo ref_image_0",
-          "ref_image_0" in wf["136"]["inputs"] and "ref_image_1" not in wf["136"]["inputs"])
+          "ref_images" in wf["136"]["inputs"] and len(wf["136"]["inputs"]["ref_images"]) == 1)
     check("builder: nessun nodo 911 con 1 ref", "911" not in wf)
     check("builder: LoadImage 900 RNAME", wf["900"]["inputs"]["image"] == "ref_a.png")
     check("builder: 136.length = 243 (10s)", wf["136"]["inputs"]["length"] == 243)
@@ -106,7 +106,7 @@ def main() -> int:
          "text_encoder_path": "D:\\te\\qwen3vl_32b_minimax_h3-Q2_K_M.gguf"},
     )
     check("builder: 9 ref collegati",
-          all(f"ref_image_{i}" in wf9["136"]["inputs"] for i in range(9)))
+          len(wf9["136"]["inputs"].get("ref_images", [])) == 9)
     check("builder: switch GGUF UNet", wf9["127"]["class_type"] == "UnetLoaderGGUF"
           and wf9["127"]["inputs"]["unet_name"] == "custom-unet.gguf")
     check("builder: switch GGUF CLIP", wf9["128"]["class_type"] == "CLIPLoaderGGUF"

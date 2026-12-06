@@ -508,6 +508,14 @@ async def patch_config(updates: Dict[str, Any]):
     return updated.model_dump()
 
 
+@app.get("/api/v1/prompt-library", dependencies=[Depends(verify_api_key)])
+async def get_prompt_library():
+    """Libreria parametrica di testi/prompt (modificabile senza toccare il codice)."""
+    from app.prompt_library import get_library
+
+    return get_library()
+
+
 @app.get("/api/v1/fs/browse", dependencies=[Depends(verify_api_key)])
 async def browse_filesystem(path: str = "C:\\", ext: str = ".safetensors,.gguf"):
     target = Path(path)

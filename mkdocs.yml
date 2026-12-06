@@ -33,6 +33,7 @@ theme:
 nav:
   - Home: index.md
   - Guida utente: USER_GUIDE.md
+  - Libreria prompt: PROMPT_LIBRARY.md
   - Installazione e aggiornamento: INSTALLER.md
   - FAQ: FAQ.md
   - API: API.md

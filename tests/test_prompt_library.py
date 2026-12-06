@@ -1,0 +1,59 @@
+"""Test della libreria parametrica dei prompt."""
+
+import sys
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(BASE_DIR))
+
+from app.prompt_library import check, load_library, options  # noqa: E402
+
+FAILURES = []
+
+
+def verify(name, cond, detail=""):
+    print(f"[{'PASS' if cond else 'FAIL'}] {name}" + (f" — {detail}" if detail else ""))
+    if not cond:
+        FAILURES.append(name)
+
+
+def main() -> int:
+    info = check()
+    verify("versione presente", bool(info["version"]), info["version"])
+    verify("6 sezioni Ref2VA in ordine", info["sections"] == [
+        "subject_definitions", "summary", "retention_analysis",
+        "detailed_description", "overall_soundscape", "non_diegetic_music"], str(info["sections"]))
+    verify("almeno 5 ruoli", len(info["roles"]) >= 5, str(info["roles"]))
+    verify("almeno 6 template", len(info["templates"]) >= 6, str(info["templates"]))
+    verify("almeno 4 preset", info["presets"] >= 4, str(info["presets"]))
+    verify("camere/illuminazioni/musiche", bool(info["cameras"]) and bool(info["lightings"]) and bool(info["musics"]))
+
+    lib = load_library()
+    verify("musica 'none' con N/A", lib["musics"]["none"]["score"] == "N/A")
+    flags = lib["compose"]["identity_flags"]
+    verify("flag identità granulari (volto/indumenti/corporatura)",
+        all(k in flags for k in ("face", "outfit", "body")), str(list(flags)))
+    verify("flag volto fully_preserved", flags["face"]["retention"] == "fully_preserved")
+    verify("flag indumenti partially_preserved", flags["outfit"]["retention"] == "partially_preserved")
+    verify("flag corporatura fully_preserved", flags["body"]["retention"] == "fully_preserved")
+    verify("ruolo character fully_preserved", lib["roles"]["character"]["retention"] == "fully_preserved")
+    verify("template outfit_transfer usa 2 ruoli", lib["templates"][1]["roles"] == ["character", "outfit"])
+    verify("preset 1 usa <Picture N>", "<Picture 1>" in lib["presets"][0]["text"])
+    verify("nessun <Image N> nei preset", all("<Image" not in p["text"] for p in lib["presets"]))
+
+    try:
+        options("cameras")
+        verify("options('cameras') OK", True)
+    except Exception as exc:
+        verify("options('cameras') OK", False, str(exc))
+
+    print()
+    if FAILURES:
+        print(f"RISULTATO: {len(FAILURES)} FAIL — {FAILURES}")
+        return 1
+    print("RISULTATO: tutti i check PASS")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
