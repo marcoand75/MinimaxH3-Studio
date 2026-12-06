@@ -29,14 +29,17 @@ basename (ComfyUI scansiona le cartelle registrate).
 | `minimax-h3-ref2va-nf4.safetensors` | 15,98 GB | variante NF4 |
 | `minimax_h3_fl2va_pruned_int8_convrot.safetensors` | 19,53 GB | first/last-frame-to-video (fl2va) |
 
-### Profilo modello (Standard / Fast)
+### Profilo modello (Standard / Fast / Ultra)
 
-Nel pannello **Parametri** della UI (o `overrides.model_profile` via API) si sceglie:
+Nel pannello **Parametri** della UI (o `overrides.model_profile` via API) si sceglie il checkpoint UNet. La UI mostra **solo i profili con file presente** e la **VRAM consigliata**:
 
-| Profilo | Slot | Checkpoint | Quando |
-| --- | --- | --- | --- |
-| `standard` | `unet_model` | `pruned_int8_convrot` (19,5 GB) | qualità massima, ≥12 GB VRAM |
-| `fast` | `unet_model_fast` | `pruned_w6a8` (14,9 GB) | 8 GB VRAM, meno memoria, più adatto |
+| Profilo | Slot | Checkpoint | VRAM consigliata | Quando |
+| --- | --- | --- | --- | --- |
+| `standard` | `unet_model` | `pruned_int8_convrot` (19,5 GB) | **12 GB+** | qualità massima |
+| `fast` | `unet_model_fast` | `pruned_w6a8` (14,9 GB) | **8 GB** | GPU 8 GB (consigliato) |
+| `ultra` | `unet_model_ultra` | `nf4` (16,0 GB) | **6 GB · offload** | GPU 6 GB con offload accettabile |
+
+I modelli sono **opzionali**: basta che almeno uno sia presente e valido. Quelli configurati in `config.json` (`model_profiles` → `slot`) e con file esistente appaiono automaticamente come usabili nel frontend.
 
 Entrambi i file stanno su `M:` e sono puntati direttamente: nessun download all'avvio.
 

@@ -13,7 +13,14 @@
     ::-webkit-scrollbar-thumb:hover { background: #475569; }
     body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
     .app-shadow { box-shadow: 0 10px 40px -12px rgba(0,0,0,.7); }
-    .card { background: linear-gradient(180deg,#111827 0%,#0f172a 100%); border:1px solid #1e293b; }
+    .card { background: linear-gradient(180deg,#0f172a 0%,#0b1120 100%); border:1px solid #1e293b; border-radius:1rem; box-shadow:0 10px 30px -18px rgba(0,0,0,.8); transition:border-color .15s, box-shadow .15s; }
+    .card:hover { border-color:#334155; box-shadow:0 14px 34px -18px rgba(79,70,229,.35); }
+    .btn-primary { background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%); color:#fff; }
+    .btn-primary:hover { filter:brightness(1.1); }
+    .btn-ghost { background:#1e293b; color:#e2e8f0; }
+    .btn-ghost:hover { background:#334155; }
+    .dot { width:.5rem; height:.5rem; border-radius:9999px; display:inline-block; }
+    .hdr-accent { background:linear-gradient(90deg,#4f46e5,#7c3aed,#06b6d4); }
     .chip { border:1px solid #334155; background:#1e293b; color:#cbd5e1; }
     .chip:hover { border-color:#6366f1; color:#e0e7ff; }
     .chip-on { border-color:#6366f1; background:#312e81; color:#e0e7ff; box-shadow:0 0 0 1px #6366f1 inset; }
@@ -30,7 +37,8 @@
 <div class="flex flex-col h-screen">
 
   <!-- ================= TITOLO APP ================= -->
-  <header class="flex items-center justify-between px-4 h-12 bg-slate-900 border-b border-slate-800 shrink-0">
+  <header class="flex items-center justify-between px-4 h-12 bg-slate-900 border-b border-slate-800 shrink-0 relative">
+    <div class="absolute left-0 right-0 top-0 h-0.5 hdr-accent"></div>
     <div class="flex items-center gap-3">
       <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-xs">H3</div>
       <div>
@@ -83,10 +91,11 @@
             <div>
               <label class="block text-slate-400 mb-1">Modello</label>
               <select x-model="genForm.model_profile" class="fld w-full rounded-md p-2">
-                <option value="standard">Standard (int8 · 19,5 GB)</option>
-                <option value="fast">Fast (w6a8 · 14,9 GB)</option>
+                <template x-for="p in usableProfiles" :key="p.id">
+                  <option :value="p.id" x-text="p.label + ' · VRAM ' + p.vram"></option>
+                </template>
               </select>
-              <div class="text-[10px] text-slate-500 mt-0.5">Fast = meno VRAM, più adatto a 8 GB</div>
+              <div class="text-[10px] text-slate-500 mt-0.5" x-text="profileHint()"></div>
             </div>
             <div>
               <label class="block text-slate-400 mb-1">Modalità</label>
@@ -137,7 +146,7 @@
         <div class="card rounded-xl p-4">
           <div class="flex items-center justify-between mb-3">
             <h2 class="text-xs font-bold uppercase tracking-wider text-indigo-300">1 · Immagini di riferimento (1–9)</h2>
-            <label class="cursor-pointer bg-indigo-600 hover:bg-indigo-500 text-white text-xs px-3 py-1.5 rounded-md font-semibold">
+            <label class="cursor-pointer btn-primary text-white text-xs px-3 py-1.5 rounded-md font-semibold">
               + Aggiungi immagini
               <input type="file" multiple accept="image/*" class="hidden" @change="handleImageUpload($event)" />
             </label>
@@ -274,7 +283,7 @@
           <textarea x-model="genForm.prompt" rows="9" class="fld w-full rounded-lg p-3 text-[11px] font-mono leading-relaxed"></textarea>
 
           <button @click="submitGeneration()" :disabled="submitting || !refImages.length"
-                  class="w-full bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white font-bold py-2.5 rounded-lg text-sm">
+                  class="w-full btn-primary disabled:opacity-40 text-white font-bold py-2.5 rounded-lg text-sm">
             <span x-text="submitting ? 'Invio...' : 'Genera Video + Audio Stereo'"></span>
           </button>
         </div>
@@ -376,7 +385,7 @@
           <button @click="engineAction('/api/v1/engine/start')" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-2 rounded-md text-white">Start</button>
           <button @click="engineAction('/api/v1/engine/stop')" class="bg-rose-600 hover:bg-rose-500 px-3 py-2 rounded-md text-white">Stop (Free 100%)</button>
           <button @click="engineAction('/api/v1/engine/restart')" class="bg-amber-600 hover:bg-amber-500 px-3 py-2 rounded-md text-white">Restart</button>
-          <button @click="engineAction('/api/v1/models/unload')" class="bg-indigo-600 hover:bg-indigo-500 px-3 py-2 rounded-md text-white">Unload Models</button>
+          <button @click="engineAction('/api/v1/models/unload')" class="btn-primary px-3 py-2 rounded-md text-white">Unload Models</button>
           <button @click="engineAction('/api/v1/models/preload')" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-md text-white">Preload</button>
         </div>
       </div>
@@ -416,7 +425,7 @@
               <div class="flex gap-2">
                 <input type="text" x-model="assetInputs[slot]" class="fld flex-1 rounded px-3 py-1.5 text-[11px] font-mono" />
                 <button @click="openFileBrowser(slot, assetInputs[slot])" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded text-[11px] font-semibold">Sfoglia</button>
-                <button @click="saveSingleAsset(slot)" class="bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded text-[11px] font-bold text-white">Applica</button>
+                <button @click="saveSingleAsset(slot)" class="btn-primary px-3 py-1.5 rounded text-[11px] font-bold text-white">Applica</button>
               </div>
             </div>
           </template>
@@ -451,7 +460,7 @@
                   <span class="font-bold font-mono" x-text="slot"></span>
                   <span class="text-slate-400 font-mono text-[10px] truncate" x-text="info.path"></span>
                 </div>
-                <button x-show="!info.valid" @click="triggerAssetDownload(slot)" class="bg-indigo-600 hover:bg-indigo-500 text-white px-3 py-1 rounded font-bold shrink-0">Scarica</button>
+                <button x-show="!info.valid" @click="triggerAssetDownload(slot)" class="btn-primary text-white px-3 py-1 rounded font-bold shrink-0">Scarica</button>
               </div>
               <template x-if="downloads['dl_' + slot]">
                 <div class="space-y-1 text-[10px] font-mono">
@@ -466,7 +475,7 @@
           </template>
         </div>
         <div class="flex justify-end gap-2">
-          <button @click="downloadAllMissing()" class="bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-4 py-2 rounded-md">Scarica tutti i mancanti</button>
+          <button @click="downloadAllMissing()" class="btn-primary text-white text-[11px] font-bold px-4 py-2 rounded-md">Scarica tutti i mancanti</button>
           <button @click="completeSetup()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-4 py-2 rounded-md">Completa &amp; avvia motore</button>
         </div>
       </div>
@@ -546,7 +555,7 @@ function h3App() {
     ],
     presets: [],
     genForm: {
-      prompt: 'subject_definitions:\n* image_1: <Image 1> primary character reference.\n* image_2: <Image 2> environment and lighting reference.\n\nsummary: Cinematic continuous shot featuring <Image 1> inside <Image 2>.\n\noverall_soundscape: Ambient environmental sound and stereo spatial audio.',
+      prompt: 'subject_definitions:\n* image_1: <Picture 1> primary character reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1> inside <Picture 2>.\n\noverall_soundscape: Ambient environmental sound and stereo spatial audio.',
       use_turbo_lora: 'false', steps: 20, duration_sec: 10.0, model_profile: 'standard',
       aspect_ratio: '9:16 (Portrait Widescreen)', megapixels: 0.4, seed: -1
     },
@@ -571,6 +580,26 @@ function h3App() {
         const d = await r.json();
         this.queueJobs = d.queue || [];
       } catch (_) {}
+    },
+
+    get usableProfiles() {
+      const profs = (this.config && this.config.model_profiles) || {};
+      const out = [];
+      for (const id of ['standard', 'fast', 'ultra']) {
+        const p = profs[id];
+        if (!p) continue;
+        const info = this.assetStatus[p.slot];
+        if (info && info.valid) {
+          out.push({ id, label: p.label || id, vram: p.vram || '', note: p.note || '' });
+        }
+      }
+      if (!out.length) out.push({ id: 'standard', label: 'Standard · int8 (19,5 GB)', vram: '12 GB+', note: '' });
+      return out;
+    },
+
+    profileHint() {
+      const p = this.usableProfiles.find(x => x.id === this.genForm.model_profile) || this.usableProfiles[0];
+      return p ? (p.note || '') + (p.vram ? ' · VRAM consigliata ' + p.vram : '') : '';
     },
 
     blocksTotal() {

@@ -60,6 +60,13 @@ class ModelAssetsConfig(BaseModel):
             source_url=f"{DEFAULT_MODEL_SOURCE}/diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors",
         )
     )
+    # Profilo "ultra": checkpoint NF4 (16,0 GB) per 6 GB VRAM con offload
+    unet_model_ultra: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "diffusion_models" / "minimax-h3-ref2va-nf4.safetensors"),
+            source_url="https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/main/minimax-h3-ref2va-nf4.safetensors",
+        )
+    )
     text_encoder: ModelAssetSpec = Field(
         default_factory=lambda: ModelAssetSpec(
             path=str(BASE_DIR / "models" / "text_encoders" / "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors"),
@@ -148,11 +155,27 @@ class DefaultsConfig(BaseModel):
     h3_optimizations: H3OptimizationsConfig = Field(default_factory=H3OptimizationsConfig)
 
 
+class ModelProfileSpec(BaseModel):
+    """Profilo modello selezionabile nella UI (slot + VRAM consigliata)."""
+
+    slot: str
+    label: str = ""
+    vram: str = ""
+    note: str = ""
+
+
 class AppConfig(BaseModel):
     setup_completed: bool = False
     app_version: str = ""
     paths: PathsConfig = Field(default_factory=PathsConfig)
     model_assets: ModelAssetsConfig = Field(default_factory=ModelAssetsConfig)
+    model_profiles: Dict[str, ModelProfileSpec] = Field(
+        default_factory=lambda: {
+            "standard": ModelProfileSpec(slot="unet_model", label="Standard · int8 (19,5 GB)", vram="12 GB+", note="Qualità massima"),
+            "fast": ModelProfileSpec(slot="unet_model_fast", label="Fast · w6a8 (14,9 GB)", vram="8 GB", note="Consigliato 8 GB"),
+            "ultra": ModelProfileSpec(slot="unet_model_ultra", label="Ultra · NF4 (16,0 GB)", vram="6 GB · offload", note="Offload accettabile"),
+        }
+    )
     network: NetworkConfig = Field(default_factory=NetworkConfig)
     engine: EngineConfig = Field(default_factory=EngineConfig)
     linking: LinkingConfig = Field(default_factory=LinkingConfig)

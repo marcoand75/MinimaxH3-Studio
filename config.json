@@ -21,6 +21,12 @@
       "format": "auto",
       "sha256": ""
     },
+    "unet_model_ultra": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax-h3-ref2va-nf4.safetensors",
+      "source_url": "https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/main/minimax-h3-ref2va-nf4.safetensors",
+      "format": "auto",
+      "sha256": ""
+    },
     "text_encoder": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
@@ -66,6 +72,26 @@
   },
   "linking": {
     "mode": "auto"
+  },
+  "model_profiles": {
+    "standard": {
+      "slot": "unet_model",
+      "label": "Standard · int8 (19,5 GB)",
+      "vram": "12 GB+",
+      "note": "Qualità massima"
+    },
+    "fast": {
+      "slot": "unet_model_fast",
+      "label": "Fast · w6a8 (14,9 GB)",
+      "vram": "8 GB",
+      "note": "Consigliato 8 GB"
+    },
+    "ultra": {
+      "slot": "unet_model_ultra",
+      "label": "Ultra · NF4 (16,0 GB)",
+      "vram": "6 GB · offload",
+      "note": "Offload accettabile"
+    }
   },
   "defaults": {
     "use_turbo_lora": false,

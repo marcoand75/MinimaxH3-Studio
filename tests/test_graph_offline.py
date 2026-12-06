@@ -48,7 +48,7 @@ def main() -> int:
     # --- 2. asset linker sui file reali ---
     linker = AssetLinker(cfg)
     results = linker.sync_all_assets()
-    check("assets: 6 slot verificati", len(results) == 6, str(list(results)))
+    check("assets: 7 slot verificati", len(results) == 7, str(list(results)))
     for slot, info in results.items():
         check(f"assets[{slot}] valido", info["valid"] is True, info["message"])
     yaml_path = linker.extra_model_paths_path()
@@ -88,6 +88,7 @@ def main() -> int:
     check("builder: 119/120 dai config", wf["119"]["inputs"]["vae_name"] ==
           Path(cfg.model_assets.video_vae.path).name)
     check("builder: 6 slot modello", hasattr(cfg.model_assets, "unet_model_fast"))
+    check("builder: 3 profili modello", len(cfg.model_profiles) == 3, str(list(cfg.model_profiles)))
 
     # switch GGUF + override path (indipendente dal profilo)
     wf_std = builder.build("x", ["r.png"], {"model_profile": "standard"})
@@ -96,6 +97,9 @@ def main() -> int:
           wf_std["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model.path).name)
     check("builder: profilo fast usa unet_model_fast",
           wf_fast["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model_fast.path).name)
+    wf_ultra = builder.build("x", ["r.png"], {"model_profile": "ultra"})
+    check("builder: profilo ultra usa unet_model_ultra",
+          wf_ultra["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model_ultra.path).name)
 
     # consistenza link: ogni riferimento punta a un nodo esistente
     dangling = []

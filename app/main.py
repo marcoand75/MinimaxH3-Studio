@@ -370,6 +370,7 @@ async def update_single_model_asset(req: AssetUpdateRequest):
     if req.slot not in {
         "unet_model",
         "unet_model_fast",
+        "unet_model_ultra",
         "text_encoder",
         "video_vae",
         "audio_vae",

@@ -30,11 +30,22 @@ logger = logging.getLogger(__name__)
 SLOT_TO_COMFY_SUBDIR = {
     "unet_model": "diffusion_models",
     "unet_model_fast": "diffusion_models",
+    "unet_model_ultra": "diffusion_models",
     "text_encoder": "text_encoders",
     "video_vae": "vae",
     "audio_vae": "vae",
     "turbo_lora": "loras",
 }
+
+
+def usable_profiles(cfg) -> List[str]:
+    """Profili modello utilizzabili: slot configurato e file presente su disco."""
+    out = []
+    for pid, prof in (cfg.model_profiles or {}).items():
+        spec = getattr(cfg.model_assets, prof.slot, None)
+        if spec and Path(spec.path).is_file():
+            out.append(pid)
+    return out
 
 REGISTRY_CATEGORIES = ("diffusion_models", "text_encoders", "vae", "loras", "embeddings")
 
