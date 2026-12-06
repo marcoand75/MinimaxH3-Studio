@@ -123,15 +123,29 @@ async def queue_worker():
 
             history = await comfy_client.execute_prompt_and_wait(graph, progress_cb=on_progress)
             outputs = history.get("outputs", {}).get("149", {})
-            videos = outputs.get("videos") or outputs.get("gifs") or []
+            # Il core ComfyUI restituisce i video in 'images' (con animated=true)
+            # nelle versioni recenti, in 'videos'/'gifs' nelle precedenti.
+            videos = (
+                outputs.get("videos")
+                or outputs.get("gifs")
+                or outputs.get("images")
+                or []
+            )
             if not videos:
                 raise RuntimeError("Nessun file video restituito dal nodo SaveVideo (149)")
 
-            filename = videos[0]["filename"]
+            first = videos[0]
+            filename = first["filename"]
+            subfolder = first.get("subfolder", "") or ""
             job["status"] = "completed"
             job["progress_pct"] = 100.0
             job["output_filename"] = filename
-            job["output_url"] = f"/api/v1/outputs/{filename}"
+            job["output_subfolder"] = subfolder
+            job["output_url"] = (
+                f"/api/v1/outputs/{subfolder}/{filename}"
+                if subfolder
+                else f"/api/v1/outputs/{filename}"
+            )
             job["finished_at"] = time.time()
             hub.broadcast_sync({"type": "job_update", "job": job})
             await job_store.update_job(
@@ -485,12 +499,24 @@ async def cancel_job(job_id: str):
     return job
 
 
+def _serve_output(filename: str, subfolder: str = "") -> FileResponse:
+    """FileResponse per un output, con supporto sottocartella (es. minimax_h3)."""
+    base = Path(config_store.data.paths.output_dir).resolve()
+    candidate = (base / subfolder / Path(filename).name) if subfolder else (base / Path(filename).name)
+    candidate = candidate.resolve()
+    if not str(candidate).startswith(str(base)) or not candidate.exists():
+        raise HTTPException(status_code=404, detail="Video non trovato")
+    return FileResponse(candidate, media_type="video/mp4", filename=candidate.name)
+
+
 @app.get("/api/v1/outputs/{filename}")
 async def serve_output_video(filename: str):
-    safe_path = (Path(config_store.data.paths.output_dir) / Path(filename).name).resolve()
-    if not safe_path.exists():
-        raise HTTPException(status_code=404, detail="Video non trovato")
-    return FileResponse(safe_path, media_type="video/mp4", filename=safe_path.name)
+    return _serve_output(filename, "")
+
+
+@app.get("/api/v1/outputs/{subfolder}/{filename}")
+async def serve_output_video_in_subfolder(subfolder: str, filename: str):
+    return _serve_output(filename, subfolder)
 
 
 # ------------------------------------------------- endpoint: configurazione
