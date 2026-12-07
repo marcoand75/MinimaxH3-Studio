@@ -1,923 +1,550 @@
 <!DOCTYPE html>
-<html lang="it" class="dark">
+<html lang="it" data-theme="light">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MiniMax H3 Studio</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-  <style>
-    ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0b1120; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-    body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
-    .card { background: linear-gradient(180deg,#0f172a 0%,#0b1120 100%); border:1px solid #1e293b; border-radius:1rem; box-shadow:0 10px 30px -18px rgba(0,0,0,.8); transition:border-color .15s, box-shadow .15s; }
-    .card:hover { border-color:#334155; }
-    .chip { border:1px solid #334155; background:#1e293b; color:#cbd5e1; }
-    .chip:hover { border-color:#6366f1; color:#e0e7ff; }
-    .chip-on { border-color:#6366f1; background:#312e81; color:#e0e7ff; box-shadow:0 0 0 1px #6366f1 inset; }
-    .tab-on { background:#4f46e5; color:#fff; }
-    .fld { background:#0b1120; border:1px solid #1e293b; color:#e2e8f0; }
-    .fld:focus { outline:none; border-color:#6366f1; box-shadow:0 0 0 2px rgba(99,102,241,.25); }
-    .btn-primary { background:linear-gradient(135deg,#4f46e5 0%,#7c3aed 100%); color:#fff; }
-    .btn-primary:hover { filter:brightness(1.1); }
-    .hdr-accent { background:linear-gradient(90deg,#4f46e5,#7c3aed,#06b6d4); }
-    .step-dot { width:1.75rem; height:1.75rem; border-radius:9999px; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:.7rem; }
-    [x-cloak] { display:none !important; }
-  </style>
-</head>
-<body class="bg-slate-950 text-slate-100 h-screen overflow-hidden" x-data="h3App()" x-init="init()">
-
-<div class="flex flex-col h-screen">
-
-  <!-- HEADER -->
-  <header class="flex items-center justify-between px-4 h-12 bg-slate-900 border-b border-slate-800 shrink-0 relative">
-    <div class="absolute left-0 right-0 top-0 h-0.5 hdr-accent"></div>
-    <div class="flex items-center gap-3">
-      <div class="w-7 h-7 rounded-lg bg-indigo-600 flex items-center justify-center text-white font-black text-xs">H3</div>
-      <div>
-        <div class="text-sm font-bold leading-none">MiniMax H3 Studio</div>
-        <div class="text-[10px] text-slate-400 leading-none mt-0.5">Reference-to-Video · Audio Stereo</div>
-      </div>
-      <span class="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono" x-text="'v' + (config.app_version || '1.0.0')"></span>
-    </div>
-    <div class="flex items-center gap-4 text-[11px] font-mono">
-      <div class="flex items-center gap-1.5">
-        <div class="w-2 h-2 rounded-full" :class="{'bg-emerald-400': status.engine_status==='ready','bg-amber-400 animate-pulse': status.engine_status==='starting','bg-rose-500': status.engine_status==='error','bg-slate-500': status.engine_status==='stopped'}"></div>
-        <span class="text-slate-300" x-text="status.engine_status.toUpperCase()"></span>
-      </div>
-      <template x-if="status.telemetry && status.telemetry.gpu && status.telemetry.gpu.available">
-        <div class="text-slate-400">VRAM <span class="text-indigo-300 font-semibold" x-text="status.telemetry.gpu.vram_used_mb + '/' + status.telemetry.gpu.vram_total_mb + ' MB'"></span></div>
-      </template>
-      <div class="text-slate-400">RAM <span class="text-emerald-300 font-semibold" x-text="(status.telemetry && status.telemetry.ram_used_gb) + ' GB'"></span></div>
-    </div>
-  </header>
-
-  <!-- TAB BAR -->
-  <nav class="flex items-center gap-1 px-3 h-11 bg-slate-900/60 border-b border-slate-800 shrink-0 text-xs">
-    <button @click="tab='studio'" :class="tab==='studio' ? 'tab-on' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded-md font-semibold">Studio</button>
-    <button @click="tab='history'" :class="tab==='history' ? 'tab-on' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded-md font-semibold">Storico</button>
-    <button @click="tab='engine'" :class="tab==='engine' ? 'tab-on' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded-md font-semibold">Motore</button>
-    <button @click="tab='assets'" :class="tab==='assets' ? 'tab-on' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded-md font-semibold">Modelli</button>
-    <button @click="tab='setup'" :class="tab==='setup' ? 'tab-on' : 'text-slate-300 hover:bg-slate-800'" class="px-3 py-1.5 rounded-md font-semibold">Setup</button>
-    <div class="ml-auto flex items-center gap-2 text-[11px] text-slate-400">
-      <span x-text="'Coda ' + status.queue_size"></span>
-      <button @click="refreshAll()" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-200">↻</button>
-    </div>
-  </nav>
-
-  <main class="flex-1 overflow-y-auto p-4">
-
-    <!-- ================= STUDIO ================= -->
-    <section x-show="tab==='studio'" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
-
-      <!-- STEPPER -->
-      <div class="xl:col-span-12 card rounded-xl p-3">
-        <div class="flex items-center gap-1 sm:gap-2">
-          <template x-for="s in steps" :key="s.id">
-            <div class="flex items-center gap-1 sm:gap-2 flex-1">
-              <button @click="go(s.id)" :disabled="s.id > maxStep"
-                      class="flex items-center gap-2 text-left"
-                      :class="s.id===step ? 'opacity-100' : (s.id<=maxStep ? 'opacity-90 hover:opacity-100' : 'opacity-40')">
-                <span class="step-dot"
-                      :class="s.id < step ? 'bg-emerald-600 text-white' : (s.id===step ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-400')">
-                  <span x-text="s.id < step ? '✓' : s.id"></span>
-                </span>
-                <span class="hidden sm:block">
-                  <span class="block text-[11px] font-bold leading-none" x-text="s.name"></span>
-                  <span class="block text-[10px] text-slate-400 leading-tight" x-text="s.desc"></span>
-                </span>
-              </button>
-              <div class="h-0.5 flex-1 rounded" :class="s.id < step ? 'bg-emerald-600' : 'bg-slate-800'"></div>
-            </div>
-          </template>
-        </div>
-      </div>
-
-      <!-- COLONNA SINISTRA -->
-      <div class="xl:col-span-7 space-y-4">
-
-        <!-- STEP 1: PARAMETRI -->
-        <div x-show="step===1" class="card rounded-xl p-4 space-y-3">
-          <h2 class="text-sm font-bold text-indigo-300">1 · Qualità e durata</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11px]">
-            <div>
-              <label class="block text-slate-400 mb-1">Modello</label>
-              <select x-model="genForm.model_profile" class="fld w-full rounded-md p-2">
-                <template x-for="p in usableProfiles" :key="p.id">
-                  <option :value="p.id" x-text="p.label + ' · VRAM ' + p.vram"></option>
-                </template>
-              </select>
-              <div class="text-[10px] text-slate-500 mt-0.5" x-text="profileHint()"></div>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Modalità</label>
-              <select x-model="genForm.use_turbo_lora" @change="genForm.steps = genForm.use_turbo_lora === 'true' ? 8 : 20" class="fld w-full rounded-md p-2">
-                <option value="false">Full Quality (20 step)</option>
-                <option value="true">Turbo LoRA (8 step)</option>
-              </select>
-              <div class="text-[10px] mt-0.5" :class="turboWarning() ? 'text-amber-500' : 'text-slate-500'" x-text="turboWarning() ? 'Build NF4/full: LoRA auto-disattivata' : 'Turbo = più veloce'"></div>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Steps</label>
-              <input type="number" x-model.number="genForm.steps" min="1" max="100" class="fld w-full rounded-md p-2" />
-              <div class="text-[10px] text-slate-500 mt-0.5">Passi di campionamento</div>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Durata (s)</label>
-              <input type="number" step="0.5" x-model.number="genForm.duration_sec" min="1" max="15" class="fld w-full rounded-md p-2" />
-              <div class="text-[10px] text-slate-500 mt-0.5">1–15 s · frame 17k+5</div>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Formato</label>
-              <select x-model="genForm.aspect_ratio" class="fld w-full rounded-md p-2">
-                <option value="9:16 (Portrait Widescreen)">9:16 Verticale</option>
-                <option value="16:9 (Widescreen)">16:9 Orizzontale</option>
-                <option value="1:1 (Square)">1:1 Quadrato</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Megapixel</label>
-              <select x-model.number="genForm.megapixels" class="fld w-full rounded-md p-2">
-                <option :value="0.3">0.3 (Fast)</option>
-                <option :value="0.4">0.4 (Default)</option>
-                <option :value="0.6">0.6 (Medium)</option>
-                <option :value="0.98">0.98 (Max)</option>
-              </select>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Seed</label>
-              <input type="number" x-model.number="genForm.seed" class="fld w-full rounded-md p-2" />
-              <div class="text-[10px] text-slate-500 mt-0.5">-1 = casuale</div>
-            </div>
-            <div>
-              <label class="block text-slate-400 mb-1">Anteprima</label>
-              <button @click="togglePreview()" :class="previewEnabled ? 'chip-on' : 'chip'" class="w-full text-[11px] px-2 py-2 rounded-md font-semibold">
-                <span x-text="previewEnabled ? '☑ Live ~300 px' : '☐ Live ~300 px'"></span>
-              </button>
-            </div>
-          </div>
-          <div class="flex justify-end">
-            <button @click="next()" class="btn-primary text-xs font-bold px-4 py-2 rounded-md">Avanti → Immagini</button>
-          </div>
-        </div>
-
-        <!-- STEP 2: IMMAGINI -->
-        <div x-show="step===2" class="card rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-bold text-indigo-300">2 · Immagini di riferimento</h2>
-            <label class="cursor-pointer btn-primary text-xs px-3 py-1.5 rounded-md font-semibold">
-              + Aggiungi
-              <input type="file" multiple accept="image/*" class="hidden" @change="handleImageUpload($event)" />
-            </label>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Modello di scena (determina i ruoli disponibili)</label>
-            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-              <template x-for="t in templates" :key="t.id">
-                <button @click="applyTemplate(t.id)" :class="pb.template===t.id ? 'chip-on' : 'chip'" class="text-left text-[11px] px-2.5 py-2 rounded-md">
-                  <div class="font-semibold" x-text="t.name"></div>
-                  <div class="text-[10px] text-slate-400 leading-tight" x-text="t.desc"></div>
-                </button>
-              </template>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 sm:grid-cols-4 gap-3" x-show="refImages.length">
-            <template x-for="(img, idx) in refImages" :key="idx">
-              <div class="relative rounded-lg overflow-hidden border border-slate-700 bg-slate-950">
-                <img :src="img.preview" class="w-full h-24 object-cover" />
-                <span class="absolute top-1 left-1 bg-indigo-600/95 text-[10px] font-mono px-1.5 py-0.5 rounded text-white" x-text="'#' + (idx+1)"></span>
-                <button @click="refImages.splice(idx,1)" class="absolute top-1 right-1 bg-rose-600/95 text-white w-5 h-5 rounded text-xs leading-none">&times;</button>
-                <div class="absolute bottom-0 left-0 right-0 bg-slate-900/95 p-1">
-                  <select x-model="pb.roles[idx]" class="w-full bg-slate-950 text-[10px] rounded px-1 py-0.5 border border-slate-700">
-                    <template x-for="r in allowedRoles()" :key="r.id">
-                      <option :value="r.id" x-text="r.label"></option>
-                    </template>
-                  </select>
-                </div>
-                <button @click="insertTag(idx)" class="absolute bottom-9 left-1 bg-slate-900/95 hover:bg-indigo-600 text-[10px] px-1.5 py-0.5 rounded text-slate-200">+ tag</button>
-              </div>
-            </template>
-          </div>
-          <p x-show="!refImages.length" class="text-xs text-slate-500 italic">Carica almeno 1 immagine e assegna il ruolo (Personaggio, Ambientazione, …).</p>
-
-          <div class="flex justify-between">
-            <button @click="prev()" class="text-xs text-slate-400 hover:text-white">← Indietro</button>
-            <button @click="next()" :disabled="!refImages.length" class="btn-primary disabled:opacity-40 text-xs font-bold px-4 py-2 rounded-md">Avanti → Prompt</button>
-          </div>
-        </div>
-
-        <!-- STEP 3: PROMPT -->
-        <div x-show="step===3" class="card rounded-xl p-4 space-y-3">
-          <h2 class="text-sm font-bold text-indigo-300">3 · Prompt</h2>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Prompt pronti</label>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <template x-for="p in presets" :key="p.name">
-                <button @click="genForm.prompt = p.text" class="chip text-left text-[11px] px-2.5 py-2 rounded-md">
-                  <div class="font-semibold" x-text="p.name"></div>
-                  <div class="text-[10px] text-slate-400 leading-tight" x-text="p.desc"></div>
-                </button>
-              </template>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Camera</label>
-              <select x-model="pb.camera" class="fld w-full text-[11px] rounded-md p-2">
-                <template x-for="c in cameraOptions" :key="c.id"><option :value="c.id" x-text="c.label"></option></template>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Luce</label>
-              <select x-model="pb.lighting" class="fld w-full text-[11px] rounded-md p-2">
-                <template x-for="l in lightingOptions" :key="l.id"><option :value="l.id" x-text="l.label"></option></template>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Musica</label>
-              <select x-model="pb.music" class="fld w-full text-[11px] rounded-md p-2">
-                <template x-for="m in musicOptions" :key="m.id"><option :value="m.id" x-text="m.label"></option></template>
-              </select>
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Scena</label>
-              <select x-model="pb.sceneUse" class="fld w-full text-[11px] rounded-md p-2">
-                <template x-for="s in sceneUsageOptions" :key="s.id"><option :value="s.id" x-text="s.label"></option></template>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Conservazione personaggio</label>
-            <div class="flex flex-wrap gap-1.5">
-              <template x-for="f in identityFlags" :key="f.id">
-                <button @click="pb.preserve[f.id] = !pb.preserve[f.id]" :class="pb.preserve[f.id] ? 'chip-on' : 'chip'" class="text-[11px] px-2.5 py-1.5 rounded-md font-semibold">
-                  <span x-text="(pb.preserve[f.id] ? '☑ ' : '☐ ') + f.label"></span>
-                </button>
-              </template>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Testo a schermo</label>
-              <input type="text" x-model="pb.textOverlay" placeholder="es. IL FUTURO È ORA" class="fld w-full text-[11px] rounded-md p-2" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-400 mb-1.5">Note extra</label>
-              <input type="text" x-model="pb.extra" placeholder="es. pioggia, riflessi" class="fld w-full text-[11px] rounded-md p-2" />
-            </div>
-          </div>
-
-          <button @click="composePrompt()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-xs font-bold py-2 rounded-md">▶ Componi prompt dai parametri</button>
-          <textarea x-model="genForm.prompt" rows="8" class="fld w-full rounded-lg p-3 text-[11px] font-mono leading-relaxed"></textarea>
-
-          <div class="flex justify-between">
-            <button @click="prev()" class="text-xs text-slate-400 hover:text-white">← Indietro</button>
-            <button @click="next()" :disabled="!genForm.prompt.trim()" class="btn-primary disabled:opacity-40 text-xs font-bold px-4 py-2 rounded-md">Avanti → Anteprima</button>
-          </div>
-        </div>
-
-        <!-- STEP 4: ANTEPRIMA -->
-        <div x-show="step===4" class="card rounded-xl p-4 space-y-3">
-          <h2 class="text-sm font-bold text-indigo-300">4 · Anteprima e conferma</h2>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-            <div class="bg-slate-950 border border-slate-800 rounded p-2"><div class="text-slate-500">Modello</div><div class="font-semibold" x-text="profileLabel()"></div></div>
-            <div class="bg-slate-950 border border-slate-800 rounded p-2"><div class="text-slate-500">Durata</div><div class="font-semibold" x-text="genForm.duration_sec + ' s'"></div></div>
-            <div class="bg-slate-950 border border-slate-800 rounded p-2"><div class="text-slate-500">Formato</div><div class="font-semibold" x-text="genForm.aspect_ratio"></div></div>
-            <div class="bg-slate-950 border border-slate-800 rounded p-2"><div class="text-slate-500">Immagini</div><div class="font-semibold" x-text="refImages.length"></div></div>
-          </div>
-
-          <div class="flex flex-wrap gap-2" x-show="refImages.length">
-            <template x-for="(img, idx) in refImages" :key="idx">
-              <div class="relative">
-                <img :src="img.preview" class="w-16 h-16 object-cover rounded border border-slate-700" />
-                <span class="absolute bottom-0 left-0 right-0 bg-slate-900/90 text-[9px] text-center rounded-b" x-text="roleLabel(idx)"></span>
-              </div>
-            </template>
-          </div>
-
-          <pre class="bg-slate-950 border border-slate-800 rounded p-3 text-[10px] font-mono text-slate-300 whitespace-pre-wrap max-h-56 overflow-y-auto" x-text="genForm.prompt"></pre>
-
-          <div class="flex justify-between">
-            <button @click="prev()" class="text-xs text-slate-400 hover:text-white">← Indietro</button>
-            <button @click="next()" class="btn-primary text-xs font-bold px-4 py-2 rounded-md">Avanti → Genera</button>
-          </div>
-        </div>
-
-        <!-- STEP 5: GENERA -->
-        <div x-show="step===5" class="card rounded-xl p-4 space-y-3">
-          <h2 class="text-sm font-bold text-indigo-300">5 · Generazione</h2>
-          <button @click="submitGeneration()" :disabled="submitting || !refImages.length"
-                  class="w-full btn-primary disabled:opacity-40 font-bold py-3 rounded-lg text-sm">
-            <span x-text="submitting ? 'Invio...' : 'Genera Video + Audio Stereo'"></span>
-          </button>
-          <div class="flex justify-between">
-            <button @click="prev()" class="text-xs text-slate-400 hover:text-white">← Indietro</button>
-            <button @click="go(1)" class="text-xs text-slate-400 hover:text-white">↺ Nuovo job</button>
-          </div>
-          <p class="text-[10px] text-slate-500">Coda FIFO: un job alla volta. Puoi annullare dal pannello a destra o dallo Storico.</p>
-        </div>
-      </div>
-
-      <!-- COLONNA DESTRA -->
-      <div class="xl:col-span-5 space-y-4">
-<div class="card rounded-xl p-4 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-xs font-bold uppercase tracking-wider text-emerald-300">Coda & avanzamento</h2>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300" x-text="queueJobs.length + ' in coda'"></span>
-          </div>
-
-          <!-- DIAGRAMMA WORKFLOW (schema a blocchi delle fasi) -->
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between">
-              <span class="text-[10px] font-bold uppercase text-slate-400">Workflow in esecuzione</span>
-              <span class="text-[10px] font-mono text-slate-500" x-text="nodeStageLabel()"></span>
-            </div>
-            <div class="flex items-stretch gap-1">
-              <template x-for="(st, i) in stages" :key="st.id">
-                <div class="flex-1 flex flex-col items-center gap-1">
-                  <div class="w-full h-2 rounded-full transition-colors"
-                       :class="stageClass(st.id)"></div>
-                  <span class="text-[9px] text-center leading-tight px-0.5"
-                        :class="stageClass(st.id)==='bg-indigo-500' ? 'text-indigo-300 font-bold' : 'text-slate-500'"
-                        x-text="stageName(st.id)"></span>
-                </div>
-              </template>
-            </div>
-            <!-- nodo corrente -->
-            <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded-md px-2.5 py-1.5">
-              <span class="w-1.5 h-1.5 rounded-full" :class="activeJob && activeJob.status==='running' ? 'bg-indigo-400 animate-pulse' : 'bg-slate-600'"></span>
-              <span class="text-[11px] font-mono text-slate-200 truncate" x-text="currentNodeLabel()"></span>
-            </div>
-            <!-- nodi eseguiti -->
-            <div class="flex flex-wrap gap-1">
-              <template x-for="n in executedNodes" :key="n">
-                <span class="text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-300 border border-emerald-800" x-text="n"></span>
-              </template>
-              <span x-show="!executedNodes.length" class="text-[10px] text-slate-600 italic">Nessun nodo eseguito</span>
-            </div>
-          </div>
-
-          <template x-if="activeJob">
-            <div class="space-y-2 text-[11px]">
-              <div class="flex justify-between font-mono text-slate-400">
-                <span x-text="'ID ' + activeJob.job_id.slice(0,10)"></span>
-                <span class="uppercase font-bold" :class="{'text-emerald-400': activeJob.status==='completed','text-amber-400': activeJob.status==='running'||activeJob.status==='queued','text-rose-400': activeJob.status==='failed'}"></span>
-              </div>
-              <div class="flex items-center gap-1">
-                <template x-for="b in blocksTotal()" :key="b">
-                  <div class="h-3 flex-1 rounded-sm" :class="b <= (activeJob.step||0) ? 'bg-emerald-500' : (b === (activeJob.step||0)+1 && activeJob.status==='running' ? 'bg-indigo-500 animate-pulse' : 'bg-slate-800')"></div>
-                </template>
-              </div>
-              <div class="flex justify-between font-mono text-slate-400">
-                <span x-text="'step ' + (activeJob.step||0) + ' / ' + (activeJob.total_steps||'-')"></span>
-                <span x-text="(activeJob.progress_pct||0) + '%'"></span>
-              </div>
-              <div class="grid grid-cols-3 gap-1 text-center font-mono text-[10px]">
-                <div class="bg-slate-950 border border-slate-800 rounded p-1"><div class="text-slate-500">passato</div><div class="text-slate-200" x-text="elapsedText()"></div></div>
-                <div class="bg-slate-950 border border-slate-800 rounded p-1"><div class="text-slate-500">ETA</div><div class="text-amber-300" x-text="etaText()"></div></div>
-                <div class="bg-slate-950 border border-slate-800 rounded p-1"><div class="text-slate-500">fine ore</div><div class="text-emerald-300" x-text="finishText()"></div></div>
-              </div>
-              <template x-if="previewEnabled && previewImage">
-                <div class="bg-slate-950 border border-slate-800 rounded p-2 flex justify-center">
-                  <img :src="previewImage" class="rounded" style="max-width:300px;max-height:300px;width:auto;height:auto;" />
-                </div>
-              </template>
-              <p x-show="activeJob.error" class="text-rose-400 bg-rose-950/50 border border-rose-800 p-2 rounded font-mono break-all" x-text="activeJob.error"></p>
-            </div>
-          </template>
-
-          <div class="space-y-1 max-h-56 overflow-y-auto">
-            <template x-for="j in queueJobs" :key="j.job_id">
-              <div class="flex items-center gap-2 bg-slate-950 border border-slate-800 rounded px-2 py-1.5 text-[10px] font-mono">
-                <span class="w-4 text-center" x-text="j.status==='running' ? '▶' : (j.queue_position||'·')"></span>
-                <span class="flex-1 truncate text-slate-300" x-text="j.job_id.slice(0,8) + ' · ' + j.status"></span>
-                <span class="text-slate-500" x-text="(j.progress_pct||0) + '%'"></span>
-                <button x-show="j.status==='queued'||j.status==='running'" @click="cancelJob(j.job_id)" class="bg-rose-600/90 hover:bg-rose-500 text-white px-1.5 rounded">&times;</button>
-              </div>
-            </template>
-            <p x-show="!queueJobs.length" class="text-[10px] text-slate-600 italic">Coda vuota</p>
-          </div>
-
-          <div class="aspect-[9/16] max-h-[380px] mx-auto bg-slate-950 border border-slate-800 rounded-lg flex items-center justify-center overflow-hidden">
-            <template x-if="activeJob && activeJob.output_url">
-              <video :src="activeJob.output_url" controls autoplay loop class="w-full h-full object-contain"></video>
-            </template>
-            <template x-if="!activeJob || !activeJob.output_url">
-              <span class="text-xs text-slate-600">Nessun video nella sessione</span>
-            </template>
-          </div>
-          <template x-if="activeJob && activeJob.output_url">
-            <a :href="activeJob.output_url" download class="block text-center bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold py-2 rounded-lg">Scarica MP4</a>
-          </template>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= STORICO ================= -->
-    <section x-show="tab==='history'" class="space-y-4">
-      <div class="card rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-indigo-300">Storico job</h2>
-            <p class="text-[11px] text-slate-400">Ricarica un job nello Studio (prompt, parametri, immagini) o rieseguilo.</p>
-          </div>
-          <button @click="loadHistory()" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded">↻ Aggiorna</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-[11px]">
-            <thead class="text-slate-400 text-left">
-              <tr class="border-b border-slate-800">
-                <th class="py-1.5 pr-2">ID</th><th class="pr-2">Stato</th><th class="pr-2">Data</th><th class="pr-2">Durata</th><th class="pr-2">Modello</th><th class="pr-2">Immagini</th><th>Azioni</th>
-              </tr>
-            </thead>
-            <tbody>
-              <template x-for="j in historyJobs" :key="j.job_id">
-                <tr class="border-b border-slate-900">
-                  <td class="py-1.5 pr-2 font-mono text-slate-300" x-text="j.job_id.slice(0,8)"></td>
-                  <td class="pr-2"><span class="font-mono uppercase" :class="j.status==='completed' ? 'text-emerald-400' : (j.status==='failed' ? 'text-rose-400' : 'text-amber-300')" x-text="j.status"></span></td>
-                  <td class="pr-2 font-mono text-slate-400" x-text="fmtDate(j.created_at)"></td>
-                  <td class="pr-2 font-mono text-slate-400" x-text="(j.overrides && j.overrides.duration_sec ? j.overrides.duration_sec + ' s' : '—')"></td>
-                  <td class="pr-2 font-mono text-slate-400" x-text="(j.overrides && j.overrides.model_profile) || 'standard'"></td>
-                  <td class="pr-2 font-mono text-slate-400" x-text="(j.staged_images || []).length"></td>
-                  <td class="space-x-1 whitespace-nowrap">
-                    <button @click="loadJob(j.job_id)" class="bg-indigo-600 hover:bg-indigo-500 text-white px-2 py-0.5 rounded">Ricarica</button>
-                    <button @click="rerunJob(j.job_id)" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2 py-0.5 rounded">Esegui</button>
-                    <button @click="deleteJob(j.job_id)" class="bg-rose-600/90 hover:bg-rose-500 text-white px-2 py-0.5 rounded">×</button>
-                  </td>
-                </tr>
-              </template>
-            </tbody>
-          </table>
-          <p x-show="!historyJobs.length" class="text-xs text-slate-500 italic py-3">Nessun job nello storico.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= MOTORE ================= -->
-    <section x-show="tab==='engine'" class="space-y-4">
-      <div class="card rounded-xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-indigo-300">Regole di generazione</h2>
-        <p class="text-[11px] text-slate-400">Regole fisse H3 (docs/RULES.md): Ref2VA pruned, text encoder su CPU, CFG 1.0, SageAttention, reserve-vram, resize reference.</p>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">
-          <div>
-            <label class="block text-slate-400 mb-1">Text encoder</label>
-            <select x-model="rules.text_encoder_device" class="fld w-full rounded-md p-2">
-              <option value="cpu">CPU / RAM (consigliato)</option>
-              <option value="default">Auto</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Attention backend</label>
-            <select x-model="rules.attention_backend" class="fld w-full rounded-md p-2">
-              <option value="sage">SageAttention</option>
-              <option value="comfykitchen">Comfy Kitchen</option>
-              <option value="default">Default</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Reserve VRAM (GB)</label>
-            <input type="number" step="0.1" min="0" max="0.95" x-model.number="rules.reserve_vram" class="fld w-full rounded-md p-2" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Resize reference</label>
-            <button @click="rules.ref_resize.enabled = !rules.ref_resize.enabled" :class="rules.ref_resize.enabled ? 'chip-on' : 'chip'" class="w-full text-[11px] px-2 py-2 rounded-md font-semibold">
-              <span x-text="rules.ref_resize.enabled ? '☑ Attivo' : '☐ Disattivo'"></span>
-            </button>
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">Max megapixel reference</label>
-            <input type="number" step="0.1" min="0.1" max="1.0" x-model.number="rules.ref_resize.max_megapixels" class="fld w-full rounded-md p-2" />
-          </div>
-          <div>
-            <label class="block text-slate-400 mb-1">CFG (fisso)</label>
-            <input type="text" value="1.0" disabled class="fld w-full rounded-md p-2 opacity-60" />
-          </div>
-        </div>
-        <div class="text-[10px] text-slate-400 leading-relaxed bg-slate-950 border border-slate-800 rounded p-2">
-          <span class="font-semibold text-slate-300">Note regole:</span>
-          Ref2VA pruned · Qwen3-VL-32B su CPU · CFG 1.0 · SageAttention (no ComfyKitchen su int8_convrot) · reserve-vram 0.9 · resize reference ≤ 1 MP/1024 px · limiti per fascia (6 GB: 2 ref/97 frame · 8 GB: 3 ref/158 frame · 10 GB: 5 ref/192 frame).
-        </div>
-        <button @click="saveRules()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-4 py-2 rounded-md">Salva regole e riavvia motore</button>
-      </div>
-
-      <div class="card rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-sm font-bold text-indigo-300">Ciclo di vita motore &amp; memoria GPU</h2>
-          <p class="text-[11px] text-slate-400">Avvia/ferma Mini-ComfyUI e scarica i pesi dalla VRAM.</p>
-        </div>
-        <div class="flex flex-wrap gap-2 text-[11px] font-bold">
-          <button @click="engineAction('/api/v1/engine/start')" class="bg-emerald-600 hover:bg-emerald-500 px-3 py-2 rounded-md text-white">Start</button>
-          <button @click="engineAction('/api/v1/engine/stop')" class="bg-rose-600 hover:bg-rose-500 px-3 py-2 rounded-md text-white">Stop (Free 100%)</button>
-          <button @click="engineAction('/api/v1/engine/restart')" class="bg-amber-600 hover:bg-amber-500 px-3 py-2 rounded-md text-white">Restart</button>
-          <button @click="engineAction('/api/v1/models/unload')" class="btn-primary px-3 py-2 rounded-md">Unload Models</button>
-          <button @click="engineAction('/api/v1/models/preload')" class="bg-slate-700 hover:bg-slate-600 px-3 py-2 rounded-md text-white">Preload</button>
-        </div>
-      </div>
-      <div class="card rounded-xl p-4 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold uppercase text-slate-400">Console motore (real-time)</span>
-          <button @click="logs=[]" class="text-[11px] text-slate-400 hover:text-white">Pulisci</button>
-        </div>
-        <div id="logBox" class="bg-slate-950 border border-slate-800 rounded-lg p-3 h-[26rem] overflow-y-auto font-mono text-[10px] text-slate-300 space-y-0.5">
-          <template x-for="(line,i) in logs" :key="i"><div x-text="line"></div></template>
-        </div>
-      </div>
-    </section>
-
-    <!-- ================= MODELLI ================= -->
-    <section x-show="tab==='assets'" class="space-y-4">
-      <div class="card rounded-xl p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-sm font-bold text-indigo-300">File modello per-slot</h2>
-            <p class="text-[11px] text-slate-400">Percorso assoluto. I .gguf commutano i loader. I modelli sono opzionali: ne basta uno valido.</p>
-          </div>
-          <button @click="refreshAssets()" class="text-[11px] bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded">Verifica integrità</button>
-        </div>
-        <div class="space-y-2">
-          <template x-for="(info, slot) in assetStatus" :key="slot">
-            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="text-[11px] font-bold uppercase text-indigo-400 font-mono" x-text="slot"></span>
-                  <span class="text-[10px] px-2 py-0.5 rounded font-mono border" :class="info.valid ? 'bg-emerald-950 text-emerald-300 border-emerald-800' : 'bg-rose-950 text-rose-300 border-rose-800'" x-text="(info.valid?'✓ ':'✗ ') + info.message"></span>
-                </div>
-                <span class="text-[10px] font-mono text-slate-400 uppercase" x-text="info.format + (info.link_mode?' · '+info.link_mode:'')"></span>
-              </div>
-              <div class="flex gap-2">
-                <input type="text" x-model="assetInputs[slot]" class="fld flex-1 rounded px-3 py-1.5 text-[11px] font-mono" />
-                <button @click="openFileBrowser(slot, assetInputs[slot])" class="bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded text-[11px] font-semibold">Sfoglia</button>
-                <button @click="saveSingleAsset(slot)" class="btn-primary px-3 py-1.5 rounded text-[11px] font-bold">Applica</button>
-              </div>
-            </div>
-          </template>
-        </div>
-      </div>
-      <div class="card rounded-xl p-4 space-y-3">
-        <h2 class="text-sm font-bold text-indigo-300">Directory di sistema &amp; rete</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
-          <div><label class="block text-slate-400 mb-1">Download temporanei</label><input type="text" x-model="config.paths.temp_download_dir" class="fld w-full rounded p-2 font-mono" /></div>
-          <div><label class="block text-slate-400 mb-1">Output video</label><input type="text" x-model="config.paths.output_dir" class="fld w-full rounded p-2 font-mono" /></div>
-          <div><label class="block text-slate-400 mb-1">Porta server</label><input type="number" x-model.number="config.network.port" class="fld w-full rounded p-2 font-mono" /></div>
-          <div><label class="block text-slate-400 mb-1">API Key</label><input type="text" x-model="config.network.api_key" class="fld w-full rounded p-2 font-mono" /></div>
-        </div>
-        <button @click="saveSystemConfig()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-4 py-2 rounded-md">Salva configurazione</button>
-      </div>
-    </section>
-
-    <!-- ================= SETUP ================= -->
-    <section x-show="tab==='setup'" class="space-y-4">
-      <div class="card rounded-xl p-5 space-y-4 border-amber-700/40">
-        <div>
-          <h2 class="text-base font-bold text-amber-300">Setup guidato &amp; download</h2>
-          <p class="text-[11px] text-slate-400">Verifica o scarica i file mancanti con resume HTTP e controllo integrità.</p>
-        </div>
-        <div class="space-y-2">
-          <template x-for="(info, slot) in assetStatus" :key="slot">
-            <div class="bg-slate-950 border border-slate-800 rounded-lg p-3 space-y-2">
-              <div class="flex items-center justify-between text-[11px]">
-                <div class="flex items-center gap-2 min-w-0">
-                  <span x-text="info.valid?'✅':'⏳'"></span>
-                  <span class="font-bold font-mono" x-text="slot"></span>
-                  <span class="text-slate-400 font-mono text-[10px] truncate" x-text="info.path"></span>
-                </div>
-                <button x-show="!info.valid" @click="triggerAssetDownload(slot)" class="btn-primary text-white px-3 py-1 rounded font-bold shrink-0">Scarica</button>
-              </div>
-              <template x-if="downloads['dl_' + slot]">
-                <div class="space-y-1 text-[10px] font-mono">
-                  <div class="w-full bg-slate-800 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" :style="'width:' + downloads['dl_' + slot].progress_pct + '%'"></div></div>
-                  <div class="flex justify-between text-slate-400">
-                    <span x-text="downloads['dl_' + slot].status + ' ' + downloads['dl_' + slot].progress_pct + '%'"></span>
-                    <span x-text="downloads['dl_' + slot].speed_mbps + ' MB/s · ETA ' + (downloads['dl_' + slot].eta_sec ?? '-') + 's'"></span>
-                  </div>
-                </div>
-              </template>
-            </div>
-          </template>
-        </div>
-        <div class="flex justify-end gap-2">
-          <button @click="downloadAllMissing()" class="btn-primary text-white text-[11px] font-bold px-4 py-2 rounded-md">Scarica tutti i mancanti</button>
-          <button @click="completeSetup()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-4 py-2 rounded-md">Completa &amp; avvia motore</button>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="h-7 bg-slate-900 border-t border-slate-800 flex items-center gap-4 px-4 text-[10px] font-mono text-slate-400 shrink-0">
-    <span x-text="'Engine ' + status.engine_status"></span>
-    <span x-text="'Queue ' + status.queue_size"></span>
-    <span class="ml-auto" x-text="activeJob ? ('Job ' + activeJob.status + ' ' + (activeJob.progress_pct||0) + '%') : 'Pronto'"></span>
-  </footer>
-</div>
-
-<!-- TOAST -->
-<div x-show="toast.show" x-transition class="fixed bottom-10 right-4 z-50 max-w-md px-4 py-3 rounded-lg shadow-xl border text-xs font-semibold" :class="toast.type==='error' ? 'bg-rose-950 border-rose-700 text-rose-200' : 'bg-slate-900 border-indigo-600 text-slate-100'">
-  <div class="flex items-center justify-between gap-4"><span x-text="toast.message"></span><button @click="toast.show=false" class="text-slate-400 hover:text-white">&times;</button></div>
-</div>
-
-<!-- FILE BROWSER -->
-<div x-show="browser.open" x-cloak class="fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
-  <div class="card rounded-xl max-w-2xl w-full p-4 space-y-3">
-    <div class="flex items-center justify-between">
-      <h3 class="text-sm font-bold text-indigo-300">Seleziona file modello</h3>
-      <button @click="browser.open=false" class="text-slate-400 hover:text-white text-lg">&times;</button>
-    </div>
-    <div class="flex gap-2 text-[11px]">
-      <button @click="browsePath(browser.parent)" class="bg-slate-800 px-2.5 py-1.5 rounded">.. Su</button>
-      <input type="text" x-model="browser.currentPath" @keyup.enter="browsePath(browser.currentPath)" class="fld flex-1 rounded px-2.5 py-1.5 font-mono" />
-      <button @click="browsePath(browser.currentPath)" class="btn-primary px-3 py-1.5 rounded font-semibold">Vai</button>
-    </div>
-    <div class="max-h-80 overflow-y-auto divide-y divide-slate-800 border border-slate-800 rounded bg-slate-950 text-[11px] font-mono">
-      <template x-for="entry in browser.entries" :key="entry.path">
-        <div @click="entry.is_dir ? browsePath(entry.path) : selectBrowsedFile(entry.path)" class="px-3 py-2 hover:bg-slate-800 cursor-pointer flex justify-between items-center">
-          <span x-text="(entry.is_dir?'📁 ':'📦 ') + entry.name"></span>
-          <span class="text-slate-500" x-text="entry.is_dir?'':entry.size_gb + ' GB'"></span>
-        </div>
-      </template>
-    </div>
-  </div>
-</div>
-
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>MiniMax H3 Studio</title>
+<link rel="stylesheet" href="/static/design-system.css" />
+<style>
+:root{--max-w:1400px}
+.app-shell{display:flex;flex-direction:column;min-height:100vh;background:var(--app-bg);color:var(--app-text);font-family:"Segoe UI",system-ui,-apple-system,sans-serif}
+.app-header{display:flex;align-items:center;justify-content:space-between;padding:.5rem .75rem;border-bottom:1px solid var(--app-border);position:relative;background:var(--app-surface)}
+.app-header::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--app-header-gradient)}
+.header-left{display:flex;align-items:center;gap:.5rem}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--app-primary);display:flex;align-items:center;justify-content:center;color:var(--app-primary-text);font-weight:900;font-size:.7rem}
+.title-block{display:flex;flex-direction:column}
+.title-main{font-weight:700;font-size:.875rem;line-height:1}
+.title-sub{font-size:.625rem;color:var(--app-text-muted);margin-top:1px}
+.version-chip{font-size:.625rem;padding:.125rem .375rem;border-radius:.25rem;background:var(--app-surface-2);color:var(--app-text-muted);font-family:ui-monospace,monospace}
+.header-right{display:flex;align-items:center;gap:.75rem;font-size:.6875rem;font-family:ui-monospace,monospace}
+.status-dot{width:7px;height:7px;border-radius:9999px}
+.status-ready{background:#10b981}
+.status-starting{background:#f59e0b;animation:pulse 1.5s infinite}
+.status-error{background:#ef4444}
+.status-stopped{background:#64748b}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.header-right .telemetry{display:flex;align-items:center;gap:.5rem;color:var(--app-text-muted)}
+.header-right .telemetry .vram{color:var(--app-primary)}
+.header-right .telemetry .ram{color:#10b981}
+.btn-ghost{background:transparent;border:none;color:var(--app-text-muted);padding:.25rem .5rem;border-radius:var(--app-radius);cursor:pointer;font-size:.625rem;font-weight:600}
+.btn-ghost:hover{background:var(--app-surface-2);color:var(--app-text)}
+.app-tabs{display:flex;gap:.125rem;padding:.25rem .5rem;border-bottom:1px solid var(--app-border);overflow-x:auto;background:var(--app-surface)}
+.tab-btn{background:transparent;border:none;padding:.375rem .75rem;border-radius:var(--app-radius);font-weight:600;font-size:.6875rem;color:var(--app-text-muted);cursor:pointer}
+.tab-btn.active{background:var(--app-primary);color:var(--app-primary-text)}
+.tab-btn:hover:not(.active){background:var(--app-surface-2);color:var(--app-text)}
+.main{flex:1;padding:1rem;max-width:var(--max-w);margin:0 auto;width:100%;display:grid;gap:1rem;box-sizing:border-box}
+.grid-2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1rem}
+@media (max-width:1100px){.grid-2{grid-template-columns:1fr}}
+.view[hidden]{display:none}
+.app-card{background:var(--app-surface);border:1px solid var(--app-border);border-radius:var(--app-radius);box-shadow:var(--app-shadow);transition:border-color .15s,box-shadow .15s}
+.app-card:hover{border-color:var(--app-primary)}
+.fld{width:100%;background:var(--app-surface-2);border:1px solid var(--app-border);color:var(--app-text);padding:.5rem .75rem;border-radius:var(--app-radius);font-size:.6875rem;font-family:inherit;box-sizing:border-box}
+.fld:focus{outline:none;border-color:var(--app-primary);box-shadow:var(--app-focus-ring)}
+label{display:block;font-size:.625rem;color:var(--app-text-muted);margin-bottom:.25rem;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
+.hint{font-size:.5625rem;color:var(--app-text-muted);margin-top:.125rem}
+.chip{display:inline-flex;align-items:center;gap:.25rem;padding:.25rem .5rem;border:1px solid var(--app-border);background:var(--app-surface-2);color:var(--app-text);border-radius:var(--app-radius);font-size:.625rem;font-weight:600;cursor:pointer}
+.chip:hover{border-color:var(--app-primary);color:var(--app-primary)}
+.chip.on{border-color:var(--app-primary);background:var(--app-chip-on-bg);color:var(--app-chip-on-text);box-shadow:0 0 0 1px var(--app-chip-on-border) inset}
+.btn{padding:.375rem .875rem;border-radius:var(--app-radius);font-weight:700;font-size:.625rem;border:none;cursor:pointer;transition:filter .15s}
+.btn-primary{background:var(--app-primary);color:var(--app-primary-text)}
+.btn-primary:hover{filter:brightness(1.1)}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed}
+.btn-secondary{background:var(--app-surface-2);color:var(--app-text);border:1px solid var(--app-border)}
+.btn-secondary:hover{background:var(--app-surface-3)}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-danger:hover{filter:brightness(1.1)}
+.btn-success{background:#10b981;color:#fff}
+.btn-success:hover{filter:brightness(1.1)}
+.btn-ghost-sm{background:transparent;border:none;color:var(--app-text-muted);padding:.25rem .5rem;border-radius:var(--app-radius);font-size:.5625rem;cursor:pointer}
+.btn-ghost-sm:hover{color:var(--app-text)}
+.stepbar{display:flex;gap:.25rem;align-items:center}
+.stepdot{width:28px;height:28px;border-radius:9999px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.5625rem;transition:all .15s}
+.stepdot[data-state="done"]{background:#10b981;color:#fff}
+.stepdot[data-state="current"]{background:var(--app-primary);color:var(--app-primary-text)}
+.stepdot[data-state="pending"]{background:var(--app-surface-2);color:var(--app-text-muted);border:1px solid var(--app-border)}
+.stepline{height:2px;flex:1;border-radius:1px;background:var(--app-border)}
+.stepline.done{background:#10b981}
+.step-label{display:flex;flex-direction:column;min-width:0}
+.step-name{font-weight:700;font-size:.625rem;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step-desc{font-size:.5625rem;color:var(--app-text-muted);line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.step-panel{border-top:1px solid var(--app-border);padding-top:1rem;margin-top:1rem}
+.step-nav{display:flex;justify-content:space-between;margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--app-border)}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.5rem}
+.chiprow{display:flex;flex-wrap:wrap;gap:.35rem}
+.refgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.5rem}
+.refcard{position:relative;border:1px solid var(--app-border);border-radius:var(--app-radius);overflow:hidden;background:var(--app-surface-2)}
+.refcard img{width:100%;height:96px;object-fit:cover;display:block}
+.refcard .badge{position:absolute;top:.375rem;left:.375rem;background:var(--app-primary);color:var(--app-primary-text);font-size:.5rem;font-family:monospace;padding:.125rem .25rem;border-radius:.125rem}
+.refcard .del{position:absolute;top:.375rem;right:.375rem;width:20px;height:20px;border-radius:50%;background:#ef4444;color:#fff;border:none;cursor:pointer;font-size:.5625rem;line-height:1}
+.refcard .rolesel{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.8);padding:.25rem}
+.refcard .rolesel select{width:100%;background:var(--app-surface-2);color:var(--app-text);border:1px solid var(--app-border);border-radius:.25rem;padding:.125rem .375rem;font-size:.5625rem}
+.refcard .tagbtn{position:absolute;bottom:34px;left:.375rem;background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:.25rem;padding:.125rem .375rem;font-size:.5rem;color:var(--app-text-muted);cursor:pointer}
+.refcard .tagbtn:hover{background:var(--app-primary);color:var(--app-primary-text);border-color:var(--app-primary)}
+.empty-hint{font-size:.625rem;color:var(--app-text-muted);font-style:italic}
+.presetbtn{text-align:left;width:100%}
+.presetbtn .name{font-weight:700}
+.presetbtn .desc{font-size:.5625rem;color:var(--app-text-muted)}
+.identity-row{display:flex;flex-wrap:wrap;gap:.25rem}
+.consolidated{font-family:ui-monospace,monospace;font-size:.5625rem;background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem;white-space:pre-wrap;max-height:224px;overflow:auto;line-height:1.5}
+.review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:.5rem;font-size:.625rem}
+.review-item{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.375rem}
+.review-label{color:var(--app-text-muted);font-size:.5rem;text-transform:uppercase}
+.review-value{font-weight:700}
+.review-thumbs{display:flex;flex-wrap:wrap;gap:.375rem}
+.review-thumb{position:relative;width:64px;height:64px;border:1px solid var(--app-border);border-radius:var(--app-radius);overflow:hidden}
+.review-thumb img{width:100%;height:100%;object-fit:cover}
+.review-thumb .role{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.8);font-size:.5rem;text-align:center;padding:.125rem}
+.queue-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.queue-title{font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-size:.625rem;color:var(--app-primary)}
+.queue-count{font-size:.5625rem;font-family:monospace;background:var(--app-surface-2);border:1px solid var(--app-border);padding:.125rem .375rem;border-radius:.25rem;color:var(--app-text-muted)}
+.flowbar{display:flex;gap:.125rem;margin-bottom:.5rem}
+.flowbar>div{flex:1;display:flex;flex-direction:column;align-items:center;gap:.125rem}
+.flowfill{height:5px;width:100%;border-radius:999px;background:var(--app-border);transition:background .2s}
+.flowfill[data-state="done"]{background:#10b981}
+.flowfill[data-state="current"]{background:var(--app-primary);animation:pulse 1.5s infinite}
+.flowfill[data-state="pending"]{background:var(--app-border)}
+.flowname{font-size:.5rem;text-align:center;font-weight:600;color:var(--app-text-muted);text-transform:uppercase;letter-spacing:.02em}
+.active-row{display:flex;align-items:center;gap:.375rem;background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.375rem .5rem;margin-bottom:.5rem;font-size:.625rem;font-family:monospace}
+.active-dot{width:7px;height:7px;border-radius:50%}
+.active-dot.running{background:var(--app-primary);animation:pulse 1.5s infinite}
+.active-dot.idle{background:var(--app-surface-3)}
+.active-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.active-res{color:var(--app-text-muted)}
+.reslist{max-height:160px;overflow:auto;border:1px solid var(--app-border);border-radius:var(--app-radius);background:var(--app-surface-2);font-size:.5625rem;font-family:monospace}
+.resitem{display:flex;align-items:center;gap:.375rem;padding:.25rem .5rem;border-bottom:1px solid var(--app-border)}
+.resitem:last-child{border-bottom:none}
+.resitem.current{background:rgba(99,102,241,.15);border-left:2px solid var(--app-primary)}
+.restime{width:40px;text-align:right;color:var(--app-text-muted)}
+.reslabel{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.resvram{color:var(--app-primary)}
+.resram{color:#10b981}
+.nodechips{display:flex;flex-wrap:wrap;gap:.25rem;margin-top:.5rem}
+.nodechip{font-size:.5rem;font-family:monospace;padding:.125rem .375rem;border-radius:.25rem;background:#064e3b;border:1px solid #065f46;color:#6ee7b7}
+.job-card{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem;margin-top:.5rem}
+.job-meta{display:flex;justify-content:space-between;font-family:monospace;font-size:.5625rem;color:var(--app-text-muted);margin-bottom:.25rem}
+.job-status{font-weight:700;text-transform:uppercase}
+.job-status.queued{color:#f59e0b}
+.job-status.running{color:var(--app-primary)}
+.job-status.completed{color:#10b981}
+.job-status.failed{color:#ef4444}
+.job-status.cancelled{color:var(--app-text-muted)}
+.job-progress{display:flex;gap:.125rem;margin:.375rem 0}
+.job-progress>div{height:6px;flex:1;border-radius:3px;background:var(--app-border)}
+.job-progress>div.done{background:#10b981}
+.job-progress>div.current{background:var(--app-primary);animation:pulse 1.5s infinite}
+.job-times{display:grid;grid-template-columns:repeat(3,1fr);gap:.25rem;font-size:.5rem;font-family:monospace;text-align:center;background:var(--app-surface);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.25rem}
+.job-time-label{color:var(--app-text-muted);display:block}
+.job-time-value{font-weight:700}
+.job-time-value.eta{color:#f59e0b}
+.job-time-value.finish{color:#10b981}
+.preview-wrap{margin-top:.5rem;background:var(--app-surface);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem;display:flex;justify-content:center}
+.preview-img{max-width:300px;max-height:300px;width:auto;height:auto;border-radius:var(--app-radius)}
+.error-msg{color:#ef4444;background:#7f1d1d;border:1px solid #991b1b;padding:.5rem;border-radius:var(--app-radius);font-family:monospace;font-size:.5625rem;white-space:pre-wrap;word-break:break-all}
+.queue-list{max-height:200px;overflow:auto}
+.queue-item{display:flex;align-items:center;gap:.375rem;background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.375rem .5rem;margin-bottom:.25rem;font-size:.5625rem;font-family:monospace}
+.queue-pos{width:24px;text-align:center}
+.queue-id{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--app-text-muted)}
+.queue-progress{color:var(--app-text-muted);width:48px;text-align:right}
+.queue-cancel{background:#ef4444;color:#fff;border:none;border-radius:.25rem;padding:.125rem .375rem;font-size:.5rem;cursor:pointer}
+.video-player{aspect-ratio:9/16;max-height:380px;background:var(--app-surface);border:1px solid var(--app-border);border-radius:var(--app-radius);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.video-player video{width:100%;height:100%;object-fit:contain}
+.video-empty{font-size:.625rem;color:var(--app-text-muted)}
+.download-btn{display:block;text-align:center;margin-top:.5rem;padding:.5rem;background:var(--app-success);color:#fff;border-radius:var(--app-radius);font-weight:700;font-size:.625rem;text-decoration:none}
+.history-table{width:100%;border-collapse:collapse;font-size:.5625rem}
+.history-table th,.history-table td{padding:.375rem .5rem;text-align:left;border-bottom:1px solid var(--app-border)}
+.history-table th{color:var(--app-text-muted);font-weight:600;text-transform:uppercase;letter-spacing:.02em;font-size:.5rem}
+.history-table td{font-family:monospace;color:var(--app-text)}
+.history-table tr:hover td{background:var(--app-surface-2)}
+.history-actions{display:flex;gap:.25rem}
+.history-empty{text-align:center;padding:1rem;color:var(--app-text-muted);font-style:italic;font-size:.625rem}
+.engine-console{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem;height:26rem;overflow:auto;font-family:ui-monospace,monospace;font-size:.5625rem;color:var(--app-text);white-space:pre-wrap}
+.assets-list{display:flex;flex-direction:column;gap:.5rem}
+.asset-slot{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem}
+.asset-slot-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem}
+.asset-slot-name{font-weight:700;text-transform:uppercase;font-size:.5625rem;font-family:monospace;color:var(--app-primary)}
+.asset-slot-status{font-size:.5rem;font-family:monospace;padding:.125rem .25rem;border-radius:.125rem;border:1px solid}
+.asset-slot-status.ok{background:#064e3b;border-color:#065f46;color:#6ee7b7}
+.asset-slot-status.bad{background:#7f1d1d;border-color:#991b1b;color:#fca5a5}
+.asset-slot-meta{font-size:.5rem;font-family:monospace;color:var(--app-text-muted);text-transform:uppercase}
+.asset-slot-row{display:flex;gap:.375rem}
+.asset-slot-row input.fld{flex:1}
+.setup-list{display:flex;flex-direction:column;gap:.5rem}
+.setup-slot{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem}
+.setup-slot-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.375rem}
+.setup-slot-info{display:flex;align-items:center;gap:.375rem;min-width:0;flex:1}
+.setup-slot-icon{font-size:.75rem}
+.setup-slot-name{font-weight:700;font-family:monospace;font-size:.625rem;color:var(--app-text)}
+.setup-slot-path{font-size:.5rem;font-family:monospace;color:var(--app-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setup-slot .dl-bar{height:4px;background:var(--app-surface);border-radius:2px;overflow:hidden;margin-top:.25rem}
+.setup-slot .dl-fill{height:100%;background:var(--app-success);transition:width .3s}
+.setup-slot .dl-meta{display:flex;justify-content:space-between;font-size:.5rem;font-family:monospace;color:var(--app-text-muted);margin-top:.125rem}
+.setup-actions{display:flex;justify-content:flex-end;gap:.375rem;margin-top:.5rem}
+.about-body{font-size:.625rem;line-height:1.7;color:var(--app-text-muted)}
+.about-body h3{font-size:.75rem;font-weight:700;color:var(--app-primary);margin:1rem 0 .5rem}
+.about-body ul{margin:0 0 .5rem 1rem}
+.about-body li{margin:.25rem 0}
+.about-body a{color:var(--app-primary);text-decoration:none}
+.about-body a:hover{text-decoration:underline}
+.about-body code{font-family:monospace;background:var(--app-surface-2);padding:.125rem .25rem;border-radius:.25rem;font-size:.5625rem}
+.footer{height:28px;background:var(--app-surface);border-top:1px solid var(--app-border);display:flex;align-items:center;gap:.75rem;padding:0 .75rem;font-size:.5625rem;font-family:monospace;color:var(--app-text-muted);flex-shrink:0}
+.toast-container{position:fixed;right:1rem;bottom:1rem;z-index:60;display:flex;flex-direction:column;gap:.375rem}
+.toast{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.5rem .75rem;border-radius:var(--app-radius);box-shadow:var(--app-shadow);font-size:.625rem;font-weight:600;min-width:240px;max-width:360px;animation:slide-in .2s}
+@keyframes slide-in{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+.toast.info{background:var(--app-surface);border:1px solid var(--app-primary);color:var(--app-text)}
+.toast.error{background:#7f1d1d;border:1px solid #991b1b;color:#fca5a5}
+.toast .close{background:none;border:none;color:inherit;font-size:.875rem;cursor:pointer;opacity:.6}
+.toast .close:hover{opacity:1}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:1rem;z-index:50}
+.modal[hidden]{display:none}
+.modal-card{background:var(--app-surface);border:1px solid var(--app-border);border-radius:var(--app-radius);max-width:560px;width:100%;max-height:80vh;overflow:auto;box-shadow:var(--app-shadow)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:.75rem 1rem;border-bottom:1px solid var(--app-border)}
+.modal-title{font-weight:700;font-size:.75rem;color:var(--app-primary)}
+.modal-close{background:none;border:none;color:var(--app-text-muted);font-size:1.25rem;cursor:pointer;line-height:1}
+.modal-body{padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.browse-bar{display:flex;gap:.375rem}
+.browse-bar .fld{flex:1}
+.browse-list{max-height:400px;overflow:auto;border:1px solid var(--app-border);border-radius:var(--app-radius);background:var(--app-surface-2);font-size:.5625rem;font-family:monospace}
+.browse-item{display:flex;align-items:center;justify-content:space-between;padding:.375rem .75rem;border-bottom:1px solid var(--app-border);cursor:pointer}
+.browse-item:hover{background:var(--app-surface-3)}
+.browse-item:last-child{border-bottom:none}
+.browse-name{display:flex;align-items:center;gap:.375rem}
+.browse-size{color:var(--app-text-muted)}
+.spark{width:100%;height:64px;display:block;background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius)}
+.summary-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:.375rem;margin-bottom:.5rem}
+.summary-item{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.375rem}
+.summary-label{font-size:.5rem;color:var(--app-text-muted);text-transform:uppercase;letter-spacing:.02em}
+.summary-value{font-size:.625rem;font-family:monospace;font-weight:700}
+.summary-value.vram{color:var(--app-primary)}
+.summary-value.ram{color:#10b981}
+.legend-row{display:flex;gap:.75rem;margin-top:.25rem;font-size:.5rem}
+.legend-item{display:flex;align-items:center;gap:.25rem}
+.legend-color{width:12px;height:3px;border-radius:1px}
+.legend-color.vram{background:var(--app-primary)}
+.legend-color.ram{background:#10b981}
+</style>
 <script>
-function h3App() {
-  const ROLE_FALLBACK = { character:'Personaggio', scene:'Ambientazione', outfit:'Abiti/Accessori', style:'Stile', prop:'Oggetto' };
-  return {
-    tab: 'studio',
-    step: 1, maxStep: 1,
-    steps: [
-      { id:1, name:'Qualità', desc:'Modello, durata, formato' },
-      { id:2, name:'Immagini', desc:'Carica e assegna ruoli' },
-      { id:3, name:'Prompt', desc:'Componi o scegli' },
-      { id:4, name:'Anteprima', desc:'Verifica e conferma' },
-      { id:5, name:'Genera', desc:'Coda e output' }
-    ],
-    status: { engine_status:'stopped', queue_size:0, telemetry:{} },
-    config: { paths:{}, model_assets:{}, network:{}, defaults:{}, app_version:'', model_profiles:{}, preview:{}, rules:{ref_resize:{}}, vram_tiers:{} },
-    assetStatus:{}, assetInputs:{}, downloads:{}, logs:[],
-    refImages:[], submitting:false, activeJob:null, queueJobs:[], historyJobs:[], now:0,
-    previewEnabled:false, previewImage:null,
-    toast:{ show:false, message:'', type:'info' },
-    browser:{ open:false, targetSlot:'', currentPath:'C:\\', parent:'C:\\', entries:[] },
-    promptLibrary:null, templates:[], presets:[], identityFlags:[], sceneUsageOptions:[],
-    cameraOptions:[], lightingOptions:[], musicOptions:[],
-    pb:{ template:'character_scene', roles:{}, preserve:{face:true,outfit:false,body:false}, sceneUse:'reference', camera:'push', lighting:'volumetric', music:'ambient', textOverlay:'', extra:'' },
-    genForm:{ prompt:'', use_turbo_lora:'false', steps:20, duration_sec:10.0, model_profile:'standard',
-      aspect_ratio:'9:16 (Portrait Widescreen)', megapixels:0.4, seed:-1 },
-    rules:{ text_encoder_device:'cpu', attention_backend:'sage', reserve_vram:0.9, ref_resize:{enabled:true,max_megapixels:1.0} },
-
-    async init() {
-      await this.loadPromptLibrary();
-      await this.loadConfig();
-      this.previewEnabled = !!(this.config.preview && this.config.preview.enabled);
-      if (this.config.rules) {
-        this.rules = Object.assign({}, this.rules, this.config.rules);
-        this.rules.ref_resize = Object.assign({ enabled:true, max_megapixels:1.0 }, this.config.rules.ref_resize || {});
-      }
-      await this.refreshAssets();
-      await this.pollStatus();
-      this.loadQueue(); this.loadHistory();
-      if (!this.config.setup_completed) this.tab = 'setup';
-      this.connectWS();
-      this.now = Date.now()/1000;
-      setInterval(() => { this.now = Date.now()/1000; }, 1000);
-      setInterval(() => { this.pollStatus(); this.loadQueue(); }, 3000);
-    },
-
-    notify(m,t='info'){ this.toast={show:true,message:m,type:t}; setTimeout(()=>this.toast.show=false,5000); },
-    authHeaders(){ return this.config.network && this.config.network.api_key ? {'X-API-Key':this.config.network.api_key} : {}; },
-    async refreshAll(){ await this.loadConfig(); await this.refreshAssets(); await this.pollStatus(); this.loadQueue(); this.loadHistory(); },
-
-    go(n){ if(n<=this.maxStep){ this.step=n; } },
-    next(){ if(this.step<5){ this.step++; this.maxStep=Math.max(this.maxStep,this.step); } },
-    prev(){ if(this.step>1) this.step--; },
-
-    async loadConfig(){ const r=await fetch('/api/v1/config',{headers:this.authHeaders()}); this.config=await r.json(); },
-    async refreshAssets(){ const r=await fetch('/api/v1/models/assets',{headers:this.authHeaders()}); this.assetStatus=await r.json(); for(const [k,v] of Object.entries(this.assetStatus)) this.assetInputs[k]=v.path; },
-    async pollStatus(){ try{ const r=await fetch('/api/v1/engine/status',{headers:this.authHeaders()}); this.status=await r.json(); }catch(_){} },
-
-    async loadPromptLibrary(){
-      try{
-        const r=await fetch('/api/v1/prompt-library',{headers:this.authHeaders()});
-        if(!r.ok) return;
-        const lib=await r.json();
-        this.promptLibrary=lib; this.templates=lib.templates||[]; this.presets=lib.presets||[];
-        this.cameraOptions=Object.keys(lib.cameras||{}).map(id=>({id,label:lib.cameras[id].label}));
-        this.lightingOptions=Object.keys(lib.lightings||{}).map(id=>({id,label:lib.lightings[id].label}));
-        this.musicOptions=Object.keys(lib.musics||{}).map(id=>({id,label:lib.musics[id].label}));
-        if(lib.compose&&lib.compose.identity_flags){
-          this.identityFlags=['face','outfit','body'].filter(id=>lib.compose.identity_flags[id]).map(id=>({id,label:lib.compose.identity_flags[id].label}));
-        }
-        if(lib.compose&&lib.compose.scene_usage){
-          this.sceneUsageOptions=Object.keys(lib.compose.scene_usage).map(id=>({id,label:lib.compose.scene_usage[id].label}));
-        }
-        if(!this.genForm.prompt) this.genForm.prompt='subject_definitions:\n* image_1: <Picture 1> primary character reference.\n\nsummary: Cinematic continuous shot.\n\noverall_soundscape: Ambient environmental sound and stereo spatial audio.';
-      }catch(_){}
-    },
-
-    connectWS(){
-      const proto=location.protocol==='https:'?'wss:':'ws:';
-      const ws=new WebSocket(proto+'//'+location.host+'/ws/events');
-      ws.onmessage=(ev)=>{
-        const m=JSON.parse(ev.data);
-        if(m.type==='engine_log'){ this.logs.push(m.line); if(this.logs.length>500) this.logs.shift(); this.$nextTick(()=>{const b=document.getElementById('logBox'); if(b)b.scrollTop=b.scrollHeight;}); }
-        else if(m.type==='job_update'){ if(this.activeJob&&this.activeJob.job_id===m.job.job_id) this.activeJob=m.job; this.loadQueue(); if(this.tab==='history') this.loadHistory(); }
-        else if(m.type==='preview'){ if(m.job_id===(this.activeJob&&this.activeJob.job_id)) this.previewImage=m.image; }
-        else if(m.type==='download_progress'){ this.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') this.refreshAssets(); }
-      };
-      ws.onclose=()=>setTimeout(()=>this.connectWS(),3000);
-    },
-
-    get usableProfiles(){
-      const profs=this.config.model_profiles||{}; const out=[];
-      for(const id of ['standard','fast','ultra','6gb','8gb','10gb']){
-        const p=profs[id]; if(!p) continue;
-        const info=this.assetStatus[p.slot];
-        if(info&&info.valid){
-          const warn=(p.verified===false)?' ⚠':'';
-          out.push({id,label:(p.label||id)+warn,vram:p.vram||'',note:(p.note||'')+(p.verified===false?' · non verificato (metadati GGUF)':'')});
-        }
-      }
-      if(!out.length) out.push({id:'standard',label:'Standard (int8 · 19,5 GB)',vram:'12 GB+',note:''});
-      return out;
-    },
-    profileHint(){ const p=this.usableProfiles.find(x=>x.id===this.genForm.model_profile)||this.usableProfiles[0]; return p?(p.note||'')+(p.vram?' · VRAM consigliata '+p.vram:''):''; },
-    profileLabel(){ const p=this.usableProfiles.find(x=>x.id===this.genForm.model_profile); return p?p.label:this.genForm.model_profile; },
-    turboWarning(){
-      const p=this.usableProfiles.find(x=>x.id===this.genForm.model_profile);
-      if(!p || this.genForm.use_turbo_lora!=='true') return '';
-      const slot=this.config.model_profiles[this.genForm.model_profile];
-      const path=(slot && this.assetStatus[slot.slot] && this.assetStatus[slot.slot].path) || '';
-      return /nf4|bf16/i.test(path);
-    },
-
-    handleImageUpload(e){ const files=Array.from(e.target.files).slice(0,9-this.refImages.length); for(const f of files){ const r=new FileReader(); r.onload=(ev)=>this.refImages.push({preview:ev.target.result,data:ev.target.result}); r.readAsDataURL(f);} e.target.value=''; },
-    insertTag(i){ this.genForm.prompt+=' <Picture '+(i+1)+'> '; },
-
-    applyTemplate(id){ this.pb.template=id; const t=this.templates.find(x=>x.id===id); const allowed=t?t.roles:[]; if(allowed.length){ for(let i=0;i<this.refImages.length;i++){ if(!allowed.includes(this.pb.roles[i])) this.pb.roles[i]=allowed[i%allowed.length]; } } },
-    allowedRoles(){ const t=this.templates.find(x=>x.id===this.pb.template); const ids=t?t.roles:['character','scene']; const lib=this.promptLibrary||{}; return ids.map(id=>({id,label:(lib.roles&&lib.roles[id]&&lib.roles[id].label)||ROLE_FALLBACK[id]||id})); },
-    roleLabel(i){ const id=this.pb.roles[i]||(i===0?'character':'scene'); return (this.promptLibrary&&this.promptLibrary.roles&&this.promptLibrary.roles[id]&&this.promptLibrary.roles[id].label)||ROLE_FALLBACK[id]||id; },
-
-    preserveTexts(){ const lib=this.promptLibrary&&this.promptLibrary.compose?this.promptLibrary.compose.identity_flags:null; const out=[]; for(const f of this.identityFlags){ if(!this.pb.preserve[f.id]) continue; const src=lib&&lib[f.id]?lib[f.id]:null; out.push(src?src.text:f.label); } return out; },
-
-    composePrompt(){
-      const n=this.refImages.length; if(!n){ this.notify('Carica almeno un\'immagine','error'); return; }
-      const lib=this.promptLibrary||{}; const rolesLib=lib.roles||{};
-      const defs=['subject_definitions:'];
-      for(let i=0;i<n;i++){ const rid=this.pb.roles[i]||(i===0?'character':'scene'); const role=rolesLib[rid]||{definition:rid}; defs.push('* image_'+(i+1)+': <Picture '+(i+1)+'> '+role.definition+'.'); }
-      const tpl=(lib.templates||[]).find(t=>t.id===this.pb.template)||{summary:'Cinematic shot featuring {character}.',retention:'',shots:'{style}, {shot} frames {character}. {movement} {action}'};
-      const cam=(lib.cameras||{})[this.pb.camera]||{shot:'medium shot',movement:''};
-      const mus=(lib.musics||{})[this.pb.music]||{score:'N/A',soundscape:''};
-      const style=(lib.compose&&lib.compose.style_default)||'Live-action, cinematic';
-      const names={}; for(let i=0;i<n;i++){ const rid=this.pb.roles[i]||(i===0?'character':'scene'); names[rid]='<Picture '+(i+1)+'>'; }
-      const fill=(s)=>(s||'').replace(/\{character\}/g,names.character||'<Picture 1>').replace(/\{scene\}/g,names.scene||'<Picture 2>').replace(/\{outfit\}/g,names.outfit||'<Picture 2>').replace(/\{prop\}/g,names.prop||'<Picture 1>').replace(/\{style\}/g,style).replace(/\{shot\}/g,cam.shot||'medium shot').replace(/\{movement\}/g,cam.movement||'').replace(/\{action\}/g,(lib.compose&&lib.compose.action_default)||'');
-      const out=[...defs,'','summary: '+fill(tpl.summary),'','retention_analysis:'];
-      const texts=this.preserveTexts(); const charTag=names.character||'<Picture 1>';
-      if(texts.length) out.push('* '+charTag+': fully_preserved — '+texts.join(' '));
-      else if(lib.compose&&lib.compose.identity_none) out.push('* '+charTag+': '+lib.compose.identity_none);
-      const sceneUse=lib.compose&&lib.compose.scene_usage?lib.compose.scene_usage[this.pb.sceneUse]:null;
-      if(names.scene) out.push('* '+names.scene+': '+(sceneUse?sceneUse.retention:'reference')+' — '+(sceneUse?sceneUse.text:''));
-      else if(tpl.retention) out.push('* '+charTag+': '+fill(tpl.retention));
-      out.push('','detailed_description:','[Shot 1] '+fill(tpl.shots));
-      if(this.pb.textOverlay) out.push((lib.compose&&lib.compose.text_overlay?'On-screen text: \"{text}\".':'').replace('{text}',this.pb.textOverlay));
-      if(this.pb.extra) out.push((lib.compose&&lib.compose.extra?'Additional detail: {extra}.':'').replace('{extra}',this.pb.extra));
-      out.push('','overall_soundscape: '+(mus.soundscape||'Ambient environmental sound and stereo spatial audio.'),'','non_diegetic_music: '+(mus.score||'N/A'));
-      this.genForm.prompt=out.join('\n'); this.notify('Prompt composto');
-    },
-
-    async submitGeneration(){
-      this.submitting=true;
-      try{
-        const payload={ prompt:this.genForm.prompt, ref_images:this.refImages.map(i=>({data:i.data})),
-          overrides:{ use_turbo_lora:this.genForm.use_turbo_lora==='true', steps:this.genForm.steps, duration_sec:this.genForm.duration_sec,
-            aspect_ratio:this.genForm.aspect_ratio, megapixels:this.genForm.megapixels, seed:this.genForm.seed, model_profile:this.genForm.model_profile,
-            max_refs:(this.config.vram_tiers&&this.config.vram_tiers[this.genForm.model_profile])?this.config.vram_tiers[this.genForm.model_profile].max_refs:0,
-            max_frames:(this.config.vram_tiers&&this.config.vram_tiers[this.genForm.model_profile])?this.config.vram_tiers[this.genForm.model_profile].max_frames:0 } };
-        const r=await fetch('/api/v1/generate',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},this.authHeaders()),body:JSON.stringify(payload)});
-        if(!r.ok) throw new Error(await r.text());
-        const res=await r.json();
-        this.activeJob={job_id:res.job_id,status:'queued',progress_pct:0,step:0,total_steps:this.genForm.steps,started_at:null};
-        this.previewImage=null; this.notify('Job accodato: '+res.job_id.slice(0,8));
-        this.loadQueue(); this.loadHistory(); this.step=5; this.maxStep=5;
-      }catch(e){ this.notify(e.message,'error'); } finally { this.submitting=false; }
-    },
-
-    async cancelJob(id){ await fetch('/api/v1/jobs/'+id,{method:'DELETE',headers:this.authHeaders()}); if(this.activeJob&&this.activeJob.job_id===id) this.activeJob={...this.activeJob,status:'cancelled'}; this.notify('Interruzione inviata'); this.loadQueue(); this.loadHistory(); },
-    async deleteJob(id){ await fetch('/api/v1/jobs/'+id,{method:'DELETE',headers:this.authHeaders()}); this.loadHistory(); this.loadQueue(); },
-
-    async rerunJob(id){
-      const r=await fetch('/api/v1/jobs/'+id+'/rerun',{method:'POST',headers:this.authHeaders()});
-      if(!r.ok){ this.notify((await r.json()).detail?.message||'Errore riesecuzione','error'); return; }
-      const d=await r.json(); this.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; this.tab='studio'; this.step=5; this.maxStep=5; this.notify('Job rieseguito'); this.loadQueue(); this.loadHistory();
-    },
-
-    async loadJob(id){
-      const r=await fetch('/api/v1/jobs/'+id,{headers:this.authHeaders()});
-      if(!r.ok){ this.notify('Job non trovato','error'); return; }
-      const j=await r.json();
-      this.genForm.prompt=j.prompt||'';
-      const o=j.overrides||{};
-      this.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false';
-      this.genForm.steps=o.steps||20; this.genForm.duration_sec=o.duration_sec||10.0;
-      this.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)';
-      this.genForm.megapixels=o.megapixels||0.4; this.genForm.seed=(o.seed!==undefined?o.seed:-1);
-      this.genForm.model_profile=o.model_profile||'standard';
-      this.refImages=[];
-      for(const f of (j.staged_images||[])){
-        this.refImages.push({ preview:'/api/v1/inputs/'+encodeURIComponent(f), data:null, name:f });
-      }
-      this.activeJob=null; this.tab='studio'; this.step=3; this.maxStep=4;
-      this.notify('Job ricaricato nello Studio');
-    },
-
-    async saveRules(){
-      await fetch('/api/v1/config',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},this.authHeaders()),body:JSON.stringify({rules:this.rules})});
-      this.notify('Regole salvate: riavvio motore...');
-      await this.engineAction('/api/v1/engine/restart');
-    },
-
-    async togglePreview(){
-      const next=!this.previewEnabled;
-      await fetch('/api/v1/config',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},this.authHeaders()),body:JSON.stringify({preview:{enabled:next}})});
-      this.previewEnabled=next; this.previewImage=null;
-      if(next){ this.notify('Anteprima attiva: riavvio motore...'); await this.engineAction('/api/v1/engine/restart'); }
-    },
-
-    blocksTotal(){ if(!this.activeJob) return 0; return Math.max(1,Math.min(60,this.activeJob.total_steps||8)); },
-    elapsedText(){ const j=this.activeJob; if(!j||!j.started_at) return '—'; const s=Math.max(0,Math.floor(this.now-j.started_at)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },
-    etaText(){ const j=this.activeJob; if(!j||!j.started_at||!j.step) return '—'; const done=j.step,total=j.total_steps||done; if(j.status==='completed') return '00:00'; const per=(this.now-j.started_at)/done; const s=Math.max(0,Math.round(per*(total-done))); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },
-    finishText(){ const j=this.activeJob; if(!j||!j.started_at||!j.step) return '—'; const done=j.step,total=j.total_steps||done; if(j.status==='completed') return new Date((j.finished_at||this.now)*1000).toLocaleTimeString('it-IT'); const per=(this.now-j.started_at)/done; return new Date((this.now+per*(total-done))*1000).toLocaleTimeString('it-IT'); },
-
-    async loadQueue(){ try{ const r=await fetch('/api/v1/queue',{headers:this.authHeaders()}); if(!r.ok) return; const d=await r.json(); this.queueJobs=d.queue||[]; }catch(_){} },
-
-    /* ---- diagramma workflow ---- */
-    get stages(){
-      return [
-        { id:'loaders',       name:'Modelli' },
-        { id:'conditioning',  name:'Riferimenti' },
-        { id:'sampling',      name:'Sampling' },
-        { id:'decode',        name:'Decodifica' },
-        { id:'output',        name:'Output' }
-      ];
-    },
-    stageName(id){ const s=this.stages.find(x=>x.id===id); return s?s.name:id; },
-    nodeStageLabel(){
-      const j=this.activeJob;
-      if(!j||!j.node_stage) return '—';
-      const s=this.stages.find(x=>x.id===j.node_stage);
-      return (s?s.name:j.node_stage) + (j.node_label ? ' · ' + j.node_label : '');
-    },
-    currentNodeLabel(){
-      const j=this.activeJob;
-      if(!j) return '—';
-      if(j.node_label) return j.node_label;
-      if(j.status==='running') return 'Preparazione…';
-      if(j.status==='queued') return 'In attesa nella coda';
-      if(j.status==='completed') return 'Completato';
-      if(j.status==='failed') return 'Errore';
-      return '—';
-    },
-    stageClass(stageId){
-      const j=this.activeJob; if(!j) return 'bg-slate-800';
-      const cur=j.node_stage;
-      const order=this.stages.map(s=>s.id);
-      const ci=cur?order.indexOf(cur):-1;
-      const si=order.indexOf(stageId);
-      if(j.status==='completed') return 'bg-emerald-500';
-      if(ci<0) return si===0 ? 'bg-slate-700' : 'bg-slate-800';
-      if(si<ci) return 'bg-emerald-500';
-      if(si===ci) return 'bg-indigo-500';
-      return 'bg-slate-800';
-    },
-    get executedNodes(){
-      const j=this.activeJob;
-      if(!j) return [];
-      const nodes=[];
-      if(j.node_label) nodes.push(j.node);
-      return nodes;
-    },
-    async loadHistory(){ try{ const r=await fetch('/api/v1/jobs?limit=50',{headers:this.authHeaders()}); if(!r.ok) return; const d=await r.json(); this.historyJobs=d.jobs||[]; }catch(_){} },
-    fmtDate(ts){ if(!ts) return '—'; return new Date(ts*1000).toLocaleString('it-IT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); },
-
-    async engineAction(ep){ this.notify('Esecuzione...'); try{ const r=await fetch(ep,{method:'POST',headers:this.authHeaders()}); if(!r.ok) throw new Error(await r.text()); await this.pollStatus(); this.notify('Completato'); }catch(e){ this.notify(e.message,'error'); } },
-
-    async saveSingleAsset(slot){ try{ const r=await fetch('/api/v1/models/assets',{method:'PUT',headers:Object.assign({'Content-Type':'application/json'},this.authHeaders()),body:JSON.stringify({slot,path:this.assetInputs[slot]})}); if(!r.ok) throw new Error((await r.json()).detail); this.assetStatus=await r.json(); this.notify('File '+slot+' collegato'); }catch(e){ this.notify(e.message,'error'); } },
-    async saveSystemConfig(){ const r=await fetch('/api/v1/config',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},this.authHeaders()),body:JSON.stringify({paths:this.config.paths,network:this.config.network})}); this.config=await r.json(); this.notify('Configurazione salvata'); },
-    async triggerAssetDownload(slot){ const spec=this.config.model_assets[slot]; await fetch('/api/v1/models/download',{method:'POST',headers:Object.assign({'Content-Type':'application/json'},this.authHeaders()),body:JSON.stringify({slot,url:spec.source_url,target_path:this.assetInputs[slot],sha256:spec.sha256||''})}); this.notify('Download avviato per '+slot); },
-    async downloadAllMissing(){ for(const [slot,info] of Object.entries(this.assetStatus)) if(!info.valid) await this.triggerAssetDownload(slot); },
-    async completeSetup(){ await fetch('/api/v1/config',{method:'PATCH',headers:Object.assign({'Content-Type':'application/json'},this.authHeaders()),body:JSON.stringify({setup_completed:true})}); await this.engineAction('/api/v1/engine/start'); this.tab='studio'; },
-
-    async openFileBrowser(slot,cur){ this.browser.targetSlot=slot; const folder=cur?cur.replace(/[\\/][^\\/]+$/,''):'C:\\'; this.browser.open=true; await this.browsePath(folder); },
-    async browsePath(dir){ const r=await fetch('/api/v1/fs/browse?path='+encodeURIComponent(dir),{headers:this.authHeaders()}); if(!r.ok) return; const d=await r.json(); this.browser.currentPath=d.current_path; this.browser.parent=d.parent; this.browser.entries=d.entries; },
-    selectBrowsedFile(fp){ this.assetInputs[this.browser.targetSlot]=fp; this.browser.open=false; }
-  };
-}
+(function(){try{var t=localStorage.getItem('h3-theme')||'light';document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('h3-lang')||'it';document.documentElement.setAttribute('lang',l);}catch(e){}})();
+</script>
+</head>
+<body>
+<div class="app-shell">
+<header class="app-header">
+<div class="header-left">
+<div class="logo">H3</div>
+<div class="title-block">
+<div class="title-main">MiniMax H3 Studio</div>
+<div class="title-sub" data-i18n="app.subtitle.it">Reference-to-Video · Audio Stereo</div>
+</div>
+<span class="version-chip" id="app-version">v1.0.0</span>
+</div>
+<div class="header-right">
+<div class="telemetry">
+<div class="flex items-center gap-1">
+<div id="engine-dot" class="status-dot status-stopped"></div>
+<span id="engine-state" data-i18n="top.engine_stopped">Fermo</span>
+</div>
+<div class="vram" id="vram-value">VRAM —/— MB</div>
+<div class="ram" id="ram-value">RAM — GB</div>
+</div>
+<button id="btn-theme" class="btn-ghost" data-i18n="top.theme_light" aria-label="Theme">☀️</button>
+<button id="btn-lang" class="btn-ghost" aria-label="Language">EN</button>
+</div>
+</header>
+<nav class="app-tabs">
+<button class="tab-btn active" data-tab="studio" data-i18n="nav.studio">Studio</button>
+<button class="tab-btn" data-tab="history" data-i18n="nav.history">Storico</button>
+<button class="tab-btn" data-tab="engine" data-i18n="nav.engine">Motore</button>
+<button class="tab-btn" data-tab="assets" data-i18n="nav.assets">Modelli</button>
+<button class="tab-btn" data-tab="setup" data-i18n="nav.setup">Setup</button>
+<button class="tab-btn" data-tab="about" data-i18n="nav.about">Info</button>
+<div style="flex:1"></div>
+<span class="queue-count" id="queue-count" data-i18n-args="queue.count">0 in coda</span>
+<button id="btn-refresh" class="btn-ghost-sm" data-i18n="top.refresh">↻</button>
+</nav>
+<main class="main">
+<section class="view grid-2" id="view-studio">
+<div>
+<div class="app-card">
+<div class="stepbar" id="stepper"></div>
+</div>
+<div class="step-panel" id="step-panels">
+<div id="step1" class="step-panel" hidden>
+<h3 class="step-name" data-i18n="params.title">Parametri</h3>
+<div class="grid3">
+<div><label data-i18n="params.model">Modello</label><select id="f-model" class="fld"></select><span class="hint" id="model-hint"></span></div>
+<div><label data-i18n="params.mode">Modalità</label><select id="f-mode" class="fld"><option value="false" data-i18n="params.mode_full">Full Quality (20 step)</option><option value="true" data-i18n="params.mode_turbo">Turbo LoRA (8 step)</option></select><span class="hint" id="mode-hint"></span></div>
+<div><label data-i18n="params.steps">Steps</label><input id="f-steps" type="number" class="fld" min="1" max="100" value="20"/><span class="hint" data-i18n="params.steps_h">Passi di campionamento</span></div>
+<div><label data-i18n="params.duration">Durata (s)</label><input id="f-duration" type="number" class="fld" step="0.5" min="1" max="15" value="10"/><span class="hint" data-i18n="params.duration_h">1–15 s · frame 17k+5</span></div>
+<div><label data-i18n="params.format">Formato</label><select id="f-format" class="fld"><option value="9:16 (Portrait Widescreen)" data-i18n="params.fmt_916">9:16 Verticale</option><option value="16:9 (Widescreen)" data-i18n="params.fmt_169">16:9 Orizzontale</option><option value="1:1 (Square)" data-i18n="params.fmt_11">1:1 Quadrato</option></select></div>
+<div><label data-i18n="params.mp">Megapixel</label><select id="f-mp" class="fld"><option value="0.3" data-i18n="params.mp_fast">0.3 (Fast)</option><option value="0.4" data-i18n="params.mp_def">0.4 (Default)</option><option value="0.6" data-i18n="params.mp_med">0.6 (Medium)</option><option value="0.98" data-i18n="params.mp_max">0.98 (Max)</option></select><span class="hint" data-i18n="params.mp_h">Risoluzione totale</span></div>
+<div><label data-i18n="params.seed">Seed</label><input id="f-seed" type="number" class="fld" value="-1"/><span class="hint" data-i18n="params.seed_h">-1 = casuale</span></div>
+<div><label data-i18n="params.preview">Anteprima</label><button id="btn-preview" class="chip w-full" type="button"><span id="preview-label" data-i18n="params.preview_off">☐ Live ~300 px</span></button><span class="hint" data-i18n="params.preview_h">Frame a ~300 px durante i passi</span></div>
+</div>
+<div class="step-nav"><button id="s1-prev" class="btn btn-secondary" data-i18n="steps.prev" disabled>← Indietro</button><button id="s1-next" class="btn btn-primary" data-i18n="steps.1.next_images">Avanti → Immagini</button></div>
+</div>
+<div id="step2" class="step-panel" hidden>
+<h3 class="step-name" data-i18n="images.title">Immagini di riferimento</h3>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem">
+<h3 class="step-name" style="margin:0" data-i18n="images.template">Modello di scena (determina i ruoli disponibili)</h3>
+<label class="btn btn-primary" style="font-size:.5625rem;padding:.25rem .5rem"><span data-i18n="images.add">+ Aggiungi</span><input type="file" id="f-images" multiple accept="image/*" class="hidden" /></label>
+</div>
+<div class="chiprow" id="templates"></div>
+<div class="refgrid" id="refgrid"></div>
+<p class="empty-hint" id="images-empty" data-i18n="images.empty">Carica almeno 1 immagine e assegna il ruolo.</p>
+<div class="step-nav"><button id="s2-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s2-next" class="btn btn-primary" data-i18n="steps.2.next_prompt" disabled>Avanti → Prompt</button></div>
+</div>
+<div id="step3" class="step-panel" hidden>
+<h3 class="step-name" data-i18n="prompt.title">Prompt</h3>
+<div><label data-i18n="prompt.presets">Prompt pronti</label><div class="chiprow" id="presets"></div></div>
+<div class="grid3">
+<div><label data-i18n="prompt.camera">Camera</label><select id="f-camera" class="fld"></select></div>
+<div><label data-i18n="prompt.light">Luce</label><select id="f-light" class="fld"></select></div>
+<div><label data-i18n="prompt.music">Musica</label><select id="f-music" class="fld"></select></div>
+<div><label data-i18n="prompt.scene">Uso scena</label><select id="f-scene" class="fld"></select></div>
+</div>
+<div><label data-i18n="prompt.keep">Conservazione personaggio</label><div class="identity-row" id="identity"></div></div>
+<div class="grid3">
+<div><label data-i18n="prompt.text">Testo a schermo</label><input id="f-text" type="text" class="fld" placeholder="es. IL FUTURO È ORA"/></div>
+<div><label data-i18n="prompt.extra">Note extra</label><input id="f-extra" type="text" class="fld" placeholder="es. pioggia, riflessi"/></div>
+</div>
+<button id="btn-compose" class="btn btn-success w-full" style="margin-top:.5rem" data-i18n="prompt.compose">▶ Componi prompt dai parametri</button>
+<textarea id="f-prompt" class="consolidated" rows="8" data-i18n-ph="prompt.label"></textarea>
+<div class="step-nav"><button id="s3-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s3-next" class="btn btn-primary" data-i18n="steps.3.next_review" disabled>Avanti → Anteprima</button></div>
+</div>
+<div id="step4" class="step-panel" hidden>
+<h3 class="step-name" data-i18n="review.title">Anteprima e conferma</h3>
+<div class="review-grid">
+<div class="review-item"><div class="review-label" data-i18n="review.model">Modello</div><div class="review-value" id="rv-model"></div></div>
+<div class="review-item"><div class="review-label" data-i18n="review.duration">Durata</div><div class="review-value" id="rv-duration"></div></div>
+<div class="review-item"><div class="review-label" data-i18n="review.format">Formato</div><div class="review-value" id="rv-format"></div></div>
+<div class="review-item"><div class="review-label" data-i18n="review.images">Immagini</div><div class="review-value" id="rv-images"></div></div>
+</div>
+<div class="review-thumbs" id="rv-thumbs"></div>
+<pre class="consolidated" id="rv-prompt" style="margin-top:.5rem"></pre>
+<div class="step-nav"><button id="s4-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s4-next" class="btn btn-primary" data-i18n="steps.4.next_generate">Avanti → Genera</button></div>
+</div>
+<div id="step5" class="step-panel" hidden>
+<h3 class="step-name" data-i18n="gen.title">Generazione</h3>
+<button id="btn-generate" class="btn btn-primary w-full" style="padding:.75rem;font-size:.6875rem" data-i18n="gen.start">Genera Video + Audio Stereo</button>
+<div class="step-nav"><button id="s5-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s5-new" class="btn btn-secondary" data-i18n="gen.new">↺ Nuovo job</button></div>
+<p class="hint" style="margin-top:.5rem" data-i18n="gen.note">Coda FIFO: un job alla volta. Annulla dal pannello a destra o dallo Storico.</p>
+</div>
+</div>
+</div>
+<div>
+<div class="app-card" style="margin-bottom:.5rem">
+<h3 class="step-name" style="margin-bottom:.5rem" data-i18n="summary.title">Riepilogo risorse</h3>
+<div class="summary-grid">
+<div class="summary-item"><div class="summary-label" data-i18n="summary.vram_now">VRAM ora</div><div class="summary-value vram" id="sum-vram-now">— MB</div></div>
+<div class="summary-item"><div class="summary-label" data-i18n="summary.vram_peak">VRAM picco</div><div class="summary-value vram" id="sum-vram-peak">— MB</div></div>
+<div class="summary-item"><div class="summary-label" data-i18n="summary.ram_now">RAM ora</div><div class="summary-value ram" id="sum-ram-now">— GB</div></div>
+<div class="summary-item"><div class="summary-label" data-i18n="summary.ram_peak">RAM picco</div><div class="summary-value ram" id="sum-ram-peak">— GB</div></div>
+</div>
+<canvas class="spark" id="spark" aria-label="VRAM/RAM sparkline"></canvas>
+<div class="legend-row"><div class="legend-item"><span class="legend-color vram"></span><span data-i18n="summary.legend_vram">VRAM</span></div><div class="legend-item"><span class="legend-color ram"></span><span data-i18n="summary.legend_ram">RAM</span></div></div>
+</div>
+<div class="app-card" id="flow-panel">
+<div class="queue-header"><h3 class="queue-title" data-i18n="flow.title">Workflow in esecuzione</h3></div>
+<div class="flowbar" id="flowbar"></div>
+<div class="active-row"><div id="active-dot" class="active-dot idle"></div><span class="active-label" id="active-label" data-i18n="flow.waiting">In attesa nella coda</span><span class="active-res" id="active-res"></span></div>
+<div class="reslist" id="reslist"><p class="empty-hint" data-i18n="flow.no_samples">Nessun campione risorsa</p></div>
+<div class="nodechips" id="nodechips"><span class="empty-hint" data-i18n="flow.no_nodes">Nessun nodo eseguito</span></div>
+</div>
+<div class="app-card job-card" id="job-panel" hidden>
+<div class="job-meta"><span id="job-id"></span><span class="job-status" id="job-status"></span></div>
+<div class="job-progress" id="job-progress"></div>
+<div class="job-times"><div><span class="job-time-label" data-i18n="queue.elapsed">passato</span><span class="job-time-value" id="job-elapsed">—</span></div><div><span class="job-time-label" data-i18n="queue.eta">ETA</span><span class="job-time-value eta" id="job-eta">—</span></div><div><span class="job-time-label" data-i18n="queue.finish">fine ore</span><span class="job-time-value finish" id="job-finish">—</span></div></div>
+<div class="preview-wrap" id="preview-wrap" hidden><img class="preview-img" id="preview-img" src="" alt="Preview"/></div>
+<div class="error-msg" id="job-error" hidden></div>
+</div>
+<div class="app-card">
+<div class="queue-header"><h3 class="queue-title" data-i18n="queue.title">Coda & avanzamento</h3><span class="queue-count" id="queue-count-2"></span></div>
+<div class="queue-list" id="queue-list"><p class="empty-hint" data-i18n="queue.empty">Coda vuota</p></div>
+</div>
+<div class="video-player" id="video-player"><span class="video-empty" data-i18n="queue.no_video">Nessun video nella sessione</span></div>
+<a class="download-btn" id="download-btn" href="#" download hidden data-i18n="queue.download">Scarica MP4</a>
+</div>
+</section>
+<section class="view" id="view-history" hidden>
+<div class="app-card">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem"><div><h3 class="step-name" data-i18n="history.title">Storico job</h3><p class="hint" data-i18n="history.desc">Ricarica un job nello Studio o rieseguilo.</p></div><button id="btn-history-refresh" class="btn btn-secondary" style="font-size:.5625rem" data-i18n="top.refresh">↻ Aggiorna</button></div>
+<div style="overflow-x:auto"><table class="history-table"><thead><tr><th data-i18n="history.col_id">ID</th><th data-i18n="history.col_status">Stato</th><th data-i18n="history.col_date">Data</th><th data-i18n="history.col_dur">Durata</th><th data-i18n="history.col_model">Modello</th><th data-i18n="history.col_imgs">Immagini</th><th data-i18n="history.col_actions">Azioni</th></tr></thead><tbody id="history-tbody"></tbody></table></div>
+<p class="history-empty" id="history-empty" data-i18n="history.empty">Nessun job nello storico.</p>
+</div>
+</section>
+<section class="view" id="view-engine" hidden>
+<div class="app-card">
+<h3 class="step-name" data-i18n="engine.rules_title">Regole di generazione</h3>
+<p class="hint" data-i18n="engine.rules_desc">Regole fisse H3 (docs/RULES.md): Ref2VA pruned, text encoder su CPU, CFG 1.0, SageAttention, reserve-vram, resize reference.</p>
+<div class="grid3">
+<div><label data-i18n="engine.te_device">Text encoder</label><select id="e-te" class="fld"><option value="cpu" data-i18n="engine.te_cpu">CPU / RAM (consigliato)</option><option value="default" data-i18n="engine.te_auto">Auto</option></select></div>
+<div><label data-i18n="engine.attn">Attention backend</label><select id="e-attn" class="fld"><option value="sage" data-i18n="engine.attn_sage">SageAttention</option><option value="comfykitchen" data-i18n="engine.attn_ck">Comfy Kitchen</option><option value="default" data-i18n="engine.attn_def">Default</option></select></div>
+<div><label data-i18n="engine.reserve">Reserve VRAM (GB)</label><input id="e-reserve" type="number" class="fld" step="0.1" min="0" max="0.95" value="0.9"/></div>
+<div style="grid-column:1/-1"><label data-i18n="engine.resize">Resize reference</label><button id="e-resize" class="chip w-full" type="button"><span id="e-resize-label" data-i18n="engine.resize_on">☑ Attivo</span></button></div>
+<div><label data-i18n="engine.resize_mp">Max megapixel reference</label><input id="e-resize-mp" type="number" class="fld" step="0.1" min="0.1" max="1.0" value="1.0"/></div>
+<div><label data-i18n="engine.cfg">CFG (fisso)</label><input type="text" class="fld" value="1.0" disabled style="opacity:.6"/></div>
+</div>
+<div class="hint" style="margin-top:.5rem;background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem"><span class="summary-label" data-i18n="engine.rules_notes">Note regole</span><br><span id="engine-rules-txt" data-i18n="engine.rules_notes_txt"></span></div>
+<button id="btn-save-rules" class="btn btn-success w-full" style="margin-top:.5rem" data-i18n="engine.save">Salva regole e riavvia motore</button>
+</div>
+<div class="app-card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.5rem;margin-top:.5rem">
+<div><h3 class="step-name" data-i18n="engine.life_title">Ciclo di vita motore &amp; memoria GPU</h3><p class="hint" data-i18n="engine.life_desc">Avvia/ferma Mini-ComfyUI e scarica i pesi dalla VRAM.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:.375rem">
+<button id="e-start" class="btn btn-success" data-i18n="engine.start">Start</button>
+<button id="e-stop" class="btn btn-danger" data-i18n="engine.stop">Stop (Free 100%)</button>
+<button id="e-restart" class="btn" style="background:#f59e0b;color:#fff" data-i18n="engine.restart">Restart</button>
+<button id="e-unload" class="btn btn-primary" data-i18n="engine.unload">Unload Models</button>
+<button id="e-preload" class="btn btn-secondary" data-i18n="engine.preload">Preload</button>
+</div>
+</div>
+<div class="app-card" style="margin-top:.5rem">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem"><span class="step-name" data-i18n="engine.console">Console motore (real-time)</span><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button></div>
+<div class="engine-console" id="engine-console"></div>
+</div>
+</section>
+<section class="view" id="view-assets" hidden>
+<div class="app-card">
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem"><div><h3 class="step-name" data-i18n="assets.title">File modello per-slot</h3><p class="hint" data-i18n="assets.desc">Percorso assoluto. I .gguf commutano i loader. I modelli sono opzionali: ne basta uno valido.</p></div><button id="btn-assets-refresh" class="btn btn-secondary" style="font-size:.5625rem" data-i18n="assets.check">Verifica integrità</button></div>
+<div class="assets-list" id="assets-list"></div>
+</div>
+<div class="app-card" style="margin-top:.5rem">
+<h3 class="step-name" data-i18n="assets.dirs_title">Directory di sistema &amp; rete</h3>
+<div class="grid3">
+<div><label data-i18n="assets.temp">Download temporanei</label><input id="a-temp" type="text" class="fld"/></div>
+<div><label data-i18n="assets.out">Output video</label><input id="a-out" type="text" class="fld"/></div>
+<div><label data-i18n="assets.port">Porta server</label><input id="a-port" type="number" class="fld"/></div>
+<div><label data-i18n="assets.apikey">API Key</label><input id="a-apikey" type="text" class="fld" placeholder="vuota = LAN libera"/></div>
+</div>
+<button id="btn-save-system" class="btn btn-success w-full" style="margin-top:.5rem" data-i18n="assets.save_all">Salva configurazione</button>
+</div>
+</section>
+<section class="view" id="view-setup" hidden>
+<div class="app-card" style="border-color:#f59e0b">
+<h3 class="step-name" style="color:#f59e0b" data-i18n="setup.title">Setup guidato &amp; download</h3>
+<p class="hint" data-i18n="setup.desc">Verifica o scarica i file mancanti con resume HTTP e controllo integrità.</p>
+<div class="setup-list" id="setup-list"></div>
+<div class="setup-actions"><button id="btn-download-all" class="btn btn-primary" data-i18n="setup.download_all">Scarica tutti i mancanti</button><button id="btn-complete-setup" class="btn btn-success" data-i18n="setup.complete">Completa &amp; avvia motore</button></div>
+</div>
+</section>
+<section class="view" id="view-about" hidden>
+<div class="app-card">
+<div class="about-body" id="about-body"></div>
+<button id="btn-about-close" class="btn btn-primary w-full" style="margin-top:1rem" data-i18n="about.close">Chiudi</button>
+</div>
+</section>
+</main>
+<footer class="footer">
+<span id="foot-engine">Engine stopped</span>
+<span id="foot-queue">Queue 0</span>
+<span class="ml-auto" id="foot-job">Pronto</span>
+</footer>
+</div>
+<div class="toast-container" id="toast-container"></div>
+<div class="modal" id="picker-modal" hidden>
+<div class="modal-card">
+<div class="modal-header"><h3 class="modal-title" data-i18n="assets.picker_title">Seleziona file modello</h3><button class="modal-close" id="picker-close">&times;</button></div>
+<div class="modal-body">
+<div class="browse-bar"><button id="picker-up" class="btn btn-secondary" data-i18n="assets.up">.. Su</button><input id="picker-path" type="text" class="fld"/><button id="picker-go" class="btn btn-primary" data-i18n="assets.go">Vai</button></div>
+<div class="browse-list" id="picker-list"></div>
+</div>
+</div>
+</div>
+<script>
+(function(){
+'use strict';
+var I18N=null;
+var LANG=localStorage.getItem('h3-lang')||'it';
+function t(key){ try{ var v=I18N, parts=key.split('.'); for(var p of parts){ if(v==null) return key; v=v[p]; } if(v&&typeof v==='object') return v[LANG]||v.it||v.en; return v; }catch(e){ return key; } }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtMb(mb){ if(mb==null||mb==='') return '— MB'; var n=Number(mb); if(isNaN(n)) return '— MB'; return n>=1024?(n/1024).toFixed(1)+' GB':Math.round(n)+' MB'; }
+function fmtDate(ts){ if(!ts) return '—'; var d=new Date(ts*1000); return d.toLocaleString(LANG==='it'?'it-IT':'en-US',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
+function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(function(el){ var key=el.dataset.i18n; if(key){ el.textContent=t(key); } }); document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ var key=el.dataset.i18nPh; if(key){ el.placeholder=t(key); } }); }
+function setTheme(theme){ document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('h3-theme',theme); document.getElementById('btn-theme').textContent=theme==='dark'?'🌙':'☀️'; document.getElementById('btn-theme').dataset.i18n=theme==='dark'?'top.theme_dark':'top.theme_light'; applyI18n(); }
+function setLang(lang){ LANG=lang; localStorage.setItem('h3-lang',lang); document.documentElement.setAttribute('lang',lang); applyI18n(); renderStepper(); renderStepPanels(); renderHistory(); renderAssets(); renderSetup(); renderAbout(); renderEngine(); }
+var state={
+tab:'studio', step:1, maxStep:1,
+status:{engine_status:'stopped',queue_size:0,telemetry:{}},
+config:{paths:{},model_assets:{},network:{},defaults:{},app_version:'',model_profiles:{},preview:{},rules:{ref_resize:{}},vram_tiers:{}},
+assetStatus:{},assetInputs:{},downloads:{},logs:[],
+refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],now:0,
+previewEnabled:false,previewImage:null,
+browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[]},
+promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],
+pb:{template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',textOverlay:'',extra:''},
+genForm:{prompt:'',use_turbo_lora:'false',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1},
+rules:{text_encoder_device:'cpu',attention_backend:'sage',reserve_vram:0.9,ref_resize:{enabled:true,max_megapixels:1.0}}
+};
+var ws=null;
+function apiHeaders(){ return state.config.network&&state.config.network.api_key?{'X-API-Key':state.config.network.api_key}:{}; }
+async function api(path,opts){ var h=Object.assign({'Content-Type':'application/json'},apiHeaders(),opts?.headers||{}); var r=await fetch(path,Object.assign({headers:h},opts)); if(!r.ok){ var txt=await r.text(); throw new Error(txt||r.statusText); } var ct=r.headers.get('content-type')||''; if(ct.includes('application/json')) return r.json(); return r.text(); }
+function notify(msg,type){ type=type||'info'; var el=document.createElement('div'); el.className='toast '+(type==='error'?'error':'info'); el.innerHTML='<span>'+esc(msg)+'</span><button class="close">&times;</button>'; el.querySelector('.close').onclick=function(){ el.remove(); }; document.getElementById('toast-container').appendChild(el); setTimeout(function(){ el.remove(); },5000); }
+function setTab(tab){ state.tab=tab; document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.toggle('active',b.dataset.tab===tab); }); document.querySelectorAll('.view').forEach(function(v){ v.hidden=v.id!=='view-'+tab; }); if(tab==='assets') loadAssets(); if(tab==='history') loadHistory(); if(tab==='engine') loadEngine(); if(tab==='setup') loadSetup(); if(tab==='about') renderAbout(); }
+function getState(){ return state; }
+function usableProfiles(){ var profs=state.config.model_profiles||{}; var out=[]; for(var id of ['standard','fast','ultra','6gb','8gb','10gb']){ var p=profs[id]; if(!p) continue; var info=state.assetStatus[p.slot]; if(info&&info.valid){ var warn=p.verified===false?' ⚠':''; out.push({id:id,label:(p.label||id)+warn,vram:p.vram||'',note:(p.note||'')+(p.verified===false?' · non verificato (metadati GGUF)':''); } } if(!out.length) out.push({id:'standard',label:'Standard (int8 · 19,5 GB)',vram:'12 GB+',note:''}); return out; }
+function profileHint(){ var p=usableProfiles().find(function(x){return x.id===state.genForm.model_profile;})||usableProfiles()[0]; return (p.note||'')+(p.vram?' · '+t('params.profile_vram')+' '+p.vram:''); }
+function turboWarning(){ var p=usableProfiles().find(function(x){return x.id===state.genForm.model_profile;}); if(!p||state.genForm.use_turbo_lora!=='true') return ''; var slot=state.config.model_profiles?state.config.model_profiles[state.genForm.model_profile]?.slot:null; var path=slot&&state.assetStatus[slot]?state.assetStatus[slot].path:''; return /nf4|bf16/i.test(path); }
+function allowedRoles(){ var tmpl=state.templates.find(function(t){return t.id===state.pb.template;}); var ids=tmpl?tmpl.roles:['character','scene']; var lib=state.promptLibrary||{}; return ids.map(function(id){ return {id:id,label:(lib.roles&&lib.roles[id]&&lib.roles[id].label)||t('roles.'+id)||id}; }); }
+function roleLabel(i){ var id=state.pb.roles[i]||(i===0?'character':'scene'); var lib=state.promptLibrary||{}; return (lib.roles&&lib.roles[id]&&lib.roles[id].label)||t('roles.'+id)||id; }
+function preserveTexts(){ var lib=state.promptLibrary&&state.promptLibrary.compose?state.promptLibrary.compose.identity_flags:null; var out=[]; for(var f of state.identityFlags){ if(!state.pb.preserve[f.id]) continue; var src=lib&&lib[f.id]?lib[f.id]:null; out.push(src?src.text:f.label); } return out; }
+function composePrompt(){ var n=state.refImages.length; if(!n){ notify(t('prompt.need_img'),'error'); return; } var lib=state.promptLibrary||{}; var rolesLib=lib.roles||{}; var defs=['subject_definitions:']; for(var i=0;i<n;i++){ var rid=state.pb.roles[i]||(i===0?'character':'scene'); var role=rolesLib[rid]||{definition:rid}; defs.push('* image_'+(i+1)+': <Picture '+(i+1)+'> '+role.definition+'.'); } var tmpl=(lib.templates||[]).find(function(t){return t.id===state.pb.template;})||{summary:'Cinematic shot featuring {character}.',retention:'',shots:'{style}, {shot} frames {character}. {movement} {action}'}; var cam=(lib.cameras||{})[state.pb.camera]||{shot:'medium shot',movement:''}; var mus=(lib.musics||{})[state.pb.music]||{score:'N/A',soundscape:''}; var style=(lib.compose&&lib.compose.style_default)||'Live-action, cinematic'; var names={}; for(var i=0;i<n;i++){ var rid=state.pb.roles[i]||(i===0?'character':'scene'); names[rid]='<Picture '+(i+1)+'>'; } var fill=function(s){ return (s||'').replace(/\{character\}/g,names.character||'<Picture 1>').replace(/\{scene\}/g,names.scene||'<Picture 2>').replace(/\{outfit\}/g,names.outfit||'<Picture 2>').replace(/\{prop\}/g,names.prop||'<Picture 1>').replace(/\{style\}/g,style).replace(/\{shot\}/g,cam.shot||'medium shot').replace(/\{movement\}/g,cam.movement||'').replace(/\{action\}/g,(lib.compose&&lib.compose.action_default)||''); }; var out=[].concat(defs,'','summary: '+fill(tmpl.summary),'','retention_analysis:'); var texts=preserveTexts(); var charTag=names.character||'<Picture 1>'; if(texts.length) out.push('* '+charTag+': fully_preserved — '+texts.join(' ')); else if(lib.compose&&lib.compose.identity_none) out.push('* '+charTag+': '+lib.compose.identity_none); var sceneUse=lib.compose&&lib.compose.scene_usage?lib.compose.scene_usage[state.pb.sceneUse]:null; if(names.scene) out.push('* '+names.scene+': '+(sceneUse?sceneUse.retention:'reference')+' — '+(sceneUse?sceneUse.text:'')); else if(tmpl.retention) out.push('* '+charTag+': '+fill(tmpl.retention)); out.push('','detailed_description:','[Shot 1] '+fill(tmpl.shots)); if(state.pb.textOverlay) out.push((lib.compose&&lib.compose.text_overlay?'On-screen text: "{text}".':'').replace('{text}',state.pb.textOverlay)); if(state.pb.extra) out.push((lib.compose&&lib.compose.extra?'Additional detail: {extra}.':'').replace('{extra}',state.pb.extra)); out.push('','overall_soundscape: '+(mus.soundscape||'Ambient environmental sound and stereo spatial audio.'),'','non_diegetic_music: '+(mus.score||'N/A')); state.genForm.prompt=out.join('\n'); document.getElementById('f-prompt').value=state.genForm.prompt; notify(t('prompt.composed')); }
+async function submitGeneration(){ state.submitting=true; try{ var payload={prompt:state.genForm.prompt,ref_images:state.refImages.map(function(i){return {data:i.data};}),overrides:{use_turbo_lora:state.genForm.use_turbo_lora==='true',steps:state.genForm.steps,duration_sec:state.genForm.duration_sec,aspect_ratio:state.genForm.aspect_ratio,megapixels:state.genForm.megapixels,seed:state.genForm.seed,model_profile:state.genForm.model_profile,max_refs:(state.config.vram_tiers&&state.config.vram_tiers[state.genForm.model_profile])?state.config.vram_tiers[state.genForm.model_profile].max_refs:0,max_frames:(state.config.vram_tiers&&state.config.vram_tiers[state.genForm.model_profile])?state.config.vram_tiers[state.genForm.model_profile].max_frames:0}}; var r=await api('/api/v1/generate',{method:'POST',body:JSON.stringify(payload)}); state.activeJob={job_id:r.job_id,status:'queued',progress_pct:0,step:0,total_steps:state.genForm.steps,started_at:null}; state.previewImage=null; notify(t('toast.queued')+': '+r.job_id.slice(0,8)); await loadQueue(); await loadHistory(); state.step=5; state.maxStep=5; renderStepper(); renderStepPanels(); }catch(e){ notify(e.message,'error'); }finally{ state.submitting=false; renderStepPanels(); } }
+async function cancelJob(id){ await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(state.activeJob&&state.activeJob.job_id===id) state.activeJob=Object.assign({},state.activeJob,{status:'cancelled'}); notify(t('toast.cancelled')); await loadQueue(); await loadHistory(); }
+async function deleteJob(id){ await api('/api/v1/jobs/'+id,{method:'DELETE'}); await loadHistory(); await loadQueue(); }
+async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); if(!r.ok){ notify((await r.json()).detail?.message||t('history.rerun_err'),'error'); return; } var d=await r.json(); state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; setTab('studio'); state.step=5; state.maxStep=5; notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
+async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=o.model_profile||'standard'; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=3; state.maxStep=4; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepPanels(); }
+async function saveRules(){ await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({rules:state.rules})}); notify(t('toast.config_saved')); await engineAction('/api/v1/engine/restart'); }
+async function togglePreview(){ var next=!state.previewEnabled; await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{enabled:next}})}); state.previewEnabled=next; state.previewImage=null; if(next){ notify(t('toast.preview_restart')); await engineAction('/api/v1/engine/restart'); } renderStepPanels(); }
+function blocksTotal(){ if(!state.activeJob) return 0; return Math.max(1,Math.min(60,state.activeJob.total_steps||8)); }
+function elapsedText(){ var j=state.activeJob; if(!j||!j.started_at) return '—'; var s=Math.max(0,Math.floor(state.now-j.started_at)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function etaText(){ var j=state.activeJob; if(!j||!j.started_at||!j.step) return '—'; var done=j.step,total=j.total_steps||done; if(j.status==='completed') return '00:00'; var per=(state.now-j.started_at)/done; var s=Math.max(0,Math.round(per*(total-done))); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function finishText(){ var j=state.activeJob; if(!j||!j.started_at||!j.step) return '—'; var done=j.step,total=j.total_steps||done; if(j.status==='completed') return new Date((j.finished_at||state.now)*1000).toLocaleTimeString(LANG==='it'?'it-IT':'en-US'); var per=(state.now-j.started_at)/done; return new Date((state.now+per*(total-done))*1000).toLocaleTimeString(LANG==='it'?'it-IT':'en-US'); }
+async function loadQueue(){ try{ var r=await api('/api/v1/queue'); if(!r.ok) return; var d=await r.json(); state.queueJobs=d.queue||[]; renderQueue(); renderVideo(); }catch(_){} }
+async function loadHistory(){ try{ var r=await api('/api/v1/jobs?limit=50'); if(!r.ok) return; var d=await r.json(); state.historyJobs=d.jobs||[]; renderHistory(); }catch(_){} }
+function stages(){ return [{id:'loaders',name:t('flow.stage_loaders')},{id:'conditioning',name:t('flow.stage_conditioning')},{id:'sampling',name:t('flow.stage_sampling')},{id:'decode',name:t('flow.stage_decode')},{id:'output',name:t('flow.stage_output')}]; }
+function stageClass(stageId){ var j=state.activeJob; if(!j) return 'pending'; var cur=j.node_stage; var order=stages().map(function(s){return s.id;}); var ci=cur?order.indexOf(cur):-1; var si=order.indexOf(stageId); if(j.status==='completed') return 'done'; if(ci<0) return si===0?'pending':'pending'; if(si<ci) return 'done'; if(si===ci) return 'current'; return 'pending'; }
+function jobSamples(){ var j=state.activeJob; return (j&&j.samples)?j.samples:[]; }
+function drawSpark(){ var c=document.getElementById('spark'); if(!c) return; var dpr=window.devicePixelRatio||1; var w=c.clientWidth||c.width/dpr; var h=c.clientHeight||c.height/dpr; c.width=w*dpr; c.height=h*dpr; var ctx=c.getContext('2d'); ctx.scale(dpr,dpr); var s=jobSamples(); if(!s.length){ ctx.clearRect(0,0,w,h); return; } var vramData=s.map(function(x){return x.vram_mb||0;}); var ramData=s.map(function(x){return (x.ram_gb||0)*1024;}); var maxV=Math.max.apply(null,vramData.concat(ramData)); if(maxV<=0) maxV=1; var pad=20, left=40, right=10, top=10, bottom=20; var iw=w-left-right, ih=h-top-bottom; ctx.clearRect(0,0,w,h); ctx.strokeStyle='rgba(99,102,241,.15)'; ctx.lineWidth=1; for(var k=1;k<4;k++){ var y=top+ih*k/4; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(left+iw,y); ctx.stroke(); } var ramp=ctx.createLinearGradient(0,0,0,h); ramp.addColorStop(0,'rgba(99,102,241,.05)'); ramp.addColorStop(1,'rgba(16,185,129,.05)'); ctx.fillStyle=ramp; ctx.fillRect(left,top,iw,ih); ctx.beginPath(); ctx.moveTo(left+iw,top+ih); ctx.lineTo(left+iw,top); ctx.lineTo(left,top); ctx.strokeStyle='rgba(148,163,184,.2)'; ctx.stroke(); var vrColor=getComputedStyle(document.documentElement).getPropertyValue('--app-primary').trim()||'#6366f1'; var rmColor='#10b981'; function drawLine(data,color){ ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2; ctx.lineCap='round'; ctx.lineJoin='round'; for(var i=0;i<data.length;i++){ var x=left+(i/(Math.max(1,data.length-1)))*iw; var y=top+ih*(1-data[i]/maxV); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); } drawLine(vramData,vrColor); drawLine(ramData,rmColor); var last=s[s.length-1]; if(last){ var lx=left+iw; var lyV=top+ih*(1-(last.vram_mb||0)/maxV); var lyR=top+ih*(1-((last.ram_gb||0)*1024)/maxV); ctx.beginPath(); ctx.arc(lx,lyV,4,0,Math.PI*2); ctx.fillStyle=vrColor; ctx.fill(); ctx.strokeStyle='#fff'; ctx.lineWidth=1; ctx.stroke(); ctx.beginPath(); ctx.arc(lx,lyR,4,0,Math.PI*2); ctx.fillStyle=rmColor; ctx.fill(); ctx.strokeStyle='#fff'; ctx.stroke(); } }
+async function pollStatus(){ try{ var r=await api('/api/v1/engine/status'); if(r.ok){ state.status=await r.json(); renderHeader(); renderStatusBar(); } }catch(_){} }
+async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.config=await r.json(); document.getElementById('app-version').textContent='v'+(state.config.app_version||'1.0.0'); state.previewEnabled=!!(state.config.preview&&state.config.preview.enabled); if(state.config.rules){ state.rules=Object.assign({},state.rules,state.config.rules); state.rules.ref_resize=Object.assign({enabled:true,max_megapixels:1.0},state.config.rules.ref_resize||{}); } if(!state.config.setup_completed) setTab('setup'); fillModelSelect(); renderEngineForm(); renderAssetsForm(); renderSetup(); } }
+async function loadPromptLibrary(){ try{ var r=await api('/api/v1/prompt-library'); if(!r.ok) return; var lib=await r.json(); state.promptLibrary=lib; state.templates=lib.templates||[]; state.presets=lib.presets||[]; state.cameraOptions=Object.keys(lib.cameras||{}).map(function(id){return {id:id,label:lib.cameras[id].label};}); state.lightingOptions=Object.keys(lib.lightings||{}).map(function(id){return {id:id,label:lib.lightings[id].label};}); state.musicOptions=Object.keys(lib.musics||{}).map(function(id){return {id:id,label:lib.musics[id].label};}); if(lib.compose&&lib.compose.identity_flags){ state.identityFlags=['face','outfit','body'].filter(function(id){return lib.compose.identity_flags[id];}).map(function(id){return {id:id,label:lib.compose.identity_flags[id].label};}); } if(lib.compose&&lib.compose.scene_usage){ state.sceneUsageOptions=Object.keys(lib.compose.scene_usage).map(function(id){return {id:id,label:lib.compose.scene_usage[id].label};}); } if(!state.genForm.prompt){ state.genForm.prompt='subject_definitions:\n* image_1: <Picture 1> primary character reference.\n\nsummary: Cinematic continuous shot.\n\noverall_soundscape: Ambient environmental sound and stereo spatial audio.'; } renderStepPanels(); renderTemplates(); renderPresets(); renderIdentity(); }catch(_){} }
+function fillModelSelect(){ var sel=document.getElementById('f-model'); if(!sel) return; var active=document.activeElement===sel; var cur=sel.value; var profs=usableProfiles(); var html=profs.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.label)+(p.vram?' · VRAM '+p.vram:'')+'</option>'; }).join(''); sel.innerHTML=html; if(profs.find(function(p){return p.id===cur;})) sel.value=cur; document.getElementById('model-hint').textContent=profileHint(); }
+function renderStepper(){ var bar=document.getElementById('stepper'); if(!bar) return; bar.innerHTML=''; var steps=[{id:1,name:t('steps.1.name'),desc:t('steps.1.desc')},{id:2,name:t('steps.2.name'),desc:t('steps.2.desc')},{id:3,name:t('steps.3.name'),desc:t('steps.3.desc')},{id:4,name:t('steps.4.name'),desc:t('steps.4.desc')},{id:5,name:t('steps.5.name'),desc:t('steps.5.desc')}]; for(var i=0;i<steps.length;i++){ var s=steps[i]; var done=s.id<state.step; var cur=s.id===state.step; var dis=s.id>state.maxStep; var wrap=document.createElement('div'); wrap.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:.125rem;min-width:0'; var btn=document.createElement('button'); btn.type='button'; btn.disabled=dis; btn.onclick=(function(id){return function(){ if(id<=state.maxStep){ state.step=id; renderStepper(); renderStepPanels(); } };})(s.id); var dot=document.createElement('span'); dot.className='stepdot'; dot.dataset.state=done?'done':(cur?'current':'pending'); dot.textContent=done?'✓':s.id; btn.appendChild(dot); var label=document.createElement('div'); label.className='step-label'; var name=document.createElement('span'); name.className='step-name'; name.textContent=s.name; var desc=document.createElement('span'); desc.className='step-desc'; desc.textContent=s.desc; label.appendChild(name); label.appendChild(desc); btn.appendChild(label); wrap.appendChild(btn); if(i<steps.length-1){ var line=document.createElement('div'); line.className='stepline '+(done?'done':''); line.style.flex='1'; wrap.appendChild(line); } bar.appendChild(wrap); } }
+function renderStepPanels(){ var ids=['step1','step2','step3','step4','step5']; for(var i=0;i<ids.length;i++){ document.getElementById(ids[i]).hidden=state.step!==i+1; } document.getElementById('s1-prev').disabled=state.step<=1; document.getElementById('s2-prev').disabled=state.step<=1; document.getElementById('s3-prev').disabled=state.step<=1; document.getElementById('s4-prev').disabled=state.step<=1; document.getElementById('s5-prev').disabled=state.step<=1; document.getElementById('s1-next').disabled=state.step>=5; document.getElementById('s2-next').disabled=!state.refImages.length; document.getElementById('s3-next').disabled=!state.genForm.prompt.trim(); document.getElementById('s4-next').disabled=false; document.getElementById('btn-generate').disabled=state.submitting||!state.refImages.length; document.getElementById('btn-generate').textContent=state.submitting?t('gen.sending'):t('gen.start'); document.getElementById('preview-label').textContent=state.previewEnabled?t('params.preview_on'):t('params.preview_off'); document.getElementById('btn-preview').classList.toggle('on',state.previewEnabled); document.getElementById('mode-hint').textContent=turboWarning()?t('params.turbo_warn'):t('params.turbo_hint'); document.getElementById('mode-hint').style.color=turboWarning()?'#f59e0b':'inherit'; document.getElementById('model-hint').textContent=profileHint(); }
+function renderTemplates(){ var wrap=document.getElementById('templates'); if(!wrap) return; var html=state.templates.map(function(t){ return '<button type="button" class="chip '+(state.pb.template===t.id?'on':'')+'" data-tpl="'+esc(t.id)+'"><div class="name">'+esc(t(t('templates.'+t.id+'.name'))||t.name)+'</div><div class="desc">'+esc(t(t('templates.'+t.id+'.desc'))||t.desc)+'</div></button>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('[data-tpl]').forEach(function(b){ b.onclick=function(){ state.pb.template=b.dataset.tpl; renderTemplates(); updateRolesForTemplate(); renderRefGrid(); renderStepPanels(); }; }); }
+function updateRolesForTemplate(){ var tmpl=state.templates.find(function(t){return t.id===state.pb.template;}); var allowed=tmpl?tmpl.roles:['character','scene']; for(var i=0;i<state.refImages.length;i++){ if(!allowed.includes(state.pb.roles[i])) state.pb.roles[i]=allowed[i%allowed.length]; } }
+function renderPresets(){ var wrap=document.getElementById('presets'); if(!wrap) return; var html=state.presets.map(function(p){ return '<button type="button" class="chip presetbtn" data-preset="'+esc(p.name)+'"><div class="name">'+esc(p.name)+'</div><div class="desc">'+esc(p.desc||'')+'</div></button>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('[data-preset]').forEach(function(b){ b.onclick=function(){ var p=state.presets.find(function(x){return x.name===b.dataset.preset;}); if(p) state.genForm.prompt=p.text; document.getElementById('f-prompt').value=state.genForm.prompt; }; }); }
+function renderIdentity(){ var wrap=document.getElementById('identity'); if(!wrap) return; var html=state.identityFlags.map(function(f){ return '<button type="button" class="chip '+(state.pb.preserve[f.id]?'on':'')+'" data-id="'+esc(f.id)+'">'+(state.pb.preserve[f.id]?'☑ ':'☐ ')+esc(f.label)+'</button>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('[data-id]').forEach(function(b){ b.onclick=function(){ var id=b.dataset.id; state.pb.preserve[id]=!state.pb.preserve[id]; renderIdentity(); }; }); }
+function renderRefGrid(){ var wrap=document.getElementById('refgrid'); var empty=document.getElementById('images-empty'); if(!wrap) return; if(!state.refImages.length){ wrap.innerHTML=''; empty.hidden=false; return; } empty.hidden=true; var html=state.refImages.map(function(img,idx){ var roles=allowedRoles(); var opts=roles.map(function(r){ return '<option value="'+esc(r.id)+'">'+esc(r.label)+'</option>'; }).join(''); return '<div class="refcard"><img src="'+esc(img.preview)+'" alt="ref '+idx+'"/><span class="badge">#'+(idx+1)+'</span><button class="del" data-idx="'+idx+'">&times;</button><div class="rolesel"><select data-idx="'+idx+'">'+opts+'</select></div><button class="tagbtn" data-idx="'+idx+'" data-i18n="images.tag">+ tag</button></div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('.del').forEach(function(b){ b.onclick=function(){ state.refImages.splice(parseInt(b.dataset.idx,10),1); renderRefGrid(); renderStepPanels(); }; }); wrap.querySelectorAll('.rolesel select').forEach(function(s){ s.value=state.pb.roles[parseInt(s.dataset.idx,10)]||(parseInt(s.dataset.idx,10)===0?'character':'scene'); s.onchange=function(){ state.pb.roles[parseInt(this.dataset.idx,10)]=this.value; }; }); wrap.querySelectorAll('.tagbtn').forEach(function(b){ b.onclick=function(){ var i=parseInt(b.dataset.idx,10); state.genForm.prompt+=' <Picture '+(i+1)+'> '; document.getElementById('f-prompt').value=state.genForm.prompt; }; }); }
+async function loadAssets(){ try{ var r=await api('/api/v1/models/assets'); if(!r.ok) return; state.assetStatus=await r.json(); for(var k in state.assetStatus){ state.assetInputs[k]=state.assetStatus[k].path; } renderAssets(); }catch(_){} }
+function renderAssets(){ var wrap=document.getElementById('assets-list'); if(!wrap) return; var slots=['unet','text_encoder','video_vae','audio_vae','turbo_lora']; var html=slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('assets.check'),format:'',link_mode:''}; var val=info.valid; return '<div class="asset-slot"><div class="asset-slot-header"><span class="asset-slot-name">'+slot+'</span><span class="asset-slot-status '+(val?'ok':'bad')+'">'+(val?'✓ ':'✗ ')+esc(info.message)+'</span></div><div class="asset-slot-meta">'+esc(info.format)+(info.link_mode?' · '+info.link_mode:'')+'</div><div class="asset-slot-row"><input type="text" class="fld" value="'+esc(state.assetInputs[slot]||'')+'" data-slot="'+slot+'"/><button class="btn btn-secondary" data-slot="'+slot+'" data-i18n="assets.browse">Sfoglia</button><button class="btn btn-primary" data-slot="'+slot+'" data-i18n="assets.apply">Applica</button></div></div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('input[data-slot]').forEach(function(i){ i.onchange=function(){ state.assetInputs[this.dataset.slot]=this.value; }; }); wrap.querySelectorAll('button[data-slot]').forEach(function(b){ var slot=b.dataset.slot; if(b.textContent.includes(t('assets.browse')||'Sfoglia')){ b.onclick=function(){ openFileBrowser(slot,state.assetInputs[slot]||'C:\\\\'); }; }else{ b.onclick=function(){ saveSingleAsset(slot); }; } }); document.getElementById('a-temp').value=state.config.paths?.temp_download_dir||''; document.getElementById('a-out').value=state.config.paths?.output_dir||''; document.getElementById('a-port').value=state.config.network?.port||8000; document.getElementById('a-apikey').value=state.config.network?.api_key||''; }
+function renderAssetsForm(){ document.getElementById('a-temp').value=state.config.paths?.temp_download_dir||''; document.getElementById('a-out').value=state.config.paths?.output_dir||''; document.getElementById('a-port').value=state.config.network?.port||8000; document.getElementById('a-apikey').value=state.config.network?.api_key||''; }
+async function saveSingleAsset(slot){ try{ await api('/api/v1/models/assets',{method:'PUT',body:JSON.stringify({slot:slot,path:state.assetInputs[slot]})}); await loadAssets(); notify(t('assets.saved')); }catch(e){ notify(e.message,'error'); } }
+async function saveSystemConfig(){ try{ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({paths:state.config.paths,network:state.config.network})}); state.config=await r.json(); notify(t('assets.saved_all')); }catch(e){ notify(e.message,'error'); } }
+async function triggerAssetDownload(slot){ var spec=state.config.model_assets[slot]; if(!spec) return; await api('/api/v1/models/download',{method:'POST',body:JSON.stringify({slot:slot,url:spec.source_url,target_path:state.assetInputs[slot],sha256:spec.sha256||''})}); notify(t('setup.started')+' '+slot); await loadAssets(); }
+async function downloadAllMissing(){ for(var slot in state.assetStatus){ if(!state.assetStatus[slot].valid) await triggerAssetDownload(slot); } }
+async function completeSetup(){ await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({setup_completed:true})}); await engineAction('/api/v1/engine/start'); setTab('studio'); }
+function openFileBrowser(slot,cur){ state.browser.targetSlot=slot; var folder=cur?cur.replace(/[\\/][^\\/]+$/,''):'C:\\\\'; state.browser.open=true; state.browser.currentPath=folder; browsePath(folder); document.getElementById('picker-modal').hidden=false; }
+async function browsePath(dir){ try{ var r=await api('/api/v1/fs/browse?path='+encodeURIComponent(dir)); if(!r.ok) return; var d=await r.json(); state.browser.currentPath=d.current_path; state.browser.parent=d.parent; state.browser.entries=d.entries; renderPicker(); }catch(_){} }
+function renderPicker(){ var wrap=document.getElementById('picker-list'); var html=state.browser.entries.map(function(e){ return '<div class="browse-item" data-path="'+esc(e.path)+'"><span class="browse-name">'+(e.is_dir?'📁 ':'📦 ')+esc(e.name)+'</span><span class="browse-size">'+(e.is_dir?'':esc(e.size_gb)+' GB')+'</span></div>'; }).join(''); wrap.innerHTML=html; document.getElementById('picker-path').value=state.browser.currentPath; wrap.querySelectorAll('.browse-item').forEach(function(d){ d.onclick=function(){ var p=d.dataset.path; var e=state.browser.entries.find(function(x){return x.path===p;}); if(e&&e.is_dir) browsePath(p); else selectBrowsedFile(p); }; }); document.getElementById('picker-up').onclick=function(){ browsePath(state.browser.parent); }; document.getElementById('picker-go').onclick=function(){ browsePath(document.getElementById('picker-path').value); }; }
+function selectBrowsedFile(p){ state.assetInputs[state.browser.targetSlot]=p; document.getElementById('picker-modal').hidden=true; renderAssets(); }
+function renderEngineForm(){ document.getElementById('e-te').value=state.rules.text_encoder_device; document.getElementById('e-attn').value=state.rules.attention_backend; document.getElementById('e-reserve').value=state.rules.reserve_vram; document.getElementById('e-resize').classList.toggle('on',state.rules.ref_resize.enabled); document.getElementById('e-resize-label').textContent=state.rules.ref_resize.enabled?t('engine.resize_on'):t('engine.resize_off'); document.getElementById('e-resize-mp').value=state.rules.ref_resize.max_megapixels; document.getElementById('engine-rules-txt').textContent=t('engine.rules_notes_txt'); }
+function renderEngine(){ renderEngineForm(); }
+function renderSetup(){ var wrap=document.getElementById('setup-list'); if(!wrap) return; var slots=['unet','text_encoder','video_vae','audio_vae','turbo_lora']; var html=slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('setup.download'),path:''}; var dl=state.downloads['dl_'+slot]; return '<div class="setup-slot"><div class="setup-slot-header"><div class="setup-slot-info"><span class="setup-slot-icon">'+(info.valid?'✅':'⏳')+'</span><span class="setup-slot-name">'+slot+'</span><span class="setup-slot-path">'+esc(info.path||'')+'</span></div>'+(!info.valid?'<button class="btn btn-primary" data-slot="'+slot+'" data-i18n="setup.download">Scarica</button>':'')+'</div>'+(dl?'<div class="space-y-1"><div class="dl-bar"><div class="dl-fill" style="width:'+dl.progress_pct+'%"></div></div><div class="dl-meta"><span>'+esc(dl.status)+' '+dl.progress_pct+'%</span><span>'+esc(dl.speed_mbps)+' MB/s · ETA '+(dl.eta_sec??'-')+'s</span></div></div>':'')+'</div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('button[data-slot]').forEach(function(b){ b.onclick=function(){ triggerAssetDownload(b.dataset.slot); }; }); }
+function renderAbout(){ var wrap=document.getElementById('about-body'); if(!wrap) return; var lib=state.promptLibrary||{}; var features=lib.about_features||[t('about.features_list.0'),t('about.features_list.1'),t('about.features_list.2'),t('about.features_list.3'),t('about.features_list.4'),t('about.features_list.5')]; var docs=[{file:'docs/USER_GUIDE.md',label:t('about.docs_links.0')},{file:'docs/RULES.md',label:t('about.docs_links.1')},{file:'docs/API.md',label:t('about.docs_links.2')},{file:'docs/FAQ.md',label:t('about.docs_links.3')}]; var html='<h3 data-i18n="about.intro"></h3>'; html+='<h3 data-i18n="about.features"></h3><ul>'+features.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'; html+='<h3 data-i18n="about.docs"></h3><ul>'+docs.map(function(d){return '<li><a href="'+d.file+'" target="_blank">'+esc(d.label)+'</a></li>';}).join('')+'</ul>'; html+='<p><strong data-i18n="about.version">Versione</strong> <code id="about-ver">'+esc(state.config.app_version||'1.0.0')+'</code></p>'; html+='<p><strong data-i18n="about.license">Licenza</strong> <code>'+esc(t('about.license_val'))+'</code></p>'; html+='<p><strong data-i18n="about.third">Terze parti</strong> ComfyUI, ComfyUI-GGUF, H3-Optimizations, VHS, Qwen3-VL, SageAttention</p>'; html+='<p><strong data-i18n="about.author">Autore</strong> '+esc(t('about.author_val'))+'</p>'; wrap.innerHTML=html; applyI18n(); }
+function renderHeader(){ var dot=document.getElementById('engine-dot'); var st=state.status.engine_status||'stopped'; dot.className='status-dot '+(st==='ready'?'status-ready':(st==='starting'?'status-starting':(st==='error'?'status-error':'status-stopped'))); document.getElementById('engine-state').textContent=t('top.engine_'+st); var gpu=state.status.telemetry?.gpu; if(gpu&&gpu.available){ document.getElementById('vram-value').textContent='VRAM '+fmtMb(gpu.vram_used_mb)+' / '+fmtMb(gpu.vram_total_mb); }else{ document.getElementById('vram-value').textContent='VRAM —/— MB'; } var ram=state.status.telemetry?.ram_used_gb; document.getElementById('ram-value').textContent='RAM '+(ram?(ram.toFixed(1)+' GB'):'— GB'); }
+function renderStatusBar(){ document.getElementById('foot-engine').textContent='Engine '+ (state.status.engine_status||'stopped'); document.getElementById('foot-queue').textContent='Queue '+ (state.status.queue_size||0); if(state.activeJob){ document.getElementById('foot-job').textContent='Job '+state.activeJob.status+' '+(state.activeJob.progress_pct||0)+'%'; }else{ document.getElementById('foot-job').textContent='Pronto'; } }
+function renderSummary(){ var s=jobSamples(); var vramNow=s.length?fmtMb(s[s.length-1].vram_mb):'— MB'; var vramPeak=s.length?fmtMb(Math.max.apply(null,s.map(function(x){return x.vram_mb||0;}))):'— MB'; var ramNow=s.length?((s[s.length-1].ram_gb||0).toFixed(1)+' GB'):'— GB'; var ramPeak=s.length?(Math.max.apply(null,s.map(function(x){return x.ram_gb||0;})).toFixed(1)+' GB'):'— GB'; document.getElementById('sum-vram-now').textContent=vramNow; document.getElementById('sum-vram-peak').textContent=vramPeak; document.getElementById('sum-ram-now').textContent=ramNow; document.getElementById('sum-ram-peak').textContent=ramPeak; drawSpark(); }
+function renderFlow(){ var bar=document.getElementById('flowbar'); if(!bar) return; var stgs=stages(); bar.innerHTML=stgs.map(function(s){ var cls=stageClass(s.id); return '<div><div class="flowfill" data-state="'+cls+'"></div><span class="flowname">'+esc(s.name)+'</span></div>'; }).join(''); var j=state.activeJob; if(!j){ document.getElementById('active-label').textContent=t('flow.waiting'); document.getElementById('active-dot').className='active-dot idle'; document.getElementById('active-res').textContent=''; }else{ var sn=stgs.find(function(x){return x.id===j.node_stage;}); document.getElementById('active-label').textContent=(sn?sn.name:j.node_stage||'')+(j.node_label?' · '+j.node_label:''); var dot=document.getElementById('active-dot'); if(j.status==='running') dot.className='active-dot running'; else if(j.status==='queued') dot.className='active-dot idle'; else if(j.status==='completed') dot.className='active-dot'; else if(j.status==='failed') dot.className='active-dot'; dot.style.background=j.status==='running'?'var(--app-primary)':(j.status==='completed'?'#10b981':(j.status==='failed'?'#ef4444':'var(--app-surface-3)')); var ls=j.last_sample; document.getElementById('active-res').textContent=ls?('VRAM '+fmtMb(ls.vram_mb)+' · RAM '+((ls.ram_gb||0).toFixed(1)+' GB'):''); } var wrap=document.getElementById('reslist'); if(!wrap) return; if(!s.length){ wrap.innerHTML='<p class="empty-hint" data-i18n="flow.no_samples">'+t('flow.no_samples')+'</p>'; return; } var html=s.map(function(x,i){ return '<div class="resitem '+(i===s.length-1&&j&&j.status==='running'?'current':'')+'"><span class="restime">'+x.t.toFixed(1)+'s</span><span class="reslabel">'+esc(x.label||x.node)+'</span><span class="resvram">'+fmtMb(x.vram_mb)+'</span><span class="resram">'+(x.ram_gb||0).toFixed(1)+'G</span></div>'; }).join(''); wrap.innerHTML=html; var chips=document.getElementById('nodechips'); if(!chips) return; if(!j||!j.node_label){ chips.innerHTML='<span class="empty-hint" data-i18n="flow.no_nodes">'+t('flow.no_nodes')+'</span>'; }else{ chips.innerHTML='<span class="nodechip">'+esc(j.node_label)+'</span>'; } }
+function renderJob(){ var panel=document.getElementById('job-panel'); if(!state.activeJob){ panel.hidden=true; return; } panel.hidden=false; var j=state.activeJob; document.getElementById('job-id').textContent='ID '+j.job_id.slice(0,10); var stEl=document.getElementById('job-status'); stEl.textContent=j.status.toUpperCase(); stEl.className='job-status '+j.status; var prog=document.getElementById('job-progress'); prog.innerHTML=''; var blocks=blocksTotal(); for(var b=1;b<=blocks;b++){ var d=document.createElement('div'); d.className=b<=j.step?'done':(b===j.step+1&&j.status==='running'?'current':''); prog.appendChild(d); } document.getElementById('job-elapsed').textContent=elapsedText(); document.getElementById('job-eta').textContent=etaText(); document.getElementById('job-finish').textContent=finishText(); var pv=document.getElementById('preview-wrap'); var pi=document.getElementById('preview-img'); if(state.previewEnabled&&state.previewImage){ pi.src=state.previewImage; pv.hidden=false; }else{ pv.hidden=true; } var err=document.getElementById('job-error'); if(j.error){ err.textContent=j.error; err.hidden=false; }else{ err.hidden=true; } }
+function renderQueue(){ var cnt=state.queueJobs.length; document.getElementById('queue-count').textContent=cnt+' '+t('queue.count'); document.getElementById('queue-count-2').textContent=cnt+' '+t('queue.count'); var wrap=document.getElementById('queue-list'); if(!cnt){ wrap.innerHTML='<p class="empty-hint" data-i18n="queue.empty">'+t('queue.empty')+'</p>'; return; } var html=state.queueJobs.map(function(j){ return '<div class="queue-item"><span class="queue-pos">'+(j.status==='running'?'▶':(j.queue_position||'·'))+'</span><span class="queue-id">'+esc(j.job_id.slice(0,8))+' · '+esc(j.status)+'</span><span class="queue-progress">'+(j.progress_pct||0)+'%</span>'+((j.status==='queued'||j.status==='running')?'<button class="queue-cancel" data-id="'+esc(j.job_id)+'">&times;</button>':'')+'</div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('.queue-cancel').forEach(function(b){ b.onclick=function(){ cancelJob(b.dataset.id); }; }); }
+function renderVideo(){ var vp=document.getElementById('video-player'); var db=document.getElementById('download-btn'); if(state.activeJob&&state.activeJob.output_url){ vp.innerHTML='<video src="'+esc(state.activeJob.output_url)+'" controls autoplay loop class="w-full h-full object-contain"></video>'; db.href=state.activeJob.output_url; db.hidden=false; }else{ vp.innerHTML='<span class="video-empty" data-i18n="queue.no_video">'+t('queue.no_video')+'</span>'; db.hidden=true; } }
+function renderHistory(){ var tbody=document.getElementById('history-tbody'); var empty=document.getElementById('history-empty'); if(!state.historyJobs.length){ tbody.innerHTML=''; empty.hidden=false; return; } empty.hidden=true; tbody.innerHTML=state.historyJobs.map(function(j){ var st=j.status; var cls=st==='completed'?'text-emerald-400':(st==='failed'?'text-rose-400':'text-amber-300'); return '<tr><td class="font-mono text-slate-300">'+esc(j.job_id.slice(0,8))+'</td><td><span class="font-mono uppercase '+cls+'">'+esc(st)+'</span></td><td class="font-mono text-slate-400">'+fmtDate(j.created_at)+'</td><td class="font-mono text-slate-400">'+esc((j.overrides&&j.overrides.duration_sec?j.overrides.duration_sec+' s':'—'))+'</td><td class="font-mono text-slate-400">'+esc((j.overrides&&j.overrides.model_profile)||'standard')+'</td><td class="font-mono text-slate-400">'+esc((j.staged_images||[]).length)+'</td><td class="history-actions"><button class="btn btn-primary" style="font-size:.5rem;padding:.125rem .375rem" data-act="load" data-id="'+esc(j.job_id)+'" data-i18n="history.reload">Ricarica</button><button class="btn btn-success" style="font-size:.5rem;padding:.125rem .375rem" data-act="rerun" data-id="'+esc(j.job_id)+'" data-i18n="history.rerun">Esegui</button><button class="btn btn-danger" style="font-size:.5rem;padding:.125rem .375rem" data-act="del" data-id="'+esc(j.job_id)+'">×</button></td></tr>'; }).join(''); tbody.querySelectorAll('[data-act]').forEach(function(b){ var id=b.dataset.id; if(b.dataset.act==='load') b.onclick=function(){ loadJob(id); }; else if(b.dataset.act==='rerun') b.onclick=function(){ rerunJob(id); }; else b.onclick=function(){ deleteJob(id); }; }); }
+function engineAction(ep){ notify(t('toast.running')); api(ep,{method:'POST'}).then(function(){ return pollStatus(); }).then(function(){ notify(t('toast.ok')); }).catch(function(e){ notify(e.message,'error'); }); }
+function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ if(state.activeJob&&state.activeJob.job_id===m.job.job_id) state.activeJob=m.job; renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); if(state.tab==='history') loadHistory(); }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)) state.previewImage=m.image; renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
+function renderConsole(){ var box=document.getElementById('engine-console'); if(!box) return; box.innerHTML=state.logs.map(function(l){ return '<div>'+esc(l)+'</div>'; }).join(''); box.scrollTop=box.scrollHeight; }
+async function init(){ await fetch('/static/i18n.json').then(function(r){return r.json();}).then(function(d){I18N=d; applyI18n();}).catch(function(){I18N={}; applyI18n();}); document.getElementById('btn-theme').onclick=function(){ setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'); }; document.getElementById('btn-lang').onclick=function(){ setLang(LANG==='it'?'en':'it'); }; document.getElementById('btn-refresh').onclick=async function(){ await loadConfig(); await loadAssets(); await pollStatus(); await loadQueue(); await loadHistory(); }; document.getElementById('f-model').onchange=function(){ state.genForm.model_profile=this.value; document.getElementById('model-hint').textContent=profileHint(); }; document.getElementById('f-mode').onchange=function(){ state.genForm.use_turbo_lora=this.value; state.genForm.steps=this.value==='true'?8:20; document.getElementById('f-steps').value=state.genForm.steps; renderStepPanels(); }; document.getElementById('f-steps').onchange=function(){ state.genForm.steps=parseInt(this.value,10)||20; }; document.getElementById('f-duration').onchange=function(){ state.genForm.duration_sec=parseFloat(this.value)||10; }; document.getElementById('f-format').onchange=function(){ state.genForm.aspect_ratio=this.value; }; document.getElementById('f-mp').onchange=function(){ state.genForm.megapixels=parseFloat(this.value)||0.4; }; document.getElementById('f-seed').onchange=function(){ state.genForm.seed=parseInt(this.value,10)||-1; }; document.getElementById('btn-preview').onclick=togglePreview; document.getElementById('f-images').onchange=function(e){ var files=Array.from(e.target.files).slice(0,9-state.refImages.length); for(var f of files){ var r=new FileReader(); r.onload=function(ev){ state.refImages.push({preview:ev.target.result,data:ev.target.result,name:f.name}); renderRefGrid(); renderStepPanels(); }; r.readAsDataURL(f); } e.target.value=''; }; document.getElementById('s1-next').onclick=function(){ if(state.step<5){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } }; document.getElementById('s1-prev').onclick=function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } }; document.getElementById('s2-next').onclick=function(){ if(state.step<5){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } }; document.getElementById('s2-prev').onclick=function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } }; document.getElementById('s3-next').onclick=function(){ if(state.step<5){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } }; document.getElementById('s3-prev').onclick=function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } }; document.getElementById('s4-next').onclick=function(){ if(state.step<5){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } }; document.getElementById('s4-prev').onclick=function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } }; document.getElementById('s5-prev').onclick=function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } }; document.getElementById('s5-new').onclick=function(){ state.step=1; state.maxStep=1; state.refImages=[]; state.genForm.prompt=''; state.pb={template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',textOverlay:'',extra:''}; state.activeJob=null; state.previewImage=null; renderRefGrid(); renderStepper(); renderStepPanels(); renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); }; document.getElementById('btn-compose').onclick=composePrompt; document.getElementById('f-camera').onchange=function(){ state.pb.camera=this.value; }; document.getElementById('f-light').onchange=function(){ state.pb.lighting=this.value; }; document.getElementById('f-music').onchange=function(){ state.pb.music=this.value; }; document.getElementById('f-scene').onchange=function(){ state.pb.sceneUse=this.value; }; document.getElementById('f-text').onchange=function(){ state.pb.textOverlay=this.value; }; document.getElementById('f-extra').onchange=function(){ state.pb.extra=this.value; }; document.getElementById('btn-generate').onclick=submitGeneration; document.getElementById('btn-history-refresh').onclick=loadHistory; document.getElementById('e-te').onchange=function(){ state.rules.text_encoder_device=this.value; }; document.getElementById('e-attn').onchange=function(){ state.rules.attention_backend=this.value; }; document.getElementById('e-reserve').onchange=function(){ state.rules.reserve_vram=parseFloat(this.value)||0.9; }; document.getElementById('e-resize').onclick=function(){ state.rules.ref_resize.enabled=!state.rules.ref_resize.enabled; document.getElementById('e-resize').classList.toggle('on',state.rules.ref_resize.enabled); document.getElementById('e-resize-label').textContent=state.rules.ref_resize.enabled?t('engine.resize_on'):t('engine.resize_off'); }; document.getElementById('e-resize-mp').onchange=function(){ state.rules.ref_resize.max_megapixels=parseFloat(this.value)||1.0; }; document.getElementById('btn-save-rules').onclick=saveRules; document.getElementById('e-start').onclick=function(){ engineAction('/api/v1/engine/start'); }; document.getElementById('e-stop').onclick=function(){ engineAction('/api/v1/engine/stop'); }; document.getElementById('e-restart').onclick=function(){ engineAction('/api/v1/engine/restart'); }; document.getElementById('e-unload').onclick=function(){ engineAction('/api/v1/models/unload'); }; document.getElementById('e-preload').onclick=function(){ engineAction('/api/v1/models/preload'); }; document.getElementById('e-clear').onclick=function(){ state.logs=[]; renderConsole(); }; document.getElementById('btn-assets-refresh').onclick=loadAssets; document.getElementById('a-temp').onchange=function(){ state.config.paths=state.config.paths||{}; state.config.paths.temp_download_dir=this.value; }; document.getElementById('a-out').onchange=function(){ state.config.paths=state.config.paths||{}; state.config.paths.output_dir=this.value; }; document.getElementById('a-port').onchange=function(){ state.config.network=state.config.network||{}; state.config.network.port=parseInt(this.value,10)||8000; }; document.getElementById('a-apikey').onchange=function(){ state.config.network=state.config.network||{}; state.config.network.api_key=this.value; }; document.getElementById('btn-save-system').onclick=saveSystemConfig; document.getElementById('btn-download-all').onclick=downloadAllMissing; document.getElementById('btn-complete-setup').onclick=completeSetup; document.getElementById('picker-close').onclick=function(){ document.getElementById('picker-modal').hidden=true; }; document.getElementById('picker-path').onkeydown=function(e){ if(e.key==='Enter') browsePath(this.value); }; document.getElementById('btn-about-close').onclick=function(){ setTab('studio'); }; document.querySelectorAll('.tab-btn').forEach(function(b){ b.onclick=function(){ setTab(b.dataset.tab); }; }); await loadConfig(); await loadPromptLibrary(); await loadAssets(); await pollStatus(); await loadQueue(); await loadHistory(); connectWS(); state.now=Date.now()/1000; setInterval(function(){ state.now=Date.now()/1000; renderStatusBar(); renderJob(); },1000); setInterval(function(){ pollStatus(); loadQueue(); renderSummary(); renderFlow(); },3000); setInterval(drawSpark,1000); }
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+})();
 </script>
 </body>
 </html>

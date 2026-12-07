@@ -33,6 +33,7 @@ from app.workflow_nodes import label_for, stage_info
 
 TEMPLATE_PATH = Path(__file__).parent / "templates" / "h3_ref2va_api.json"
 UI_INDEX_PATH = Path(__file__).parent / "ui" / "index.html"
+UI_STATIC_DIR = Path(__file__).parent / "ui" / "static"
 SYNC_JOB_TIMEOUT_SEC = 30 * 60
 
 
@@ -133,6 +134,22 @@ async def queue_worker():
                     job["node_label"] = info["label"]
                     job["node_stage"] = info["stage"]
                     job["node_stage_label"] = stage_info(info["stage"], lang)
+                    # Campionamento risorse del passaggio in esecuzione
+                    snap = telemetry.snapshot()
+                    gpu = snap.get("gpu") or {}
+                    sample = {
+                        "node": str(p["node"]),
+                        "label": info["label"],
+                        "stage": info["stage"],
+                        "vram_mb": gpu.get("vram_used_mb"),
+                        "ram_gb": snap.get("ram_used_gb"),
+                        "gpu_pct": gpu.get("gpu_util_pct"),
+                        "t": round(time.time() - job.get("started_at", time.time()), 1),
+                    }
+                    job.setdefault("samples", []).append(sample)
+                    if len(job["samples"]) > 240:
+                        job["samples"] = job["samples"][-240:]
+                    job["last_sample"] = sample
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 if p.get("preview"):
                     hub.broadcast_sync(
@@ -650,6 +667,12 @@ async def browse_filesystem(path: str = "C:\\", ext: str = ".safetensors,.gguf")
 
 
 # --------------------------------------------------------- sistema & UI/WS
+
+from fastapi.staticfiles import StaticFiles
+
+UI_STATIC_DIR.mkdir(parents=True, exist_ok=True)
+app.mount("/static", StaticFiles(directory=UI_STATIC_DIR), name="static")
+
 
 @app.get("/health")
 async def health():

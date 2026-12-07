@@ -24,26 +24,26 @@
     "unet_model_ultra": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax-h3-ref2va-nf4.safetensors",
       "source_url": "https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/main/minimax-h3-ref2va-nf4.safetensors",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "unet_model_6gb": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned-Q2_K.gguf",
       "source_url": "https://huggingface.co/unsloth/MiniMax-H3-GGUF/resolve/main/minimax_h3_ref2va_pruned-Q2_K.gguf",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "unet_model_8gb": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned-Q3_K.gguf",
       "source_url": "https://huggingface.co/unsloth/MiniMax-H3-GGUF/resolve/main/minimax_h3_ref2va_pruned-Q3_K.gguf",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "unet_model_10gb": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned-Q4_K.gguf",
       "source_url": "https://huggingface.co/unsloth/MiniMax-H3-GGUF/resolve/main/minimax_h3_ref2va_pruned-Q4_K.gguf",
-      "format": "auto",
-      "sha256": ""
+      "sha256": "",
+      "format": "auto"
     },
     "text_encoder": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
@@ -116,7 +116,7 @@
     }
   },
   "preview": {
-    "enabled": false,
+    "enabled": true,
     "max_size": 300
   },
   "rules": {

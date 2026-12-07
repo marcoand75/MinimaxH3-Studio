@@ -154,10 +154,12 @@ class H3WorkflowBuilder:
         wf["154"]["inputs"]["video_budget"] = float(opt["video_attention_budget"])
         wf["154"]["inputs"]["denser_early_late_steps"] = bool(opt["denser_early_late_steps"])
 
-        # 8. Iniezione dinamica 1..9 immagini di riferimento.
-        #    Nel core ComfyUI `ref_images` è un input Autogrow: in formato API
-        #    va passato come LISTA di link [node_id, output_index] sotto la
-        #    chiave "ref_images" (non come chiavi ref_image_0..N separate).
+# 8. Iniezione dinamica 1..9 immagini di riferimento.
+        #    Nel core ComfyUI `ref_images` è un input Autogrow (TemplatePrefix
+        #    "ref_image_"): in formato API va passato come DICT con le chiavi
+        #    espanse ref_image_0..N, ciascuna con il link al nodo immagine.
+        #    (passare "ref_images" come lista viene ignorato: il framework
+        #    ricade sul default {} e le reference non arrivano al modello)
         wf["136"]["inputs"].pop("ref_images", None)
 
         resize_mp = float(overrides.get("ref_resize_mp", 1.0))
@@ -172,7 +174,6 @@ class H3WorkflowBuilder:
                 f"Il profilo selezionato consente max {max_refs} immagini di riferimento "
                 f"(ne hai caricate {len(staged_image_filenames)})"
             )
-        ref_images_links = []
         for idx, filename in enumerate(staged_image_filenames):
             load_id = f"90{idx}"
             resize_id = f"91{idx}"
@@ -189,8 +190,7 @@ class H3WorkflowBuilder:
                     "scale_method": "area",
                 },
             }
-            ref_images_links.append([resize_id, 0])
-        wf["136"]["inputs"]["ref_images"] = ref_images_links
+            wf["136"]["inputs"][f"ref_image_{idx}"] = [resize_id, 0]
 
         if turbo_skipped:
             wf["_turbo_skipped"] = True

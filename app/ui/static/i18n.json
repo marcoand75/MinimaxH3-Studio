@@ -52,7 +52,23 @@
     "preview": { "it": "Anteprima", "en": "Preview" },
     "preview_on": { "it": "☑ Live ~300 px", "en": "☑ Live ~300 px" },
     "preview_off": { "it": "☐ Live ~300 px", "en": "☐ Live ~300 px" },
-    "preview_h": { "it": "Frame a ~300 px durante i passi", "en": "Frames at ~300 px during steps" },
+    "preview_h": {
+      "it": "Frame a ~300 px durante i passi",
+      "en": "Frames at ~300 px during steps"
+    },
+    "fmt_916": { "it": "9:16 Verticale", "en": "9:16 Vertical" },
+    "fmt_169": { "it": "16:9 Orizzontale", "en": "16:9 Horizontal" },
+    "fmt_11": { "it": "1:1 Quadrato", "en": "1:1 Square" },
+    "mp_fast": { "it": "0.3 (Fast)", "en": "0.3 (Fast)" },
+    "mp_def": { "it": "0.4 (Default)", "en": "0.4 (Default)" },
+    "mp_med": { "it": "0.6 (Medium)", "en": "0.6 (Medium)" },
+    "mp_max": { "it": "0.98 (Max)", "en": "0.98 (Max)" },
+    "turbo_warn": {
+      "it": "Build NF4/full: LoRA auto-disattivata",
+      "en": "NF4/full build: LoRA auto-disabled"
+    },
+    "turbo_hint": { "it": "Turbo = più veloce", "en": "Turbo = faster" },
+    "profile_vram": { "it": "VRAM consigliata", "en": "Recommended VRAM" },
     "vram_hint": { "it": "VRAM consigliata", "en": "Recommended VRAM" }
   },
   "images": {
@@ -109,6 +125,34 @@
     "completed": { "it": "completato", "en": "completed" },
     "failed": { "it": "errore", "en": "failed" },
     "cancelled": { "it": "annullato", "en": "cancelled" }
+  },
+  "flow": {
+    "title": { "it": "Workflow in esecuzione", "en": "Running workflow" },
+    "stage_loaders": { "it": "Modelli", "en": "Loaders" },
+    "stage_conditioning": { "it": "Riferimenti", "en": "References" },
+    "stage_sampling": { "it": "Sampling", "en": "Sampling" },
+    "stage_decode": { "it": "Decodifica", "en": "Decode" },
+    "stage_output": { "it": "Output", "en": "Output" },
+    "prep": { "it": "Preparazione…", "en": "Preparing…" },
+    "waiting": { "it": "In attesa nella coda", "en": "Waiting in queue" },
+    "done": { "it": "Completato", "en": "Completed" },
+    "error": { "it": "Errore", "en": "Error" },
+    "no_samples": { "it": "Nessun campione risorsa", "en": "No resource samples" },
+    "no_nodes": { "it": "Nessun nodo eseguito", "en": "No executed nodes" },
+    "job_label": { "it": "Job attivo", "en": "Active job" },
+    "blocks": { "it": "blocchi step", "en": "step blocks" }
+  },
+  "summary": {
+    "title": { "it": "Riepilogo risorse", "en": "Resource summary" },
+    "vram_now": { "it": "VRAM ora", "en": "VRAM now" },
+    "vram_peak": { "it": "VRAM picco", "en": "VRAM peak" },
+    "ram_now": { "it": "RAM ora", "en": "RAM now" },
+    "ram_peak": { "it": "RAM picco", "en": "RAM peak" },
+    "samples": { "it": "campioni", "en": "samples" },
+    "legend_vram": { "it": "VRAM", "en": "VRAM" },
+    "legend_ram": { "it": "RAM", "en": "RAM" },
+    "empty": { "it": "Nessun dato: avvia una generazione", "en": "No data: start a generation" },
+    "samples_n": { "it": "Campioni per nodo", "en": "Samples per node" }
   },
   "history": {
     "title": { "it": "Storico job", "en": "Job history" },
