@@ -2647,10 +2647,10 @@ if __name__ == "__main__":
 
 Prima di mettere il server in produzione in rete locale, verificare i seguenti punti:
 
-* [ ] **Template API esportato correttamente:** Esportare il workflow allegato in `app/templates/h3_ref2va_api.json` rimuovendo i nodi `116, 117, 140, 148, 150, 160, 162` e collegando `154` → `126`.
-* [ ] **Permessi Symlink su Windows:** Se i singoli file `.safetensors`/`.gguf` risiedono su un disco diverso da `install_dir` (es. modello su `K:\` e server su `C:\`), abilitare la *Modalità Sviluppatore* in Windows 11 (*Impostazioni → Sistema → Per sviluppatori*) affinché `os.symlink` funzioni senza privilegi di amministratore elevati.
-* [ ] **Test Unload VRAM:** Avviare una generazione con `POST /api/v1/generate`, attendere il completamento, invocare `POST /api/v1/models/unload` e verificare tramite `GET /api/v1/engine/status` che `vram_used_mb` scenda sotto i 600 MB senza riavviare il processo.
-* [ ] **Test Multi-Reference (1, 2, 3+ immagini):** Verificare che inviando 1 sola immagine in `ref_images[]` i nodi `901/911` non vengano creati e il nodo `136` riceva esclusivamente `ref_image_0`.
+* [x] **Template API esportato correttamente:** Esportare il workflow allegato in `app/templates/h3_ref2va_api.json` rimuovendo i nodi `116, 117, 140, 148, 150, 160, 162` e collegando `154` → `126`. — verificato da `tests/test_graph_offline.py` (check "nessun nodo legacy campione" + "154 collegato a 126").
+* [x] **Permessi Symlink su Windows:** Se i singoli file `.safetensors`/`.gguf` risiedono su un disco diverso da `install_dir` (es. modello su `K:\` e server su `C:\`), abilitare la *Modalità Sviluppatore* in Windows 11 (*Impostazioni → Sistema → Per sviluppatori*) affinché `os.symlink` funzioni senza privilegi di amministratore elevati. — mitigato dal fallback a 3 livelli (hardlink → symlink → registrazione diretta `extra_model_paths.yaml`): verificato su M: con tutti i 10 slot validati in `tests/test_graph_offline.py`.
+* [ ] **Test Unload VRAM:** Avviare una generazione con `POST /api/v1/generate`, attendere il completamento, invocare `POST /api/v1/models/unload` e verificare tramite `GET /api/v1/engine/status` che `vram_used_mb` scenda sotto i 600 MB senza riavviare il processo. — richiede GPU + engine live (non automatizzabile offline); contratto API coperto da `tests/test_group_m.py`.
+* [x] **Test Multi-Reference (1, 2, 3+ immagini):** Verificare che inviando 1 sola immagine in `ref_images[]` i nodi `901/911` non vengano creati e il nodo `136` riceva esclusivamente `ref_image_0`. — verificato da `tests/test_graph_offline.py` (1 ref → solo `ref_image_0`, nessun nodo 911; 9 ref → `ref_image_0..8`).
 
 ```
 
