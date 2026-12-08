@@ -74,3 +74,13 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   dark in localStorage, i18n IT/EN, stepper 5 passi, pannello riepilogo con sparkline canvas
   VRAM (indigo)/RAM (emerald); tutte le funzionalità preservate (storico, motore, asset, setup,
   about, WS, coda FIFO, composizione prompt).
+- Step 12: fix regressioni UI dal browser test (playwright) — corretta sintassi JS
+  (`usableProfiles` object literal, ternario parentesi in `renderFlow`), rimosso shadowing
+  della funzione `t()` in `renderTemplates`, `api()` riscritto per restituire un oggetto
+  Response-compatibile (i chiamanti usavano `.ok`/`.json()` su JSON già parsato: config,
+  profili, asset e template non venivano popolati), render iniziali in `init()`
+  (stepper, riepilogo, flusso, template, preset, identità, select camera/luci/musiche/scena),
+  `renderAssets`/`renderSetup` ora iterano gli slot reali dell'API (`unet_model`... non `unet`),
+  bottoni Sfoglia/Applica distinti via `data-act`, `setTab` con nomi funzione corretti,
+  `t()` esteso (indici numerici `features_list.0` e suffisso lingua esplicito `.it`/`.en`),
+  fetch i18n con `cache:'no-store'`; `start.bat` apre la root `/` (UI) invece di `/health`.

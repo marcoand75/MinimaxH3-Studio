@@ -69,7 +69,7 @@ if "%PORT%"=="8000" (
     > "%RUNTIME_DIR%\last_port.txt" echo !PORT!
 )
 start "" /min powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-    "$u='http://127.0.0.1:!PORT!/health'; for($i=0;$i -lt 120;$i++){ try { $r=Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 2; if($r.StatusCode -eq 200){ Start-Process $u; break } } catch {}; Start-Sleep -Milliseconds 500 }"
+    "$h='http://127.0.0.1:!PORT!/health'; $u='http://127.0.0.1:!PORT!/'; for($i=0;$i -lt 120;$i++){ try { $r=Invoke-WebRequest -Uri $h -UseBasicParsing -TimeoutSec 2; if($r.StatusCode -eq 200){ Start-Process $u; break } } catch {}; Start-Sleep -Milliseconds 500 }"
 
 "%VENV_DIR%\Scripts\python.exe" -m uvicorn app.main:app --host 0.0.0.0 --port !PORT! --log-level info
 
