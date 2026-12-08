@@ -1,7 +1,13 @@
 # MiniMax H3 Studio & API Server — .gitattributes
 
+# NB: git non espande {a,b,c} nei pattern, per questo le estensioni degli
+# script Windows sono elencate una per riga (CRLF obbligatorio: cmd.exe non
+# interpreta i .bat con soli LF). Le regole specifiche stanno dopo il
+# catch-all: in .gitattributes vince l'ultimo pattern che corrisponde.
 * text=auto eol=crlf
-*.{cmd,bat,ps1} text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
 *.sh text eol=lf
 
 # Asset binari: mai toccati dagli EOL

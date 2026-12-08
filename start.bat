@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableDelayedExpansion
-title MiniMax H3 Studio & API Server
+title MiniMax H3 Studio ^& API Server
 
 cd /d "%~dp0"
 set "INSTALL_DIR=%cd%"
@@ -53,13 +53,21 @@ if not exist "%VENV_DIR%\.orchestrator_ready" (
     echo ready > "%VENV_DIR%\.orchestrator_ready"
 )
 
-:: 3. Scelta porta libera (8000 -> 8001 -> ... ) e avvio server
+:: 3. Porta TCP: valuto se 8000 è occupato; se sì passo a una porta nuova
+::    casuale libera (test bind reale, istantaneo — niente scan lento).
+echo [3/3] Selezione porta TCP...
 set "PORT="
-for /f "usebackq delims=" %%P in (`powershell -NoProfile -ExecutionPolicy Bypass -Command ^
-    "$p=8000; while ($p -lt 8100) { $busy = (Test-NetConnection -ComputerName 127.0.0.1 -Port $p -WarningAction SilentlyContinue -InformationLevel Quiet); if (-not $busy) { $p; break }; $p++ }"`) do set "PORT=%%P"
-if not defined PORT set "PORT=8000"
-
-echo [3/3] Avvio MiniMax H3 Server sulla porta !PORT! ...
+for /f "usebackq delims=" %%P in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "function Test-Free($port){try{$l=New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Any,$port);$l.Start();$l.Stop();return $true}catch{return $false}}; if(Test-Free 8000){Write-Output 8000}else{$c=0; $tries=0; do{$c=Get-Random -Minimum 8001 -Maximum 65536; $tries++}while((-not (Test-Free $c)) -and ($tries -lt 40)); if(Test-Free $c){Write-Output $c}}"`) do set "PORT=%%P"
+if not defined PORT (
+    echo [ATTENZIONE] Selezione porta non riuscita: utilizzo 8000.
+    set "PORT=8000"
+)
+if "%PORT%"=="8000" (
+    echo [3/3] Porta 8000 libera: avvio MiniMax H3 Server...
+) else (
+    echo [3/3] Porta 8000 occupata: proseguo sulla porta nuova casuale !PORT!...
+    > "%RUNTIME_DIR%\last_port.txt" echo !PORT!
+)
 start "" /min powershell -NoProfile -ExecutionPolicy Bypass -Command ^
     "$u='http://127.0.0.1:!PORT!/health'; for($i=0;$i -lt 120;$i++){ try { $r=Invoke-WebRequest -Uri $u -UseBasicParsing -TimeoutSec 2; if($r.StatusCode -eq 200){ Start-Process $u; break } } catch {}; Start-Sleep -Milliseconds 500 }"
 
