@@ -84,3 +84,9 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   bottoni Sfoglia/Applica distinti via `data-act`, `setTab` con nomi funzione corretti,
   `t()` esteso (indici numerici `features_list.0` e suffisso lingua esplicito `.it`/`.en`),
   fetch i18n con `cache:'no-store'`; `start.bat` apre la root `/` (UI) invece di `/health`.
+- Step 13: finestra desktop nativa — `start.bat` lancia `app.desktop` (pywebview: splash
+  auto-chiudente + menu Inizia/Configura che carica la UI con `?mode=start|manage`),
+  con fallback automatico al browser se pywebview manca o crasha; `app/main.py` serve le
+  route `/menu`, `/menu/start`, `/menu/manage` (prima il menu puntava a una route inesistente);
+  `index.html` onora `?mode=manage` (apre il pannello motore); `app/desktop.py` pulito
+  (rimosso router morto, finestra menu ridimensionabile 1180x800); USER_GUIDE aggiornata.

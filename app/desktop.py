@@ -59,6 +59,7 @@ SPLASH_HTML = f"""<!DOCTYPE html>
   <div class="title">MiniMax H3 Studio</div>
   <div class="sub">Reference-to-Video &middot; Audio Stereo</div>
   <div class="bar"><div></div></div>
+  <script>setTimeout(function(){{window.close()}},2200);</script>
 </div></body></html>"""
 
 MENU_HTML = f"""<!DOCTYPE html>
@@ -114,39 +115,15 @@ def wait_ready(port: int, timeout: float = 90.0) -> bool:
     return False
 
 
-def _menu_router(port: int):
-    """Reindirizza le scelte del menu alla Web UI con il parametro mode."""
-    import asyncio
-
-    from fastapi import FastAPI
-    from fastapi.responses import HTMLResponse, RedirectResponse
-
-    menu_app = FastAPI()
-
-    @menu_app.get("/menu", response_class=HTMLResponse)
-    async def menu() -> HTMLResponse:
-        return HTMLResponse(MENU_HTML)
-
-    @menu_app.get("/menu/start")
-    async def menu_start():
-        return RedirectResponse(f"http://127.0.0.1:{port}/?mode=start")
-
-    @menu_app.get("/menu/manage")
-    async def menu_manage():
-        return RedirectResponse(f"http://127.0.0.1:{port}/?mode=manage")
-
-    return menu_app
-
-
 def main(argv: Optional[list] = None) -> int:
     port = find_free_port()
-    print(f"[desktop] orchestratore su 127.0.0.1:{port}", flush=True)
+    print(f"[desktop] server su 127.0.0.1:{port}", flush=True)
 
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
     threading.Thread(target=server.run, daemon=True).start()
 
     if not wait_ready(port):
-        print("[desktop] server non raggiungibile", flush=True)
+        print("[desktop] server non raggiungibile entro 90 s", flush=True)
         return 1
 
     try:
@@ -155,18 +132,25 @@ def main(argv: Optional[list] = None) -> int:
         print("[desktop] pywebview non installato: pip install pywebview", flush=True)
         return 1
 
-    # 1) Splash
-    splash = webview.create_window(
+    # 1) Splash (auto-chiusura via JS nello HTML)
+    webview.create_window(
         "MiniMax H3 Studio", html=SPLASH_HTML, width=460, height=380, resizable=False, frameless=True
     )
     webview.start()
-    menu_url = f"http://127.0.0.1:{port}/menu"
 
-    # 2) Menu Inizia / Configura
+    # 2) Menu Inizia / Configura (le route /menu* sono servite da app/main.py;
+    #    la scelta carica la Web UI con ?mode=start|manage nella stessa finestra)
     webview.create_window(
-        "MiniMax H3 Studio", menu_url, width=520, height=520, resizable=False, background_color="#0b1020"
+        "MiniMax H3 Studio",
+        f"http://127.0.0.1:{port}/menu",
+        width=1180,
+        height=800,
+        resizable=True,
+        min_size=(960, 640),
+        background_color="#0b1020",
     )
     webview.start()
+    print("[desktop] finestre chiuse: arresto", flush=True)
     return 0
 
 

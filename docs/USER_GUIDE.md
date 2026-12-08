@@ -15,9 +15,17 @@ vedi [`docs/INSTALLER.md`](INSTALLER.md); per l'architettura
    - (opzionale) installa il motore Mini-ComfyUI.
 
 2. Avvia con `start.bat` (o dal gruppo Start / desktop).
-3. Si apre il browser su `http://127.0.0.1:8000`:
-   - se il setup ha trovato tutti i modelli → direttamente la **Dashboard**;
+3. Si apre la **finestra dell'applicazione** (splash con il logo, poi il menu
+   **Inizia** / **Configura / Gestisci**):
+   - **Inizia** → Studio, flusso guidato in 5 passaggi;
+   - **Configura / Gestisci** → pannelli motore, modelli e setup.
+   - se il setup ha trovato tutti i modelli → si parte dallo Studio;
    - altrimenti → **Setup Wizard** (tab arancione in alto).
+
+   Se `pywebview` non è disponibile nell'ambiente, `start.bat` effettua il
+   fallback automatico al browser di sistema su `http://127.0.0.1:8000`
+   (con scelta porta: se 8000 è occupato viene usata una porta casuale libera,
+   salvata in `runtime\last_port.txt`).
 
 ## 2. Setup Wizard (se compare)
 

@@ -53,8 +53,30 @@ if not exist "%VENV_DIR%\.orchestrator_ready" (
     echo ready > "%VENV_DIR%\.orchestrator_ready"
 )
 
-:: 3. Porta TCP: valuto se 8000 è occupato; se sì passo a una porta nuova
-::    casuale libera (test bind reale, istantaneo — niente scan lento).
+:: 3. Avvio applicazione: finestra desktop nativa (pywebview) con menu
+::    Inizia/Configura; se pywebview non è disponibile, fallback browser.
+echo [3/3] Avvio MiniMax H3 Studio...
+set "PYTHONW=%VENV_DIR%\Scripts\pythonw.exe"
+if not exist "%PYTHONW%" set "PYTHONW=%VENV_DIR%\Scripts\python.exe"
+
+"%VENV_DIR%\Scripts\python.exe" -c "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('webview') else 1)" >nul 2>&1
+if errorlevel 1 (
+    echo       pywebview non disponibile: avvio in modalita browser.
+    goto :browser
+)
+
+echo       Apertura finestra applicazione ^(splash + menu Inizia/Configura^)...
+"%PYTHONW%" -m app.desktop
+if errorlevel 1 (
+    echo       Finestra nativa non avviata: fallback al browser.
+    goto :browser
+)
+pause
+exit /b 0
+
+:browser
+:: 3b. Porta TCP: valuto se 8000 è occupato; se sì passo a una porta nuova
+::     casuale libera (test bind reale, istantaneo — niente scan lento).
 echo [3/3] Selezione porta TCP...
 set "PORT="
 for /f "usebackq delims=" %%P in (`powershell -NoProfile -ExecutionPolicy Bypass -Command "function Test-Free($port){try{$l=New-Object System.Net.Sockets.TcpListener([System.Net.IPAddress]::Any,$port);$l.Start();$l.Stop();return $true}catch{return $false}}; if(Test-Free 8000){Write-Output 8000}else{$c=0; $tries=0; do{$c=Get-Random -Minimum 8001 -Maximum 65536; $tries++}while((-not (Test-Free $c)) -and ($tries -lt 40)); if(Test-Free $c){Write-Output $c}}"`) do set "PORT=%%P"
@@ -63,14 +85,17 @@ if not defined PORT (
     set "PORT=8000"
 )
 if "%PORT%"=="8000" (
-    echo [3/3] Porta 8000 libera: avvio MiniMax H3 Server...
+    echo       Porta 8000 libera: avvio MiniMax H3 Server...
 ) else (
-    echo [3/3] Porta 8000 occupata: proseguo sulla porta nuova casuale !PORT!...
+    echo       Porta 8000 occupata: proseguo sulla porta nuova casuale !PORT!...
     > "%RUNTIME_DIR%\last_port.txt" echo !PORT!
 )
+
+:: 4. Apertura browser: attende che il server risponda su /health, poi apre la UI
 start "" /min powershell -NoProfile -ExecutionPolicy Bypass -Command ^
     "$h='http://127.0.0.1:!PORT!/health'; $u='http://127.0.0.1:!PORT!/'; for($i=0;$i -lt 120;$i++){ try { $r=Invoke-WebRequest -Uri $h -UseBasicParsing -TimeoutSec 2; if($r.StatusCode -eq 200){ Start-Process $u; break } } catch {}; Start-Sleep -Milliseconds 500 }"
 
+:: 5. Server in foreground (la console mostra il log; CTRL+C o chiusura finestra termina)
+echo       Avvio MiniMax H3 Server sulla porta !PORT! ...
 "%VENV_DIR%\Scripts\python.exe" -m uvicorn app.main:app --host 0.0.0.0 --port !PORT! --log-level info
-
 pause

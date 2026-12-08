@@ -18,7 +18,7 @@ from typing import Any, Dict, List, Optional
 import httpx
 from fastapi import Depends, FastAPI, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel, Field
 
 from app.asset_manager import AssetLinker, validate_model_header
@@ -672,6 +672,24 @@ from fastapi.staticfiles import StaticFiles
 
 UI_STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=UI_STATIC_DIR), name="static")
+
+
+# --- menu desktop nativo (app/desktop.py: splash + scelta Inizia/Configura) ---
+@app.get("/menu", response_class=HTMLResponse)
+async def ui_menu():
+    from app.desktop import MENU_HTML
+
+    return HTMLResponse(MENU_HTML)
+
+
+@app.get("/menu/start")
+async def ui_menu_start():
+    return RedirectResponse("/?mode=start")
+
+
+@app.get("/menu/manage")
+async def ui_menu_manage():
+    return RedirectResponse("/?mode=manage")
 
 
 @app.get("/health")
