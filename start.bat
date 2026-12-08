@@ -59,6 +59,10 @@ echo [3/3] Avvio MiniMax H3 Studio...
 set "PYTHONW=%VENV_DIR%\Scripts\pythonw.exe"
 if not exist "%PYTHONW%" set "PYTHONW=%VENV_DIR%\Scripts\python.exe"
 
+if defined H3_NO_DESKTOP (
+    echo       H3_NO_DESKTOP impostata: avvio in modalita browser.
+    goto :browser
+)
 "%VENV_DIR%\Scripts\python.exe" -c "import importlib.util,sys; sys.exit(0 if importlib.util.find_spec('webview') else 1)" >nul 2>&1
 if errorlevel 1 (
     echo       pywebview non disponibile: avvio in modalita browser.
