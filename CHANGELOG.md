@@ -60,3 +60,17 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   `docs/FAQ.md`, `docs/BUILD.md`, `docs/RELEASE.md`, `docs/RELEASE_NOTES/1.0.0.md`,
   `docs/index.md`, `mkdocs.yml`, `README.en.md`, badge in `README.md`, nota embeddings e
   licenza modelli in `docs/MODELS.md`, ADR-008/009 in `docs/DECISIONS.md`.
+- Step 10: UI production-grade e quality gate — `tests/test_group_m.py` (venv isolato, install
+  dipendenze da `requirements.txt`, avvio uvicorn, test endpoint `/health`, `/api/v1/config`
+  GET+PATCH, `/api/v1/models/assets`, `/api/v1/fs/browse`, `bootstrap_engine.check_engine`);
+  corretti i test `test_graph_offline.py` al formato autogrow reale del nodo 136
+  (`ref_image_N` come dict, non lista `ref_images`: `ref_image_size` escluso dal match) e
+  `test_prompt_library.py` (ricerca template per id, robusto all'ordine); aggiunto check
+  "nessun nodo legacy campione" (116/117/140/148/150/160/162) a copertura della checklist
+  `PLAN.md` §9; tutti i test suite PASS.
+- Step 11: redesign UI — `app/main.py` mount StaticFiles `/static` (design-system.css, i18n.json);
+  `app/ui/static/i18n.json` esteso (`flow`, `summary`, formati/megapixel/turbo); `app/ui/index.html`
+  riscritto in vanilla JS (no CDN Tailwind/Alpine): design-system.css, tema light-first con toggle
+  dark in localStorage, i18n IT/EN, stepper 5 passi, pannello riepilogo con sparkline canvas
+  VRAM (indigo)/RAM (emerald); tutte le funzionalità preservate (storico, motore, asset, setup,
+  about, WS, coda FIFO, composizione prompt).

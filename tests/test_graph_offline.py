@@ -8,12 +8,13 @@ Verifica:
 1. caricamento/validazione di config.json (slot modello su M:);
 2. AssetLinker.sync_all_assets() sui file reali (validazione header, modalità link,
    generazione extra_model_paths.yaml);
-3. H3WorkflowBuilder.build() con 1 e 9 reference (wiring ref_image_N, nodi 90x/91x,
-   frame length modulo 17, loader name, switch GGUF via override).
+3. H3WorkflowBuilder.build() con 1 e 9 reference (wiring autogrow ref_image_N come
+   dict, nodi 90x/91x, frame length modulo 17, loader name, switch GGUF via override).
 """
 
 import copy
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -77,8 +78,11 @@ def main() -> int:
     builder = H3WorkflowBuilder(template, cfg)
     wf = builder.build("prompt di test <Picture 1>", ["ref_a.png"], {"duration_sec": 10.0})
 
+    ref_keys_1 = sorted(k for k in wf["136"]["inputs"] if re.match(r"ref_image_\d+$", k))
     check("builder: 136 riceve solo ref_image_0",
-          "ref_images" in wf["136"]["inputs"] and len(wf["136"]["inputs"]["ref_images"]) == 1)
+          ref_keys_1 == ["ref_image_0"]
+          and wf["136"]["inputs"]["ref_image_0"][1] == 0)
+    check("builder: 136 non usa lista ref_images", "ref_images" not in wf["136"]["inputs"])
     check("builder: nessun nodo 911 con 1 ref", "911" not in wf)
     check("builder: LoadImage 900 RNAME", wf["900"]["inputs"]["image"] == "ref_a.png")
     check("builder: 136.length = 243 (10s)", wf["136"]["inputs"]["length"] == 243)
@@ -87,6 +91,10 @@ def main() -> int:
     check("builder: 128 type minimax", wf["128"]["inputs"]["type"] == "minimax")
     check("builder: prompt iniettato in 138", wf["138"]["inputs"]["value"] == "prompt di test <Picture 1>")
     check("builder: 154 collegato a 126", wf["126"]["inputs"]["model"] == ["154", 0])
+    # Quality Gate PLAN.md §9: template senza i nodi legacy del workflow campione
+    banned = ["116", "117", "140", "148", "150", "160", "162"]
+    residui = [n for n in banned if n in template or n in wf]
+    check("builder: nessun nodo legacy campione", residui == [], str(residui))
     check("builder: seed random quando -1", isinstance(wf["129"]["inputs"]["noise_seed"], int)
           and wf["129"]["inputs"]["noise_seed"] > 0)
     check("builder: 119/120 dai config", wf["119"]["inputs"]["vae_name"] ==
@@ -135,8 +143,11 @@ def main() -> int:
          "unet_path": "K:\\weird\\folder\\custom-unet.gguf",
          "text_encoder_path": "D:\\te\\qwen3vl_32b_minimax_h3-Q2_K_M.gguf"},
     )
+    ref_keys_9 = sorted(k for k in wf9["136"]["inputs"] if re.match(r"ref_image_\d+$", k))
     check("builder: 9 ref collegati",
-          len(wf9["136"]["inputs"].get("ref_images", [])) == 9)
+          ref_keys_9 == [f"ref_image_{i}" for i in range(9)]
+          and all(isinstance(v, list) and len(v) == 2 for v in
+                  (wf9["136"]["inputs"][k] for k in ref_keys_9)))
     check("builder: switch GGUF UNet", wf9["127"]["class_type"] == "UnetLoaderGGUF"
           and wf9["127"]["inputs"]["unet_name"] == "custom-unet.gguf")
     check("builder: switch GGUF CLIP", wf9["128"]["class_type"] == "CLIPLoaderGGUF"

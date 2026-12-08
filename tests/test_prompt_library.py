@@ -37,7 +37,8 @@ def main() -> int:
     verify("flag indumenti partially_preserved", flags["outfit"]["retention"] == "partially_preserved")
     verify("flag corporatura fully_preserved", flags["body"]["retention"] == "fully_preserved")
     verify("ruolo character fully_preserved", lib["roles"]["character"]["retention"] == "fully_preserved")
-    verify("template outfit_transfer usa 2 ruoli", lib["templates"][1]["roles"] == ["character", "outfit"])
+    tpl_by_id = {t["id"]: t for t in lib["templates"]}
+    verify("template outfit_transfer usa 2 ruoli", tpl_by_id["outfit_transfer"]["roles"] == ["character", "outfit"])
     verify("preset 1 usa <Picture N>", "<Picture 1>" in lib["presets"][0]["text"])
     verify("nessun <Image N> nei preset", all("<Image" not in p["text"] for p in lib["presets"]))
 
