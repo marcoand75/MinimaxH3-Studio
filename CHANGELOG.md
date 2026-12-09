@@ -107,6 +107,27 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   `load_url` invece di distruggere/ricreare finestre (E_ABORT WebView2), errori del launcher
   catturati in `runtime\desktop-error-*.log`, fallback browser se pywebview manca (o con
   `H3_NO_DESKTOP`).
+- Step 21: logica di composizione prompt riscritta (`app/ui/index.html`,
+  `buildComposedPrompt()` pura e testabile, wrapper `composePrompt()` con gestione
+  errori esplicita) — (1) mappa esplicita ruolo→immagini: i ruoli duplicati
+  producono liste di tag (`<Picture i> and <Picture j>`) invece di sovrascrivere
+  in silenzio; (2) fallback dinamici: ruolo → ruolo affine → prima immagine
+  libera, con errore esplicito se manca un ruolo dichiarato obbligatorio dal
+  template (niente più fallback fissi `{outfit}`→Picture 2 / `{prop}`→Picture 1);
+  (3) retention identità dinamica per priorità
+  (fully_preserved > partially_preserved > weak_reference > reference) letta dal
+  campo `retention` dei flag attivi, testi uniti; (4) retention scena dal ruolo
+  `scene` (`partially_preserved` di default, `retention_text`), sovrascrivibile
+  dalla scelta `scene_usage` quando esiste una Picture con ruolo scene;
+  (5) `lightings[id].text` iniettato in `detailed_description` e
+  `shot_separator` attivo solo con più shot espliciti (`[Shot N]` multipli);
+  (6) sanitizzazione spazi/a capo nei campi liberi, coerenza di tutti i
+  placeholder `{...}` contro le chiavi note e verifica delle 6 sezioni
+  obbligatorie prima di restituire il prompt. Validazione server estesa
+  (`app/prompt_library.py`: placeholder ignoti rifiutati); test aggiornati
+  (18 check con node su `buildComposedPrompt` estratta da index.html,
+  `test_prompt_library.py` esteso); libreria prompt portata a 1.2.0 con testi
+  retention per ruolo.
 - Step 20: fix passaggio reference al grafo (`app/workflow_builder.py`) — le reference
   venivano iniettate come input top-level `ref_image_0..N` sul nodo 136, ma il nodo
   nativo le riceve come parametro unico `ref_images` (Autogrow `dict[str, Any]`):

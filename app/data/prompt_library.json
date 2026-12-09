@@ -1,7 +1,7 @@
 {
-  "version": "1.0.0",
-  "updated": "2026-12-06",
-  "description": "Libreria parametrica per la composizione dei prompt MiniMax H3 (Ref2VA). Tutti i testi sono modificabili senza toccare il codice: la UI legge questo file via GET /api/v1/prompt-library.",
+  "version": "1.2.0",
+  "updated": "2026-12-09",
+  "description": "Libreria parametrica espansa per la composizione dei prompt MiniMax H3 (Ref2VA). Tutti i testi sono modificabili senza toccare il codice: la UI legge questo file via GET /api/v1/prompt-library.",
   "sources": [
     "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_ref_en.md",
     "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_base_en.md",
@@ -14,8 +14,8 @@
     "video": "<Video N>",
     "audio": "<Audio N>",
     "dialogue": "<d>...</d>",
-    "on_screen_text": "English double quotes, verbatim (es. A red neon sign reading \"营业中\")",
-    "note": "Le reference image sono presentate automaticamente come <Picture i> in ordine di caricamento."
+    "on_screen_text": "English double quotes, verbatim (e.g. A red neon sign reading \"OPEN\")",
+    "note": "Reference images are indexed sequentially as <Picture i> in upload order (1-based)."
   },
   "sections": [
     {
@@ -54,54 +54,64 @@
       "label": "Personaggio",
       "definition": "Subject 1, primary character reference",
       "retention": "fully_preserved",
-      "retention_text": "Keep the identity, face, hair and body proportions of Subject 1 exactly as in the reference."
+      "retention_text": "Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference."
     },
     "character2": {
       "label": "Personaggio 2",
       "definition": "Subject 2, second character reference",
       "retention": "fully_preserved",
-      "retention_text": "Keep the identity, face, hair and body proportions of Subject 2 exactly as in the reference."
+      "retention_text": "Keep the identity, face, hair, and body proportions of Subject 2 consistent with the reference."
     },
     "scene": {
       "label": "Ambientazione",
       "definition": "environment and lighting reference",
       "retention": "partially_preserved",
-      "retention_text": "Reuse the environment, palette and lighting mood; adapt the framing to the new shot."
+      "retention_text": "Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot."
     },
     "outfit": {
       "label": "Abiti/Accessori",
       "definition": "clothing and accessories reference",
       "retention": "partially_preserved",
-      "retention_text": "Transfer the garments and accessories onto the character, keeping fit and materials consistent."
+      "retention_text": "Transfer garments and accessories onto the subject while preserving cut, fabric texture, and fit."
     },
     "style": {
       "label": "Stile",
       "definition": "visual style reference",
       "retention": "reference",
-      "retention_text": "Apply the visual style, grain and colour grading of the reference."
+      "retention_text": "Apply the visual style, film grain, and colour grading of the reference."
     },
     "prop": {
       "label": "Oggetto",
       "definition": "object and prop reference",
       "retention": "fully_preserved",
-      "retention_text": "Keep the object shape, colour and materials unchanged."
+      "retention_text": "Keep object geometry, colour, and surface materials consistent with the reference."
     }
   },
   "cameras": {
     "static": {
       "label": "Statica",
       "shot": "static locked-off shot",
-      "movement": "The camera remains still."
+      "movement": "The camera remains completely still."
     },
     "push": {
       "label": "Push-in lento",
       "shot": "medium shot",
-      "movement": "The camera slowly pushes in towards the subject."
+      "movement": "The camera slowly pushes in toward the subject."
+    },
+    "pull": {
+      "label": "Pull-out lento",
+      "shot": "medium-wide shot",
+      "movement": "The camera slowly pulls back to reveal more of the surrounding space."
     },
     "pan": {
       "label": "Panoramica",
       "shot": "wide shot",
       "movement": "The camera pans smoothly from left to right."
+    },
+    "tilt": {
+      "label": "Tilt verticale",
+      "shot": "full shot",
+      "movement": "The camera tilts smoothly along the vertical axis across the subject and frame."
     },
     "orbit": {
       "label": "Orbita",
@@ -111,12 +121,17 @@
     "handheld": {
       "label": "Handheld",
       "shot": "medium close-up",
-      "movement": "The camera follows the action with subtle handheld movement."
+      "movement": "The camera follows the action with subtle handheld motion."
     },
     "tracking": {
       "label": "Tracking",
       "shot": "full shot",
       "movement": "The camera tracks the subject laterally at a steady pace."
+    },
+    "dolly_zoom": {
+      "label": "Dolly zoom",
+      "shot": "medium close-up",
+      "movement": "The camera dollies while adjusting focal length for a dramatic perspective shift."
     }
   },
   "lightings": {
@@ -126,19 +141,27 @@
     },
     "volumetric": {
       "label": "Volumetrica",
-      "text": "Volumetric lighting with visible light shafts and soft haze."
+      "text": "Volumetric lighting with visible light shafts and soft atmospheric haze."
     },
     "neon": {
       "label": "Neon",
-      "text": "Neon rim lighting with a saturated cyberpunk palette."
+      "text": "Neon rim lighting with a saturated cyberpunk colour palette."
     },
     "sunset": {
       "label": "Golden hour",
       "text": "Warm golden-hour sunlight with long soft shadows."
     },
+    "blue_hour": {
+      "label": "Blue hour",
+      "text": "Cool twilight blue-hour light balanced with warm practical highlights."
+    },
     "studio": {
       "label": "Studio",
-      "text": "Clean studio lighting with soft key and fill."
+      "text": "Clean studio lighting with soft key and fill illumination."
+    },
+    "chiaroscuro": {
+      "label": "Chiaroscuro",
+      "text": "High-contrast chiaroscuro lighting with deep shadows and focused highlights."
     },
     "moonlight": {
       "label": "Luna",
@@ -149,7 +172,7 @@
     "none": {
       "label": "Nessuna musica",
       "score": "N/A",
-      "soundscape": "Ambient environmental sound and stereo spatial audio."
+      "soundscape": "Clear environmental sound effects and stereo spatial audio."
     },
     "ambient": {
       "label": "Ambient",
@@ -158,17 +181,22 @@
     },
     "cinematic": {
       "label": "Orchestrale",
-      "score": "A cinematic orchestral score at a slow tempo, with sustained strings that gradually increase in volume before fading out.",
-      "soundscape": "Rich environmental soundscape with stereo spatial audio."
+      "score": "A cinematic orchestral score at a slow tempo, with sustained strings swelling gently before fading out.",
+      "soundscape": "Layered environmental soundscape with stereo spatial audio."
     },
     "electronic": {
       "label": "Elettronica",
-      "score": "A driving electronic track at a steady tempo, with a low pulse and crisp percussion.",
-      "soundscape": "Urban environmental sound and stereo spatial audio."
+      "score": "A driving electronic track at a steady tempo, with a low sub pulse and crisp percussion.",
+      "soundscape": "Urban environmental sound effects and stereo spatial audio."
+    },
+    "synthwave": {
+      "label": "Synthwave",
+      "score": "A retro synthwave track at a mid tempo, with analog arpeggios and gated snare hits.",
+      "soundscape": "Night city ambience and stereo spatial audio."
     },
     "lofi": {
       "label": "Lo-fi",
-      "score": "A mellow lo-fi beat at a slow tempo, with warm vinyl texture and soft drums.",
+      "score": "A mellow lo-fi beat at a slow tempo, with warm vinyl crackle and soft drums.",
       "soundscape": "Mellow room ambience and stereo spatial audio."
     },
     "jazz": {
@@ -176,10 +204,15 @@
       "score": "A smooth jazz trio at a slow tempo, with brushed drums and upright bass.",
       "soundscape": "Warm room ambience and stereo spatial audio."
     },
+    "acoustic": {
+      "label": "Acustica",
+      "score": "A warm acoustic guitar arrangement at a gentle tempo with subtle room resonance.",
+      "soundscape": "Natural outdoor ambience and stereo spatial audio."
+    },
     "rock": {
       "label": "Rock",
       "score": "An energetic rock track at a fast tempo, with distorted guitars and driving drums.",
-      "soundscape": "Loud environmental sound and stereo spatial audio."
+      "soundscape": "Energetic environmental sound effects and stereo spatial audio."
     }
   },
   "templates": [
@@ -214,11 +247,25 @@
       "desc": "Trasferisci il look da #2",
       "roles": [
         "character",
-        "outfit"
+        "outfit",
+        "scene"
       ],
-      "summary": "Dress {character} with the clothing and accessories of {outfit}, keeping the pose and framing natural.",
-      "retention": "{character} is fully preserved; the garments and accessories of {outfit} are transferred with consistent fit and materials.",
+      "summary": "Dress {character} with the clothing and accessories of {outfit} inside {scene}, keeping pose and framing natural.",
+      "retention": "{character} is fully preserved; {outfit} is partially preserved with consistent fit and materials; {scene} is partially preserved.",
       "shots": "{style}, {shot} frames {character} wearing the outfit of {outfit} in {scene}. {movement} {action}"
+    },
+    {
+      "id": "style_transfer",
+      "name": "Trasferimento stile",
+      "desc": "Applica lo stile visivo di riferimento",
+      "roles": [
+        "character",
+        "style",
+        "scene"
+      ],
+      "summary": "Render {character} inside {scene} adopting the visual style of {style}.",
+      "retention": "{character} is fully preserved; {style} is applied as visual reference; {scene} is partially preserved.",
+      "shots": "{style}, {shot} frames {character} in {scene}. {movement} {action}"
     },
     {
       "id": "identity",
@@ -228,8 +275,8 @@
         "character",
         "scene"
       ],
-      "summary": "Place {character} in a new cinematic context while preserving identity and facial features exactly.",
-      "retention": "{character} is fully preserved (identity, face, hair, body proportions); only the context changes.",
+      "summary": "Place {character} in a new cinematic context while preserving identity and facial features consistently.",
+      "retention": "{character} is fully preserved across face, hair, and body proportions while {scene} adapts to the new setting.",
       "shots": "{style}, {shot} frames {character} in {scene}. {movement} {action}"
     },
     {
@@ -240,7 +287,7 @@
         "character"
       ],
       "summary": "Cinematic close-up portrait of {character} with shallow depth of field.",
-      "retention": "{character} is fully preserved; the expression and micro-details are the focus.",
+      "retention": "{character} is fully preserved; facial expression and micro-details remain consistent.",
       "shots": "{style}, {shot} frames {character} with a shallow depth of field. {movement} {action}"
     },
     {
@@ -252,7 +299,7 @@
         "scene"
       ],
       "summary": "Dynamic action sequence featuring {character} moving through {scene}.",
-      "retention": "{character} is fully preserved; {scene} is partially preserved to support the action.",
+      "retention": "{character} is fully preserved; {scene} is partially preserved to support the motion.",
       "shots": "{style}, {shot} frames {character} in motion inside {scene}. {movement} {action}"
     },
     {
@@ -263,8 +310,8 @@
         "prop",
         "scene"
       ],
-      "summary": "Premium product shot of {prop} in the setting of {scene}.",
-      "retention": "{prop} is fully preserved (shape, colour, materials); {scene} is partially preserved.",
+      "summary": "Commercial product shot of {prop} within {scene}.",
+      "retention": "{prop} is fully preserved in shape, colour, and materials; {scene} is partially preserved.",
       "shots": "{style}, {shot} frames {prop} in {scene}. {movement} {action}"
     }
   ],
@@ -272,22 +319,32 @@
     {
       "name": "Caverna bioluminescente",
       "desc": "Personaggio #1 in ambiente #2",
-      "text": "subject_definitions:\n* image_1: <Picture 1> primary character reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1> inside the glowing cavern of <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — identity, face and body proportions unchanged.\n* <Picture 2>: partially_preserved — environment and palette reused, framing adapted.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium shot frames <Picture 1> inside the bioluminescent cavern of <Picture 2>. The camera slowly pushes in as water droplets fall. At 00:05.000, the camera cuts to a close-up of <Picture 1> turning towards the lens.\n\noverall_soundscape: Roaring waterfall acoustics, echoes inside the cavern and water dripping, with stereo spatial audio.\n\nnon_diegetic_music: Atmospheric melodic house beat at a slow tempo, with emotional synth pads."
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1> inside <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium shot frames <Picture 1> in <Picture 2>. The camera slowly pushes in toward the subject. The action unfolds continuously and naturally.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: A slow ambient pad with sustained synth layers and no percussion."
     },
     {
       "name": "Ritratto neon",
       "desc": "Primo piano con luci al neon",
-      "text": "subject_definitions:\n* image_1: <Picture 1> primary character reference.\n\nsummary: Tight cinematic portrait of <Picture 1> with neon rim lighting and shallow depth of field.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — identity and facial features unchanged.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, close-up frames <Picture 1> under neon rim light. The camera slowly pushes in while reflections slide across the face.\n\noverall_soundscape: Quiet city ambience with distant traffic and stereo spatial audio.\n\nnon_diegetic_music: N/A"
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Cinematic close-up portrait of <Picture 1> with shallow depth of field.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium close-up frames <Picture 1> with a shallow depth of field. Neon rim lighting with a saturated cyberpunk colour palette. The camera follows the action with subtle handheld motion. The action unfolds continuously and naturally.\n\noverall_soundscape: Urban environmental sound effects and stereo spatial audio.\n\nnon_diegetic_music: N/A"
     },
     {
       "name": "Azione in 2 shot",
       "desc": "Due inquadrature dinamiche",
-      "text": "subject_definitions:\n* image_1: <Picture 1> primary character reference.\n* image_2: <Picture 2> environment reference.\n\nsummary: Two-shot action sequence of <Picture 1> moving through <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved.\n* <Picture 2>: partially_preserved.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, wide tracking shot follows <Picture 1> running through <Picture 2>. At 00:05.000, the camera cuts to a close-up reaction of <Picture 1>.\n\noverall_soundscape: Footsteps, impacts and environmental sound with stereo spatial audio.\n\nnon_diegetic_music: Driving electronic track at a steady tempo with a low pulse."
+      "text": "subject_definitions:\n* image_1: <Picture 1> primary character reference.\n* image_2: <Picture 2> environment reference.\n\nsummary: Two-shot action sequence of <Picture 1> moving through <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, full shot frames <Picture 1> in motion inside <Picture 2>. The camera tracks the subject laterally at a steady pace. The action unfolds continuously and naturally.\n\noverall_soundscape: Urban environmental sound effects and stereo spatial audio.\n\nnon_diegetic_music: A driving electronic track at a steady tempo, with a low sub pulse and crisp percussion."
     },
     {
       "name": "Trasferimento abiti",
       "desc": "Look da #2 sul personaggio #1",
-      "text": "subject_definitions:\n* image_1: <Picture 1> primary character reference.\n* image_2: <Picture 2> clothing and accessories reference.\n\nsummary: Dress <Picture 1> with the clothing and accessories of <Picture 2>, keeping the pose and framing natural.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — identity and body proportions unchanged.\n* <Picture 2>: partially_preserved — garments and accessories transferred with consistent fit and materials.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium shot frames <Picture 1> wearing the outfit of <Picture 2>. The camera slowly orbits around the subject to show the materials.\n\noverall_soundscape: Fabric movement and soft room ambience with stereo spatial audio.\n\nnon_diegetic_music: A smooth jazz trio at a slow tempo, with brushed drums and upright bass."
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> clothing and accessories reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Dress <Picture 1> with the clothing and accessories of <Picture 2> inside <Picture 3>, keeping pose and framing natural.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: partially_preserved — Transfer garments and accessories onto the subject while preserving cut, fabric texture, and fit.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium-wide shot frames <Picture 1> wearing the outfit of <Picture 2> in <Picture 3>. The camera orbits slowly around the subject. The action unfolds continuously and naturally.\n\noverall_soundscape: Warm room ambience and stereo spatial audio.\n\nnon_diegetic_music: A smooth jazz trio at a slow tempo, with brushed drums and upright bass."
+    },
+    {
+      "name": "Dialogo tra due soggetti",
+      "desc": "Personaggio #1 e #2 in scena",
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> Subject 2, second character reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Cinematic scene with <Picture 1> and <Picture 2> inside <Picture 3>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 2 consistent with the reference.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium shot frames <Picture 1> and <Picture 2> inside <Picture 3>. The camera slowly pushes in toward the subject. The action unfolds continuously and naturally.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: A cinematic orchestral score at a slow tempo, with sustained strings swelling gently before fading out."
+    },
+    {
+      "name": "Vetrina prodotto",
+      "desc": "Oggetto #1 valorizzato in scena #2",
+      "text": "subject_definitions:\n* image_1: <Picture 1> object and prop reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Commercial product shot of <Picture 1> within <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium-wide shot frames <Picture 1> in <Picture 2>. Clean studio lighting with soft key and fill illumination. The camera orbits slowly around the subject. The action unfolds continuously and naturally.\n\noverall_soundscape: Clear environmental sound effects and stereo spatial audio.\n\nnon_diegetic_music: N/A"
     }
   ],
   "compose": {
@@ -296,40 +353,40 @@
         "label": "Volto",
         "short": "volto",
         "retention": "fully_preserved",
-        "text": "Keep the face and facial features exactly as in the reference."
+        "text": "Keep the face and facial features consistent with the reference."
       },
       "outfit": {
         "label": "Indumenti",
         "short": "indumenti",
         "retention": "partially_preserved",
-        "text": "Keep the clothing and accessories consistent with the reference."
+        "text": "Keep clothing and accessories consistent with the reference in cut and material."
       },
       "body": {
         "label": "Corporatura",
         "short": "corporatura",
         "retention": "fully_preserved",
-        "text": "Keep the body proportions and build exactly as in the reference."
+        "text": "Keep body proportions and build consistent with the reference."
       }
     },
-    "identity_none": "No identity constraint: the reference is used as a loose visual guide.",
+    "identity_none": "No explicit identity lock; use the reference as a visual guide.",
     "scene_usage": {
       "reference": {
         "label": "Riferimento/spunto",
         "retention": "reference",
-        "text": "Use the scene as a visual reference and starting point; adapt it freely to the new shot."
+        "text": "Use the scene as a visual reference and starting point; adapt environment details to the shot."
       },
       "preserve": {
         "label": "Conserva fedelmente",
         "retention": "fully_preserved",
-        "text": "Keep the scene layout, palette and lighting faithfully as in the reference."
+        "text": "Keep the scene layout, palette, and lighting consistent with the reference."
       },
       "atmosphere": {
         "label": "Solo atmosfera",
         "retention": "weak_reference",
-        "text": "Borrow only the mood and colour atmosphere of the scene; the setting may change."
+        "text": "Borrow only the mood and colour atmosphere of the scene while adapting the setting."
       }
     },
-    "text_overlay": "On-screen text appears in English double quotes, verbatim: \"{text}\".",
+    "text_overlay": "On-screen text: \"{text}\".",
     "extra": "Additional detail: {extra}.",
     "style_default": "Live-action, cinematic",
     "action_default": "The action unfolds continuously and naturally.",

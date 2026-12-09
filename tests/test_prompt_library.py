@@ -38,7 +38,20 @@ def main() -> int:
     verify("flag corporatura fully_preserved", flags["body"]["retention"] == "fully_preserved")
     verify("ruolo character fully_preserved", lib["roles"]["character"]["retention"] == "fully_preserved")
     tpl_by_id = {t["id"]: t for t in lib["templates"]}
-    verify("template outfit_transfer usa 2 ruoli", tpl_by_id["outfit_transfer"]["roles"] == ["character", "outfit"])
+    verify("template outfit_transfer: ruoli noti e scene presente",
+           tpl_by_id["outfit_transfer"]["roles"] == ["character", "outfit", "scene"])
+    known_roles = set(lib["roles"].keys())
+    verify("tutti i template usano solo ruoli noti",
+           all(r in known_roles for t in lib["templates"] for r in t["roles"]))
+    import re as _re
+
+    known_ph = {"character", "character2", "scene", "outfit", "prop",
+                "style", "shot", "movement", "action"}
+    ph_used = set()
+    for t in lib["templates"]:
+        for field in ("summary", "retention", "shots"):
+            ph_used |= set(_re.findall(r"\{(\w+)\}", t.get(field) or ""))
+    verify("placeholder template tutti noti", ph_used <= known_ph)
     verify("preset 1 usa <Picture N>", "<Picture 1>" in lib["presets"][0]["text"])
     verify("nessun <Image N> nei preset", all("<Image" not in p["text"] for p in lib["presets"]))
 

@@ -11,6 +11,7 @@ Uso:
 """
 
 import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -24,6 +25,13 @@ REQUIRED_SECTIONS = [
     "overall_soundscape",
     "non_diegetic_music",
 ]
+
+# Placeholder risolvibili da buildComposedPrompt(): i ruoli sono risolti
+# dinamicamente (role_to_pictures), questi quattro hanno default fissi.
+KNOWN_PLACEHOLDERS = {
+    "character", "character2", "scene", "outfit", "prop",
+    "style", "shot", "movement", "action",
+}
 
 _cache: Optional[Dict[str, Any]] = None
 
@@ -50,6 +58,12 @@ def _validate(data: Dict[str, Any]) -> None:
         for role in tpl["roles"]:
             if role not in data["roles"]:
                 raise PromptLibraryError(f"template {tpl['id']} usa ruolo sconosciuto '{role}'")
+        for field in ("summary", "retention", "shots"):
+            for key in re.findall(r"\{(\w+)\}", tpl.get(field) or ""):
+                if key not in KNOWN_PLACEHOLDERS:
+                    raise PromptLibraryError(
+                        f"template {tpl['id']}: placeholder sconosciuto '{{{key}}}' in '{field}'"
+                    )
 
 
 def load_library(path: Path = LIBRARY_PATH, force: bool = False) -> Dict[str, Any]:
