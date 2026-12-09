@@ -14,16 +14,13 @@ Uso:
 
 import os
 import socket
+import subprocess
 import sys
-import threading
 import time
 from pathlib import Path
 from typing import Optional
 
 import httpx
-import uvicorn
-
-from app.main import app
 
 LOGO_SVG = """
 <svg width="96" height="96" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
@@ -59,7 +56,6 @@ SPLASH_HTML = f"""<!DOCTYPE html>
   <div class="title">MiniMax H3 Studio</div>
   <div class="sub">Reference-to-Video &middot; Audio Stereo</div>
   <div class="bar"><div></div></div>
-  <script>setTimeout(function(){{window.close()}},2200);</script>
 </div></body></html>"""
 
 MENU_HTML = f"""<!DOCTYPE html>
@@ -83,8 +79,8 @@ MENU_HTML = f"""<!DOCTYPE html>
   <div style="font-size:20px;font-weight:700;margin-top:14px;">MiniMax H3 Studio</div>
   <div style="font-size:12px;color:#8a92b8;margin-top:4px;">Reference-to-Video &middot; Audio Stereo</div>
   <div style="margin-top:20px;">
-    <a class="row primary" href="START"><span class="ico">&#9654;</span> Inizia</a>
-    <a class="row" href="MANAGE"><span class="ico">&#9881;</span> Configura / Gestisci</a>
+    <a class="row primary" href="/menu/start"><span class="ico">&#9654;</span> Inizia</a>
+    <a class="row" href="/menu/manage"><span class="ico">&#9881;</span> Configura / Gestisci</a>
   </div>
   <div class="hint">Inizia: flusso guidato in 5 passaggi.<br>
     Configura: motore, modelli, regole di generazione e setup.</div>
@@ -92,9 +88,14 @@ MENU_HTML = f"""<!DOCTYPE html>
 
 
 def find_free_port(start: int = 8000, span: int = 50) -> int:
+    """Prima porta libera reale su loopback.
+
+    NB: senza SO_REUSEADDR — su Windows quell'opzione permette di "rubare"
+    una porta già occupata da un altro socket SO_REUSEADDR (uvicorn), il che
+    farebbe fallire il bind successivo con WinError 10048.
+    """
     for port in range(start, start + span):
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-            sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 sock.bind(("127.0.0.1", port))
                 return port
@@ -115,43 +116,178 @@ def wait_ready(port: int, timeout: float = 90.0) -> bool:
     return False
 
 
-def main(argv: Optional[list] = None) -> int:
-    port = find_free_port()
-    print(f"[desktop] server su 127.0.0.1:{port}", flush=True)
+def _ensure_streams() -> None:
+    """pythonw (finestra nativa senza console) ha sys.stdout/stderr = None:
+    senza questo, print() e il formatter di uvicorn (isatty()) crashano."""
+    if sys.stdout is None:
+        sys.stdout = open(os.devnull, "w")
+    if sys.stderr is None:
+        sys.stderr = open(os.devnull, "w")
 
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="warning"))
-    threading.Thread(target=server.run, daemon=True).start()
 
-    if not wait_ready(port):
-        print("[desktop] server non raggiungibile entro 90 s", flush=True)
-        return 1
-
+def _pid_alive(pid: int) -> bool:
     try:
-        import webview  # pywebview
-    except ImportError:
-        print("[desktop] pywebview non installato: pip install pywebview", flush=True)
-        return 1
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
 
-    # 1) Splash (auto-chiusura via JS nello HTML)
-    webview.create_window(
-        "MiniMax H3 Studio", html=SPLASH_HTML, width=460, height=380, resizable=False, frameless=True
-    )
-    webview.start()
 
-    # 2) Menu Inizia / Configura (le route /menu* sono servite da app/main.py;
-    #    la scelta carica la Web UI con ?mode=start|manage nella stessa finestra)
-    webview.create_window(
-        "MiniMax H3 Studio",
-        f"http://127.0.0.1:{port}/menu",
-        width=1180,
-        height=800,
-        resizable=True,
-        min_size=(960, 640),
-        background_color="#0b1020",
+def _single_instance(lock_path: Path):
+    """Lock esclusivo: una sola finestra nativa per volta.
+
+    Due istanze WebView2 condividono il profilo utente Edge e la seconda
+    fallisce con E_ABORT (finestra nera/vuota). Ritorna il fd del lock,
+    oppure None se un'istanza è già attiva (lock stantio recuperato).
+    """
+    for attempt in range(2):
+        try:
+            fd = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_RDWR)
+            os.write(fd, str(os.getpid()).encode())
+            return fd
+        except FileExistsError:
+            try:
+                other = int(lock_path.read_text().strip() or "0")
+            except (ValueError, OSError):
+                other = 0
+            if other and _pid_alive(other):
+                return None
+            try:
+                lock_path.unlink()
+            except OSError:
+                return None
+    return None
+
+
+def _start_server_process(port: int) -> subprocess.Popen:
+    """Avvia uvicorn in un SOTTOPROCESSO separato.
+
+    Nel thread del processo pywebview il server ascolta ma non risponde:
+    il message loop COM/GUI blocca l'esecuzione del thread Python
+    (verificato: stesso codice in thread senza pywebview -> health 200).
+    """
+    root = Path(__file__).parent.parent
+    py = Path(sys.executable)
+    if os.name == "nt" and py.name.lower().startswith("pythonw"):
+        # pythonw è GUI subsystem: per il figlio usiamo il python console
+        py = py.with_name("python.exe")
+    if not py.exists():
+        py = Path(sys.executable)
+    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+    return subprocess.Popen(
+        [str(py), "-m", "uvicorn", "app.main:app",
+         "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
+        cwd=str(root),
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.STDOUT,
+        creationflags=creationflags,
     )
-    webview.start()
-    print("[desktop] finestre chiuse: arresto", flush=True)
-    return 0
+
+
+def main(argv: Optional[list] = None) -> int:
+    _ensure_streams()
+
+    # lock single-instance (evita conflitti WebView2 tra finestre)
+    lock_path = Path(__file__).parent.parent / "runtime" / "desktop.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    lock_fd = _single_instance(lock_path)
+    if lock_fd is None:
+        try:
+            other = int(lock_path.read_text().strip() or "0")
+        except (ValueError, OSError):
+            other = 0
+        print(f"[desktop] istanza già attiva (PID {other or '?'}): uscita", flush=True)
+        return 0
+
+    def _release_lock():
+        try:
+            os.close(lock_fd)
+        except OSError:
+            pass
+        try:
+            lock_path.unlink()
+        except OSError:
+            pass
+
+    server_proc = None
+    try:
+        port = find_free_port()
+        print(f"[desktop] server su 127.0.0.1:{port}", flush=True)
+        server_proc = _start_server_process(port)
+
+        if not wait_ready(port):
+            print("[desktop] server non raggiungibile entro 90 s", flush=True)
+            return 1
+
+        try:
+            import webview  # pywebview
+        except ImportError:
+            print("[desktop] pywebview non installato: pip install pywebview", flush=True)
+            return 1
+
+        # 1) Unica finestra: parte con lo splash HTML, poi carica il menu
+        #    (route servite da app/main.py) e da lì la Web UI con ?mode=... .
+        #    NB: distruggere/ricreare finestre rompe WebView2 (E_ABORT) e
+        #    window.close() da JS è ignorato, quindi si riusa la stessa finestra.
+        menu_url = f"http://127.0.0.1:{port}/menu"
+
+        def _open_menu(win, delay: float = 2.2):
+            time.sleep(delay)
+            print("[desktop] splash chiusa: apertura menu", flush=True)
+            try:
+                win.load_url(menu_url)
+                # porta la finestra in primo piano (alcune app a schermo intero
+                # possono lasciarla sullo sfondo): on_top temporaneo
+                try:
+                    win.restore()
+                    win.on_top = True
+                    time.sleep(0.7)
+                    win.on_top = False
+                except Exception:
+                    pass
+            except Exception as e:
+                print(f"[desktop] caricamento menu fallito: {e}", flush=True)
+
+        window = webview.create_window(
+            "MiniMax H3 Studio",
+            html=SPLASH_HTML,
+            width=1180,
+            height=800,
+            resizable=True,
+            min_size=(960, 640),
+            background_color="#0b1020",
+        )
+
+        def _log_shown():
+            print("[desktop] finestra mostrata", flush=True)
+
+        def _log_loaded():
+            print("[desktop] pagina caricata", flush=True)
+
+        def _log_closed():
+            print("[desktop] finestra chiusa dall'utente", flush=True)
+
+        try:
+            window.events.shown += _log_shown
+            window.events.loaded += _log_loaded
+            window.events.closed += _log_closed
+        except Exception:
+            pass
+
+        webview.start(_open_menu, (window,))
+        print("[desktop] arresto", flush=True)
+        return 0
+    finally:
+        if server_proc is not None and server_proc.poll() is None:
+            try:
+                server_proc.terminate()
+                server_proc.wait(timeout=5)
+            except Exception:
+                try:
+                    server_proc.kill()
+                except Exception:
+                    pass
+        _release_lock()
 
 
 if __name__ == "__main__":

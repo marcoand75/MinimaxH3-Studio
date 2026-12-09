@@ -99,3 +99,11 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   prima di `yield` bloccava il boot del server per minuti (caricamento ~19 GB di pesi):
   `/health` e la UI non rispondevano; ora `sync_all_assets()` + `supervisor.start()` girano
   in un task asincrono in background (`_boot_engine_bg`), con lo stesso warning su fallimento.
+- Step 16: finestra desktop nativa (`app/desktop.py`, `start.bat`) — `start.bat` lancia
+  `python -m app.desktop`: splash HTML inline, menu Inizia/Configura (`/menu`, redirect a
+  `/?mode=start|manage`), lock single-instance (evita conflitti WebView2 a finestra nera),
+  uvicorn avviato come sottoprocesso separato (nel thread del processo pywebview il message
+  loop COM/GUI di Windows blocca il server: health/UI non rispondevano), menu caricato con
+  `load_url` invece di distruggere/ricreare finestre (E_ABORT WebView2), errori del launcher
+  catturati in `runtime\desktop-error-*.log`, fallback browser se pywebview manca (o con
+  `H3_NO_DESKTOP`).

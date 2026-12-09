@@ -70,11 +70,16 @@ if errorlevel 1 (
 )
 
 echo       Apertura finestra applicazione ^(splash + menu Inizia/Configura^)...
-"%PYTHONW%" -m app.desktop
+set "DLOG=%RUNTIME_DIR%\desktop-error-%RANDOM%%RANDOM%.log"
+"%PYTHONW%" -m app.desktop >"%DLOG%" 2>&1
 if errorlevel 1 (
-    echo       Finestra nativa non avviata: fallback al browser.
+    echo       Finestra nativa non avviata. Errore rilevato:
+    if exist "%DLOG%" type "%DLOG%"
+    if exist "%DLOG%" del "%DLOG%" >nul 2>&1
+    echo       Fallback al browser.
     goto :browser
 )
+if exist "%DLOG%" del "%DLOG%" >nul 2>&1
 pause
 exit /b 0
 
