@@ -262,10 +262,22 @@ class ComfyEngineSupervisor:
                 break
             if self.log_cb:
                 self.log_cb(line.rstrip())
+                low = line.lower()
+                if "already in use" in low or "10048" in low:
+                    port = self.cfg.network.comfy_internal_port
+                    self.log_cb(
+                        f"[supervisor] porta {port} occupata: chiudere l'altra istanza "
+                        "del motore prima di riavviare"
+                    )
         if self.status in ("ready", "starting"):
             self.status = "error"
+            rc = None
+            try:
+                rc = await asyncio.to_thread(self.process.wait, 10)
+            except Exception:
+                pass
             if self.log_cb:
                 self.log_cb(
                     f"[supervisor] processo motore terminato inaspettatamente "
-                    f"(exit={self.process.returncode if self.process else 'n/a'})"
+                    f"(exit={rc if rc is not None else 'n/a'})"
                 )

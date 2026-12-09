@@ -107,3 +107,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   `load_url` invece di distruggere/ricreare finestre (E_ABORT WebView2), errori del launcher
   catturati in `runtime\desktop-error-*.log`, fallback browser se pywebview manca (o con
   `H3_NO_DESKTOP`).
+- Step 17: diagnosi motore (`app/supervisor.py`) — quando il motore esce con la porta
+  occupata (`already in use` / WinError 10048), il log ora lo dice esplicitamente invece di
+  riportare solo "terminato inaspettatamente (exit=None)"; il watchdog attende il returncode
+  reale prima di chiudere il messaggio d'errore.
