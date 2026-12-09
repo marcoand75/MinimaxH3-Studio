@@ -90,3 +90,8 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   route `/menu`, `/menu/start`, `/menu/manage` (prima il menu puntava a una route inesistente);
   `index.html` onora `?mode=manage` (apre il pannello motore); `app/desktop.py` pulito
   (rimosso router morto, finestra menu ridimensionabile 1180x800); USER_GUIDE aggiornata.
+- Step 14: fix staging reference immagini (`app/main.py`) — decodifica base64 robusta
+  (padding corretto, gestione dataURL), HTTP 400 pulito con messaggio esplicativo invece di
+  500 su dati corrotti, estensione reale dal magic number (png/jpg/webp): prima il file veniva
+  forzato a `.png` anche per immagini JPEG, facendo fallire `LoadImage` nel grafo ComfyUI;
+  `local_path` conserva l'estensione originale.

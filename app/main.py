@@ -275,6 +275,34 @@ class DownloadAssetRequest(BaseModel):
 
 # ------------------------------------------------------------------ helper
 
+def _decode_ref_b64(raw: str, idx: int) -> bytes:
+    """Decodifica base64 (anche da dataURL) con errore HTTP 400 pulito."""
+    import binascii
+
+    raw = (raw or "").strip()
+    if raw.startswith("data:"):
+        raw = raw.split(",", 1)[-1]
+    raw += "=" * (-len(raw) % 4)
+    try:
+        return base64.b64decode(raw)
+    except (binascii.Error, ValueError):
+        raise HTTPException(
+            status_code=400,
+            detail=f"Reference #{idx + 1}: dati base64 non validi o immagine corrotta",
+        )
+
+
+def _ext_for(data: bytes) -> str:
+    """Estensione reale dal magic number (LoadImage accetta png/jpg/webp)."""
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return "png"
+    if data[:3] == b"\xff\xd8\xff":
+        return "jpg"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "webp"
+    return "png"
+
+
 async def _stage_reference_images(refs: List[RefImageInput]) -> List[str]:
     """Porta ogni reference in data/inputs/ e ritorna i nomi file per il grafo."""
     staging_dir = Path(config_store.data.paths.input_staging_dir)
@@ -282,22 +310,28 @@ async def _stage_reference_images(refs: List[RefImageInput]) -> List[str]:
     filenames = []
 
     for idx, ref in enumerate(refs):
-        fname = f"ref_{uuid.uuid4().hex}_{idx}.png"
-        dst = staging_dir / fname
         if ref.data:
-            raw_b64 = ref.data.split(",", 1)[-1]
-            dst.write_bytes(base64.b64decode(raw_b64))
+            payload = _decode_ref_b64(ref.data, idx)
+            ext = _ext_for(payload)
         elif ref.url:
             async with httpx.AsyncClient(timeout=20.0) as client:
                 r = await client.get(ref.url)
                 r.raise_for_status()
-                dst.write_bytes(r.content)
+                payload = r.content
+                ext = _ext_for(payload)
         elif ref.local_path:
-            shutil.copy2(ref.local_path, dst)
+            payload = None
+            ext = Path(ref.local_path).suffix.lstrip(".") or "png"
         else:
             raise HTTPException(
                 status_code=400, detail=f"Reference #{idx+1} priva di data, url o local_path"
             )
+        fname = f"ref_{uuid.uuid4().hex}_{idx}.{ext}"
+        dst = staging_dir / fname
+        if payload is not None:
+            dst.write_bytes(payload)
+        else:
+            shutil.copy2(ref.local_path, dst)
         filenames.append(fname)
     return filenames
 
