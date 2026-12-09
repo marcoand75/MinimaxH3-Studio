@@ -2,6 +2,7 @@
 """
 
 import asyncio
+import base64
 import json
 import uuid
 from typing import Any, Callable, Dict, Optional
@@ -16,6 +17,44 @@ REQUIRED_NODES = (
     "H3AIMDOResidencyLimiter",
     "H3SparseAttention",
 )
+
+# Eventi binari sul WS del motore (engine/ComfyUI/protocol.py BinaryEventTypes)
+BINARY_PREVIEW_IMAGE = 1
+BINARY_UNENCODED_PREVIEW_IMAGE = 2
+BINARY_PREVIEW_IMAGE_WITH_METADATA = 4
+
+
+def decode_preview_frame(raw: bytes) -> Optional[str]:
+    """Decodifica un frame binario di anteprima dal WS del motore -> data URL.
+
+    Formati (protocollo ComfyUI):
+      PREVIEW_IMAGE_WITH_METADATA (4): [4B len metadata][metadata JSON][immagine]
+      PREVIEW_IMAGE (1):               [4B tipo img 1=JPEG/2=PNG][immagine]
+      UNENCODED_PREVIEW_IMAGE (2):     [immagine raw]
+    Restituisce None se il messaggio non è un frame di preview noto.
+    """
+    if not isinstance(raw, (bytes, bytearray)) or len(raw) < 8:
+        return None
+    try:
+        event_type = int.from_bytes(raw[:4], "big")
+    except Exception:
+        return None
+    body = bytes(raw[4:])
+    if event_type == BINARY_PREVIEW_IMAGE_WITH_METADATA:
+        if len(body) < 4:
+            return None
+        meta_len = int.from_bytes(body[:4], "big")
+        image_bytes = body[4 + meta_len:]
+    elif event_type == BINARY_PREVIEW_IMAGE:
+        image_bytes = body[4:]
+    elif event_type == BINARY_UNENCODED_PREVIEW_IMAGE:
+        image_bytes = body
+    else:
+        return None
+    if not image_bytes:
+        return None
+    mime = "image/png" if image_bytes[:4] == b"\x89PNG" else "image/jpeg"
+    return f"data:{mime};base64," + base64.b64encode(image_bytes).decode()
 
 
 class ComfyAPIClient:
@@ -110,15 +149,9 @@ class ComfyAPIClient:
             while True:
                 raw_msg = await ws.recv()
                 if isinstance(raw_msg, bytes):
-                    # Frame di anteprima VHS: [4B type=1][4B index][16B node_id][JPEG]
-                    if len(raw_msg) > 24 and raw_msg[:4] == b"\x00\x00\x00\x01":
-                        jpeg = raw_msg[24:]
-                        if jpeg:
-                            import base64 as _b64
-
-                            data_url = "data:image/jpeg;base64," + _b64.b64encode(jpeg).decode()
-                            if progress_cb:
-                                progress_cb({"preview": data_url})
+                    data_url = decode_preview_frame(raw_msg)
+                    if data_url and progress_cb:
+                        progress_cb({"preview": data_url})
                     continue
                 msg = json.loads(raw_msg)
                 m_type = msg.get("type")

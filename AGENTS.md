@@ -34,10 +34,15 @@ Questo file definisce le convenzioni vincolanti per chi lavora (umano o agente) 
 
 - Nodo `MiniMaxH3ReferenceToVideo` è **nativo del core ComfyUI** (`comfy_extras/nodes_minimax_h3.py`),
   con input Autogrow `ref_images` (`io.Autogrow.TemplatePrefix`, prefix `ref_image_`, min 0 max 9).
-  Nel prompt API va passato come **dict** `{"ref_images": {"ref_image_0": [link], ...}}`
-  (`Autogrow.Type = dict[str, Any]`; `execute()` riceve `ref_images` come dict). Passare
-  `ref_image_0` come input top-level genera `TypeError: ... unexpected keyword argument
-  'ref_image_0'. Did you mean 'ref_images'?`.
+  Nel prompt API vanno passate **chiavi piatte puntate** `"ref_images.ref_image_0": [link], ...`
+  (`execution.py` → `_io.build_nested_inputs` le raggruppa nel dict che `execute()` riceve
+  come `ref_images`). Passare `ref_image_0` top-level genera `TypeError: ... unexpected keyword
+  argument 'ref_image_0'`; passare un dict annidato `{"ref_images": {...}}` viene **ignorato
+  in silenzio**: `execute()` riceve `ref_images=None` e il modello non usa alcuna reference.
+- Frame di anteprima live dal WS del motore: eventi binari (protocollo `BinaryEventTypes`)
+  tipo 1 `PREVIEW_IMAGE`, 2 `UNENCODED_PREVIEW_IMAGE`, 4 `PREVIEW_IMAGE_WITH_METADATA`
+  (`[4B len metadata][json][immagine]`); decodificati da `app/comfy_client.decode_preview_frame`
+  e inoltrati alla UI come evento WS `preview`.
 - Le reference image sono presentate automaticamente al tokenizer come `<Picture i>: ` (+ blocco vision);
   i tag `<Image N>` scritti nel prompt dell'utente sono testo semplice e restano convenzione UI/utente.
 - `H3MemoryOptimization`, `H3AIMDOResidencyLimiter`, `H3SparseAttention` provengono dal custom node

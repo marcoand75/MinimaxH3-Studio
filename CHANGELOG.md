@@ -107,6 +107,25 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   `load_url` invece di distruggere/ricreare finestre (E_ABORT WebView2), errori del launcher
   catturati in `runtime\desktop-error-*.log`, fallback browser se pywebview manca (o con
   `H3_NO_DESKTOP`).
+- Step 22: fix reference non passate al modello (`app/workflow_builder.py`) — le ref
+  venivano iniettate come dict annidato `{"ref_images": {"ref_image_0": [link]}}`, ma il
+  prompt API vuole **chiavi piatte puntate** `"ref_images.ref_image_0": [link]`
+  (`execution.py` → `_io.build_nested_inputs` raggruppa le chiavi `base.name` nel dict
+  di `execute()`): il dict annidato non corrispondeva a nessun input atteso e
+  `execute()` riceveva `ref_images=None` — **nessuna reference usata, senza errori nel
+  log**. Verificato end-to-end con 2 immagini distintive: log del nodo
+  `n=2 keys=['ref_image_0','ref_image_1']` e video completato.
+  Fix preview live (`app/comfy_client.py`) — i frame di anteprima del motore sono eventi
+  binari WS `BinaryEventTypes` tipo 4 `PREVIEW_IMAGE_WITH_METADATA`
+  (`[4B len metadata][json][immagine]`) e tipo 1 `PREVIEW_IMAGE` (`[4B tipo][immagine]`):
+  il client riconosceva solo i vecchi frame VHS tipo 1 e li scartava tutti; nuovo
+  decoder `decode_preview_frame()` (mime da magic number) inoltrato come evento WS
+  `preview` — verificato: 8 frame JPEG ricevuti (uno per step di sampling).
+  Video in player senza autoplay/loop (`app/ui/index.html` `renderVideo()`): `controls
+  preload="metadata" playsinline`, l'utente decide se fare play (audio non forzato).
+  Test: `tests/test_preview_frame.py` (8 check sui formati binari, eseguito con il
+  python del venv); `tests/test_graph_offline.py` aggiornato al formato puntato;
+  AGENTS.md §4 corretto (il dict annidato è ignorato in silenzio dal nodo).
 - Step 21: logica di composizione prompt riscritta (`app/ui/index.html`,
   `buildComposedPrompt()` pura e testabile, wrapper `composePrompt()` con gestione
   errori esplicita) — (1) mappa esplicita ruolo→immagini: i ruoli duplicati

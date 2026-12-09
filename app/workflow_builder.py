@@ -163,6 +163,11 @@ class H3WorkflowBuilder:
         #    ricade sul default {} e le reference non arrivano al modello)
         wf["136"]["inputs"].pop("ref_images", None)
         ref_inputs: Dict[str, Any] = {}
+        # Nel prompt API gli input Autogrow (TemplatePrefix) vanno passati come
+        # chiavi PIATTE puntate "<base>.<name>" (es. "ref_images.ref_image_0"):
+        # execution.py (_io.build_nested_inputs) le raggruppa nel dict che
+        # execute() riceve come parametro "ref_images". Passare un dict annidato
+        # (o "ref_image_0" top-level) perde tutte le reference in silenzio.
 
         resize_mp = float(overrides.get("ref_resize_mp", 1.0))
         # Regola resize reference: mai oltre il limite del profilo (default 1 MP)
@@ -192,10 +197,9 @@ class H3WorkflowBuilder:
                     "scale_method": "area",
                 },
             }
-            ref_inputs[f"ref_image_{idx}"] = [resize_id, 0]
+            ref_inputs[f"ref_images.ref_image_{idx}"] = [resize_id, 0]
 
-        if ref_inputs:
-            wf["136"]["inputs"]["ref_images"] = ref_inputs
+        wf["136"]["inputs"].update(ref_inputs)
 
         if turbo_skipped:
             wf["_turbo_skipped"] = True
