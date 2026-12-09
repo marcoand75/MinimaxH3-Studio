@@ -78,11 +78,13 @@ def main() -> int:
     builder = H3WorkflowBuilder(template, cfg)
     wf = builder.build("prompt di test <Picture 1>", ["ref_a.png"], {"duration_sec": 10.0})
 
-    ref_keys_1 = sorted(k for k in wf["136"]["inputs"] if re.match(r"ref_image_\d+$", k))
-    check("builder: 136 riceve solo ref_image_0",
-          ref_keys_1 == ["ref_image_0"]
-          and wf["136"]["inputs"]["ref_image_0"][1] == 0)
-    check("builder: 136 non usa lista ref_images", "ref_images" not in wf["136"]["inputs"])
+    refs_1 = wf["136"]["inputs"].get("ref_images")
+    check("builder: 136 ref_images è dict con solo ref_image_0",
+          isinstance(refs_1, dict)
+          and sorted(refs_1) == ["ref_image_0"]
+          and refs_1["ref_image_0"][1] == 0)
+    check("builder: 136 non ha ref_image_* fuori dal dict autogrow",
+          not any(re.match(r"ref_image_\d+$", k) for k in wf["136"]["inputs"]))
     check("builder: nessun nodo 911 con 1 ref", "911" not in wf)
     check("builder: LoadImage 900 RNAME", wf["900"]["inputs"]["image"] == "ref_a.png")
     check("builder: 136.length = 243 (10s)", wf["136"]["inputs"]["length"] == 243)
@@ -143,11 +145,11 @@ def main() -> int:
          "unet_path": "K:\\weird\\folder\\custom-unet.gguf",
          "text_encoder_path": "D:\\te\\qwen3vl_32b_minimax_h3-Q2_K_M.gguf"},
     )
-    ref_keys_9 = sorted(k for k in wf9["136"]["inputs"] if re.match(r"ref_image_\d+$", k))
+    refs_9 = wf9["136"]["inputs"].get("ref_images")
     check("builder: 9 ref collegati",
-          ref_keys_9 == [f"ref_image_{i}" for i in range(9)]
-          and all(isinstance(v, list) and len(v) == 2 for v in
-                  (wf9["136"]["inputs"][k] for k in ref_keys_9)))
+          isinstance(refs_9, dict)
+          and sorted(refs_9) == [f"ref_image_{i}" for i in range(9)]
+          and all(isinstance(v, list) and len(v) == 2 for v in refs_9.values()))
     check("builder: switch GGUF UNet", wf9["127"]["class_type"] == "UnetLoaderGGUF"
           and wf9["127"]["inputs"]["unet_name"] == "custom-unet.gguf")
     check("builder: switch GGUF CLIP", wf9["128"]["class_type"] == "CLIPLoaderGGUF"

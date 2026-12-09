@@ -33,7 +33,11 @@ Questo file definisce le convenzioni vincolanti per chi lavora (umano o agente) 
 ## 4. Verità tecniche accertate (da non reinventare)
 
 - Nodo `MiniMaxH3ReferenceToVideo` è **nativo del core ComfyUI** (`comfy_extras/nodes_minimax_h3.py`),
-  con input autogrow `ref_image_0..9` (`ref_image_0` = rimosso/collegato dinamicamente dal builder).
+  con input Autogrow `ref_images` (`io.Autogrow.TemplatePrefix`, prefix `ref_image_`, min 0 max 9).
+  Nel prompt API va passato come **dict** `{"ref_images": {"ref_image_0": [link], ...}}`
+  (`Autogrow.Type = dict[str, Any]`; `execute()` riceve `ref_images` come dict). Passare
+  `ref_image_0` come input top-level genera `TypeError: ... unexpected keyword argument
+  'ref_image_0'. Did you mean 'ref_images'?`.
 - Le reference image sono presentate automaticamente al tokenizer come `<Picture i>: ` (+ blocco vision);
   i tag `<Image N>` scritti nel prompt dell'utente sono testo semplice e restano convenzione UI/utente.
 - `H3MemoryOptimization`, `H3AIMDOResidencyLimiter`, `H3SparseAttention` provengono dal custom node

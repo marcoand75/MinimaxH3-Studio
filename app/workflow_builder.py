@@ -5,7 +5,8 @@ Parte dal template `app/templates/h3_ref2va_api.json` e inietta:
 - VAE video/audio e Turbo LoRA (+ steps commutati dal nodo switch 146);
 - risoluzione (115), durata (frame modulo 17, replica del nodo 131), seed, prompt (138);
 - ottimizzazioni H3 (152 Memory, 153 VBAR Residency, 154 Sparse Attention);
-- da 1 a 9 coppie LoadImage → ResizeImageMaskNode collegate a `ref_image_N` sul nodo 136.
+- da 1 a 9 coppie LoadImage → ResizeImageMaskNode collegate al dict Autogrow `ref_images`
+  del nodo 136 (chiavi espanse `ref_image_0..N`: il nodo vuole un dict, non kwargs top-level).
 """
 
 import copy
@@ -161,6 +162,7 @@ class H3WorkflowBuilder:
         #    (passare "ref_images" come lista viene ignorato: il framework
         #    ricade sul default {} e le reference non arrivano al modello)
         wf["136"]["inputs"].pop("ref_images", None)
+        ref_inputs: Dict[str, Any] = {}
 
         resize_mp = float(overrides.get("ref_resize_mp", 1.0))
         # Regola resize reference: mai oltre il limite del profilo (default 1 MP)
@@ -190,7 +192,10 @@ class H3WorkflowBuilder:
                     "scale_method": "area",
                 },
             }
-            wf["136"]["inputs"][f"ref_image_{idx}"] = [resize_id, 0]
+            ref_inputs[f"ref_image_{idx}"] = [resize_id, 0]
+
+        if ref_inputs:
+            wf["136"]["inputs"]["ref_images"] = ref_inputs
 
         if turbo_skipped:
             wf["_turbo_skipped"] = True

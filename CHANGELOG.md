@@ -107,6 +107,25 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   `load_url` invece di distruggere/ricreare finestre (E_ABORT WebView2), errori del launcher
   catturati in `runtime\desktop-error-*.log`, fallback browser se pywebview manca (o con
   `H3_NO_DESKTOP`).
+- Step 20: fix passaggio reference al grafo (`app/workflow_builder.py`) — le reference
+  venivano iniettate come input top-level `ref_image_0..N` sul nodo 136, ma il nodo
+  nativo le riceve come parametro unico `ref_images` (Autogrow `dict[str, Any]`):
+  il motore falliva con `TypeError: unexpected keyword argument 'ref_image_0'`.
+  Ora il builder popola il dict `inputs["136"]["ref_images"]` con le chiavi espanse
+  `ref_image_N` (test `test_graph_offline.py` aggiornati al formato dict reale).
+  Verificato end-to-end: generazione completata con 1 reference, output video servito
+  (774 KB mp4), 12 job_update con sample telemetria e nodi (`Caricamento Audio VAE`,
+  `Salvataggio MP4`).
+- Step 19: UI (`app/ui/index.html`, `design-system.css`, `i18n.json`) — tema e tipografia
+  curata (rimosse le ridefinizioni inline 9-10px che sovrascivevano il design system:
+  label/hint/review/step portati a 11-12px), anteprima step 4 funzionante
+  (`renderReview()` chiamata all'ingresso nello step), pulsante "Genera Video + Audio
+  Stereo" evidenziato come CTA (`.btn-cta`, icona ▶, ombra) con nota esplicativa,
+  fix `i18n.json` preesistente (graffa mancante dopo `gen`: tutte le sezioni successive
+  non erano raggiungibili) e fix `submitGeneration` (`r.job_id` senza `.json()` →
+  `undefined`: i `job_update` non corrispondevano mai al job attivo, pannello destro
+  vuoto durante l'esecuzione e nessun video a fine job). Verificato end-to-end via
+  client WS: job_update corrispondenti, sample telemetria, `output_url` a completamento.
 - Step 18: fix splash bloccato (`app/desktop.py`) — il callback `_open_menu` chiamava
   `win.restore()`/`win.on_top` dopo `load_url()`: manipolare la finestra dal thread del
   callback pywebview (fuori dal message loop COM/GUI) bloccava l'app con finestra
