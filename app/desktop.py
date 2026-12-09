@@ -159,6 +159,35 @@ def _single_instance(lock_path: Path):
     return None
 
 
+def _kill_on_job_close(proc: subprocess.Popen) -> None:
+    """Job Object KILL_ON_JOB_CLOSE sul sottoprocesso: se il launcher muore
+    (crash o kill), anche uvicorn termina — niente processi orfani sulle porte."""
+    if os.name != "nt":
+        return
+    try:
+        import ctypes
+
+        from app.supervisor import (
+            JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+            JobObjectExtendedLimitInformation,
+            JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+        )
+
+        kernel32 = ctypes.windll.kernel32
+        job = kernel32.CreateJobObjectW(None, None)
+        info = JOBOBJECT_EXTENDED_LIMIT_INFORMATION()
+        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        kernel32.SetInformationJobObject(
+            job,
+            JobObjectExtendedLimitInformation,
+            ctypes.byref(info),
+            ctypes.sizeof(info),
+        )
+        kernel32.AssignProcessToJobObject(job, int(proc._handle))
+    except Exception:
+        pass
+
+
 def _start_server_process(port: int) -> subprocess.Popen:
     """Avvia uvicorn in un SOTTOPROCESSO separato.
 
@@ -174,7 +203,7 @@ def _start_server_process(port: int) -> subprocess.Popen:
     if not py.exists():
         py = Path(sys.executable)
     creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
-    return subprocess.Popen(
+    proc = subprocess.Popen(
         [str(py), "-m", "uvicorn", "app.main:app",
          "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
         cwd=str(root),
@@ -182,6 +211,8 @@ def _start_server_process(port: int) -> subprocess.Popen:
         stderr=subprocess.STDOUT,
         creationflags=creationflags,
     )
+    _kill_on_job_close(proc)
+    return proc
 
 
 def main(argv: Optional[list] = None) -> int:
@@ -235,16 +266,10 @@ def main(argv: Optional[list] = None) -> int:
             time.sleep(delay)
             print("[desktop] splash chiusa: apertura menu", flush=True)
             try:
+                # NB: da questo thread SOLO load_url — restore()/on_top manipolano
+                # la finestra fuori dal message loop COM/GUI e bloccano pywebview
+                # (finestra "Non risponde" e processo launcher che muore).
                 win.load_url(menu_url)
-                # porta la finestra in primo piano (alcune app a schermo intero
-                # possono lasciarla sullo sfondo): on_top temporaneo
-                try:
-                    win.restore()
-                    win.on_top = True
-                    time.sleep(0.7)
-                    win.on_top = False
-                except Exception:
-                    pass
             except Exception as e:
                 print(f"[desktop] caricamento menu fallito: {e}", flush=True)
 

@@ -107,6 +107,14 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   `load_url` invece di distruggere/ricreare finestre (E_ABORT WebView2), errori del launcher
   catturati in `runtime\desktop-error-*.log`, fallback browser se pywebview manca (o con
   `H3_NO_DESKTOP`).
+- Step 18: fix splash bloccato (`app/desktop.py`) — il callback `_open_menu` chiamava
+  `win.restore()`/`win.on_top` dopo `load_url()`: manipolare la finestra dal thread del
+  callback pywebview (fuori dal message loop COM/GUI) bloccava l'app con finestra
+  "Non risponde" e morte del launcher, lasciando uvicorn orfano sulla porta; ora dal
+  callback si chiama solo `load_url`. Inoltre il sottoprocesso uvicorn è assegnato a un
+  Job Object KILL_ON_JOB_CLOSE (strutture Win32 riusate da `app/supervisor.py`): se il
+  launcher termina, anche il server termina — verificato: nessun processo orfano sulle
+  porte 8000-8006 e 8188.
 - Step 17: diagnosi motore (`app/supervisor.py`) — quando il motore esce con la porta
   occupata (`already in use` / WinError 10048), il log ora lo dice esplicitamente invece di
   riportare solo "terminato inaspettatamente (exit=None)"; il watchdog attende il returncode
