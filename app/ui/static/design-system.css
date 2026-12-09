@@ -172,10 +172,8 @@
 .font-mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
 .uppercase { text-transform: uppercase; }
 .space-y-1 > * + * { margin-top: 0.25rem; }
-.text-slate-300 { color: #cbd5e1; }
-.text-slate-400 { color: #94a3b8; }
-[data-theme="light"] .text-slate-300 { color: #334155; }
-[data-theme="light"] .text-slate-400 { color: #475569; }
+.text-slate-300 { color: var(--text-secondary); }
+.text-slate-400 { color: var(--text-muted); }
 
 .btn {
   display: inline-flex;
@@ -198,9 +196,9 @@
 .btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
 .btn-secondary { background: var(--app-surface-2); color: var(--app-text); border-color: var(--app-border); }
 .btn-secondary:hover:not(:disabled) { background: var(--app-surface-3); }
-.btn-success { background: var(--app-success); color: #fff; }
+.btn-success { background: var(--app-success); color: var(--text-on-accent); }
 .btn-success:hover:not(:disabled) { filter: brightness(1.12); }
-.btn-danger { background: var(--app-danger); color: #fff; }
+.btn-danger { background: var(--app-danger); color: var(--text-on-accent); }
 .btn-danger:hover:not(:disabled) { filter: brightness(1.12); }
 
 .fld {
@@ -226,8 +224,7 @@ select.fld { cursor: pointer; }
   box-shadow: var(--app-shadow), var(--app-shadow-card);
   transition: border-color 0.15s ease;
 }
-.app-card:hover { border-color: #2c3a52; }
-[data-theme="light"] .app-card:hover { border-color: #c3cddd; }
+.app-card:hover { border-color: var(--accent-primary); }
 
 /* chip toggle */
 .chip {
@@ -273,7 +270,7 @@ select.fld { cursor: pointer; }
   font-variant-numeric: tabular-nums;
   transition: all 0.15s ease;
 }
-.step-dot[data-state="done"] { background: var(--app-success); color: #fff; }
+.step-dot[data-state="done"] { background: var(--app-success); color: var(--text-on-accent); }
 .step-dot[data-state="current"] { background: var(--app-primary-grad); color: var(--app-primary-text); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18); }
 .step-dot[data-state="pending"] { background: var(--app-surface-2); color: var(--app-text-faint); border: 1px solid var(--app-border); }
 
