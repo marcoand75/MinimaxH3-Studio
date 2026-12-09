@@ -1,68 +1,157 @@
 /* MiniMax H3 Studio — design system (tema dark-first, stile dashboard) */
 
-/* ---------- token tema scuro (default) ---------- */
+/* ---------- design tokens (standard "UX Design System 2026", docs/UI) ---------- */
 :root,
 [data-theme="dark"] {
-  --app-bg: #0a0d13;
-  --app-bg-soft: #0d1220;
-  --app-surface: #10141d;
-  --app-surface-2: #171d29;
-  --app-surface-3: #1f2735;
-  --app-border: #232c3d;
-  --app-border-soft: #1a2130;
-  --app-text: #e6ebf4;
-  --app-text-muted: #8a93a6;
-  --app-text-faint: #5b6577;
-  --app-primary: #6366f1;
-  --app-primary-hover: #818cf8;
-  --app-primary-text: #ffffff;
-  --app-primary-grad: linear-gradient(135deg, #6366f1, #7c3aed);
-  --app-accent: #38bdf8;
-  --app-success: #10b981;
-  --app-success-soft: rgba(16, 185, 129, 0.16);
-  --app-warning: #f59e0b;
-  --app-danger: #f43f5e;
-  --app-danger-soft: rgba(244, 63, 94, 0.14);
-  --app-radius: 14px;
-  --app-radius-sm: 10px;
-  --app-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
-  --app-shadow-card: 0 1px 0 rgba(255, 255, 255, 0.02) inset;
-  --app-focus-ring: 0 0 0 2px rgba(99, 102, 241, 0.5);
-  --app-header-gradient: linear-gradient(90deg, #6366f1, #38bdf8);
-  --app-spark-vram: #818cf8;
-  --app-spark-ram: #10b981;
+  color-scheme: dark;
+
+  /* Surfaces */
+  --bg-canvas: #090b10;
+  --bg-surface-1: #0f131c;
+  --bg-surface-2: #161b28;
+  --bg-surface-3: #1e2536;
+  --bg-glass: rgba(15, 19, 28, 0.84);
+  --bg-media-badge: rgba(9, 11, 16, 0.80);
+
+  /* Borders & Focus */
+  --border-subtle: rgba(148, 163, 184, 0.12);
+  --border-default: rgba(148, 163, 184, 0.22);
+  --border-focus: #38bdf8;
+  --border-glow: rgba(56, 189, 248, 0.22);
+
+  /* Typography */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-on-accent: #ffffff;
+  --text-on-media: #f8fafc;
+
+  /* Accents */
+  --accent-primary: #6366f1;
+  --accent-primary-hover: #818cf8;
+  --accent-cyan: #06b6d4;
+  --accent-magenta: #ec4899;
+  --accent-grad: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+
+  /* Semantic Status */
+  --status-success: #10b981;
+  --status-success-bg: rgba(16, 185, 129, 0.14);
+  --status-warning: #f59e0b;
+  --status-warning-bg: rgba(245, 158, 11, 0.14);
+  --status-danger: #ef4444;
+  --status-danger-bg: rgba(239, 68, 68, 0.14);
+  --status-info: #38bdf8;
+  --status-info-bg: rgba(56, 189, 248, 0.14);
+
+  /* Charts & Editors */
+  --chart-series-1: #818cf8;
+  --chart-series-2: #10b981;
+  --chart-series-3: #06b6d4;
+  --chart-area-1: rgba(129, 140, 248, 0.16);
+  --chart-area-2: rgba(16, 185, 129, 0.12);
+  --chart-grid: rgba(148, 163, 184, 0.13);
+  --editor-gutter-bg: #0c1018;
+  --editor-line-active: rgba(99, 102, 241, 0.10);
+
+  /* Elevation & Spacing */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 9999px;
+  --control-h: 36px;
+  --cta-h: 46px;
+  --shadow-card: 0 6px 22px -6px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 0 22px -4px rgba(99, 102, 241, 0.45);
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
 }
 
-/* ---------- token tema chiaro ---------- */
 [data-theme="light"] {
-  --app-bg: #f3f5f9;
-  --app-bg-soft: #eef1f7;
-  --app-surface: #ffffff;
-  --app-surface-2: #f1f4f9;
-  --app-surface-3: #e5eaf2;
-  --app-border: #d9e0ea;
-  --app-border-soft: #e7ecf3;
-  --app-text: #0f172a;
-  --app-text-muted: #5b6577;
-  --app-text-faint: #8a93a6;
-  --app-primary: #4f46e5;
-  --app-primary-hover: #4338ca;
-  --app-primary-text: #ffffff;
-  --app-primary-grad: linear-gradient(135deg, #4f46e5, #7c3aed);
-  --app-accent: #0ea5e9;
-  --app-success: #059669;
-  --app-success-soft: rgba(5, 150, 105, 0.12);
-  --app-warning: #d97706;
-  --app-danger: #e11d48;
-  --app-danger-soft: rgba(225, 29, 72, 0.1);
-  --app-radius: 14px;
-  --app-radius-sm: 10px;
-  --app-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-  --app-shadow-card: none;
-  --app-focus-ring: 0 0 0 2px rgba(79, 70, 229, 0.3);
-  --app-header-gradient: linear-gradient(90deg, #4f46e5, #0ea5e9);
-  --app-spark-vram: #6366f1;
-  --app-spark-ram: #059669;
+  color-scheme: light;
+
+  /* Surfaces */
+  --bg-canvas: #f4f6fa;
+  --bg-surface-1: #ffffff;
+  --bg-surface-2: #eef2f7;
+  --bg-surface-3: #e2e8f0;
+  --bg-glass: rgba(255, 255, 255, 0.88);
+  --bg-media-badge: rgba(15, 23, 42, 0.80);
+
+  /* Borders & Focus */
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-default: rgba(15, 23, 42, 0.16);
+  --border-focus: #0891b2;
+  --border-glow: rgba(8, 145, 178, 0.18);
+
+  /* Typography */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --text-on-accent: #ffffff;
+  --text-on-media: #f8fafc;
+
+  /* Accents */
+  --accent-primary: #4f46e5;
+  --accent-primary-hover: #4338ca;
+  --accent-cyan: #0891b2;
+  --accent-magenta: #db2777;
+  --accent-grad: linear-gradient(135deg, #4f46e5 0%, #0891b2 100%);
+
+  /* Semantic Status */
+  --status-success: #059669;
+  --status-success-bg: rgba(5, 150, 105, 0.11);
+  --status-warning: #d97706;
+  --status-warning-bg: rgba(217, 119, 6, 0.12);
+  --status-danger: #dc2626;
+  --status-danger-bg: rgba(220, 38, 38, 0.11);
+  --status-info: #0284c7;
+  --status-info-bg: rgba(2, 132, 199, 0.11);
+
+  /* Charts & Editors */
+  --chart-series-1: #4f46e5;
+  --chart-series-2: #059669;
+  --chart-series-3: #0891b2;
+  --chart-area-1: rgba(79, 70, 229, 0.12);
+  --chart-area-2: rgba(5, 150, 105, 0.10);
+  --chart-grid: rgba(15, 23, 42, 0.09);
+  --editor-gutter-bg: #f8fafc;
+  --editor-line-active: rgba(79, 70, 229, 0.07);
+
+  /* Elevation */
+  --shadow-card: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+  --shadow-glow: 0 8px 20px -6px rgba(79, 70, 229, 0.32);
+}
+
+/* ---------- alias retro-compatibili (markup/JS esistenti usano --app-*) ---------- */
+:root {
+  --app-bg: var(--bg-canvas);
+  --app-bg-soft: var(--bg-surface-1);
+  --app-surface: var(--bg-surface-1);
+  --app-surface-2: var(--bg-surface-2);
+  --app-surface-3: var(--bg-surface-3);
+  --app-border: var(--border-default);
+  --app-border-soft: var(--border-subtle);
+  --app-text: var(--text-primary);
+  --app-text-muted: var(--text-secondary);
+  --app-text-faint: var(--text-muted);
+  --app-primary: var(--accent-primary);
+  --app-primary-hover: var(--accent-primary-hover);
+  --app-primary-text: var(--text-on-accent);
+  --app-primary-grad: var(--accent-grad);
+  --app-accent: var(--accent-cyan);
+  --app-success: var(--status-success);
+  --app-success-soft: var(--status-success-bg);
+  --app-warning: var(--status-warning);
+  --app-danger: var(--status-danger);
+  --app-danger-soft: var(--status-danger-bg);
+  --app-radius: var(--radius-lg);
+  --app-radius-sm: var(--radius-md);
+  --app-shadow: var(--shadow-card);
+  --app-shadow-card: var(--shadow-card);
+  --app-focus-ring: 0 0 0 2px var(--border-focus);
+  --app-header-gradient: var(--accent-grad);
+  --app-spark-vram: var(--chart-series-1);
+  --app-spark-ram: var(--chart-series-2);
 }
 
 /* ---------- componenti base ---------- */
@@ -187,3 +276,123 @@ select.fld { cursor: pointer; }
 .step-dot[data-state="done"] { background: var(--app-success); color: #fff; }
 .step-dot[data-state="current"] { background: var(--app-primary-grad); color: var(--app-primary-text); box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.18); }
 .step-dot[data-state="pending"] { background: var(--app-surface-2); color: var(--app-text-faint); border: 1px solid var(--app-border); }
+
+/* ---------- standard componenti (docs/UI §3) ---------- */
+/* Focus evidente su tutta la tastiera */
+:focus-visible { outline: none; box-shadow: var(--app-focus-ring); border-radius: var(--radius-sm); }
+
+/* Pulsanti: altezze fisse 36px (control) / 46px (CTA), unica CTA per vista */
+.btn { min-height: var(--control-h); }
+.btn-primary {
+  background: var(--accent-grad);
+  color: var(--text-on-accent);
+  font-weight: 700;
+  box-shadow: var(--shadow-glow);
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
+.btn-cta {
+  min-height: var(--cta-h);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: var(--accent-grad);
+  color: var(--text-on-accent);
+  box-shadow: var(--shadow-glow);
+}
+
+/* Input & select allineati a 36px */
+.fld { min-height: var(--control-h); box-sizing: border-box; }
+select.fld { padding-top: 0; padding-bottom: 0; }
+
+/* Status pill (tabelle, badge) */
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.status-pill.ok { background: var(--status-success-bg); color: var(--status-success); }
+.status-pill.warn { background: var(--status-warning-bg); color: var(--status-warning); }
+.status-pill.err { background: var(--status-danger-bg); color: var(--status-danger); }
+.status-pill.info { background: var(--status-info-bg); color: var(--status-info); }
+.status-pill.idle { background: var(--bg-surface-2); color: var(--text-secondary); }
+
+/* Data table (docs/UI §3.1): header 38px ordinabile, righe 44px */
+.table-wrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface-1); }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th {
+  height: 38px;
+  padding: 0 12px;
+  text-align: left;
+  background: var(--bg-surface-2);
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-bottom: 1px solid var(--border-subtle);
+  white-space: nowrap;
+}
+.data-table td {
+  height: 44px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+.data-table tbody tr:hover td { background: var(--bg-surface-2); }
+.data-table td.num, .data-table th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Editor prompt (docs/UI §3.3): toolbar 40px + area mono 13px */
+.prompt-editor {
+  background: var(--bg-surface-1);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.pe-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 8px;
+  background: var(--bg-surface-2);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.pe-title { font-size: 11px; font-weight: 600; color: var(--text-secondary); font-family: var(--font-mono); margin-right: auto; }
+.pe-area {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 140px;
+  border: none;
+  background: var(--bg-surface-1);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 1.55;
+  padding: 12px;
+  resize: vertical;
+}
+.pe-area:focus { outline: none; box-shadow: inset 0 0 0 1px var(--border-focus); }
+.pe-status { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); padding: 0 8px 8px; }
+
+/* Segmented radio group (docs/UI §3.4) */
+.segmented { display: inline-flex; border: 1px solid var(--border-default); border-radius: var(--radius-sm); overflow: hidden; }
+.seg-option {
+  height: var(--control-h);
+  padding: 0 12px;
+  background: transparent;
+  border: none;
+  border-right: 1px solid var(--border-default);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.seg-option:last-child { border-right: none; }
+.seg-option[aria-checked="true"] { background: var(--bg-surface-3); color: var(--accent-cyan); }

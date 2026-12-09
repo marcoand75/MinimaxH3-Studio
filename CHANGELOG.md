@@ -107,6 +107,21 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   `load_url` invece di distruggere/ricreare finestre (E_ABORT WebView2), errori del launcher
   catturati in `runtime\desktop-error-*.log`, fallback browser se pywebview manca (o con
   `H3_NO_DESKTOP`).
+- Step 24: restyle conforme allo standard `docs/UI` (Design System 2026) —
+  `app/ui/static/design-system.css` riscritto con i token doc (`--bg-canvas`,
+  `--bg-surface-1/2/3`, `--border-subtle/default/focus`, `--text-*`, `--accent-*`,
+  `--status-*`, `--chart-series-*`, `--editor-*`, `--control-h` 36px, `--cta-h` 46px,
+  `--radius-*`, `--shadow-card/glow`) in doppio tema + alias retro-compatibili
+  `--app-*`; componenti standard aggiunti (`:focus-visible`, `.status-pill`,
+  `.data-table` header 38px/righe 44px/tabular-nums, `.segmented`, `.prompt-editor`
+  con toolbar 40px e area mono 13px); layout allineato (top bar 48px, colonna di
+  monitoraggio sticky, breakpoint 1024px, `.btn-primary/CTA` su gradiente+glow);
+  toolbar editor prompt in `index.html` (Copia, Valida — verifica le 6 sezioni
+  obbligatorie — ed Espandi) con chiavi i18n IT/EN, toast auto-dismiss 4s,
+  sparkline ridisegnata al cambio tema e su `ResizeObserver` (DPI cosciente);
+  tabelle history portate agli standard (12px, mono, `tabular-nums`, nowrap).
+  Test allineati (`test_compose_prompt.js`: lighting/extra ora inline nello shot
+  secondo l'evoluzione del builder; 18 check PASS).
 - Step 22: fix reference non passate al modello (`app/workflow_builder.py`) — le ref
   venivano iniettate come dict annidato `{"ref_images": {"ref_image_0": [link]}}`, ma il
   prompt API vuole **chiavi piatte puntate** `"ref_images.ref_image_0": [link]`

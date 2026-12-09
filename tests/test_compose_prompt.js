@@ -52,7 +52,7 @@ check("1 subject_definitions: 2 righe con tag", p1.indexOf("* image_1: <Picture 
 check("1 summary usa entrambi i tag", p1.indexOf("featuring <Picture 1> inside <Picture 2>") >= 0);
 check("1 retention identità fully_preserved (face)", p1.indexOf("* <Picture 1>: fully_preserved — Keep the face") >= 0);
 check("1 retention scena da scene_usage (reference)", p1.indexOf("* <Picture 2>: reference — Use the scene") >= 0);
-check("1 lighting iniettato", p1.indexOf("Lighting: Volumetric lighting") >= 0);
+check("1 lighting iniettato nello shot", p1.indexOf("Volumetric lighting with visible light shafts and soft atmospheric haze.") >= 0 && p1.indexOf("detailed_description:\n[Shot 1]") >= 0);
 check("1 detailed inizia con [Shot 1]", p1.indexOf("detailed_description:\n[Shot 1]") >= 0);
 
 // 2. Ruoli duplicati: lista di tag, nessuna sovrascrittura silenziosa
@@ -74,7 +74,7 @@ check("4 errore ruolo mancante ({outfit})", err4.indexOf("Ruolo obbligatorio del
 
 // 5. Sanitizzazione spazi/a capo nei campi liberi
 const p5 = build(lib, state({ pb: { extra: "riga uno\n    riga   due", textOverlay: "Ciao\n  mondo" } }));
-check("5 extra su riga singola normalizzato", p5.indexOf("Additional detail: riga uno riga due.") >= 0);
+check("5 extra inline normalizzato nello shot", p5.indexOf("with riga uno riga due.") >= 0);
 check("5 text overlay normalizzato", p5.indexOf("On-screen text: \"Ciao mondo\".") >= 0);
 
 // 6. shot_separator solo con più shot espliciti

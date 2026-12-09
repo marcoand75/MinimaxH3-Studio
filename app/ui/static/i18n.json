@@ -351,6 +351,34 @@
       "it": "▶ Componi prompt dai parametri",
       "en": "▶ Compose prompt from settings"
     },
+    "editor_title": {
+      "it": "Prompt Ref2VA",
+      "en": "Ref2VA Prompt"
+    },
+    "copy": {
+      "it": "Copia",
+      "en": "Copy"
+    },
+    "validate": {
+      "it": "Valida",
+      "en": "Validate"
+    },
+    "expand": {
+      "it": "Espandi",
+      "en": "Expand"
+    },
+    "copied": {
+      "it": "Prompt copiato negli appunti",
+      "en": "Prompt copied to clipboard"
+    },
+    "pe_valid": {
+      "it": "OK — 6 sezioni obbligatorie presenti ({n} caratteri)",
+      "en": "OK — 6 required sections present ({n} chars)"
+    },
+    "pe_invalid": {
+      "it": "Sezioni mancanti: {missing}",
+      "en": "Missing sections: {missing}"
+    },
     "composed": {
       "it": "Prompt composto",
       "en": "Prompt composed"
