@@ -403,6 +403,10 @@
       "it": "↺ Nuovo job",
       "en": "↺ New job"
     },
+"cta_hint": {
+      "it": "👇 Tutto pronto? Premi il pulsante qui sotto per avviare la generazione: puoi seguire l'avanzamento nel pannello a destra.",
+      "en": "👇 All set? Press the button below to start generation: progress is in the right panel."
+    },
     "note": {
       "it": "Coda FIFO: un job alla volta. Annulla dal pannello a destra o dallo Storico.",
       "en": "FIFO queue: one job at a time. Cancel from the right panel or History."
