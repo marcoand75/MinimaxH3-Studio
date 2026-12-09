@@ -95,3 +95,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   500 su dati corrotti, estensione reale dal magic number (png/jpg/webp): prima il file veniva
   forzato a `.png` anche per immagini JPEG, facendo fallire `LoadImage` nel grafo ComfyUI;
   `local_path` conserva l'estensione originale.
+- Step 15: boot del motore in background (`app/main.py` lifespan) — `await supervisor.start()`
+  prima di `yield` bloccava il boot del server per minuti (caricamento ~19 GB di pesi):
+  `/health` e la UI non rispondevano; ora `sync_all_assets()` + `supervisor.start()` girano
+  in un task asincrono in background (`_boot_engine_bg`), con lo stesso warning su fallimento.

@@ -231,11 +231,17 @@ async def lifespan(app: FastAPI):
     worker_task = asyncio.create_task(queue_worker())
     telemetry_task = telemetry.start(hub.broadcast_sync)
     if config_store.data.setup_completed and config_store.data.engine.auto_start_on_boot:
-        try:
-            AssetLinker(config_store.data).sync_all_assets()
-            await supervisor.start()
-        except Exception as exc:
-            print(f"[WARN] Auto-start motore fallito: {exc}")
+        # Il motore carica decine di GB di pesi: avviarlo in background,
+        # altrimenti bloccherebbe il boot del server (health/UI non
+        # risponderebbero per minuti — finestra nera).
+        async def _boot_engine_bg():
+            try:
+                AssetLinker(config_store.data).sync_all_assets()
+                await supervisor.start()
+            except Exception as exc:
+                print(f"[WARN] Auto-start motore fallito: {exc}")
+
+        asyncio.create_task(_boot_engine_bg())
     yield
     worker_task.cancel()
     telemetry.stop()
