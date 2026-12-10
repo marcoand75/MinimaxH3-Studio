@@ -391,5 +391,194 @@
     "style_default": "Live-action, cinematic",
     "action_default": "The action unfolds continuously and naturally.",
     "shot_separator": "At 00:05.000, the camera cuts to a close-up of {character}."
+  },
+  "tiers": {
+    "T0_single_anchor": {
+      "id": "T0_single_anchor",
+      "level": 0,
+      "name": {
+        "it": "Soggetto singolo / ancoraggio identità",
+        "en": "Single subject anchor"
+      },
+      "desc": {
+        "it": "Blocca geometria, volto o materiale di un singolo soggetto in campo neutro o generativo libero.",
+        "en": "Locks geometry, face or material of a single subject in a neutral or generative field."
+      },
+      "slots": [
+        { "index": 1, "role": "subject", "allowed_types": ["character", "prop"], "required": true, "default_retention": "fully_preserved" }
+      ],
+      "constraints": {
+        "max_pictures": 1,
+        "max_shots_by_duration": { "5": 1, "10": 2, "15": 3 },
+        "allowed_cameras": ["static", "push_in", "tilt", "handheld", "orbit"],
+        "disallowed_cameras": [],
+        "allow_lighting_override": true
+      },
+      "compatible_modifiers": ["M1_keyframe", "M3_audio_motion", "M4_shot_budget"],
+      "maps_to_templates": ["portrait", "identity", "product"]
+    },
+    "T1_subject_environment": {
+      "id": "T1_subject_environment",
+      "level": 1,
+      "name": {
+        "it": "Soggetto + ambiente",
+        "en": "Subject + environment"
+      },
+      "desc": {
+        "it": "Inserisce un soggetto o prodotto in una scena di riferimento. La conservazione della scena si sceglie con il modificatore M2.",
+        "en": "Places a subject or product into a reference scene. Scene retention is chosen via modifier M2."
+      },
+      "slots": [
+        { "index": 1, "role": "subject", "allowed_types": ["character", "prop"], "required": true, "default_retention": "fully_preserved" },
+        { "index": 2, "role": "scene", "allowed_types": ["scene"], "required": true, "default_retention": "partially_preserved", "allowed_retentions": ["weak_reference", "partially_preserved", "fully_preserved"] },
+        { "index": 3, "role": "secondary_prop", "allowed_types": ["prop"], "required": false, "default_retention": "fully_preserved" }
+      ],
+      "constraints": {
+        "max_pictures": 3,
+        "max_shots_by_duration": { "5": 2, "10": 3, "15": 4 },
+        "allowed_cameras": ["static", "push_in", "pan", "tracking", "handheld", "orbit"],
+        "disallowed_cameras": [],
+        "allow_lighting_override": "conditional_on_scene_retention_not_fully_preserved"
+      },
+      "compatible_modifiers": ["M1_keyframe", "M2_env_mode", "M3_audio_motion", "M4_shot_budget"],
+      "maps_to_templates": ["character_scene", "two_characters", "action"]
+    },
+    "T2_multi_subject": {
+      "id": "T2_multi_subject",
+      "level": 2,
+      "name": {
+        "it": "Più soggetti in interazione",
+        "en": "Multi-subject interaction"
+      },
+      "desc": {
+        "it": "Gestisce 2–4 entità distinte. Ogni soggetto si identifica per attributi visivi unici, mai per posizione (sinistra/destra) nella foto sorgente.",
+        "en": "Handles 2–4 distinct entities. Each subject is identified by unique visual traits, never by position (left/right) in the source photo."
+      },
+      "slots": [
+        { "index": 1, "role": "subject_1", "allowed_types": ["character"], "required": true, "default_retention": "fully_preserved" },
+        { "index": 2, "role": "subject_2", "allowed_types": ["character", "animal", "vehicle", "prop"], "required": true, "default_retention": "fully_preserved" },
+        { "index": 3, "role": "scene", "allowed_types": ["scene"], "required": false, "default_retention": "partially_preserved" }
+      ],
+      "dynamic_extra_slots": { "max_total_pictures": 9, "allowed_types": ["character", "prop"] },
+      "constraints": {
+        "max_pictures": 9,
+        "max_shots_by_duration": { "5": 1, "10": 2, "15": 3 },
+        "allowed_cameras": ["static", "pan", "tracking", "orbit", "push_in"],
+        "disallowed_cameras": ["dolly_zoom"],
+        "prompt_rules": ["forbid_spatial_reference_labels", "require_visual_trait_anchoring"]
+      },
+      "compatible_modifiers": ["M1_keyframe", "M2_env_mode", "M3_audio_motion", "M4_shot_budget"],
+      "maps_to_templates": ["two_characters"]
+    },
+    "T3_attribute_transfer": {
+      "id": "T3_attribute_transfer",
+      "level": 3,
+      "name": {
+        "it": "Trasferimento attributi / vesti soggetto",
+        "en": "Attribute & outfit transfer"
+      },
+      "desc": {
+        "it": "Trasferisce solo pattern, taglio, materiale e colore da un'immagine sorgente (attribute_transfer) scartando corpo, posa e sfondo di quell'immagine.",
+        "en": "Transfers only pattern, cut, material and color from a source image (attribute_transfer), discarding body, pose and background of that source image."
+      },
+      "slots": [
+        { "index": 1, "role": "target_subject", "allowed_types": ["character"], "required": true, "default_retention": "fully_preserved" },
+        { "index": 2, "role": "attribute_source", "allowed_types": ["outfit", "accessory"], "required": true, "default_retention": "attribute_transfer", "target_picture_index": 1 },
+        { "index": 3, "role": "scene", "allowed_types": ["scene"], "required": false, "default_retention": "partially_preserved" }
+      ],
+      "constraints": {
+        "max_pictures": 3,
+        "max_shots_by_duration": { "5": 1, "10": 2, "15": 2 },
+        "allowed_cameras": ["static", "push_in", "tilt", "handheld_subtle"],
+        "disallowed_cameras": ["orbit_fast", "dolly_zoom", "whip_pan"],
+        "prompt_rules": ["explicit_negative_copy_source_person_pose_bg"]
+      },
+      "compatible_modifiers": ["M1_keyframe", "M2_env_mode", "M3_audio_motion", "M4_shot_budget"],
+      "maps_to_templates": ["outfit_transfer"]
+    },
+    "T4_style_transfer": {
+      "id": "T4_style_transfer",
+      "level": 4,
+      "name": {
+        "it": "Trasferimento stile / look",
+        "en": "Style & look transfer"
+      },
+      "desc": {
+        "it": "Applica palette, grana e resa pittorica/fotografica di un'immagine di riferimento senza importare soggetti estranei.",
+        "en": "Applies palette, grain and pictorial/photographic rendering from a reference image without importing foreign subjects."
+      },
+      "slots": [
+        { "index": 1, "role": "content_subject", "allowed_types": ["character", "prop"], "required": true, "default_retention": "fully_preserved" },
+        { "index": 2, "role": "style_reference", "allowed_types": ["style"], "required": true, "default_retention": "attribute_transfer", "excludes": ["person", "face", "pose", "background"] },
+        { "index": 3, "role": "scene", "allowed_types": ["scene"], "required": false, "default_retention": "weak_reference" }
+      ],
+      "constraints": {
+        "max_pictures": 3,
+        "max_shots_by_duration": { "5": 2, "10": 3, "15": 4 },
+        "allowed_cameras": ["static", "push_in", "pan", "tracking", "handheld"],
+        "disallowed_cameras": [],
+        "prompt_rules": ["explicit_negative_copy_style_source_entities"]
+      },
+      "compatible_modifiers": ["M1_keyframe", "M2_env_mode", "M3_audio_motion", "M4_shot_budget"],
+      "maps_to_templates": ["style_transfer"]
+    }
+  },
+  "modifiers": {
+    "M1_keyframe": {
+      "id": "M1_keyframe",
+      "name": {
+        "it": "Ancoraggio temporale (keyframe)",
+        "en": "Keyframe temporal anchor"
+      },
+      "options": [
+        { "value": "none", "label": { "it": "Nessuno (Ref2VA puro)", "en": "None (pure Ref2VA)" }, "applies_to_picture": false },
+        { "value": "first_frame", "label": { "it": "Primo fotogramma (I2VA)", "en": "First frame (I2VA)" }, "applies_to_picture": true },
+        { "value": "last_frame", "label": { "it": "Ultimo fotogramma (L2VA)", "en": "Last frame (L2VA)" }, "applies_to_picture": true },
+        { "value": "first_and_last", "label": { "it": "Primo e ultimo fotogramma", "en": "First and last frame" }, "applies_to_picture": true, "requires_min_pictures": 2 }
+      ],
+      "constraint_note": "Con first_frame/last_frame i tagli multipli sono bloccati per prevenire il drift d'identità."
+    },
+    "M2_env_mode": {
+      "id": "M2_env_mode",
+      "name": {
+        "it": "Modalità conservazione ambiente",
+        "en": "Environment retention mode"
+      },
+      "mapping": [
+        { "ui": "Atmosphere / spunto", "schema": "weak_reference", "desc": { "it": "Eredita solo palette e mood.", "en": "Inherits only palette and mood." } },
+        { "ui": "Layout parziale", "schema": "partially_preserved", "desc": { "it": "Mantiene struttura generale, adatta prospettiva e luce al soggetto.", "en": "Keeps general structure, adapts perspective and light to the subject." } },
+        { "ui": "Scena bloccata / face-person swap", "schema": "fully_preserved", "desc": { "it": "Congela arredi, camera e luci; sostituisce solo il soggetto.", "en": "Freezes furniture, camera and lights; replaces only the subject." } }
+      ],
+      "constraint_note": "Con Scena bloccata il selettore Luce/Orario si blocca su \"Eredita dall'immagine N\" e disabilita override contraddittori."
+    },
+    "M3_audio_motion": {
+      "id": "M3_audio_motion",
+      "name": {
+        "it": "Riferimento audio / motion",
+        "en": "Audio & motion reference"
+      },
+      "slots": {
+        "video_refs": { "max": 2, "consumes_picture_index": false, "allowed_retentions": ["fully_copy", "partially_copy", "reference", "weak_reference"] },
+        "audio_refs": { "max": 2, "consumes_picture_index": false, "allowed_retentions": ["fully_copy", "partially_copy", "reference", "weak_reference"] }
+      },
+      "constraint_note": "I riferimenti video/audio non occupano indici <Picture N>. Se audio_refs usa fully_copy/partially_copy, non_diegetic_music viene disabilitato o filtrato su none."
+    },
+    "M4_shot_budget": {
+      "id": "M4_shot_budget",
+      "name": {
+        "it": "Budget inquadrature e durata",
+        "en": "Shot & duration budgeter"
+      },
+      "budget": [
+        { "duration_sec": 5, "max_shots": 2 },
+        { "duration_sec": 10, "max_shots": 3 },
+        { "duration_sec": 15, "max_shots": 4 }
+      ],
+      "constraint_note": "Validazione automatica: blocca tagli multipli se M1 != none."
+    }
+  },
+  "media_reference_slots": {
+    "video_refs": { "max": 2, "consumes_picture_index": false, "allowed_retentions": ["fully_copy", "partially_copy", "reference", "weak_reference"] },
+    "audio_refs": { "max": 2, "consumes_picture_index": false, "allowed_retentions": ["fully_copy", "partially_copy", "reference", "weak_reference"] }
   }
 }

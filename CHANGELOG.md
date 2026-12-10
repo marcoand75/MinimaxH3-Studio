@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-10
 
+- Step 24: modello template di workflow a 5 Tier + modificatori ortogonali (`app/data/prompt_library.json`) — sostituisce i template piatti sovrapposti con una tassonomia estendibile: T0 soggetto singolo/ancoraggio identità, T1 soggetto+ambiente, T2 multi-soggetto interazione, T3 trasferimento attributi/vesti soggetto, T4 trasferimento stile/look; modificatori M1 ancoraggio temporale I2VA/L2VA, M2 modalità conservazione ambiente (weak_reference/partially_preserved/fully_preserved), M3 riferimento audio/motion (slot video/audio che non consumano indici <Picture N>), M4 budget inquadrature/durata. Schema normalizzato con slot, ruoli consentiti, retention di default, vincoli camera/luce e regole del compilatore prompt. Mapping ai template esistenti preservato, nessuna rottura della logica di composizione. Verifica: JSON valido, `node tests/test_compose_prompt.js` 18 PASS, `node tests/test_video_player.js` 5 PASS.
+
+### Aggiunto — 2026-12-10
+
 - Step 22: restyle UI completo su `docs/UI/UX Design System & Architectural Standard (2026)` (`app/ui/index.html`,
   `app/ui/static/design-system.css`, `app/ui/static/i18n.json`) — design token doc
   (`--bg-canvas`, `--surface-*`, `--accent-*`, `--status-*`, `--chart-*`, `--editor-*`,
