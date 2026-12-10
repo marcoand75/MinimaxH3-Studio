@@ -6,6 +6,22 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto — 2026-12-10
+
+- Step 22: restyle UI completo su `docs/UI/UX Design System & Architectural Standard (2026)` (`app/ui/index.html`,
+  `app/ui/static/design-system.css`, `app/ui/static/i18n.json`) — design token doc
+  (`--bg-canvas`, `--surface-*`, `--accent-*`, `--status-*`, `--chart-*`, `--editor-*`,
+  `--control-h=36px`, `--cta-h=46px`, `--radius-*`, `--shadow-card/glow`, `--font-sans/mono`)
+  più alias `--app-*` retro-compatibili; top bar 48px con tab navigazione centrati,
+  telemetria, toggle tema/lingua e contatore coda; footer 28px con stato motore/coda/job;
+  tabella storico uniformata a `.table-wrap`/`.data-table` (header 38px ordinabili
+  `aria-sort`, righe 44px, `tabular-nums`, status pill, azioni riga); editor prompt con
+  toolbar `Formatta/Copia/Valida/Espandi/Schermo intero`; doppio tema dark/light e
+  bilingue IT/EN con persistenza, zero hex hardcoded; unica CTA primaria per vista;
+  `:focus-visible`, stati vuoti, sanitizzazione input. Verifica:
+  `node tests/test_compose_prompt.js` 18 PASS, `tests/test_video_player.js` 5 PASS,
+  smoke test HTTP 200 su porta 18124.
+
 ### Aggiunto — 2026-12-05
 
 - Step 0: analisi del piano (`PLAN.md`, 2666 righe) e verifica delle verità tecniche contro

@@ -367,6 +367,14 @@
       "it": "Espandi",
       "en": "Expand"
     },
+    "format": {
+      "it": "Formatta",
+      "en": "Format"
+    },
+    "fullscreen": {
+      "it": "Schermo intero",
+      "en": "Fullscreen"
+    },
     "copied": {
       "it": "Prompt copiato negli appunti",
       "en": "Prompt copied to clipboard"

@@ -376,6 +376,8 @@ select.fld { padding-top: 0; padding-bottom: 0; }
   resize: vertical;
 }
 .pe-area:focus { outline: none; box-shadow: inset 0 0 0 1px var(--border-focus); }
+.pe-area.pe-fullscreen { position: fixed; inset: 0; z-index: 1000; min-height: 100vh; height: 100vh; width: 100vw; background: var(--bg-surface-1); border-radius: 0; resize: none; padding: 16px; box-sizing: border-box; overflow: auto; }
+.data-table th.sort-active { color: var(--text-primary); }
 .pe-status { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); padding: 0 8px 8px; }
 
 /* Segmented radio group (docs/UI §3.4) */
