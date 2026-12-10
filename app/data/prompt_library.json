@@ -1,6 +1,6 @@
 {
   "version": "1.2.0",
-  "updated": "2026-12-09",
+  "updated": "2026-12-10",
   "description": "Libreria parametrica espansa per la composizione dei prompt MiniMax H3 (Ref2VA). Tutti i testi sono modificabili senza toccare il codice: la UI legge questo file via GET /api/v1/prompt-library.",
   "sources": [
     "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_ref_en.md",
@@ -358,6 +358,17 @@
       "summary": "Commercial product shot of {prop} within {scene}.",
       "retention": "{prop} is fully preserved in shape, colour, and materials; {scene} is partially preserved.",
       "shots": "{style}, {shot} frames {prop} in {scene}. {movement} {action}"
+    },
+    {
+      "id": "talking_avatar",
+      "name": "Avatar parlante (Lip-Sync)",
+      "desc": "Foto singolo soggetto che parla in camera con script sincronizzato",
+      "roles": [
+        "character"
+      ],
+      "summary": "Talking avatar performance of {character} delivering spoken dialogue directly with natural lip-sync and facial expression.",
+      "retention": "{character} is fully preserved in facial identity, hair, and attire.",
+      "shots": "{style}, {shot} frames {character}. {movement} {action}"
     }
   ],
   "presets": [
@@ -390,6 +401,26 @@
       "name": "Vetrina prodotto",
       "desc": "Oggetto #1 valorizzato in scena #2",
       "text": "subject_definitions:\n* image_1: <Picture 1> object and prop reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Commercial product shot of <Picture 1> within <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium-wide shot frames <Picture 1> in <Picture 2>. Clean studio lighting with soft key and fill illumination. The camera orbits slowly around the subject. The action unfolds continuously and naturally.\n\noverall_soundscape: Clear environmental sound effects and stereo spatial audio.\n\nnon_diegetic_music: N/A"
+    },
+    {
+      "name": "Avatar parlante (Studio)",
+      "desc": "Foto #1 che legge uno script in primo piano studio",
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Talking avatar performance of <Picture 1> delivering spoken dialogue directly with natural lip-sync and facial expression.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the face and facial features consistent with the reference. Keep clothing and accessories consistent with the reference in cut and material.\n\ndetailed_description:\n[Shot 1] Photorealistic, natural skin texture, high dynamic range, sharp focus falloff, medium chest-up presenter shot frames <Picture 1>. The camera remains completely still. Clean studio lighting with soft key and fill illumination. Set against a clean, softly blurred neutral studio backdrop with subtle rim separation. The subject maintains confident direct eye contact with the camera, speaking clearly with natural blinking, micro-expressions, and accurate lip-sync. <Picture 1> speaks directly, saying: <d>Benvenuti in MiniMax H3 Studio: questa immagine prende vita con voce e movimenti naturali.</d>\n\noverall_soundscape: Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.\n\nnon_diegetic_music: N/A"
+    },
+    {
+      "name": "Avatar podcast (Conversazionale)",
+      "desc": "Presentatore caldo e naturale in studio podcast",
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Talking avatar performance of <Picture 1> in a warm podcast studio delivering conversational speech.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n\ndetailed_description:\n[Shot 1] Documentary realism, natural available light, true-to-life colour, close-up head-and-shoulders framing frames <Picture 1>. The camera follows the action with subtle handheld motion. Set in a warm modern creator podcast studio with soft practical lights and shallow depth of field. The subject speaks in a warm, relaxed conversational manner with gentle head nods, expressive eyebrows, and natural lip-sync. <Picture 1> speaks directly, saying: <d>Oggi parliamo di come trasformare una semplice fotografia in una scena viva e credibile.</d>\n\noverall_soundscape: Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.\n\nnon_diegetic_music: N/A"
+    },
+    {
+      "name": "Trasferimento stile anime",
+      "desc": "Soggetto #1 con resa visiva da riferimento stile #2",
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> visual style reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Render <Picture 1> inside <Picture 3> adopting the visual style of <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: reference — Apply the visual style, film grain, and colour grading of the reference.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Anime-inspired 2D animation, cel-shaded, expressive linework, saturated palette, medium shot frames <Picture 1> in <Picture 3>. The camera slowly pushes in toward the subject. Apply only palette, texture, and rendering style from <Picture 2>; do not import subjects or objects from it. The action unfolds continuously and naturally.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: A slow ambient pad with sustained synth layers and no percussion."
+    },
+    {
+      "name": "Sequenza narrativa 2 shot",
+      "desc": "Inquadratura ampia + stacco su primo piano a 00:05",
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Two-shot narrative sequence featuring <Picture 1> inside <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium-wide shot frames <Picture 1> in <Picture 2>. The camera slowly pushes in toward the subject. Warm golden-hour sunlight with long soft shadows.\nAt 00:05.000, the camera cuts to a close-up of <Picture 1>.\n[Shot 2] Close-up frames <Picture 1> looking thoughtfully ahead with subtle wind movement.\n\noverall_soundscape: Natural outdoor ambience and stereo spatial audio.\n\nnon_diegetic_music: A cinematic orchestral score at a slow tempo, with sustained strings swelling gently before fading out."
     }
   ],
   "compose": {
@@ -435,7 +466,17 @@
     "extra": "Additional detail: {extra}.",
     "style_default": "Live-action, cinematic",
     "action_default": "The action unfolds continuously and naturally.",
-    "shot_separator": "At 00:05.000, the camera cuts to a close-up of {character}."
+    "shot_separator": "At 00:05.000, the camera cuts to a close-up of {character}.",
+    "dialogue_format": "{speaker} speaks directly, saying: <d>{text}</d>",
+    "dialogue_soundscape": "Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.",
+    "prompt_rules": {
+      "forbid_spatial_reference_labels": "Identify each subject by distinct visual traits rather than left/right photo position.",
+      "require_visual_trait_anchoring": "Anchor each subject consistently using their unique clothing, hair, and facial features.",
+      "explicit_negative_copy_source_person_pose_bg": "Transfer only garment cut, fabric, and accessories from the outfit source; do not copy its person identity, pose, or background.",
+      "explicit_negative_copy_style_source_entities": "Apply only palette, texture, and rendering style from the style reference; do not import subjects or objects from it.",
+      "talking_avatar_lip_sync": "Keep mouth articulation, jaw motion, and facial micro-expressions tightly synchronized to the spoken words.",
+      "preserve_facial_identity": "Maintain consistent facial geometry, eyes, and skin texture throughout the performance."
+    }
   },
   "tiers": {
     "T0_single_anchor": {
@@ -450,17 +491,44 @@
         "en": "Locks geometry, face or material of a single subject in a neutral or generative field."
       },
       "slots": [
-        { "index": 1, "role": "subject", "allowed_types": ["character", "prop"], "required": true, "default_retention": "fully_preserved" }
+        {
+          "index": 1,
+          "role": "subject",
+          "allowed_types": [
+            "character",
+            "prop"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        }
       ],
       "constraints": {
         "max_pictures": 1,
-        "max_shots_by_duration": { "5": 1, "10": 2, "15": 3 },
-        "allowed_cameras": ["static", "push_in", "tilt", "handheld", "orbit"],
+        "max_shots_by_duration": {
+          "5": 1,
+          "10": 2,
+          "15": 3
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "tilt",
+          "handheld",
+          "orbit"
+        ],
         "disallowed_cameras": [],
         "allow_lighting_override": true
       },
-      "compatible_modifiers": ["M1_keyframe", "M3_audio_motion", "M4_shot_budget"],
-      "maps_to_templates": ["portrait", "identity", "product"]
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "portrait",
+        "identity",
+        "product"
+      ]
     },
     "T1_subject_environment": {
       "id": "T1_subject_environment",
@@ -474,19 +542,69 @@
         "en": "Places a subject or product into a reference scene. Scene retention is chosen via modifier M2."
       },
       "slots": [
-        { "index": 1, "role": "subject", "allowed_types": ["character", "prop"], "required": true, "default_retention": "fully_preserved" },
-        { "index": 2, "role": "scene", "allowed_types": ["scene"], "required": true, "default_retention": "partially_preserved", "allowed_retentions": ["weak_reference", "partially_preserved", "fully_preserved"] },
-        { "index": 3, "role": "secondary_prop", "allowed_types": ["prop"], "required": false, "default_retention": "fully_preserved" }
+        {
+          "index": 1,
+          "role": "subject",
+          "allowed_types": [
+            "character",
+            "prop"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "scene",
+          "allowed_types": [
+            "scene"
+          ],
+          "required": true,
+          "default_retention": "partially_preserved",
+          "allowed_retentions": [
+            "weak_reference",
+            "partially_preserved",
+            "fully_preserved"
+          ]
+        },
+        {
+          "index": 3,
+          "role": "secondary_prop",
+          "allowed_types": [
+            "prop"
+          ],
+          "required": false,
+          "default_retention": "fully_preserved"
+        }
       ],
       "constraints": {
         "max_pictures": 3,
-        "max_shots_by_duration": { "5": 2, "10": 3, "15": 4 },
-        "allowed_cameras": ["static", "push_in", "pan", "tracking", "handheld", "orbit"],
+        "max_shots_by_duration": {
+          "5": 2,
+          "10": 3,
+          "15": 4
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "pan",
+          "tracking",
+          "handheld",
+          "orbit"
+        ],
         "disallowed_cameras": [],
         "allow_lighting_override": "conditional_on_scene_retention_not_fully_preserved"
       },
-      "compatible_modifiers": ["M1_keyframe", "M2_env_mode", "M3_audio_motion", "M4_shot_budget"],
-      "maps_to_templates": ["character_scene", "two_characters", "action"]
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M2_env_mode",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "character_scene",
+        "two_characters",
+        "action"
+      ]
     },
     "T2_multi_subject": {
       "id": "T2_multi_subject",
@@ -500,20 +618,75 @@
         "en": "Handles 2–4 distinct entities. Each subject is identified by unique visual traits, never by position (left/right) in the source photo."
       },
       "slots": [
-        { "index": 1, "role": "subject_1", "allowed_types": ["character"], "required": true, "default_retention": "fully_preserved" },
-        { "index": 2, "role": "subject_2", "allowed_types": ["character", "animal", "vehicle", "prop"], "required": true, "default_retention": "fully_preserved" },
-        { "index": 3, "role": "scene", "allowed_types": ["scene"], "required": false, "default_retention": "partially_preserved" }
+        {
+          "index": 1,
+          "role": "subject_1",
+          "allowed_types": [
+            "character"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "subject_2",
+          "allowed_types": [
+            "character",
+            "animal",
+            "vehicle",
+            "prop"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 3,
+          "role": "scene",
+          "allowed_types": [
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "partially_preserved"
+        }
       ],
-      "dynamic_extra_slots": { "max_total_pictures": 9, "allowed_types": ["character", "prop"] },
+      "dynamic_extra_slots": {
+        "max_total_pictures": 9,
+        "allowed_types": [
+          "character",
+          "prop"
+        ]
+      },
       "constraints": {
         "max_pictures": 9,
-        "max_shots_by_duration": { "5": 1, "10": 2, "15": 3 },
-        "allowed_cameras": ["static", "pan", "tracking", "orbit", "push_in"],
-        "disallowed_cameras": ["dolly_zoom"],
-        "prompt_rules": ["forbid_spatial_reference_labels", "require_visual_trait_anchoring"]
+        "max_shots_by_duration": {
+          "5": 1,
+          "10": 2,
+          "15": 3
+        },
+        "allowed_cameras": [
+          "static",
+          "pan",
+          "tracking",
+          "orbit",
+          "push"
+        ],
+        "disallowed_cameras": [
+          "dolly_zoom"
+        ],
+        "prompt_rules": [
+          "forbid_spatial_reference_labels",
+          "require_visual_trait_anchoring"
+        ]
       },
-      "compatible_modifiers": ["M1_keyframe", "M2_env_mode", "M3_audio_motion", "M4_shot_budget"],
-      "maps_to_templates": ["two_characters"]
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M2_env_mode",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "two_characters"
+      ]
     },
     "T3_attribute_transfer": {
       "id": "T3_attribute_transfer",
@@ -527,19 +700,67 @@
         "en": "Transfers only pattern, cut, material and color from a source image (attribute_transfer), discarding body, pose and background of that source image."
       },
       "slots": [
-        { "index": 1, "role": "target_subject", "allowed_types": ["character"], "required": true, "default_retention": "fully_preserved" },
-        { "index": 2, "role": "attribute_source", "allowed_types": ["outfit", "accessory"], "required": true, "default_retention": "attribute_transfer", "target_picture_index": 1 },
-        { "index": 3, "role": "scene", "allowed_types": ["scene"], "required": false, "default_retention": "partially_preserved" }
+        {
+          "index": 1,
+          "role": "target_subject",
+          "allowed_types": [
+            "character"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "attribute_source",
+          "allowed_types": [
+            "outfit",
+            "accessory"
+          ],
+          "required": true,
+          "default_retention": "attribute_transfer",
+          "target_picture_index": 1
+        },
+        {
+          "index": 3,
+          "role": "scene",
+          "allowed_types": [
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "partially_preserved"
+        }
       ],
       "constraints": {
         "max_pictures": 3,
-        "max_shots_by_duration": { "5": 1, "10": 2, "15": 2 },
-        "allowed_cameras": ["static", "push_in", "tilt", "handheld_subtle"],
-        "disallowed_cameras": ["orbit_fast", "dolly_zoom", "whip_pan"],
-        "prompt_rules": ["explicit_negative_copy_source_person_pose_bg"]
+        "max_shots_by_duration": {
+          "5": 1,
+          "10": 2,
+          "15": 2
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "tilt",
+          "handheld"
+        ],
+        "disallowed_cameras": [
+          "orbit",
+          "dolly_zoom",
+          "pan"
+        ],
+        "prompt_rules": [
+          "explicit_negative_copy_source_person_pose_bg"
+        ]
       },
-      "compatible_modifiers": ["M1_keyframe", "M2_env_mode", "M3_audio_motion", "M4_shot_budget"],
-      "maps_to_templates": ["outfit_transfer"]
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M2_env_mode",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "outfit_transfer"
+      ]
     },
     "T4_style_transfer": {
       "id": "T4_style_transfer",
@@ -553,19 +774,139 @@
         "en": "Applies palette, grain and pictorial/photographic rendering from a reference image without importing foreign subjects."
       },
       "slots": [
-        { "index": 1, "role": "content_subject", "allowed_types": ["character", "prop"], "required": true, "default_retention": "fully_preserved" },
-        { "index": 2, "role": "style_reference", "allowed_types": ["style"], "required": true, "default_retention": "attribute_transfer", "excludes": ["person", "face", "pose", "background"] },
-        { "index": 3, "role": "scene", "allowed_types": ["scene"], "required": false, "default_retention": "weak_reference" }
+        {
+          "index": 1,
+          "role": "content_subject",
+          "allowed_types": [
+            "character",
+            "prop"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "style_reference",
+          "allowed_types": [
+            "style"
+          ],
+          "required": true,
+          "default_retention": "attribute_transfer",
+          "excludes": [
+            "person",
+            "face",
+            "pose",
+            "background"
+          ]
+        },
+        {
+          "index": 3,
+          "role": "scene",
+          "allowed_types": [
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "weak_reference"
+        }
       ],
       "constraints": {
         "max_pictures": 3,
-        "max_shots_by_duration": { "5": 2, "10": 3, "15": 4 },
-        "allowed_cameras": ["static", "push_in", "pan", "tracking", "handheld"],
+        "max_shots_by_duration": {
+          "5": 2,
+          "10": 3,
+          "15": 4
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "pan",
+          "tracking",
+          "handheld"
+        ],
         "disallowed_cameras": [],
-        "prompt_rules": ["explicit_negative_copy_style_source_entities"]
+        "prompt_rules": [
+          "explicit_negative_copy_style_source_entities"
+        ]
       },
-      "compatible_modifiers": ["M1_keyframe", "M2_env_mode", "M3_audio_motion", "M4_shot_budget"],
-      "maps_to_templates": ["style_transfer"]
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M2_env_mode",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "style_transfer"
+      ]
+    },
+    "T5_talking_avatar": {
+      "id": "T5_talking_avatar",
+      "level": 5,
+      "name": {
+        "it": "Avatar parlante (Lip-Sync)",
+        "en": "Talking avatar (Lip-Sync)"
+      },
+      "desc": {
+        "it": "Anima una foto di un personaggio facendogli leggere un testo con lip-sync naturale, scegliendo sfondo, inquadratura e modalità avatar.",
+        "en": "Animates a character photo to speak a script with natural lip-sync, choosing background, framing and avatar mode."
+      },
+      "slots": [
+        {
+          "index": 1,
+          "role": "subject",
+          "allowed_types": [
+            "character"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "scene",
+          "allowed_types": [
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "partially_preserved",
+          "allowed_retentions": [
+            "weak_reference",
+            "partially_preserved",
+            "fully_preserved"
+          ]
+        }
+      ],
+      "constraints": {
+        "max_pictures": 2,
+        "max_shots_by_duration": {
+          "5": 1,
+          "10": 1,
+          "15": 2
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "handheld"
+        ],
+        "disallowed_cameras": [
+          "orbit",
+          "dolly_zoom",
+          "tracking"
+        ],
+        "allow_lighting_override": "conditional_on_scene_retention_not_fully_preserved",
+        "requires_dialogue": true,
+        "prompt_rules": [
+          "talking_avatar_lip_sync",
+          "preserve_facial_identity"
+        ]
+      },
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M2_env_mode",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "talking_avatar"
+      ]
     }
   },
   "modifiers": {
@@ -576,10 +917,39 @@
         "en": "Keyframe temporal anchor"
       },
       "options": [
-        { "value": "none", "label": { "it": "Nessuno (Ref2VA puro)", "en": "None (pure Ref2VA)" }, "applies_to_picture": false },
-        { "value": "first_frame", "label": { "it": "Primo fotogramma (I2VA)", "en": "First frame (I2VA)" }, "applies_to_picture": true },
-        { "value": "last_frame", "label": { "it": "Ultimo fotogramma (L2VA)", "en": "Last frame (L2VA)" }, "applies_to_picture": true },
-        { "value": "first_and_last", "label": { "it": "Primo e ultimo fotogramma", "en": "First and last frame" }, "applies_to_picture": true, "requires_min_pictures": 2 }
+        {
+          "value": "none",
+          "label": {
+            "it": "Nessuno (Ref2VA puro)",
+            "en": "None (pure Ref2VA)"
+          },
+          "applies_to_picture": false
+        },
+        {
+          "value": "first_frame",
+          "label": {
+            "it": "Primo fotogramma (I2VA)",
+            "en": "First frame (I2VA)"
+          },
+          "applies_to_picture": true
+        },
+        {
+          "value": "last_frame",
+          "label": {
+            "it": "Ultimo fotogramma (L2VA)",
+            "en": "Last frame (L2VA)"
+          },
+          "applies_to_picture": true
+        },
+        {
+          "value": "first_and_last",
+          "label": {
+            "it": "Primo e ultimo fotogramma",
+            "en": "First and last frame"
+          },
+          "applies_to_picture": true,
+          "requires_min_pictures": 2
+        }
       ],
       "constraint_note": "Con first_frame/last_frame i tagli multipli sono bloccati per prevenire il drift d'identità."
     },
@@ -590,9 +960,30 @@
         "en": "Environment retention mode"
       },
       "mapping": [
-        { "ui": "Atmosphere / spunto", "schema": "weak_reference", "desc": { "it": "Eredita solo palette e mood.", "en": "Inherits only palette and mood." } },
-        { "ui": "Layout parziale", "schema": "partially_preserved", "desc": { "it": "Mantiene struttura generale, adatta prospettiva e luce al soggetto.", "en": "Keeps general structure, adapts perspective and light to the subject." } },
-        { "ui": "Scena bloccata / face-person swap", "schema": "fully_preserved", "desc": { "it": "Congela arredi, camera e luci; sostituisce solo il soggetto.", "en": "Freezes furniture, camera and lights; replaces only the subject." } }
+        {
+          "ui": "Atmosphere / spunto",
+          "schema": "weak_reference",
+          "desc": {
+            "it": "Eredita solo palette e mood.",
+            "en": "Inherits only palette and mood."
+          }
+        },
+        {
+          "ui": "Layout parziale",
+          "schema": "partially_preserved",
+          "desc": {
+            "it": "Mantiene struttura generale, adatta prospettiva e luce al soggetto.",
+            "en": "Keeps general structure, adapts perspective and light to the subject."
+          }
+        },
+        {
+          "ui": "Scena bloccata / face-person swap",
+          "schema": "fully_preserved",
+          "desc": {
+            "it": "Congela arredi, camera e luci; sostituisce solo il soggetto.",
+            "en": "Freezes furniture, camera and lights; replaces only the subject."
+          }
+        }
       ],
       "constraint_note": "Con Scena bloccata il selettore Luce/Orario si blocca su \"Eredita dall'immagine N\" e disabilita override contraddittori."
     },
@@ -603,8 +994,26 @@
         "en": "Audio & motion reference"
       },
       "slots": {
-        "video_refs": { "max": 2, "consumes_picture_index": false, "allowed_retentions": ["fully_copy", "partially_copy", "reference", "weak_reference"] },
-        "audio_refs": { "max": 2, "consumes_picture_index": false, "allowed_retentions": ["fully_copy", "partially_copy", "reference", "weak_reference"] }
+        "video_refs": {
+          "max": 2,
+          "consumes_picture_index": false,
+          "allowed_retentions": [
+            "fully_copy",
+            "partially_copy",
+            "reference",
+            "weak_reference"
+          ]
+        },
+        "audio_refs": {
+          "max": 2,
+          "consumes_picture_index": false,
+          "allowed_retentions": [
+            "fully_copy",
+            "partially_copy",
+            "reference",
+            "weak_reference"
+          ]
+        }
       },
       "constraint_note": "I riferimenti video/audio non occupano indici <Picture N>. Se audio_refs usa fully_copy/partially_copy, non_diegetic_music viene disabilitato o filtrato su none."
     },
@@ -615,15 +1024,148 @@
         "en": "Shot & duration budgeter"
       },
       "budget": [
-        { "duration_sec": 5, "max_shots": 2 },
-        { "duration_sec": 10, "max_shots": 3 },
-        { "duration_sec": 15, "max_shots": 4 }
+        {
+          "duration_sec": 5,
+          "max_shots": 2
+        },
+        {
+          "duration_sec": 10,
+          "max_shots": 3
+        },
+        {
+          "duration_sec": 15,
+          "max_shots": 4
+        }
       ],
       "constraint_note": "Validazione automatica: blocca tagli multipli se M1 != none."
     }
   },
   "media_reference_slots": {
-    "video_refs": { "max": 2, "consumes_picture_index": false, "allowed_retentions": ["fully_copy", "partially_copy", "reference", "weak_reference"] },
-    "audio_refs": { "max": 2, "consumes_picture_index": false, "allowed_retentions": ["fully_copy", "partially_copy", "reference", "weak_reference"] }
+    "video_refs": {
+      "max": 2,
+      "consumes_picture_index": false,
+      "allowed_retentions": [
+        "fully_copy",
+        "partially_copy",
+        "reference",
+        "weak_reference"
+      ]
+    },
+    "audio_refs": {
+      "max": 2,
+      "consumes_picture_index": false,
+      "allowed_retentions": [
+        "fully_copy",
+        "partially_copy",
+        "reference",
+        "weak_reference"
+      ]
+    }
+  },
+  "avatar_settings": {
+    "backgrounds": {
+      "keep_photo": {
+        "label": {
+          "it": "Mantieni sfondo della foto",
+          "en": "Keep photo background"
+        },
+        "text": "Preserve the original background environment and depth from <Picture 1> cleanly."
+      },
+      "studio_neutral": {
+        "label": {
+          "it": "Studio neutro (bokeh)",
+          "en": "Neutral studio (bokeh)"
+        },
+        "text": "Set against a clean, softly blurred neutral studio backdrop with subtle rim separation."
+      },
+      "office_podcast": {
+        "label": {
+          "it": "Studio podcast / ufficio",
+          "en": "Podcast / modern office"
+        },
+        "text": "Set in a warm modern creator podcast studio with soft practical lights and shallow depth of field."
+      },
+      "outdoor_natural": {
+        "label": {
+          "it": "Esterno naturale sfocato",
+          "en": "Bright outdoor bokeh"
+        },
+        "text": "Set outdoors in soft natural daylight with an unobtrusive softly blurred background."
+      },
+      "dark_editorial": {
+        "label": {
+          "it": "Sfondo scuro editoriale",
+          "en": "Dark editorial backdrop"
+        },
+        "text": "Set against a dark moody editorial backdrop with clean key-to-fill contrast."
+      }
+    },
+    "framings": {
+      "auto": {
+        "label": {
+          "it": "Da camera selezionata",
+          "en": "From selected camera"
+        },
+        "shot": ""
+      },
+      "closeup_head": {
+        "label": {
+          "it": "Primo piano (volto e spalle)",
+          "en": "Close-up (head & shoulders)"
+        },
+        "shot": "close-up head-and-shoulders framing"
+      },
+      "medium_chest": {
+        "label": {
+          "it": "Mezzo busto (presenter)",
+          "en": "Medium chest-up presenter shot"
+        },
+        "shot": "medium chest-up presenter shot"
+      },
+      "three_quarter": {
+        "label": {
+          "it": "Piano americano (con gesti)",
+          "en": "Medium three-quarter shot"
+        },
+        "shot": "medium three-quarter framing showing natural hand gestures"
+      }
+    },
+    "modes": {
+      "presenter": {
+        "label": {
+          "it": "Presentatore diretto",
+          "en": "Direct presenter"
+        },
+        "text": "The subject maintains confident direct eye contact with the camera, speaking clearly with natural blinking, micro-expressions, and accurate lip-sync."
+      },
+      "conversational": {
+        "label": {
+          "it": "Conversazionale naturale",
+          "en": "Natural conversational"
+        },
+        "text": "The subject speaks in a warm, relaxed conversational manner with gentle head nods, expressive eyebrows, and natural lip-sync."
+      },
+      "news_anchor": {
+        "label": {
+          "it": "Telegiornale / Formale",
+          "en": "Broadcast / Formal"
+        },
+        "text": "The subject delivers the lines with poised broadcast posture, steady gaze, crisp articulation, and minimal head movement."
+      },
+      "storyteller": {
+        "label": {
+          "it": "Narrativo espressivo",
+          "en": "Expressive storyteller"
+        },
+        "text": "The subject speaks with engaging emotional expression, subtle hand gestures, and dynamic facial reactions synchronized to the spoken words."
+      },
+      "calm_intimate": {
+        "label": {
+          "it": "Calmo / Intimo",
+          "en": "Calm / Intimate"
+        },
+        "text": "The subject speaks softly in a calm, intimate tone with natural breathing and subtle facial warmth."
+      }
+    }
   }
 }
