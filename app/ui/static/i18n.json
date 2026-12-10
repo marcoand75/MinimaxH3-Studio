@@ -826,6 +826,10 @@
     "cancel": {
       "it": "Annulla job",
       "en": "Cancel job"
+    },
+    "interrupted": {
+      "it": "Interrotto",
+      "en": "Interrupted"
     }
   },
   "flow": {

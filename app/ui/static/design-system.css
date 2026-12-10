@@ -346,6 +346,8 @@ select.fld { padding-top: 0; padding-bottom: 0; }
 }
 .data-table tbody tr:hover td { background: var(--bg-surface-2); }
 .data-table td.num, .data-table th.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: right; }
+.history-actions { display: flex; align-items: center; gap: 6px; }
+.history-actions .btn { height: 28px; min-height: 28px; padding: 0 10px; font-size: 11px; line-height: 1; white-space: nowrap; }
 
 /* Editor prompt (docs/UI §3.3): toolbar 40px + area mono 13px */
 .prompt-editor {

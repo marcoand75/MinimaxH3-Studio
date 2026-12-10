@@ -8,6 +8,14 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-10
 
+- Step 28: icone app, splash/menu desktop 2026, audit e fix impostazioni/storico/download (`app/ui/static/icon.svg`, `app/ui/static/icon.ico`, `app/desktop.py`, `packaging/MiniMaxH3Studio.spec`, `packaging/installer/MiniMaxH3Studio.iss`, `app/main.py`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`) —
+  - Icone `icon.svg` + `icon.ico` (multi-size 16–256px) collegate a favicon Web UI, finestra `pywebview`, spec PyInstaller e installer Inno Setup; rinnovati `LOGO_SVG`, `SPLASH_HTML` e `MENU_HTML` su palette 2026 (`#090b10` / `#0f131c` / `#6366f1`→`#06b6d4`), testo aggiornato a 6 passaggi e supporto IT/EN.
+  - Backend: abilitati slot `unet_model_6gb/8gb/10gb` su `PUT /api/v1/models/assets`; `DELETE /api/v1/jobs/{id}` elimina ora i job terminati dallo storico SQLite; aggiunto `GET /api/v1/models/downloads`.
+  - Frontend: controllo `!r.ok` con `h3ApiErr()` su salvataggio asset, regole, config, download, anteprima e controlli motore; link `MP4` e bottoni allineati `.history-actions` in Storico; `queue.interrupted` in `i18n.json`; fix rendering link documentazione in Info (`about.docs_links`); `rerunJob` atterra su Step 6; banner `setup.all_ready` in Setup.
+  - Verifica: `node tests/test_compose_prompt.js` (30 PASS, 0 FAIL), `node tests/test_video_player.js` (5 PASS, 0 FAIL), `py_compile` OK, verifica browser su `/menu`, `Storico`, `Motore`, `Modelli`, `Setup` e `Info` (0 errori console/rete).
+
+### Aggiunto — 2026-12-10
+
 - Step 27: revisione grafica generale (Design System 2026), Tier `T5_talking_avatar` (Avatar parlante / Lip-Sync), preset e robustezza prompt (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `app/data/prompt_library.json`, `app/main.py`, `tests/test_compose_prompt.js`, `tests/test_prompt_library.py`) —
   - Refactor grafico UI (`design-system.css` + `index.html`): eliminati stili inline duplicati/conflittuali; pipeline status `.flowbar` orizzontale a 5 colonne; controlli `segmented` (`role="radiogroup"`) per Modalità e Formato; componente completo `.prompt-editor` con toolbar (`Rigenera`, `Formatta`, `Copia`, `Valida`, `Espandi`, `Schermo intero`) e contatori; altezza corretta per `textarea.fld`, `.video-player` compatto quando vuoto, `.review-thumb` senza clipping, barra destra compatta entro viewport 1280×800 e `setLang()` esteso a header/status/flow/queue.
   - Nuovo Tier `T5_talking_avatar` + template `talking_avatar` + `avatar_settings` (`backgrounds`, `framings`, `modes`) + supporto universale dialogo `<d>...</d>` e fallback sfondo/inquadratura negli altri workflow.
