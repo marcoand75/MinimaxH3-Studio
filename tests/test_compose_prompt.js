@@ -101,5 +101,58 @@ let err9 = "";
 try { build(libBad, state({ pb: { template: "mock_bad" } })); } catch (e) { err9 = e.message; }
 check("9 placeholder sconosciuto rifiutato", err9.indexOf("{carattere}") >= 0);
 
+// 10. Stile visivo e azione personalizzata
+const p10 = build(lib, state({ pb: { style: "photoreal", action: "The character turns toward the camera and smiles." } }));
+check("10 stile photoreal iniettato", p10.indexOf("Photorealistic, natural skin texture") >= 0);
+check("10 azione personalizzata iniettata", p10.indexOf("The character turns toward the camera and smiles.") >= 0);
+
+// 11. T5_talking_avatar: dialogo <d>, sfondo studio, inquadratura, modalita presenter, lip-sync
+const p11 = build(lib, {
+  tier: "T5_talking_avatar",
+  refImages: [{ data: "x" }],
+  pb: {
+    template: "talking_avatar", roles: ["character"], preserve: { face: true, outfit: true, body: false },
+    sceneUse: "reference", camera: "static", lighting: "studio", music: "none",
+    style: "photoreal", action: "", speechText: "Ciao <ragazzi> benvenuti nel nuovo studio!",
+    avatarBg: "studio_neutral", avatarFraming: "medium_chest", avatarMode: "presenter",
+    textOverlay: "", extra: ""
+  }
+});
+check("11 avatar dialogo <d> presente e sanitizzato", p11.indexOf("<d>Ciao ragazzi benvenuti nel nuovo studio!</d>") >= 0);
+check("11 avatar framing chest-up", p11.indexOf("medium chest-up presenter shot") >= 0);
+check("11 avatar backdrop studio", p11.indexOf("neutral studio backdrop") >= 0);
+check("11 avatar lip-sync rule", p11.indexOf("tightly synchronized to the spoken words") >= 0);
+check("11 avatar soundscape parlato e musica N/A", p11.indexOf("overall_soundscape: Clear, natural spoken voice") >= 0 && p11.indexOf("non_diegetic_music: N/A") >= 0);
+
+// 12. M1_keyframe + M4_shot_budget: blocca multi-shot a [Shot 1] e aggiunge anchor
+const p12 = build(lib, Object.assign(state({ pb: { template: "mock_multi" } }), {
+  tier: "T1_subject_environment",
+  modifiers: { m1: "first_frame", m2: "partially_preserved", m3: { video_refs: [], audio_refs: [] }, m4: { duration_sec: 10, max_shots: 3 } }
+}));
+check("12 M1 blocca [Shot 2] e inietta Keyframe anchor", p12.indexOf("[Shot 1]") >= 0 && p12.indexOf("[Shot 2]") < 0 && p12.indexOf("Keyframe anchor: <Picture 1> anchors the opening frame.") >= 0);
+
+// 13. M2_env_mode fully_preserved blocca lighting override e forza preserve
+const p13 = build(lib, Object.assign(state(), {
+  tier: "T1_subject_environment",
+  modifiers: { m1: "none", m2: "fully_preserved", m3: { video_refs: [], audio_refs: [] }, m4: { duration_sec: 10, max_shots: 3 } }
+}));
+check("13 M2 fully_preserved congela scena e disabilita lighting", p13.indexOf("* <Picture 2>: fully_preserved — Keep the scene layout") >= 0 && p13.indexOf("Volumetric lighting") < 0);
+
+// 14. M3_audio_motion: video_refs senza <Picture N> e audio_refs fully_copy -> musica N/A
+const p14 = build(lib, Object.assign(state(), {
+  tier: "T1_subject_environment",
+  modifiers: {
+    m1: "none", m2: "partially_preserved",
+    m3: { video_refs: [{ name: "walk.mp4", retention: "partially_copy" }], audio_refs: [{ name: "voice.wav", retention: "fully_copy" }] },
+    m4: { duration_sec: 10, max_shots: 3 }
+  }
+}));
+check("14 M3 video motion ref senza <Picture N>", p14.indexOf("Motion reference: Video motion reference #1 (walk.mp4, retention: partially_copy).") >= 0 && p14.indexOf("<Picture 3>") < 0);
+check("14 M3 audio fully_copy forza non_diegetic_music N/A", p14.indexOf("Audio reference #1 (voice.wav, retention: fully_copy)") >= 0 && p14.indexOf("non_diegetic_music: N/A") >= 0);
+
+// 15. Slot 3 prop in T1 integrato in detailed_description (prop ha priorita 3 < scene 5 -> <Picture 2>)
+const p15 = build(lib, state({ n: 3, pb: { roles: ["character", "scene", "prop"] } }));
+check("15 prop slot 3 integrato nello shot", p15.indexOf("Include <Picture 2> naturally in the scene.") >= 0);
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

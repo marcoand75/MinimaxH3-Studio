@@ -8,6 +8,7 @@ Implementa il contratto in docs/API.md. Il motore Mini-ComfyUI è gestito da
 import asyncio
 import base64
 import json
+import os
 import shutil
 import time
 import uuid
@@ -230,7 +231,7 @@ async def lifespan(app: FastAPI):
         print(f"[WARN] {stale} job rimasti in esecuzione al riavvio marcati 'interrupted'")
     worker_task = asyncio.create_task(queue_worker())
     telemetry_task = telemetry.start(hub.broadcast_sync)
-    if config_store.data.setup_completed and config_store.data.engine.auto_start_on_boot:
+    if os.environ.get("H3_SKIP_ENGINE_BOOT") != "1" and config_store.data.setup_completed and config_store.data.engine.auto_start_on_boot:
         # Il motore carica decine di GB di pesi: avviarlo in background,
         # altrimenti bloccherebbe il boot del server (health/UI non
         # risponderebbero per minuti — finestra nera).
@@ -750,5 +751,8 @@ async def websocket_events(ws: WebSocket):
 @app.get("/", response_class=HTMLResponse)
 async def serve_ui():
     if UI_INDEX_PATH.exists():
-        return UI_INDEX_PATH.read_text(encoding="utf-8")
+        return HTMLResponse(
+            UI_INDEX_PATH.read_text(encoding="utf-8"),
+            headers={"Cache-Control": "no-store"},
+        )
     return "<h1>MiniMax H3 Server Online - UI non trovata in app/ui/index.html</h1>"

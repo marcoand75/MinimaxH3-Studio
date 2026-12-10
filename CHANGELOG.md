@@ -8,6 +8,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-10
 
+- Step 27: revisione grafica generale (Design System 2026), Tier `T5_talking_avatar` (Avatar parlante / Lip-Sync), preset e robustezza prompt (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `app/data/prompt_library.json`, `app/main.py`, `tests/test_compose_prompt.js`, `tests/test_prompt_library.py`) —
+  - Refactor grafico UI (`design-system.css` + `index.html`): eliminati stili inline duplicati/conflittuali; pipeline status `.flowbar` orizzontale a 5 colonne; controlli `segmented` (`role="radiogroup"`) per Modalità e Formato; componente completo `.prompt-editor` con toolbar (`Rigenera`, `Formatta`, `Copia`, `Valida`, `Espandi`, `Schermo intero`) e contatori; altezza corretta per `textarea.fld`, `.video-player` compatto quando vuoto, `.review-thumb` senza clipping, barra destra compatta entro viewport 1280×800 e `setLang()` esteso a header/status/flow/queue.
+  - Nuovo Tier `T5_talking_avatar` + template `talking_avatar` + `avatar_settings` (`backgrounds`, `framings`, `modes`) + supporto universale dialogo `<d>...</d>` e fallback sfondo/inquadratura negli altri workflow.
+  - Robustezza `prompt_library.json` e `buildComposedPrompt`: corretti ID camere nei vincoli tier (`push`, `handheld`, `orbit`, `pan`), filtraggio `#f-camera` per tier, integrazione `prop` slot 3 in `detailed_description`, applicazione `compose.prompt_rules` per tier, aggiunti 4 nuovi preset (`Avatar parlante (Studio)`, `Avatar podcast (Conversazionale)`, `Trasferimento stile anime`, `Sequenza narrativa 2 shot`) e pannello `Preset rapidi` in Step 4.
+  - Backend (`app/main.py`): header `Cache-Control: no-store` su `GET /` e flag `H3_SKIP_ENGINE_BOOT=1` per test isolati.
+  - Verifica finale dopo l'ultima modifica: `node tests/test_compose_prompt.js` (30 PASS, 0 FAIL), `node tests/test_video_player.js` (5 PASS, 0 FAIL), suite Python (`test_graph_offline.py`, `test_group_m.py`, `test_preview_frame.py`, `test_prompt_library.py`, `test_portable_update.py`) tutti PASS; verifica E2E browser su `http://127.0.0.1:18888/` per T5 Avatar parlante, segmented controls, prompt-editor, preset, temi dark/light e lingua IT/EN (0 errori console/rete).
+
+### Aggiunto — 2026-12-10
+
 - Step 26: completamento workflow a 6 passaggi Tier/Modificatori (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `app/data/prompt_library.json`, `app/prompt_library.py`) —
   - `prompt_library.json`: aggiunti `styles` (8 stili visivi) e `slot_role_map`; `prompt_library.py` con auto-reload basato su `mtime_ns`.
   - Step 2 (`renderMediaSlots`): selettore ruolo per slot, slot extra dinamici per T2 (`dynamic_extra_slots`), fix doppio file-chooser tramite `<button>` + `<input class="sr-file">`.

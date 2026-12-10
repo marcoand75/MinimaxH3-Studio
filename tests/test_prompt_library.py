@@ -55,6 +55,20 @@ def main() -> int:
     verify("preset 1 usa <Picture N>", "<Picture 1>" in lib["presets"][0]["text"])
     verify("nessun <Image N> nei preset", all("<Image" not in p["text"] for p in lib["presets"]))
 
+    tiers = lib.get("tiers", {})
+    verify("6 tier presenti (T0-T5)", all(t in tiers for t in (
+        "T0_single_anchor", "T1_subject_environment", "T2_multi_subject",
+        "T3_attribute_transfer", "T4_style_transfer", "T5_talking_avatar"
+    )))
+    cams = set(lib["cameras"].keys())
+    verify("allowed_cameras di tutti i tier sono chiavi valide",
+           all(c in cams for t in tiers.values() for c in t.get("constraints", {}).get("allowed_cameras", [])))
+    av = lib.get("avatar_settings", {})
+    verify("avatar_settings completi (backgrounds/framings/modes)",
+           bool(av.get("backgrounds")) and bool(av.get("framings")) and bool(av.get("modes")))
+    verify("styles presenti (almeno 8)", len(lib.get("styles", {})) >= 8)
+    verify("talking_avatar preset con <d>", any("<d>" in p["text"] for p in lib["presets"]))
+
     try:
         options("cameras")
         verify("options('cameras') OK", True)
