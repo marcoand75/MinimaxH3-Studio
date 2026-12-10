@@ -76,6 +76,10 @@
     "lang": {
       "it": "Lingua",
       "en": "Language"
+    },
+    "engine_starting": {
+      "it": "Avvio in corso",
+      "en": "Starting"
     }
   },
   "steps": {
