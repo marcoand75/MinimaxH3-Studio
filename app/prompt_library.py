@@ -34,6 +34,7 @@ KNOWN_PLACEHOLDERS = {
 }
 
 _cache: Optional[Dict[str, Any]] = None
+_cache_mtime: Optional[int] = None
 
 
 class PromptLibraryError(RuntimeError):
@@ -67,15 +68,17 @@ def _validate(data: Dict[str, Any]) -> None:
 
 
 def load_library(path: Path = LIBRARY_PATH, force: bool = False) -> Dict[str, Any]:
-    """Carica (con cache) e valida la libreria."""
-    global _cache
-    if _cache is not None and not force:
-        return _cache
+    """Carica (con cache mtime) e valida la libreria."""
+    global _cache, _cache_mtime
     if not path.exists():
         raise PromptLibraryError(f"libreria non trovata: {path}")
+    mtime = path.stat().st_mtime_ns
+    if _cache is not None and not force and _cache_mtime == mtime:
+        return _cache
     data = json.loads(path.read_text(encoding="utf-8"))
     _validate(data)
     _cache = data
+    _cache_mtime = mtime
     return data
 
 

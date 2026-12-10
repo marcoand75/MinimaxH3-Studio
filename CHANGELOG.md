@@ -8,6 +8,18 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-10
 
+- Step 26: completamento workflow a 6 passaggi Tier/Modificatori (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `app/data/prompt_library.json`, `app/prompt_library.py`) —
+  - `prompt_library.json`: aggiunti `styles` (8 stili visivi) e `slot_role_map`; `prompt_library.py` con auto-reload basato su `mtime_ns`.
+  - Step 2 (`renderMediaSlots`): selettore ruolo per slot, slot extra dinamici per T2 (`dynamic_extra_slots`), fix doppio file-chooser tramite `<button>` + `<input class="sr-file">`.
+  - Step 3 (`renderModifierGrid`): tutti i 4 modificatori M1 (`keyframe`), M2 (`env_mode`), M3 (`audio_motion` fino a 2 video + 2 audio ref con retention, senza consumare `<Picture N>`), M4 (`shot_budget`).
+  - Step 4: aggiunti `#f-style`, `#f-action`, `#f-text`, `#f-extra`, `#f-prompt` editabile con auto-composizione e blocco `#f-light` su M2=`fully_preserved`.
+  - Step 5 (`renderReview`) & Step 6 (`#s6-jobdef`): riepilogo completo tier/modificatori/stile/azione/budget, fix duplicato `#btn-generate` (`#btn-generate-side`), invio `overrides` completi in `submitGeneration()` e fetch blob per job ricaricati.
+  - `i18n.json`: corretto annidamento `top` (`monitor`/`output`/`a11y` spostati a root), aggiunte tutte le chiavi mancanti (`summary.live`, `params.*`, `review.*`, `modifier.*`, `jobdef.*`, `media.*`), risolto `&lt;Picture N&gt;` in `media.desc`.
+  - `design-system.css`: fix overlap `.stepbar` e `.tier-name`, stili `.sr-file`, `.media-role`, `.m3-*`, `.jobdef-*`, `.step4-fields`.
+  - Verifica: `node tests/test_compose_prompt.js` (18 PASS), `node tests/test_video_player.js` (5 PASS), suite Python (`test_graph_offline.py`, `test_group_m.py`, `test_preview_frame.py`, `test_prompt_library.py`, `test_portable_update.py`) PASS, verifica E2E browser su `http://127.0.0.1:8000/` (Steps 1–6, 0 errori console, 0 errori rete).
+
+### Aggiunto — 2026-12-10
+
 - Step 25: UI workflow a 6 passaggi su `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json` — selezione tier (T0–T4) con griglia carte, slot immagine per tipo richiesto (step 2), modificatori ortogonali M1/M2 (step 3), qualità/durata (step 4), review con riepilogo tier/modificatore/immagini (step 5), generazione CTA (step 6). Stato `tier` e `modifiers` aggiunti allo stato UI; `renderTierGrid()`, `renderMediaSlots()`, `renderModifierGrid()`, `mediaSlotsComplete()` per validazione passo 2; `renderReview()` esteso con tier e modificatore. `stepbar` a 6 colonne. Verifica: `node tests/test_compose_prompt.js` 18 PASS, `node tests/test_video_player.js` 5 PASS, `node --check` su JS estratto OK, JSON valido.
 
 ### Aggiunto — 2026-12-10

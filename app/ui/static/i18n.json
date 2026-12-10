@@ -49,53 +49,7 @@
       "it": "Fermo",
       "en": "Stopped"
     },
-  "monitor": {
-    "title": {
-      "it": "Monitor risorse",
-      "en": "Resource monitor"
-    },
-    "live": {
-      "it": "LIVE",
-      "en": "LIVE"
-    },
-    "chart_aria": {
-      "it": "Grafico consumo VRAM e RAM durante l'esecuzione",
-      "en": "VRAM and RAM consumption during execution"
-    }
-  },
-  "output": {
-    "title": {
-      "it": "Output video",
-      "en": "Video output"
-    },
-    "hint": {
-      "it": "L'azione resta disponibile mentre completi i passi a sinistra.",
-      "en": "The action stays available while you complete the steps on the left."
-    },
-    "ready_hint": {
-      "it": "Pronto per avviare il job.",
-      "en": "Ready to start the job."
-    },
-    "live_preview": {
-      "it": "Anteprima live del job",
-      "en": "Live job preview"
-    }
-  },
-  "a11y": {
-    "skip": {
-      "it": "Vai al contenuto",
-      "en": "Skip to content"
-    },
-    "main_nav": {
-      "it": "Navigazione principale",
-      "en": "Main navigation"
-    },
-    "monitor": {
-      "it": "Monitoraggio generazione",
-      "en": "Generation monitoring"
-    }
-  },
-  "queue": {
+    "queue": {
       "it": "Coda",
       "en": "Queue"
     },
@@ -238,8 +192,8 @@
       "en": "2 · Reference images"
     },
     "desc": {
-      "it": "Carica le immagini richieste dal tier selezionato. L'ordine di upload determina l'indice &lt;Picture N&gt; nel prompt.",
-      "en": "Upload the images required by the selected tier. Upload order determines the &lt;Picture N&gt; index in the prompt."
+      "it": "Carica le immagini richieste dal tier selezionato. L'ordine di upload determina l'indice <Picture N> nel prompt.",
+      "en": "Upload the images required by the selected tier. Upload order determines the <Picture N> index in the prompt."
     },
     "add": {
       "it": "+ Aggiungi immagine",
@@ -256,6 +210,14 @@
     "slot_extra": {
       "it": "Aggiuntivi (prop, stile, secondo soggetto)",
       "en": "Extra (prop, style, second subject)"
+    },
+    "role_label": {
+      "it": "Ruolo immagine",
+      "en": "Image role"
+    },
+    "add_extra": {
+      "it": "+ Aggiungi slot extra",
+      "en": "+ Add extra slot"
     }
   },
   "modifier": {
@@ -270,6 +232,50 @@
     "load_fail": {
       "it": "Modificatori non disponibili.",
       "en": "Modifiers not available."
+    },
+    "m3_video": {
+      "it": "Video reference (max 2, no <Picture N>)",
+      "en": "Video references (max 2, no <Picture N>)"
+    },
+    "m3_audio": {
+      "it": "Audio reference (max 2, no <Picture N>)",
+      "en": "Audio references (max 2, no <Picture N>)"
+    },
+    "m3_add_video": {
+      "it": "+ Aggiungi video",
+      "en": "+ Add video"
+    },
+    "m3_add_audio": {
+      "it": "+ Aggiungi audio",
+      "en": "+ Add audio"
+    },
+    "m3_retention": {
+      "it": "Conservazione",
+      "en": "Retention"
+    },
+    "m3_none": {
+      "it": "Nessun file caricato",
+      "en": "No file uploaded"
+    },
+    "m3_audio_music_note": {
+      "it": "Audio reference attivo: musica non-diegetica disabilitata",
+      "en": "Audio reference active: non-diegetic music disabled"
+    },
+    "m4_budget": {
+      "it": "Seleziona durata e budget massimo di tagli:",
+      "en": "Select duration and max shot budget:"
+    },
+    "m4_shots": {
+      "it": "max {n} shot",
+      "en": "max {n} shots"
+    },
+    "m4_locked": {
+      "it": "Bloccato a 1 shot da M1 keyframe",
+      "en": "Locked to 1 shot by M1 keyframe"
+    },
+    "m1_need_2": {
+      "it": "Richiede almeno 2 immagini",
+      "en": "Requires at least 2 images"
     }
   },
   "quality": {
@@ -398,6 +404,62 @@
     "vram_hint": {
       "it": "VRAM consigliata",
       "en": "Recommended VRAM"
+    },
+    "camera": {
+      "it": "Camera",
+      "en": "Camera"
+    },
+    "light": {
+      "it": "Luce / orario",
+      "en": "Lighting / time"
+    },
+    "music": {
+      "it": "Musica",
+      "en": "Music"
+    },
+    "style": {
+      "it": "Stile visivo",
+      "en": "Visual style"
+    },
+    "action": {
+      "it": "Descrizione azione",
+      "en": "Action description"
+    },
+    "action_ph": {
+      "it": "Descrivi cosa accade nella scena (opzionale)...",
+      "en": "Describe what happens in the scene (optional)..."
+    },
+    "action_h": {
+      "it": "Azione principale del soggetto e dinamica della scena",
+      "en": "Main subject action and scene dynamics"
+    },
+    "text": {
+      "it": "Testo su schermo",
+      "en": "On-screen text"
+    },
+    "text_ph": {
+      "it": "Testo opzionale nel video...",
+      "en": "Optional text overlay..."
+    },
+    "extra": {
+      "it": "Dettagli extra",
+      "en": "Extra details"
+    },
+    "extra_ph": {
+      "it": "Particolari aggiuntivi per lo shot...",
+      "en": "Additional details for the shot..."
+    },
+    "prompt_preview": {
+      "it": "Prompt composto",
+      "en": "Composed prompt"
+    },
+    "recompose": {
+      "it": "Rigenera prompt",
+      "en": "Recompose prompt"
+    },
+    "light_locked": {
+      "it": "Bloccato da M2 (Scena bloccata)",
+      "en": "Locked by M2 (Scene locked)"
     }
   },
   "images": {
@@ -440,8 +502,8 @@
   },
   "prompt": {
     "title": {
-      "it": "3 · Prompt",
-      "en": "3 · Prompt"
+      "it": "Prompt",
+      "en": "Prompt"
     },
     "presets": {
       "it": "Prompt pronti",
@@ -453,7 +515,7 @@
     },
     "light": {
       "it": "Luce",
-      "en": "Light"
+      "en": "Lighting"
     },
     "music": {
       "it": "Musica",
@@ -461,11 +523,11 @@
     },
     "scene": {
       "it": "Uso scena",
-      "en": "Scene use"
+      "en": "Scene usage"
     },
     "keep": {
       "it": "Conservazione personaggio",
-      "en": "Character retention"
+      "en": "Character preservation"
     },
     "text": {
       "it": "Testo a schermo",
@@ -476,8 +538,8 @@
       "en": "e.g. THE FUTURE IS NOW"
     },
     "extra": {
-      "it": "Note extra",
-      "en": "Extra notes"
+      "it": "Note extra (in inglese)",
+      "en": "Extra notes (English)"
     },
     "extra_ph": {
       "it": "es. pioggia, riflessi",
@@ -485,11 +547,11 @@
     },
     "compose": {
       "it": "▶ Componi prompt dai parametri",
-      "en": "▶ Compose prompt from settings"
+      "en": "▶ Compose prompt from parameters"
     },
     "editor_title": {
-      "it": "Prompt Ref2VA",
-      "en": "Ref2VA Prompt"
+      "it": "Editor prompt Ref2VA",
+      "en": "Ref2VA prompt editor"
     },
     "copy": {
       "it": "Copia",
@@ -535,46 +597,6 @@
       "it": "Prompt (inglese, regole MiniMax H3)",
       "en": "Prompt (English, MiniMax H3 rules)"
     },
-    "title": {
-      "it": "Prompt",
-      "en": "Prompt"
-    },
-    "editor_title": {
-      "it": "Editor prompt Ref2VA",
-      "en": "Ref2VA prompt editor"
-    },
-    "camera": {
-      "it": "Camera",
-      "en": "Camera"
-    },
-    "light": {
-      "it": "Luce",
-      "en": "Lighting"
-    },
-    "music": {
-      "it": "Musica",
-      "en": "Music"
-    },
-    "scene": {
-      "it": "Uso scena",
-      "en": "Scene usage"
-    },
-    "text": {
-      "it": "Testo a schermo",
-      "en": "On-screen text"
-    },
-    "extra": {
-      "it": "Note extra (in inglese)",
-      "en": "Extra notes (English)"
-    },
-    "keep": {
-      "it": "Conservazione personaggio",
-      "en": "Character preservation"
-    },
-    "compose": {
-      "it": "▶ Componi prompt dai parametri",
-      "en": "▶ Compose prompt from parameters"
-    },
     "counters": {
       "it": "{chars} caratteri · {lines} righe",
       "en": "{chars} characters · {lines} lines"
@@ -612,6 +634,30 @@
     "images": {
       "it": "Immagini",
       "en": "Images"
+    },
+    "style": {
+      "it": "Stile visivo",
+      "en": "Visual style"
+    },
+    "action": {
+      "it": "Azione",
+      "en": "Action"
+    },
+    "m1": {
+      "it": "Keyframe (M1)",
+      "en": "Keyframe (M1)"
+    },
+    "m3": {
+      "it": "Audio / Motion (M3)",
+      "en": "Audio / Motion (M3)"
+    },
+    "m4": {
+      "it": "Budget shot (M4)",
+      "en": "Shot budget (M4)"
+    },
+    "none": {
+      "it": "Nessuno",
+      "en": "None"
     }
   },
   "gen": {
@@ -635,13 +681,17 @@
       "it": "↺ Nuovo job",
       "en": "↺ New job"
     },
-"cta_hint": {
+    "cta_hint": {
       "it": "👇 Tutto pronto? Premi il pulsante qui sotto per avviare la generazione: puoi seguire l'avanzamento nel pannello a destra.",
       "en": "👇 All set? Press the button below to start generation: progress is in the right panel."
     },
     "note": {
       "it": "Coda FIFO: un job alla volta. Annulla dal pannello a destra o dallo Storico.",
       "en": "FIFO queue: one job at a time. Cancel from the right panel or History."
+    },
+    "need_img": {
+      "it": "Carica almeno 1 immagine per generare.",
+      "en": "Upload at least 1 image to generate."
     }
   },
   "queue": {
@@ -700,6 +750,10 @@
     "cancelled": {
       "it": "annullato",
       "en": "cancelled"
+    },
+    "cancel": {
+      "it": "Annulla job",
+      "en": "Cancel job"
     }
   },
   "flow": {
@@ -800,6 +854,14 @@
     "samples_n": {
       "it": "Campioni per nodo",
       "en": "Samples per node"
+    },
+    "live": {
+      "it": "LIVE",
+      "en": "LIVE"
+    },
+    "chart_aria": {
+      "it": "Grafico consumo VRAM e RAM durante l'esecuzione",
+      "en": "VRAM and RAM consumption during execution"
     }
   },
   "history": {
@@ -866,6 +928,10 @@
     "interrupted": {
       "it": "interrotto",
       "en": "interrupted"
+    },
+    "delete": {
+      "it": "Elimina job",
+      "en": "Delete job"
     }
   },
   "engine": {
@@ -1046,6 +1112,10 @@
     "go": {
       "it": "Vai",
       "en": "Go"
+    },
+    "path_label": {
+      "it": "Percorso cartella",
+      "en": "Folder path"
     }
   },
   "setup": {
@@ -1293,6 +1363,94 @@
         "it": "Oggetto in evidenza",
         "en": "Object in focus"
       }
+    }
+  },
+  "monitor": {
+    "title": {
+      "it": "Monitor risorse",
+      "en": "Resource monitor"
+    },
+    "live": {
+      "it": "LIVE",
+      "en": "LIVE"
+    },
+    "chart_aria": {
+      "it": "Grafico consumo VRAM e RAM durante l'esecuzione",
+      "en": "VRAM and RAM consumption during execution"
+    }
+  },
+  "output": {
+    "title": {
+      "it": "Output video",
+      "en": "Video output"
+    },
+    "hint": {
+      "it": "L'azione resta disponibile mentre completi i passi a sinistra.",
+      "en": "The action stays available while you complete the steps on the left."
+    },
+    "ready_hint": {
+      "it": "Pronto per avviare il job.",
+      "en": "Ready to start the job."
+    },
+    "live_preview": {
+      "it": "Anteprima live del job",
+      "en": "Live job preview"
+    },
+    "need_img": {
+      "it": "Carica almeno 1 immagine nello Step 2.",
+      "en": "Upload at least 1 image in Step 2."
+    }
+  },
+  "a11y": {
+    "skip": {
+      "it": "Vai al contenuto",
+      "en": "Skip to content"
+    },
+    "main_nav": {
+      "it": "Navigazione principale",
+      "en": "Main navigation"
+    },
+    "monitor": {
+      "it": "Monitoraggio generazione",
+      "en": "Generation monitoring"
+    }
+  },
+  "jobdef": {
+    "title": {
+      "it": "Definizione job attiva",
+      "en": "Active job definition"
+    },
+    "tier": {
+      "it": "Tier",
+      "en": "Tier"
+    },
+    "pics": {
+      "it": "Immagini",
+      "en": "Pictures"
+    },
+    "m1": {
+      "it": "Keyframe",
+      "en": "Keyframe"
+    },
+    "m2": {
+      "it": "Ambiente",
+      "en": "Environment"
+    },
+    "m3": {
+      "it": "Audio/Motion",
+      "en": "Audio/Motion"
+    },
+    "m4": {
+      "it": "Budget",
+      "en": "Budget"
+    },
+    "style": {
+      "it": "Stile",
+      "en": "Style"
+    },
+    "shots": {
+      "it": "Max shot",
+      "en": "Max shots"
     }
   }
 }

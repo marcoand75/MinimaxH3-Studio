@@ -215,6 +215,51 @@
       "soundscape": "Energetic environmental sound effects and stereo spatial audio."
     }
   },
+  "styles": {
+    "live_action": {
+      "label": "Live-action cinematografico",
+      "text": "Live-action, cinematic"
+    },
+    "photoreal": {
+      "label": "Fotorealistico",
+      "text": "Photorealistic, natural skin texture, high dynamic range, sharp focus falloff"
+    },
+    "anime": {
+      "label": "Anime / 2D",
+      "text": "Anime-inspired 2D animation, cel-shaded, expressive linework, saturated palette"
+    },
+    "documentary": {
+      "label": "Documentaristico",
+      "text": "Documentary realism, natural available light, observational handheld framing, true-to-life colour"
+    },
+    "film_noir": {
+      "label": "Film noir",
+      "text": "Film noir, high-contrast chiaroscuro, moody shadows, venetian blind highlights"
+    },
+    "vintage_analog": {
+      "label": "Analogico vintage",
+      "text": "Vintage analog film look, soft grain, muted palette, slight halation and gate weave"
+    },
+    "cgi_3d": {
+      "label": "CGI 3D",
+      "text": "High-end 3D CGI render, physically based materials, subsurface scattering, cinematic depth of field"
+    },
+    "watercolor": {
+      "label": "Acquarello",
+      "text": "Watercolour illustration, soft washes, visible paper texture, gentle ink outlines"
+    }
+  },
+  "slot_role_map": {
+    "subject": "character",
+    "subject_1": "character",
+    "subject_2": "character2",
+    "target_subject": "character",
+    "content_subject": "character",
+    "attribute_source": "outfit",
+    "style_reference": "style",
+    "scene": "scene",
+    "secondary_prop": "prop"
+  },
   "templates": [
     {
       "id": "character_scene",
