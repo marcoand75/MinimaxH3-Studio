@@ -154,5 +154,20 @@ check("14 M3 audio fully_copy forza non_diegetic_music N/A", p14.indexOf("Audio 
 const p15 = build(lib, state({ n: 3, pb: { roles: ["character", "scene", "prop"] } }));
 check("15 prop slot 3 integrato nello shot", p15.indexOf("Include <Picture 2> naturally in the scene.") >= 0);
 
+// 16. T6_avatar_reel_overlay: avatar + prop + scena + dialogo <d>
+const p16 = build(lib, {
+  tier: "T6_avatar_reel_overlay",
+  refImages: [{ data: "x" }, { data: "y" }, { data: "z" }],
+  pb: {
+    template: "avatar_reel", roles: ["character", "prop", "scene"],
+    preserve: { face: true, outfit: true, body: false },
+    sceneUse: "reference", camera: "static", lighting: "studio", music: "none",
+    style: "photoreal", action: "", speechText: "Guarda questo prodotto dal vivo!",
+    avatarBg: "studio_neutral", avatarFraming: "medium_chest", avatarMode: "presenter",
+    textOverlay: "", extra: ""
+  }
+});
+check("16 T6 Reel integra avatar, prop, scena e dialogo <d>", p16.indexOf("showcasing <Picture 2>") >= 0 && p16.indexOf("Set inside <Picture 3>.") >= 0 && p16.indexOf("<d>Guarda questo prodotto dal vivo!</d>") >= 0);
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

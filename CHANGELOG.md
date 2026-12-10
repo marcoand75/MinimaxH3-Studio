@@ -8,6 +8,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-10
 
+- Step 29: macrocategorie collassabili, `T6_avatar_reel_overlay`, `T7_avatar_dialogue_duo`, `T8_product_showcase` e riassunto schematico a flusso (`app/data/prompt_library.json`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `tests/test_compose_prompt.js`) —
+  - Step 1: 3 macrocategorie collassabili (`Scena & Soggetto`, `Avatar Parlante & Social`, `Trasferimento Attributi, Stile & Prodotto`) con `<details class="tier-cat">`, conteggio e auto-apertura sul tier selezionato.
+  - Nuovi Tier: `T6_avatar_reel_overlay` (2–4 ref: avatar + contenuto/prodotto + scena opzionale + 2º oggetto stile Reel/TikTok), `T7_avatar_dialogue_duo` (2–3 ref: intervista/podcast a 2 soggetti) e `T8_product_showcase` (1–3 ref: vetrina prodotto); aggiunti template `avatar_reel`/`avatar_duo` e 2 preset dedicati (`Avatar Reel TikTok (Prodotto)`, `Intervista Podcast (2 Avatar)`).
+  - Step 4 progressive disclosure: `#avatar-details` si apre automaticamente per i tier con dialogo (`requires_dialogue`) e resta collassato sugli altri workflow; integrazione automatica di `scene` e `character` opzionali in `buildComposedPrompt()`.
+  - Step 5 & 6: riassunto schematico stile flusso a 4 nodi (`.flow-summary` / `.flow-node`: `1 Input & Tier` → `2 Regia & Modificatori` → `3 Stile & Avatar` → `4 Output & Prompt`).
+  - Verifica: `node tests/test_compose_prompt.js` (31 PASS, 0 FAIL), `node tests/test_video_player.js` (5 PASS, 0 FAIL), `test_prompt_library.py` PASS, verifica E2E browser su `http://127.0.0.1:18890/` (0 errori console/rete).
+
+### Aggiunto — 2026-12-10
+
 - Step 28: icone app, splash/menu desktop 2026, audit e fix impostazioni/storico/download (`app/ui/static/icon.svg`, `app/ui/static/icon.ico`, `app/desktop.py`, `packaging/MiniMaxH3Studio.spec`, `packaging/installer/MiniMaxH3Studio.iss`, `app/main.py`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`) —
   - Icone `icon.svg` + `icon.ico` (multi-size 16–256px) collegate a favicon Web UI, finestra `pywebview`, spec PyInstaller e installer Inno Setup; rinnovati `LOGO_SVG`, `SPLASH_HTML` e `MENU_HTML` su palette 2026 (`#090b10` / `#0f131c` / `#6366f1`→`#06b6d4`), testo aggiornato a 6 passaggi e supporto IT/EN.
   - Backend: abilitati slot `unet_model_6gb/8gb/10gb` su `PUT /api/v1/models/assets`; `DELETE /api/v1/jobs/{id}` elimina ora i job terminati dallo storico SQLite; aggiunto `GET /api/v1/models/downloads`.

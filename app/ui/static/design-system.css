@@ -666,7 +666,41 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
 .object-contain { object-fit: contain; }
 [hidden] { display: none !important; }
 
-/* ---------- Tier cards (step 1) ---------- */
+/* ---------- Tier macro-categories & cards (step 1) ---------- */
+.tier-cats { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.tier-cat {
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-1);
+  overflow: hidden;
+}
+.tier-cat-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-surface-2);
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.tier-cat-head::-webkit-details-marker { display: none; }
+.tier-cat-title { font-size: 12px; font-weight: 800; color: var(--text-primary); letter-spacing: 0.02em; }
+.tier-cat-desc { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+.tier-cat-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.tier-cat-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface-3);
+  color: var(--text-secondary);
+}
+.tier-cat-chev { font-size: 11px; color: var(--text-muted); transition: transform 0.15s ease; }
+.tier-cat[open] .tier-cat-chev { transform: rotate(180deg); }
+.tier-cat .tier-grid { padding: 10px 12px 12px; margin-top: 0; }
 .tier-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; margin-top: 8px; }
 .tier-card {
   border: 1px solid var(--border-default);
@@ -957,6 +991,54 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
   line-height: 1.25;
   word-break: break-word;
 }
+
+/* ---------- Schematic Flow Summary (Step 5 & 6) ---------- */
+.flow-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.flow-node {
+  position: relative;
+  padding: 10px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface-2);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.flow-node-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent-cyan);
+}
+.flow-node-step {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--accent-grad);
+  color: var(--text-on-accent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+.flow-node-rows { display: flex; flex-direction: column; gap: 3px; font-size: 11px; }
+.flow-node-row { display: flex; justify-content: space-between; gap: 8px; }
+.flow-node-k { color: var(--text-muted); font-size: 10px; }
+.flow-node-v { color: var(--text-primary); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
+.avatar-details { grid-column: 1 / -1; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface-2); padding: 8px 12px; }
+.avatar-details > summary { cursor: pointer; font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent-cyan); list-style: none; display: flex; align-items: center; justify-content: space-between; }
+.avatar-details > summary::-webkit-details-marker { display: none; }
+.avatar-details[open] > .avatar-box { margin-top: 10px; border: none; padding: 0; background: transparent; }
 
 /* ---------- Step 6 job definition ---------- */
 .jobdef-card {

@@ -220,7 +220,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div id="step1" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="tier.title">1 · Scegli il tipo di lavoro</h3>
 <p class="hint" data-i18n="tier.desc">Ogni tier definisce quante immagini servono e come vengono usate nel prompt MiniMax H3.</p>
-<div class="tier-grid" id="tier-grid"></div>
+<div class="tier-cats" id="tier-grid"></div>
 <div class="step-nav"><button id="s1-next" class="btn btn-primary" data-i18n="steps.1.next_media" disabled>Avanti → Immagini</button></div>
 </div>
 <div id="step2" class="step-panel" hidden>
@@ -257,13 +257,15 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div><label for="f-text" data-i18n="params.text">Testo su schermo</label><input id="f-text" name="text_overlay" type="text" class="fld" data-i18n-ph="params.text_ph" placeholder="Testo opzionale nel video..."/></div>
 <div><label for="f-extra" data-i18n="params.extra">Dettagli extra</label><input id="f-extra" name="extra_notes" type="text" class="fld" data-i18n-ph="params.extra_ph" placeholder="Particolari aggiuntivi per lo shot..."/></div>
 <div class="step4-full"><label for="f-action" data-i18n="params.action">Descrizione azione</label><textarea id="f-action" name="action" class="fld" rows="2" data-i18n-ph="params.action_ph" placeholder="Descrivi cosa accade nella scena (opzionale)..."></textarea><span class="hint" data-i18n="params.action_h">Azione principale del soggetto e dinamica della scena</span></div>
+<details id="avatar-details" class="avatar-details step4-full">
+<summary><span data-i18n="params.avatar_section">Avatar, Dialogo &amp; Sfondo</span><span class="tier-cat-chev">&#9662;</span></summary>
 <div class="avatar-box" id="avatar-box">
-<div class="avatar-box-head"><span class="avatar-box-title" data-i18n="params.avatar_section">Avatar, Dialogo &amp; Sfondo</span></div>
 <div style="grid-column:1/-1"><label for="f-speech" data-i18n="params.speech">Testo parlato / Dialogo (&lt;d&gt;)</label><textarea id="f-speech" name="speech_text" class="fld" rows="2" data-i18n-ph="params.speech_ph" placeholder="Scrivi la frase che il personaggio deve pronunciare..."></textarea><span class="hint" id="speech-hint" data-i18n="params.speech_h">Usa il tag nativo &lt;d&gt;...&lt;/d&gt; di MiniMax H3 per il lip-sync</span></div>
 <div><label for="f-avatar-mode" data-i18n="params.avatar_mode">Modalità avatar</label><select id="f-avatar-mode" name="avatar_mode" class="fld"></select></div>
 <div><label for="f-avatar-framing" data-i18n="params.avatar_framing">Inquadratura</label><select id="f-avatar-framing" name="avatar_framing" class="fld"></select></div>
 <div><label for="f-avatar-bg" data-i18n="params.avatar_bg">Sfondo (senza foto scena)</label><select id="f-avatar-bg" name="avatar_bg" class="fld"></select><span class="hint" id="avatar-bg-hint"></span></div>
 </div>
+</details>
 <details class="advanced-panel step4-full"><summary><span class="queue-title" data-i18n="params.presets_title">Preset rapidi</span></summary><div id="presets" class="chiprow" style="margin-top:8px"></div></details>
 <div class="step4-full"><label for="f-prompt" data-i18n="params.prompt_preview">Prompt composto</label><div class="prompt-editor"><div class="pe-toolbar"><span class="pe-title" data-i18n="prompt.editor_title">prompt_template.h3</span><button id="btn-compose" class="btn-ghost-sm" type="button" data-i18n="params.recompose">Rigenera</button><button id="pe-format" class="btn-ghost-sm" type="button" data-i18n="prompt.format">Formatta</button><button id="pe-copy" class="btn-ghost-sm" type="button" data-i18n="prompt.copy">Copia</button><button id="pe-validate" class="btn-ghost-sm" type="button" data-i18n="prompt.validate">Valida</button><button id="pe-expand" class="btn-ghost-sm" type="button" data-i18n="prompt.expand">Espandi</button><button id="pe-fullscreen" class="btn-ghost-sm" type="button" data-i18n="prompt.fullscreen">Schermo intero</button></div><textarea id="f-prompt" name="prompt" class="pe-area" rows="6"></textarea><div class="pe-footer"><span class="pe-status" id="pe-status" style="padding:0"></span><span class="pe-meta" id="pe-meta">0 · 0</span></div></div></div>
 </div>
@@ -271,20 +273,40 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </div>
 <div id="step5" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="review.title">5 · Review e conferma</h3>
-<div class="review-grid">
-<div class="review-item"><div class="review-label" data-i18n="review.tier">Tier</div><div class="review-value" id="rv-tier"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.media">Immagini</div><div class="review-value" id="rv-media"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.m1">Keyframe (M1)</div><div class="review-value" id="rv-m1"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.modifier">Modificatore ambiente</div><div class="review-value" id="rv-modifier"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.m3">Audio / Motion (M3)</div><div class="review-value" id="rv-m3"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.m4">Budget shot (M4)</div><div class="review-value" id="rv-m4"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.model">Modello</div><div class="review-value" id="rv-model"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.style">Stile visivo</div><div class="review-value" id="rv-style"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.duration">Durata</div><div class="review-value" id="rv-duration"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.format">Formato</div><div class="review-value" id="rv-format"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.action">Azione</div><div class="review-value" id="rv-action"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.speech">Dialogo</div><div class="review-value" id="rv-speech"></div></div>
-<div class="review-item"><div class="review-label" data-i18n="review.avatar">Avatar / Sfondo</div><div class="review-value" id="rv-avatar"></div></div>
+<div class="flow-summary" id="rv-flow">
+<div class="flow-node">
+<div class="flow-node-head"><span class="flow-node-step">1</span><span data-i18n="review.flow_input">Input &amp; Tier</span></div>
+<div class="flow-node-rows">
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.tier">Tier</span><span class="flow-node-v" id="rv-tier"></span></div>
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.media">Immagini</span><span class="flow-node-v" id="rv-media"></span></div>
+</div>
+</div>
+<div class="flow-node">
+<div class="flow-node-head"><span class="flow-node-step">2</span><span data-i18n="review.flow_modifiers">Regia &amp; Modificatori</span></div>
+<div class="flow-node-rows">
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.m1">Keyframe (M1)</span><span class="flow-node-v" id="rv-m1"></span></div>
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.modifier">Ambiente (M2)</span><span class="flow-node-v" id="rv-modifier"></span></div>
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.m3">Audio/Motion (M3)</span><span class="flow-node-v" id="rv-m3"></span></div>
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.m4">Budget (M4)</span><span class="flow-node-v" id="rv-m4"></span></div>
+</div>
+</div>
+<div class="flow-node">
+<div class="flow-node-head"><span class="flow-node-step">3</span><span data-i18n="review.flow_direction">Stile &amp; Avatar</span></div>
+<div class="flow-node-rows">
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.style">Stile</span><span class="flow-node-v" id="rv-style"></span></div>
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.action">Azione</span><span class="flow-node-v" id="rv-action"></span></div>
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.speech">Dialogo</span><span class="flow-node-v" id="rv-speech"></span></div>
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.avatar">Avatar</span><span class="flow-node-v" id="rv-avatar"></span></div>
+</div>
+</div>
+<div class="flow-node">
+<div class="flow-node-head"><span class="flow-node-step">4</span><span data-i18n="review.flow_output">Output &amp; Prompt</span></div>
+<div class="flow-node-rows">
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.model">Modello</span><span class="flow-node-v" id="rv-model"></span></div>
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.duration">Durata</span><span class="flow-node-v" id="rv-duration"></span></div>
+<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.format">Formato</span><span class="flow-node-v" id="rv-format"></span></div>
+</div>
+</div>
 </div>
 <div class="review-thumbs" id="rv-thumbs"></div>
 <pre class="consolidated" id="rv-prompt" style="margin-top:.5rem"></pre>
@@ -448,7 +470,7 @@ promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[]
 pb:{template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',extra:''},
 promptEdited:false,extraSlots:0,
 genForm:{prompt:'',use_turbo_lora:'false',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1},
-tier:null,
+tier:null,openCats:{},
 modifiers:{m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},
 rules:{text_encoder_device:'cpu',attention_backend:'sage',reserve_vram:0.9,ref_resize:{enabled:true,max_megapixels:1.0}}
 };
@@ -497,7 +519,11 @@ var H3_DEFAULT_T5_TIER={id:'T5_talking_avatar',level:5,name:{it:'Avatar parlante
 function h3Norm(s){ return String(s==null?'':s).replace(/\s+/g,' ').trim(); }
 function h3SanitizeQuotes(s){ return h3Norm(s).replace(/^["'“”]+|["'“”]+$/g,'').replace(/"/g,"'"); }
 function h3SanitizeDialogue(s){ return h3Norm(s).replace(/[<>]/g,''); }
-function h3DialogueReady(){ return state.tier!=='T5_talking_avatar'||!!h3SanitizeDialogue(state.pb.speechText)||state.promptEdited; }
+function h3DialogueReady(){
+  var tierDef=h3TierDef(state.promptLibrary,state.tier);
+  var req=!!(tierDef&&tierDef.constraints&&tierDef.constraints.requires_dialogue);
+  return !req||!!h3SanitizeDialogue(state.pb.speechText)||state.promptEdited;
+}
 function h3StripTrailingPunct(s){ return h3Norm(s).replace(/[.!?;:,]+$/,''); }
 function h3EnsurePeriod(s){ var t=h3Norm(s); if(!t) return ''; return /[.!?]$/.test(t)?t:(t+'.'); }
 
@@ -615,7 +641,7 @@ function h3ApplyTierDefinition(lib,tierId){
     var allowedCams=tierDef.constraints.allowed_cameras;
     if(allowedCams.indexOf(state.pb.camera)<0) state.pb.camera=allowedCams[0];
   }
-  if(tierId==='T5_talking_avatar'){
+  if(tierDef.constraints&&tierDef.constraints.requires_dialogue){
     state.pb.camera='static';
     state.pb.lighting='studio';
     state.pb.music='none';
@@ -623,6 +649,9 @@ function h3ApplyTierDefinition(lib,tierId){
     state.pb.avatarFraming='medium_chest';
     state.pb.avatarBg='studio_neutral';
     state.pb.avatarMode='presenter';
+    if(tierId==='T6_avatar_reel_overlay'){
+      state.genForm.aspect_ratio='9:16 (Portrait Widescreen)';
+    }
   }
   state.modifiers.m4.max_shots=h3EffectiveMaxShots(lib,tierId,state.modifiers.m4.duration_sec,state.modifiers.m1);
   state.promptEdited=false;
@@ -780,10 +809,17 @@ function buildComposedPrompt(lib,params){
       if(tags.prop && shotsText.indexOf('{prop}')<0 && summaryText.indexOf('{prop}')<0){
         shotLine+=' Include '+tagList('prop')+' naturally in the scene.';
       }
+      if(tags.scene && shotsText.indexOf('{scene}')<0 && summaryText.indexOf('{scene}')<0){
+        shotLine+=' Set inside '+tagList('scene')+'.';
+      }
+      if(tags.character && shotsText.indexOf('{character}')<0 && summaryText.indexOf('{character}')<0){
+        shotLine+=' Presented with '+tagList('character')+'.';
+      }
       var hasSceneImg=ordered.some(function(item){ return item.roleId==='scene'; });
       var bgKey=params.pb.avatarBg;
+      var tierNeedsDlg=!!(h3TierDef(lib,params.tier)&&h3TierDef(lib,params.tier).constraints&&h3TierDef(lib,params.tier).constraints.requires_dialogue);
       if(!hasSceneImg && bgKey && avatarSet.backgrounds && avatarSet.backgrounds[bgKey]){
-        if(params.tier==='T5_talking_avatar' || bgKey!=='keep_photo' || h3SanitizeDialogue(params.pb.speechText)){
+        if(tierNeedsDlg || bgKey!=='keep_photo' || h3SanitizeDialogue(params.pb.speechText)){
           shotLine+=' '+h3EnsurePeriod(avatarSet.backgrounds[bgKey].text);
         }
       }
@@ -980,10 +1016,15 @@ function syncFreeFields(){
     if(abh) abh.textContent=hasSceneImg?t('params.avatar_bg_locked'):'';
   }
   var sh=document.getElementById('speech-hint');
+  var reqDlg=!!(tierDef&&tierDef.constraints&&tierDef.constraints.requires_dialogue);
   if(sh){
-    var needSpeech=state.tier==='T5_talking_avatar'&&!h3DialogueReady();
+    var needSpeech=reqDlg&&!h3DialogueReady();
     sh.textContent=needSpeech?t('params.speech_required'):t('params.speech_h');
     sh.classList.toggle('warning',needSpeech);
+  }
+  var avDet=document.getElementById('avatar-details');
+  if(avDet){
+    avDet.open=reqDlg||!!h3SanitizeDialogue(state.pb.speechText);
   }
 }
 function h3M1Label(val){
@@ -1007,16 +1048,18 @@ function h3M3Summary(){
 }
 function h3AvatarSummary(){
   var parts=[];
+  var tierDef=h3TierDef(state.promptLibrary,state.tier);
+  var isAv=!!(tierDef&&tierDef.constraints&&tierDef.constraints.requires_dialogue);
   if(state.pb.avatarFraming&&state.pb.avatarFraming!=='auto'){
     var fo=state.avatarFramingOptions.find(function(x){return x.id===state.pb.avatarFraming;});
     if(fo) parts.push(fo.label);
   }
-  if(state.tier==='T5_talking_avatar'||h3SanitizeDialogue(state.pb.speechText)){
+  if(isAv||h3SanitizeDialogue(state.pb.speechText)){
     var mo=state.avatarModeOptions.find(function(x){return x.id===state.pb.avatarMode;});
     if(mo) parts.push(mo.label);
   }
   var hasScene=h3OrderedRefs(state.refImages,state.pb.roles||{}).some(function(x){return x.roleId==='scene';});
-  if(!hasScene&&state.pb.avatarBg&&(state.tier==='T5_talking_avatar'||state.pb.avatarBg!=='keep_photo')){
+  if(!hasScene&&state.pb.avatarBg&&(isAv||state.pb.avatarBg!=='keep_photo')){
     var bo=state.avatarBgOptions.find(function(x){return x.id===state.pb.avatarBg;});
     if(bo) parts.push(bo.label);
   }
@@ -1029,20 +1072,17 @@ function renderJobDefinition(){
   var maxPic=(tierDef&&tierDef.constraints&&tierDef.constraints.max_pictures)||0;
   var styleObj=state.styleOptions.find(function(s){return s.id===state.pb.style;});
   var maxShots=h3EffectiveMaxShots(state.promptLibrary,state.tier,state.genForm.duration_sec,state.modifiers.m1);
-  var rows=[
-    [t('jobdef.tier'), tierDef?((tierDef.name&&tierDef.name[LANG])||tierDef.name.it):'—'],
-    [t('jobdef.pics'), refCount+' / '+maxPic],
-    [t('jobdef.m1'), h3M1Label(state.modifiers.m1)],
-    [t('jobdef.m2'), h3M2Label(state.modifiers.m2)],
-    [t('jobdef.m3'), h3M3Summary()],
-    [t('jobdef.m4'), state.genForm.duration_sec+' s · '+t('modifier.m4_shots').replace('{n}',String(maxShots))],
-    [t('jobdef.style'), styleObj?styleObj.label:state.pb.style]
-  ];
   var speech=h3SanitizeDialogue(state.pb.speechText);
-  if(speech) rows.push([t('jobdef.speech'), speech.slice(0,48)+(speech.length>48?'…':'')]);
-  var avSum=h3AvatarSummary();
-  if(avSum!=='—') rows.push([t('jobdef.avatar'), avSum]);
-  wrap.innerHTML='<h4 class="jobdef-title">'+esc(t('jobdef.title'))+'</h4><div class="jobdef-grid">'+rows.map(function(r){ return '<div class="jobdef-item"><span class="jobdef-k">'+esc(r[0])+'</span><span class="jobdef-v">'+esc(r[1])+'</span></div>'; }).join('')+'</div>';
+  var prof=usableProfiles().find(function(p){return p.id===state.genForm.model_profile;})||usableProfiles()[0];
+  var nodes=[
+    {n:1,title:t('review.flow_input'),rows:[[t('jobdef.tier'),tierDef?((tierDef.name&&tierDef.name[LANG])||tierDef.name.it):'—'],[t('jobdef.pics'),refCount+' / '+maxPic]]},
+    {n:2,title:t('review.flow_modifiers'),rows:[[t('jobdef.m1'),h3M1Label(state.modifiers.m1)],[t('jobdef.m2'),h3M2Label(state.modifiers.m2)],[t('jobdef.m3'),h3M3Summary()]]},
+    {n:3,title:t('review.flow_direction'),rows:[[t('jobdef.style'),styleObj?styleObj.label:state.pb.style],[t('jobdef.avatar'),h3AvatarSummary()]].concat(speech?[[t('jobdef.speech'),speech.slice(0,36)+(speech.length>36?'…':'')]]:[])},
+    {n:4,title:t('review.flow_output'),rows:[[t('review.model'),(prof.label.split('·')[0]||prof.label).trim()],[t('jobdef.m4'),state.genForm.duration_sec+' s · '+t('modifier.m4_shots').replace('{n}',String(maxShots))]]}
+  ];
+  wrap.innerHTML='<h4 class="jobdef-title">'+esc(t('jobdef.title'))+'</h4><div class="flow-summary">'+nodes.map(function(nd){
+    return '<div class="flow-node"><div class="flow-node-head"><span class="flow-node-step">'+nd.n+'</span><span>'+esc(nd.title)+'</span></div><div class="flow-node-rows">'+nd.rows.map(function(r){ return '<div class="flow-node-row"><span class="flow-node-k">'+esc(r[0])+'</span><span class="flow-node-v">'+esc(r[1])+'</span></div>'; }).join('')+'</div></div>';
+  }).join('')+'</div>';
 }
 function renderReview(){
   var el=document.getElementById('rv-model');
@@ -1119,7 +1159,53 @@ function renderStepPanels(){
   if(state.step===3) renderModifierGrid();
 }
 function mediaSlotsComplete(){ var tierDef=h3TierDef(state.promptLibrary,state.tier); if(!tierDef) return false; var required=tierDef.slots.filter(function(s){return s.required;}).map(function(s){return s.index;}); for(var i=0;i<required.length;i++){ if(!state.refImages[required[i]-1]) return false; } return true; }
-function renderTierGrid(){ var wrap=document.getElementById('tier-grid'); if(!wrap) return; var lib=state.promptLibrary||{}; var tiers=lib.tiers||{}; var keys=Object.keys(tiers); if(!keys.length){ wrap.innerHTML='<p class="empty-hint" style="grid-column:1/-1;padding:20px;text-align:center">'+esc(t('tier.load_fail')||'Impossibile caricare i tier. Controlla che il motore sia attivo.')+'</p>'; return; } var html=''; for(var i=0;i<keys.length;i++){ var id=keys[i]; var td=tiers[id]; var selected=state.tier===id?' on':''; var slotsDesc=(td.slots||[]).map(function(s){ return s.index+':'+s.role; }).join(', '); var maxPic=(td.constraints&&td.constraints.max_pictures)||1; html+='<div class="tier-card'+selected+'" data-tier="'+esc(id)+'"><div class="tier-dot">'+(selected?'✓':'○')+'</div><h4 class="tier-name">'+esc((td.name&&td.name[LANG])||(td.name&&td.name.it)||(td.name&&td.name.en)||id)+'</h4><p class="tier-desc">'+esc((td.desc&&td.desc[LANG])||(td.desc&&td.desc.it)||(td.desc&&td.desc.en)||'')+'</p><div class="tier-slots"><span class="tier-slot">Slot: '+slotsDesc+'</span></div><p class="tier-hint">'+esc(maxPic>1?'Fino a '+maxPic+' immagini':'1 immagine')+'</p></div>'; } wrap.innerHTML=html; wrap.querySelectorAll('.tier-card').forEach(function(c){ c.onclick=function(){ state.tier=c.dataset.tier; h3ApplyTierDefinition(state.promptLibrary||{},state.tier); state.maxStep=Math.max(state.maxStep,2); renderStepper(); renderTierGrid(); renderStepPanels(); }; }); }
+function renderTierCard(id,td){
+  var selected=state.tier===id?' on':'';
+  var slotsDesc=(td.slots||[]).map(function(s){ return s.index+':'+s.role; }).join(', ');
+  var maxPic=(td.constraints&&td.constraints.max_pictures)||1;
+  return '<div class="tier-card'+selected+'" data-tier="'+esc(id)+'"><div class="tier-dot">'+(selected?'✓':'○')+'</div><h4 class="tier-name">'+esc((td.name&&td.name[LANG])||(td.name&&td.name.it)||(td.name&&td.name.en)||id)+'</h4><p class="tier-desc">'+esc((td.desc&&td.desc[LANG])||(td.desc&&td.desc.it)||(td.desc&&td.desc.en)||'')+'</p><div class="tier-slots"><span class="tier-slot">Slot: '+slotsDesc+'</span></div><p class="tier-hint">'+esc(maxPic>1?'Fino a '+maxPic+' immagini':'1 immagine')+'</p></div>';
+}
+function renderTierGrid(){
+  var wrap=document.getElementById('tier-grid'); if(!wrap) return;
+  var lib=state.promptLibrary||{};
+  var tiers=lib.tiers||{};
+  var keys=Object.keys(tiers);
+  if(!keys.length){ wrap.innerHTML='<p class="empty-hint" style="padding:20px;text-align:center">'+esc(t('tier.load_fail')||'Impossibile caricare i tier. Controlla che il motore sia attivo.')+'</p>'; return; }
+  var cats=(lib.tier_categories&&lib.tier_categories.length)?lib.tier_categories:[
+    {id:'scene_subject',title:{it:'Scena & Soggetto',en:'Scene & Subject'},desc:{it:'',en:''},default_open:true},
+    {id:'avatar_social',title:{it:'Avatar Parlante & Social',en:'Talking Avatar & Social'},desc:{it:'',en:''},default_open:true},
+    {id:'transfer_product',title:{it:'Trasferimento & Prodotto',en:'Transfer & Product'},desc:{it:'',en:''},default_open:false}
+  ];
+  var grouped={};
+  keys.forEach(function(id){
+    var c=tiers[id].category||'scene_subject';
+    (grouped[c]=grouped[c]||[]).push(id);
+  });
+  var html='';
+  cats.forEach(function(cat){
+    var list=grouped[cat.id]||[];
+    if(!list.length) return;
+    var hasSelected=list.indexOf(state.tier)>=0;
+    var isOpen=(cat.id in state.openCats)?state.openCats[cat.id]:(hasSelected||cat.default_open!==false);
+    var title=(cat.title&&cat.title[LANG])||(cat.title&&cat.title.it)||cat.id;
+    var desc=(cat.desc&&cat.desc[LANG])||(cat.desc&&cat.desc.it)||'';
+    html+='<details class="tier-cat" data-cat="'+esc(cat.id)+'"'+(isOpen?' open':'')+'>'
+      +'<summary class="tier-cat-head"><div><div class="tier-cat-title">'+esc(title)+'</div>'+(desc?'<div class="tier-cat-desc">'+esc(desc)+'</div>':'')+'</div><div class="tier-cat-meta"><span class="tier-cat-count">'+list.length+'</span><span class="tier-cat-chev">&#9662;</span></div></summary>'
+      +'<div class="tier-grid">'+list.map(function(id){ return renderTierCard(id,tiers[id]); }).join('')+'</div></details>';
+  });
+  wrap.innerHTML=html;
+  wrap.querySelectorAll('.tier-cat').forEach(function(det){
+    det.ontoggle=function(){ state.openCats[det.dataset.cat]=det.open; };
+  });
+  wrap.querySelectorAll('.tier-card').forEach(function(c){
+    c.onclick=function(){
+      state.tier=c.dataset.tier;
+      h3ApplyTierDefinition(state.promptLibrary||{},state.tier);
+      state.maxStep=Math.max(state.maxStep,2);
+      renderStepper(); renderTierGrid(); renderStepPanels();
+    };
+  });
+}
 function renderMediaSlots(){
   var wrap=document.getElementById('media-slots'); if(!wrap) return;
   var lib=state.promptLibrary||{};

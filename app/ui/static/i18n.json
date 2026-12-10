@@ -518,8 +518,8 @@
       "en": "Backdrop (if no scene photo)"
     },
     "avatar_bg_locked": {
-      "it": "Usa foto scena (#2) caricata nello Step 2",
-      "en": "Using scene photo (#2) uploaded in Step 2"
+      "it": "Usa la foto scena caricata nello Step 2",
+      "en": "Using the scene photo uploaded in Step 2"
     },
     "presets_title": {
       "it": "Preset rapidi",
@@ -730,6 +730,26 @@
     "avatar": {
       "it": "Avatar / Sfondo",
       "en": "Avatar / Backdrop"
+    },
+    "flow_input": {
+      "it": "Input & Tier",
+      "en": "Input & Tier"
+    },
+    "flow_modifiers": {
+      "it": "Regia & Modificatori",
+      "en": "Direction & Modifiers"
+    },
+    "flow_direction": {
+      "it": "Stile & Avatar",
+      "en": "Style & Avatar"
+    },
+    "flow_output": {
+      "it": "Output & Prompt",
+      "en": "Output & Prompt"
+    },
+    "prompt_chars": {
+      "it": "{n} car.",
+      "en": "{n} chars"
     }
   },
   "gen": {
