@@ -81,8 +81,8 @@
   "steps": {
     "1": {
       "name": {
-        "it": "Tipo di lavoro",
-        "en": "Work type"
+        "it": "Tipo lavoro",
+        "en": "Workflow"
       },
       "desc": {
         "it": "Scegli il tier",
@@ -95,8 +95,8 @@
     },
     "2": {
       "name": {
-        "it": "Immagini di riferimento",
-        "en": "Reference images"
+        "it": "Immagini",
+        "en": "Images"
       },
       "desc": {
         "it": "Carica e assegna ruoli",
@@ -123,8 +123,8 @@
     },
     "4": {
       "name": {
-        "it": "Qualità e durata",
-        "en": "Quality and duration"
+        "it": "Parametri",
+        "en": "Settings"
       },
       "desc": {
         "it": "Modello, passi, durata",
@@ -137,8 +137,8 @@
     },
     "5": {
       "name": {
-        "it": "Review e conferma",
-        "en": "Review and confirm"
+        "it": "Review",
+        "en": "Review"
       },
       "desc": {
         "it": "Verifica e conferma",
@@ -152,7 +152,7 @@
     "6": {
       "name": {
         "it": "Generazione",
-        "en": "Generation"
+        "en": "Generate"
       },
       "desc": {
         "it": "Avvia il job",
@@ -460,6 +460,26 @@
     "light_locked": {
       "it": "Bloccato da M2 (Scena bloccata)",
       "en": "Locked by M2 (Scene locked)"
+    },
+    "fmt_916_short": {
+      "it": "9:16",
+      "en": "9:16"
+    },
+    "fmt_169_short": {
+      "it": "16:9",
+      "en": "16:9"
+    },
+    "fmt_11_short": {
+      "it": "1:1",
+      "en": "1:1"
+    },
+    "mode_full_short": {
+      "it": "Full (20)",
+      "en": "Full (20)"
+    },
+    "mode_turbo_short": {
+      "it": "Turbo (8)",
+      "en": "Turbo (8)"
     }
   },
   "images": {
