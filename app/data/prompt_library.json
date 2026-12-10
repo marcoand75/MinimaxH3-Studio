@@ -394,6 +394,28 @@
       "summary": "Conversational interview scene featuring {character} and {character2} speaking naturally.",
       "retention": "{character} and {character2} are both fully preserved in identity and facial features.",
       "shots": "{style}, {shot} frames {character} and {character2} interacting naturally. {movement} {action}"
+    },
+    {
+      "id": "animated_slideshow",
+      "name": "Presentazione animata (Multi-Slide)",
+      "desc": "Trasforma 2-6 immagini in una presentazione fluida con transizioni e voce opzionale",
+      "roles": [
+        "prop"
+      ],
+      "summary": "Dynamic animated presentation showcasing {prop} in sequential visual beats.",
+      "retention": "Preserve the layout, text, graphics, and visual details of each slide reference.",
+      "shots": "{style}, {shot} presents {prop} clearly. {movement} {action}"
+    },
+    {
+      "id": "tech_spec_promo",
+      "name": "Scheda tecnica / Specs Promo",
+      "desc": "Video promo prodotto/app con focus su dettagli e titolazioni specifiche a tempo",
+      "roles": [
+        "prop"
+      ],
+      "summary": "High-impact commercial tech spec showcase of {prop} highlighting key features and on-screen callouts.",
+      "retention": "{prop} is fully preserved in geometry, interface details, and materials.",
+      "shots": "{style}, {shot} highlights {prop} with crisp commercial framing. {movement} {action}"
     }
   ],
   "presets": [
@@ -456,6 +478,16 @@
       "name": "Intervista Podcast (2 Avatar)",
       "desc": "Due personaggi #1 e #2 in dialogo dentro studio #3",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> Subject 2, second character reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Conversational interview scene featuring <Picture 1> and <Picture 2> speaking naturally inside <Picture 3>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 2 consistent with the reference.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Documentary realism, natural available light, medium shot frames <Picture 1> and <Picture 2> interacting naturally inside <Picture 3>. The camera slowly pushes in toward the subject. <Picture 1> speaks directly, saying: <d>Raccontaci come nasce questo progetto dal vivo!</d>\n\noverall_soundscape: Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.\n\nnon_diegetic_music: N/A"
+    },
+    {
+      "name": "Presentazione Animata (3 Slide)",
+      "desc": "Sequenza temporizzata di 3 slide con transizioni fluide",
+      "text": "subject_definitions:\n* image_1: <Picture 1> object and prop reference.\n* image_2: <Picture 2> object and prop reference.\n* image_3: <Picture 3> object and prop reference.\n\nsummary: Dynamic animated presentation showcasing <Picture 1>, <Picture 2>, and <Picture 3> in sequential visual beats.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 2>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 3>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n\ndetailed_description:\n[Shot 1] Clean CGI 3D presentation, medium shot presents <Picture 1> clearly from 00:00.000 to 00:03.500. Smooth subtle push-in.\nAt 00:03.500, the view transitions cleanly to highlight <Picture 2>.\n[Shot 2] Medium shot presents <Picture 2> in crisp detail from 00:03.500 to 00:07.000.\nAt 00:07.000, the view transitions cleanly to highlight <Picture 3>.\n[Shot 3] Medium shot presents <Picture 3> clearly until 00:10.000.\n\noverall_soundscape: Clean modern presentation ambience and stereo spatial audio.\n\nnon_diegetic_music: A driving electronic track at a steady tempo, with a low sub pulse and crisp percussion."
+    },
+    {
+      "name": "Scheda Tecnica / Specs Promo",
+      "desc": "Prodotto #1 con titolazioni specifiche a tempo",
+      "text": "subject_definitions:\n* image_1: <Picture 1> object and prop reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: High-impact commercial tech spec showcase of <Picture 1> inside <Picture 2> highlighting key features and on-screen callouts.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Photorealistic commercial macro shot highlights <Picture 1> in <Picture 2>. Clean studio lighting with soft key and fill illumination. The camera orbits slowly around the subject.\nAt 00:01.000 to 00:04.500, display crisp on-screen title text reading \"4K OLED · 120Hz\" at lower-third.\nAt 00:05.000 to 00:09.000, display crisp on-screen title text reading \"AUTONOMIA 48H\" at lower-third.\n\noverall_soundscape: Crisp studio tech sound effects and stereo spatial audio.\n\nnon_diegetic_music: A driving electronic track at a steady tempo, with a low sub pulse and crisp percussion."
     }
   ],
   "compose": {
@@ -510,7 +542,9 @@
       "explicit_negative_copy_source_person_pose_bg": "Transfer only garment cut, fabric, and accessories from the outfit source; do not copy its person identity, pose, or background.",
       "explicit_negative_copy_style_source_entities": "Apply only palette, texture, and rendering style from the style reference; do not import subjects or objects from it.",
       "talking_avatar_lip_sync": "Keep mouth articulation, jaw motion, and facial micro-expressions tightly synchronized to the spoken words.",
-      "preserve_facial_identity": "Maintain consistent facial geometry, eyes, and skin texture throughout the performance."
+      "preserve_facial_identity": "Maintain consistent facial geometry, eyes, and skin texture throughout the performance.",
+      "sequential_multi_slide": "Present each reference slide sequentially in distinct timed visual beats so every uploaded slide appears clearly.",
+      "tech_spec_callout_focus": "Keep product surfaces sharp and legible while leaving clean framing space for on-screen specification titles."
     }
   },
   "tiers": {
@@ -1180,6 +1214,171 @@
       "maps_to_templates": [
         "product"
       ]
+    },
+    "T9_animated_slideshow": {
+      "id": "T9_animated_slideshow",
+      "level": 9,
+      "category": "presentation_specs",
+      "name": {
+        "it": "Presentazione animata (2–6 Slide)",
+        "en": "Animated Presentation (2–6 Slides)"
+      },
+      "desc": {
+        "it": "Anima da 2 a 6 slide/immagini in sequenza temporizzata con transizioni fluide, titolazioni a video e voce narrante opzionale.",
+        "en": "Animates 2 to 6 slides/images in a timed sequence with smooth transitions, on-screen titles and optional voiceover."
+      },
+      "slots": [
+        {
+          "index": 1,
+          "role": "content_prop",
+          "allowed_types": [
+            "prop",
+            "scene",
+            "style"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "secondary_prop",
+          "allowed_types": [
+            "prop",
+            "scene",
+            "style"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 3,
+          "role": "secondary_prop",
+          "allowed_types": [
+            "prop",
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 4,
+          "role": "secondary_prop",
+          "allowed_types": [
+            "prop",
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "fully_preserved"
+        }
+      ],
+      "dynamic_extra_slots": {
+        "max_total_pictures": 6,
+        "allowed_types": [
+          "prop",
+          "scene",
+          "character"
+        ]
+      },
+      "constraints": {
+        "max_pictures": 6,
+        "max_shots_by_duration": {
+          "5": 2,
+          "10": 4,
+          "15": 6
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "pull",
+          "pan"
+        ],
+        "disallowed_cameras": [
+          "dolly_zoom"
+        ],
+        "allow_lighting_override": true,
+        "prompt_rules": [
+          "sequential_multi_slide"
+        ]
+      },
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "animated_slideshow"
+      ]
+    },
+    "T10_tech_spec_promo": {
+      "id": "T10_tech_spec_promo",
+      "level": 10,
+      "category": "presentation_specs",
+      "name": {
+        "it": "Scheda Tecnica / Specs & Feature Promo",
+        "en": "Tech Spec Sheet & Feature Promo"
+      },
+      "desc": {
+        "it": "Video promozionale per prodotti, app o schede tecniche (1–3 immagini) pensato per evidenziare specifiche con titolazioni a tempo.",
+        "en": "Promo video for products, apps or spec sheets (1–3 images) designed to highlight features with timed on-screen callouts."
+      },
+      "slots": [
+        {
+          "index": 1,
+          "role": "content_prop",
+          "allowed_types": [
+            "prop"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "scene",
+          "allowed_types": [
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "partially_preserved"
+        },
+        {
+          "index": 3,
+          "role": "subject",
+          "allowed_types": [
+            "character",
+            "prop"
+          ],
+          "required": false,
+          "default_retention": "fully_preserved"
+        }
+      ],
+      "constraints": {
+        "max_pictures": 3,
+        "max_shots_by_duration": {
+          "5": 2,
+          "10": 3,
+          "15": 4
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "orbit",
+          "tilt"
+        ],
+        "disallowed_cameras": [],
+        "allow_lighting_override": "conditional_on_scene_retention_not_fully_preserved",
+        "prompt_rules": [
+          "tech_spec_callout_focus"
+        ]
+      },
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M2_env_mode",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "tech_spec_promo"
+      ]
     }
   },
   "modifiers": {
@@ -1477,6 +1676,18 @@
         "en": "Outfit/accessory transfer, visual style transfer, and product showcases."
       },
       "default_open": false
+    },
+    {
+      "id": "presentation_specs",
+      "title": {
+        "it": "Presentazioni Animate & Schede Tecniche (Specs)",
+        "en": "Animated Presentations & Tech Specs"
+      },
+      "desc": {
+        "it": "Slideshow animati multi-immagine (2-6 slide) e video promozionali con callout specifiche a tempo.",
+        "en": "Multi-image animated slideshows (2-6 slides) and promo videos with timed spec callouts."
+      },
+      "default_open": true
     }
   ]
 }
