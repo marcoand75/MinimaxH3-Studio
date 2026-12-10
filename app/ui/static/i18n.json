@@ -127,50 +127,64 @@
   "steps": {
     "1": {
       "name": {
-        "it": "Qualità",
-        "en": "Quality"
+        "it": "Tipo di lavoro",
+        "en": "Work type"
       },
       "desc": {
-        "it": "Modello, durata, formato",
-        "en": "Model, duration, format"
+        "it": "Scegli il tier",
+        "en": "Choose tier"
       },
-      "next_images": {
+      "next_media": {
         "it": "Avanti → Immagini",
         "en": "Next → Images"
       }
     },
     "2": {
       "name": {
-        "it": "Immagini",
-        "en": "Images"
+        "it": "Immagini di riferimento",
+        "en": "Reference images"
       },
       "desc": {
         "it": "Carica e assegna ruoli",
         "en": "Upload and assign roles"
       },
-      "next_prompt": {
-        "it": "Avanti → Prompt",
-        "en": "Next → Prompt"
+      "next_modifiers": {
+        "it": "Avanti → Modificatori",
+        "en": "Next → Modifiers"
       }
     },
     "3": {
       "name": {
-        "it": "Prompt",
-        "en": "Prompt"
+        "it": "Modificatori",
+        "en": "Modifiers"
       },
       "desc": {
-        "it": "Componi o scegli",
-        "en": "Compose or choose"
+        "it": "Definisci influenza e tagli",
+        "en": "Define influence and cuts"
       },
-      "next_review": {
-        "it": "Avanti → Anteprima",
-        "en": "Next → Review"
+      "next_quality": {
+        "it": "Avanti → Qualità e durata",
+        "en": "Next → Quality and duration"
       }
     },
     "4": {
       "name": {
-        "it": "Anteprima",
-        "en": "Review"
+        "it": "Qualità e durata",
+        "en": "Quality and duration"
+      },
+      "desc": {
+        "it": "Modello, passi, durata",
+        "en": "Model, steps, duration"
+      },
+      "next_review": {
+        "it": "Avanti → Review",
+        "en": "Next → Review"
+      }
+    },
+    "5": {
+      "name": {
+        "it": "Review e conferma",
+        "en": "Review and confirm"
       },
       "desc": {
         "it": "Verifica e conferma",
@@ -181,14 +195,14 @@
         "en": "Next → Generate"
       }
     },
-    "5": {
+    "6": {
       "name": {
-        "it": "Genera",
-        "en": "Generate"
+        "it": "Generazione",
+        "en": "Generation"
       },
       "desc": {
-        "it": "Coda e output",
-        "en": "Queue and output"
+        "it": "Avvia il job",
+        "en": "Start the job"
       }
     },
     "prev": {
@@ -202,6 +216,62 @@
     "done": {
       "it": "Fatto",
       "en": "Done"
+    }
+  },
+  "tier": {
+    "title": {
+      "it": "1 · Scegli il tipo di lavoro",
+      "en": "1 · Choose work type"
+    },
+    "desc": {
+      "it": "Ogni tier definisce quante immagini servono e come vengono usate nel prompt MiniMax H3.",
+      "en": "Each tier defines how many images are needed and how they are used in the MiniMax H3 prompt."
+    }
+  },
+  "media": {
+    "title": {
+      "it": "2 · Immagini di riferimento",
+      "en": "2 · Reference images"
+    },
+    "desc": {
+      "it": "Carica le immagini richieste dal tier selezionato. L'ordine di upload determina l'indice &lt;Picture N&gt; nel prompt.",
+      "en": "Upload the images required by the selected tier. Upload order determines the &lt;Picture N&gt; index in the prompt."
+    },
+    "add": {
+      "it": "+ Aggiungi immagine",
+      "en": "+ Add image"
+    },
+    "slot_subject": {
+      "it": "Soggetto principale",
+      "en": "Main subject"
+    },
+    "slot_scene": {
+      "it": "Scena / ambiente",
+      "en": "Scene / environment"
+    },
+    "slot_extra": {
+      "it": "Aggiuntivi (prop, stile, secondo soggetto)",
+      "en": "Extra (prop, style, second subject)"
+    }
+  },
+  "modifier": {
+    "title": {
+      "it": "3 · Modificatori di riferimento",
+      "en": "3 · Reference modifiers"
+    },
+    "desc": {
+      "it": "Definisci come ogni immagine influenza il video finale e quanti tagli usare.",
+      "en": "Define how each image influences the final video and how many cuts to use."
+    }
+  },
+  "quality": {
+    "title": {
+      "it": "4 · Qualità e durata",
+      "en": "4 · Quality and duration"
+    },
+    "desc": {
+      "it": "Imposta risoluzione, passi di campionamento, durata e stile prima della generazione.",
+      "en": "Set resolution, sampling steps, duration and style before generation."
     }
   },
   "params": {
@@ -504,8 +574,20 @@
   },
   "review": {
     "title": {
-      "it": "4 · Anteprima e conferma",
-      "en": "4 · Review and confirm"
+      "it": "5 · Review e conferma",
+      "en": "5 · Review and confirm"
+    },
+    "tier": {
+      "it": "Tier",
+      "en": "Tier"
+    },
+    "media": {
+      "it": "Immagini",
+      "en": "Images"
+    },
+    "modifier": {
+      "it": "Modificatore ambiente",
+      "en": "Environment modifier"
     },
     "model": {
       "it": "Modello",
@@ -526,8 +608,8 @@
   },
   "gen": {
     "title": {
-      "it": "5 · Generazione",
-      "en": "5 · Generation"
+      "it": "6 · Generazione",
+      "en": "6 · Generation"
     },
     "ready_title": {
       "it": "Generazione pronta",
@@ -999,7 +1081,7 @@
     },
     "features_list": {
       "it": [
-        "Flusso guidato in 5 passaggi (Qualità → Immagini → Prompt → Anteprima → Genera)",
+        "Flusso guidato in 6 passaggi (Tipo → Immagini → Modificatori → Qualità → Review → Genera)",
         "Prompt Ref2VA generati con le regole ufficiali MiniMax H3 (6 sezioni, inglese)",
         "Multi-riferimento: Personaggio 1, Personaggio 2, Scena, Abiti, Stile, Oggetto",
         "Coda FIFO con annullo, blocchi step, ETA e ora di fine stimata",
@@ -1009,7 +1091,7 @@
         "Design system chiaro/scuro, bilingue IT/EN, accessibile"
       ],
       "en": [
-        "Guided 5-step flow (Quality → Images → Prompt → Review → Generate)",
+        "Guided 6-step flow (Type → Images → Modifiers → Quality → Review → Generate)",
         "Ref2VA prompts generated with the official MiniMax H3 rules (6 sections, English)",
         "Multi-reference: Character 1, Character 2, Scene, Outfit, Style, Object",
         "FIFO queue with cancel, step blocks, ETA and estimated finish time",

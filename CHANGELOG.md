@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-10
 
+- Step 25: UI workflow a 6 passaggi su `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json` — selezione tier (T0–T4) con griglia carte, slot immagine per tipo richiesto (step 2), modificatori ortogonali M1/M2 (step 3), qualità/durata (step 4), review con riepilogo tier/modificatore/immagini (step 5), generazione CTA (step 6). Stato `tier` e `modifiers` aggiunti allo stato UI; `renderTierGrid()`, `renderMediaSlots()`, `renderModifierGrid()`, `mediaSlotsComplete()` per validazione passo 2; `renderReview()` esteso con tier e modificatore. `stepbar` a 6 colonne. Verifica: `node tests/test_compose_prompt.js` 18 PASS, `node tests/test_video_player.js` 5 PASS, `node --check` su JS estratto OK, JSON valido.
+
+### Aggiunto — 2026-12-10
+
 - Step 24: modello template di workflow a 5 Tier + modificatori ortogonali (`app/data/prompt_library.json`) — sostituisce i template piatti sovrapposti con una tassonomia estendibile: T0 soggetto singolo/ancoraggio identità, T1 soggetto+ambiente, T2 multi-soggetto interazione, T3 trasferimento attributi/vesti soggetto, T4 trasferimento stile/look; modificatori M1 ancoraggio temporale I2VA/L2VA, M2 modalità conservazione ambiente (weak_reference/partially_preserved/fully_preserved), M3 riferimento audio/motion (slot video/audio che non consumano indici <Picture N>), M4 budget inquadrature/durata. Schema normalizzato con slot, ruoli consentiti, retention di default, vincoli camera/luce e regole del compilatore prompt. Mapping ai template esistenti preservato, nessuna rottura della logica di composizione. Verifica: JSON valido, `node tests/test_compose_prompt.js` 18 PASS, `node tests/test_video_player.js` 5 PASS.
 
 ### Aggiunto — 2026-12-10
