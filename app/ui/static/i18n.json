@@ -480,6 +480,46 @@
     "mode_turbo_short": {
       "it": "Turbo (8)",
       "en": "Turbo (8)"
+    },
+    "avatar_section": {
+      "it": "Avatar, Dialogo & Sfondo",
+      "en": "Avatar, Dialogue & Backdrop"
+    },
+    "speech": {
+      "it": "Testo parlato / Dialogo (<d>)",
+      "en": "Spoken script / Dialogue (<d>)"
+    },
+    "speech_ph": {
+      "it": "Scrivi la frase che il personaggio deve pronunciare...",
+      "en": "Write the line the character should speak..."
+    },
+    "speech_h": {
+      "it": "Usa il tag nativo <d>...</d> di MiniMax H3 per il lip-sync",
+      "en": "Uses MiniMax H3 native <d>...</d> tag for lip-sync"
+    },
+    "speech_required": {
+      "it": "Obbligatorio per Avatar parlante: inserisci il testo da far leggere.",
+      "en": "Required for Talking Avatar: enter the script to speak."
+    },
+    "avatar_mode": {
+      "it": "Modalità avatar",
+      "en": "Avatar mode"
+    },
+    "avatar_framing": {
+      "it": "Inquadratura",
+      "en": "Framing"
+    },
+    "avatar_bg": {
+      "it": "Sfondo (senza foto scena)",
+      "en": "Backdrop (if no scene photo)"
+    },
+    "avatar_bg_locked": {
+      "it": "Usa foto scena (#2) caricata nello Step 2",
+      "en": "Using scene photo (#2) uploaded in Step 2"
+    },
+    "presets_title": {
+      "it": "Preset rapidi",
+      "en": "Quick presets"
     }
   },
   "images": {
@@ -678,6 +718,14 @@
     "none": {
       "it": "Nessuno",
       "en": "None"
+    },
+    "speech": {
+      "it": "Dialogo",
+      "en": "Dialogue"
+    },
+    "avatar": {
+      "it": "Avatar / Sfondo",
+      "en": "Avatar / Backdrop"
     }
   },
   "gen": {
@@ -1471,6 +1519,14 @@
     "shots": {
       "it": "Max shot",
       "en": "Max shots"
+    },
+    "speech": {
+      "it": "Dialogo",
+      "en": "Dialogue"
+    },
+    "avatar": {
+      "it": "Avatar",
+      "en": "Avatar"
     }
   }
 }
