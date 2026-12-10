@@ -21,6 +21,7 @@ OutputBaseFilename=MiniMaxH3-Studio-{#MyAppVersion}-setup
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
+SetupIconFile=..\..\app\ui\static\icon.ico
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 ; App portabile in spazio utente: nessun privilegio amministratore richiesto
@@ -47,9 +48,9 @@ Name: "startapp"; Description: "Avvia MiniMax H3 Studio al termine"; GroupDescri
 Source: "..\dist\portable-stage\*"; DestDir: "{app}"; Excludes: "config.json"; Flags: recursesubdirs ignoreversion sortfilesbyname
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\start.bat"
+Name: "{group}\{#MyAppName}"; Filename: "{app}\start.bat"; IconFilename: "{app}\app\ui\static\icon.ico"
 Name: "{group}\Disinstalla {#MyAppName}"; Filename: "{uninstallexe}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\start.bat"; Tasks: desktopicon
+Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\start.bat"; IconFilename: "{app}\app\ui\static\icon.ico"; Tasks: desktopicon
 
 [Dirs]
 Name: "{app}\data\inputs"; Permissions: users-modify

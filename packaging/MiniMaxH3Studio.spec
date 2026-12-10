@@ -15,6 +15,8 @@ a = Analysis(
     binaries=[],
     datas=[
         ("..\\app\\ui\\index.html", "app\\ui"),
+        ("..\\app\\ui\\static", "app\\ui\\static"),
+        ("..\\app\\data\\prompt_library.json", "app\\data"),
         ("..\\app\\templates\\h3_ref2va_api.json", "app\\templates"),
         ("..\\config.json", "."),
         ("..\\requirements.txt", "."),
@@ -62,6 +64,7 @@ exe = EXE(
     upx=True,
     console=False,
     disable_windowed_traceback=False,
+    icon="..\\app\\ui\\static\\icon.ico",
     argv_emulation=False,
     target_arch=None,
     codesign_identity=None,

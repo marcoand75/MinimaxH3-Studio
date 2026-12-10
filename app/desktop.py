@@ -23,68 +23,118 @@ from typing import Optional
 import httpx
 
 LOGO_SVG = """
-<svg width="96" height="96" viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+<svg width="88" height="88" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#4f46e5"/>
-      <stop offset="100%" stop-color="#7c3aed"/>
+    <linearGradient id="h3bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f131c"/>
+      <stop offset="100%" stop-color="#161b28"/>
+    </linearGradient>
+    <linearGradient id="h3grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6366f1"/>
+      <stop offset="100%" stop-color="#06b6d4"/>
     </linearGradient>
   </defs>
-  <rect x="8" y="8" width="80" height="80" rx="20" fill="url(#g)"/>
-  <rect x="26" y="26" width="44" height="44" rx="10" fill="#ffffff" opacity="0.92"/>
-  <path d="M38 62 L48 34 L58 62" stroke="#4f46e5" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-  <circle cx="48" cy="66" r="3.5" fill="#ec4899"/>
+  <rect x="6" y="6" width="116" height="116" rx="28" fill="url(#h3bg)" stroke="url(#h3grad)" stroke-width="5"/>
+  <rect x="16" y="16" width="96" height="96" rx="20" fill="url(#h3grad)" opacity="0.14"/>
+  <path d="M30 42 V86 M30 64 H56 M56 42 V86" stroke="#f1f5f9" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <path d="M70 44 H92 C98 44 100 54 92 59 L82 64 L93 69 C101 74 99 86 90 86 H70" stroke="url(#h3grad)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="100" cy="28" r="6" fill="#06b6d4"/>
 </svg>
 """
 
+def _app_version() -> str:
+    try:
+        v = (Path(__file__).parent.parent / "VERSION").read_text(encoding="utf-8").strip()
+        if v:
+            return v
+    except OSError:
+        pass
+    return "1.2.0"
+
+_APP_VER = _app_version()
+_ICON_ICO = Path(__file__).parent / "ui" / "static" / "icon.ico"
+
 SPLASH_HTML = f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>MiniMax H3 Studio</title>
+<html lang="it"><head><meta charset="utf-8"><title>MiniMax H3 Studio</title>
 <style>
+  * {{ box-sizing:border-box; }}
   html,body {{ height:100%; margin:0; display:flex; align-items:center; justify-content:center;
-    font-family:"Segoe UI",system-ui,sans-serif; background:#0b1020; color:#eef1fa; }}
-  .box {{ text-align:center; }}
-  .title {{ font-size:22px; font-weight:700; margin-top:18px; letter-spacing:.2px; }}
-  .sub {{ font-size:12px; color:#8a92b8; margin-top:6px; }}
-  .bar {{ width:220px; height:4px; border-radius:99px; background:#1a2138; margin:22px auto 0; overflow:hidden; }}
-  .bar > div {{ height:100%; width:35%; border-radius:99px;
-    background:linear-gradient(90deg,#4f46e5,#7c3aed,#38bdf8); animation:slide 1.1s ease-in-out infinite; }}
-  @keyframes slide {{ 0%{{transform:translateX(-100%)}} 100%{{transform:translateX(320%)}} }}
+    font-family:"Inter","Segoe UI",system-ui,sans-serif; background:#090b10; color:#f1f5f9;
+    background-image:radial-gradient(circle at 50% 35%, rgba(99,102,241,.14), transparent 55%); }}
+  .box {{ text-align:center; padding:32px; }}
+  .title {{ font-size:22px; font-weight:800; margin-top:16px; letter-spacing:.02em; }}
+  .sub {{ font-size:12px; color:#94a3b8; margin-top:6px; }}
+  .ver {{ display:inline-block; margin-top:10px; padding:2px 8px; border-radius:9999px;
+    font-family:ui-monospace,monospace; font-size:11px; color:#38bdf8;
+    background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.22); }}
+  .bar {{ width:240px; height:4px; border-radius:99px; background:#161b28; margin:20px auto 0; overflow:hidden; }}
+  .bar > div {{ height:100%; width:38%; border-radius:99px;
+    background:linear-gradient(90deg,#6366f1,#06b6d4); animation:slide 1.1s ease-in-out infinite; }}
+  .status {{ font-size:11px; color:#64748b; margin-top:10px; font-family:ui-monospace,monospace; }}
+  @keyframes slide {{ 0%{{transform:translateX(-110%)}} 100%{{transform:translateX(300%)}} }}
   @media (prefers-reduced-motion: reduce) {{ .bar > div {{ animation:none; width:100%; }} }}
 </style></head>
 <body><div class="box">
   {LOGO_SVG}
   <div class="title">MiniMax H3 Studio</div>
   <div class="sub">Reference-to-Video &middot; Audio Stereo</div>
+  <div class="ver">v{_APP_VER}</div>
   <div class="bar"><div></div></div>
+  <div class="status">Avvio servizi locali &amp; motore...</div>
 </div></body></html>"""
 
 MENU_HTML = f"""<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>MiniMax H3 Studio</title>
+<html lang="it"><head><meta charset="utf-8"><title>MiniMax H3 Studio</title>
+<link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
 <style>
+  * {{ box-sizing:border-box; }}
   html,body {{ height:100%; margin:0; display:flex; align-items:center; justify-content:center;
-    font-family:"Segoe UI",system-ui,sans-serif; background:#0b1020; color:#eef1fa; }}
-  .card {{ width:420px; background:#121830; border:1px solid #2a3352; border-radius:18px;
-    padding:28px; box-shadow:0 20px 60px -20px rgba(0,0,0,.8); text-align:center; }}
-  .row {{ display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px; margin-top:10px;
-    border-radius:12px; border:1px solid #2a3352; background:#1a2138; color:#eef1fa;
-    font-size:14px; font-weight:600; cursor:pointer; transition:filter .15s; }}
-  .row:hover {{ filter:brightness(1.12); }}
-  .row.primary {{ background:linear-gradient(135deg,#4f46e5,#7c3aed); border-color:transparent; }}
-  .row .ico {{ font-size:18px; }}
-  .hint {{ font-size:11px; color:#8a92b8; margin-top:14px; line-height:1.5; }}
-  a {{ color:inherit; text-decoration:none; }}
+    font-family:"Inter","Segoe UI",system-ui,sans-serif; background:#090b10; color:#f1f5f9;
+    background-image:radial-gradient(circle at 50% 25%, rgba(99,102,241,.14), transparent 55%); }}
+  .card {{ width:440px; max-width:92vw; background:#0f131c; border:1px solid rgba(148,163,184,.22);
+    border-radius:16px; padding:28px; box-shadow:0 20px 60px -20px rgba(0,0,0,.85); text-align:center;
+    position:relative; overflow:hidden; }}
+  .card::before {{ content:""; position:absolute; left:0; right:0; top:0; height:2px;
+    background:linear-gradient(135deg,#6366f1 0%,#06b6d4 100%); }}
+  .title {{ font-size:20px; font-weight:800; margin-top:12px; letter-spacing:.02em; }}
+  .sub {{ font-size:12px; color:#94a3b8; margin-top:4px; }}
+  .ver {{ display:inline-block; margin-top:8px; padding:2px 8px; border-radius:9999px;
+    font-family:ui-monospace,monospace; font-size:10px; color:#94a3b8;
+    background:#161b28; border:1px solid rgba(148,163,184,.16); }}
+  .actions {{ margin-top:20px; display:flex; flex-direction:column; gap:10px; }}
+  .row {{ display:flex; align-items:center; justify-content:center; gap:10px; width:100%; height:44px;
+    border-radius:10px; border:1px solid rgba(148,163,184,.22); background:#161b28; color:#f1f5f9;
+    font-size:13px; font-weight:700; cursor:pointer; transition:filter .15s, border-color .15s; text-decoration:none; }}
+  .row:hover {{ filter:brightness(1.12); border-color:#6366f1; }}
+  .row.primary {{ background:linear-gradient(135deg,#6366f1 0%,#06b6d4 100%); border-color:transparent;
+    color:#fff; box-shadow:0 0 22px -4px rgba(99,102,241,.45); }}
+  .hint {{ font-size:11px; color:#94a3b8; margin-top:16px; line-height:1.55; }}
 </style></head>
 <body><div class="card">
   {LOGO_SVG}
-  <div style="font-size:20px;font-weight:700;margin-top:14px;">MiniMax H3 Studio</div>
-  <div style="font-size:12px;color:#8a92b8;margin-top:4px;">Reference-to-Video &middot; Audio Stereo</div>
-  <div style="margin-top:20px;">
-    <a class="row primary" href="/menu/start"><span class="ico">&#9654;</span> Inizia</a>
-    <a class="row" href="/menu/manage"><span class="ico">&#9881;</span> Configura / Gestisci</a>
+  <div class="title">MiniMax H3 Studio</div>
+  <div class="sub">Reference-to-Video &middot; Audio Stereo</div>
+  <div class="ver">v{_APP_VER}</div>
+  <div class="actions">
+    <a class="row primary" id="btn-start" href="/menu/start">&#9654; <span id="lbl-start">Inizia</span></a>
+    <a class="row" id="btn-manage" href="/menu/manage">&#9881; <span id="lbl-manage">Configura / Gestisci</span></a>
   </div>
-  <div class="hint">Inizia: flusso guidato in 5 passaggi.<br>
+  <div class="hint" id="lbl-hint">Inizia: workflow guidato a 6 passaggi (Tier, Immagini, Modificatori, Qualit&agrave; &amp; Avatar, Review, Genera).<br>
     Configura: motore, modelli, regole di generazione e setup.</div>
-</div></body></html>"""
+</div>
+<script>
+(function(){{
+  try {{
+    if (localStorage.getItem('h3-lang') === 'en') {{
+      document.documentElement.lang = 'en';
+      document.getElementById('lbl-start').textContent = 'Start Studio';
+      document.getElementById('lbl-manage').textContent = 'Configure / Manage';
+      document.getElementById('lbl-hint').innerHTML = 'Start Studio: 6-step guided workflow (Tier, Images, Modifiers, Quality &amp; Avatar, Review, Generate).<br>Configure: engine, models, generation rules and setup.';
+    }}
+  }} catch(e) {{}}
+}})();
+</script>
+</body></html>"""
 
 
 def find_free_port(start: int = 8000, span: int = 50) -> int:
@@ -280,7 +330,7 @@ def main(argv: Optional[list] = None) -> int:
             height=800,
             resizable=True,
             min_size=(960, 640),
-            background_color="#0b1020",
+            background_color="#090b10",
         )
 
         def _log_shown():
@@ -299,7 +349,8 @@ def main(argv: Optional[list] = None) -> int:
         except Exception:
             pass
 
-        webview.start(_open_menu, (window,))
+        start_kwargs = {"icon": str(_ICON_ICO)} if _ICON_ICO.exists() else {}
+        webview.start(_open_menu, (window,), **start_kwargs)
         print("[desktop] arresto", flush=True)
         return 0
     finally:
