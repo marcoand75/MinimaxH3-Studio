@@ -1004,6 +1004,10 @@
     "delete": {
       "it": "Elimina job",
       "en": "Delete job"
+    },
+    "download": {
+      "it": "Scarica MP4",
+      "en": "Download MP4"
     }
   },
   "engine": {
@@ -1214,6 +1218,10 @@
     "started": {
       "it": "Download avviato per",
       "en": "Download started for"
+    },
+    "all_ready": {
+      "it": "Tutti i modelli configurati sono validi e pronti.",
+      "en": "All configured models are valid and ready."
     }
   },
   "about": {

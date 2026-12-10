@@ -450,6 +450,9 @@ async def update_single_model_asset(req: AssetUpdateRequest):
         "unet_model",
         "unet_model_fast",
         "unet_model_ultra",
+        "unet_model_6gb",
+        "unet_model_8gb",
+        "unet_model_10gb",
         "text_encoder",
         "video_vae",
         "audio_vae",
@@ -479,6 +482,12 @@ async def trigger_model_download(req: DownloadAssetRequest):
 
     asyncio.create_task(_run())
     return {"task_id": task_id, "status": "started", "target_path": str(target)}
+
+
+@app.get("/api/v1/models/downloads", dependencies=[Depends(verify_api_key)])
+async def list_model_downloads():
+    """Elenco download attivi e recenti in memoria."""
+    return {"downloads": downloader.list_tasks()}
 
 
 # ------------------------------------------------------ endpoint: generazione
@@ -598,12 +607,17 @@ async def cancel_job(job_id: str):
     if job["status"] == "queued":
         job["status"] = "cancelled"
         await job_store.update_job(job_id, {"status": "cancelled"})
-    elif job["status"] == "running":
+        hub.broadcast_sync({"type": "job_update", "job": job})
+        return job
+    if job["status"] == "running":
         await comfy_client.interrupt_current_execution()
         job["status"] = "cancelled"
         await job_store.update_job(job_id, {"status": "cancelled"})
-    hub.broadcast_sync({"type": "job_update", "job": job})
-    return job
+        hub.broadcast_sync({"type": "job_update", "job": job})
+        return job
+    JOBS.pop(job_id, None)
+    await job_store.delete_job(job_id)
+    return {"job_id": job_id, "deleted": True}
 
 
 def _serve_output(filename: str, subfolder: str = "") -> FileResponse:
