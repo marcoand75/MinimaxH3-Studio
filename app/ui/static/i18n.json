@@ -49,7 +49,53 @@
       "it": "Fermo",
       "en": "Stopped"
     },
-    "queue": {
+  "monitor": {
+    "title": {
+      "it": "Monitor risorse",
+      "en": "Resource monitor"
+    },
+    "live": {
+      "it": "LIVE",
+      "en": "LIVE"
+    },
+    "chart_aria": {
+      "it": "Grafico consumo VRAM e RAM durante l'esecuzione",
+      "en": "VRAM and RAM consumption during execution"
+    }
+  },
+  "output": {
+    "title": {
+      "it": "Output video",
+      "en": "Video output"
+    },
+    "hint": {
+      "it": "L'azione resta disponibile mentre completi i passi a sinistra.",
+      "en": "The action stays available while you complete the steps on the left."
+    },
+    "ready_hint": {
+      "it": "Pronto per avviare il job.",
+      "en": "Ready to start the job."
+    },
+    "live_preview": {
+      "it": "Anteprima live del job",
+      "en": "Live job preview"
+    }
+  },
+  "a11y": {
+    "skip": {
+      "it": "Vai al contenuto",
+      "en": "Skip to content"
+    },
+    "main_nav": {
+      "it": "Navigazione principale",
+      "en": "Main navigation"
+    },
+    "monitor": {
+      "it": "Monitoraggio generazione",
+      "en": "Generation monitoring"
+    }
+  },
+  "queue": {
       "it": "Coda",
       "en": "Queue"
     },
@@ -300,6 +346,18 @@
     "tag": {
       "it": "+ tag",
       "en": "+ tag"
+    },
+    "remove": {
+      "it": "Rimuovi riferimento {n}",
+      "en": "Remove reference {n}"
+    },
+    "role_label": {
+      "it": "Ruolo riferimento {n}",
+      "en": "Reference {n} role"
+    },
+    "reference_alt": {
+      "it": "Immagine di riferimento {n}",
+      "en": "Reference image {n}"
     }
   },
   "prompt": {
@@ -398,6 +456,50 @@
     "label": {
       "it": "Prompt (inglese, regole MiniMax H3)",
       "en": "Prompt (English, MiniMax H3 rules)"
+    },
+    "title": {
+      "it": "Prompt",
+      "en": "Prompt"
+    },
+    "editor_title": {
+      "it": "Editor prompt Ref2VA",
+      "en": "Ref2VA prompt editor"
+    },
+    "camera": {
+      "it": "Camera",
+      "en": "Camera"
+    },
+    "light": {
+      "it": "Luce",
+      "en": "Lighting"
+    },
+    "music": {
+      "it": "Musica",
+      "en": "Music"
+    },
+    "scene": {
+      "it": "Uso scena",
+      "en": "Scene usage"
+    },
+    "text": {
+      "it": "Testo a schermo",
+      "en": "On-screen text"
+    },
+    "extra": {
+      "it": "Note extra (in inglese)",
+      "en": "Extra notes (English)"
+    },
+    "keep": {
+      "it": "Conservazione personaggio",
+      "en": "Character preservation"
+    },
+    "compose": {
+      "it": "▶ Componi prompt dai parametri",
+      "en": "▶ Compose prompt from parameters"
+    },
+    "counters": {
+      "it": "{chars} caratteri · {lines} righe",
+      "en": "{chars} characters · {lines} lines"
     }
   },
   "review": {
@@ -426,6 +528,10 @@
     "title": {
       "it": "5 · Generazione",
       "en": "5 · Generation"
+    },
+    "ready_title": {
+      "it": "Generazione pronta",
+      "en": "Generation ready"
     },
     "start": {
       "it": "Genera Video + Audio Stereo",

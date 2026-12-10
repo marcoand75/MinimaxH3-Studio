@@ -22,6 +22,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   `node tests/test_compose_prompt.js` 18 PASS, `tests/test_video_player.js` 5 PASS,
   smoke test HTTP 200 su porta 18124.
 
+### Aggiunto — 2026-12-10
+
+- Step 23: adeguamento UI screenshot desiderati e Design System 2026 (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`) — griglia studio 60/40 con pannello monitoraggio sticky, monitor risorse con due valori e sparkline VRAM/RAM, pipeline status, output video con anteprima e CTA primaria unica a destra, coda avanzamento in pannello espandibile, CTA generazione spostata dal passo 5 al pannello output, campi form con `for`/`name`, label aria su pulsanti/icona, tabelle storiche ordinabili con `<button>`, modal picker `role="dialog"`/chiusura Esc, toast `role=status|alert`, tema selezionabile anche con `?theme=light|dark`, contatore caratteri/righe editor, zero colori hardcoded fuori dai token. Verifica: `node tests/test_compose_prompt.js` 18 PASS, `node tests/test_video_player.js` 5 PASS.
+
 ### Aggiunto — 2026-12-05
 
 - Step 0: analisi del piano (`PLAN.md`, 2666 righe) e verifica delle verità tecniche contro
