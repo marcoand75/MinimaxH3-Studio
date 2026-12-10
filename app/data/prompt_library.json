@@ -258,7 +258,8 @@
     "attribute_source": "outfit",
     "style_reference": "style",
     "scene": "scene",
-    "secondary_prop": "prop"
+    "secondary_prop": "prop",
+    "content_prop": "prop"
   },
   "templates": [
     {
@@ -369,6 +370,30 @@
       "summary": "Talking avatar performance of {character} delivering spoken dialogue directly with natural lip-sync and facial expression.",
       "retention": "{character} is fully preserved in facial identity, hair, and attire.",
       "shots": "{style}, {shot} frames {character}. {movement} {action}"
+    },
+    {
+      "id": "avatar_reel",
+      "name": "Avatar Reel / TikTok",
+      "desc": "Avatar in primo piano con contenuto/prodotto e scena stile social",
+      "roles": [
+        "character",
+        "prop"
+      ],
+      "summary": "Social reel presentation featuring {character} as foreground presenter showcasing {prop} with natural lip-sync.",
+      "retention": "{character} is fully preserved in facial identity and attire; {prop} is fully preserved in shape, text, and details.",
+      "shots": "{style}, {shot} frames {character} in the foreground alongside {prop}. {movement} {action}"
+    },
+    {
+      "id": "avatar_duo",
+      "name": "Doppio Avatar / Intervista",
+      "desc": "Due personaggi parlanti in dialogo o intervista podcast",
+      "roles": [
+        "character",
+        "character2"
+      ],
+      "summary": "Conversational interview scene featuring {character} and {character2} speaking naturally.",
+      "retention": "{character} and {character2} are both fully preserved in identity and facial features.",
+      "shots": "{style}, {shot} frames {character} and {character2} interacting naturally. {movement} {action}"
     }
   ],
   "presets": [
@@ -421,6 +446,16 @@
       "name": "Sequenza narrativa 2 shot",
       "desc": "Inquadratura ampia + stacco su primo piano a 00:05",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Two-shot narrative sequence featuring <Picture 1> inside <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium-wide shot frames <Picture 1> in <Picture 2>. The camera slowly pushes in toward the subject. Warm golden-hour sunlight with long soft shadows.\nAt 00:05.000, the camera cuts to a close-up of <Picture 1>.\n[Shot 2] Close-up frames <Picture 1> looking thoughtfully ahead with subtle wind movement.\n\noverall_soundscape: Natural outdoor ambience and stereo spatial audio.\n\nnon_diegetic_music: A cinematic orchestral score at a slow tempo, with sustained strings swelling gently before fading out."
+    },
+    {
+      "name": "Avatar Reel TikTok (Prodotto)",
+      "desc": "Avatar #1 in primo piano che presenta prodotto #2 in scena #3",
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> object and prop reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Social reel presentation featuring <Picture 1> as foreground presenter showcasing <Picture 2> with natural lip-sync.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Photorealistic, natural skin texture, high dynamic range, medium chest-up presenter shot frames <Picture 1> in the foreground alongside <Picture 2> inside <Picture 3>. The camera remains completely still. The subject maintains confident direct eye contact with the camera, speaking clearly with natural lip-sync. <Picture 1> speaks directly, saying: <d>Scopri questo nuovo design compatto: pratico, elegante e pronto ogni giorno!</d>\n\noverall_soundscape: Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.\n\nnon_diegetic_music: N/A"
+    },
+    {
+      "name": "Intervista Podcast (2 Avatar)",
+      "desc": "Due personaggi #1 e #2 in dialogo dentro studio #3",
+      "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> Subject 2, second character reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Conversational interview scene featuring <Picture 1> and <Picture 2> speaking naturally inside <Picture 3>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 2 consistent with the reference.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Documentary realism, natural available light, medium shot frames <Picture 1> and <Picture 2> interacting naturally inside <Picture 3>. The camera slowly pushes in toward the subject. <Picture 1> speaks directly, saying: <d>Raccontaci come nasce questo progetto dal vivo!</d>\n\noverall_soundscape: Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.\n\nnon_diegetic_music: N/A"
     }
   ],
   "compose": {
@@ -528,7 +563,8 @@
         "portrait",
         "identity",
         "product"
-      ]
+      ],
+      "category": "scene_subject"
     },
     "T1_subject_environment": {
       "id": "T1_subject_environment",
@@ -604,7 +640,8 @@
         "character_scene",
         "two_characters",
         "action"
-      ]
+      ],
+      "category": "scene_subject"
     },
     "T2_multi_subject": {
       "id": "T2_multi_subject",
@@ -686,7 +723,8 @@
       ],
       "maps_to_templates": [
         "two_characters"
-      ]
+      ],
+      "category": "scene_subject"
     },
     "T3_attribute_transfer": {
       "id": "T3_attribute_transfer",
@@ -760,7 +798,8 @@
       ],
       "maps_to_templates": [
         "outfit_transfer"
-      ]
+      ],
+      "category": "transfer_product"
     },
     "T4_style_transfer": {
       "id": "T4_style_transfer",
@@ -836,7 +875,8 @@
       ],
       "maps_to_templates": [
         "style_transfer"
-      ]
+      ],
+      "category": "transfer_product"
     },
     "T5_talking_avatar": {
       "id": "T5_talking_avatar",
@@ -906,6 +946,239 @@
       ],
       "maps_to_templates": [
         "talking_avatar"
+      ],
+      "category": "avatar_social"
+    },
+    "T6_avatar_reel_overlay": {
+      "id": "T6_avatar_reel_overlay",
+      "level": 6,
+      "category": "avatar_social",
+      "name": {
+        "it": "Avatar Reel / TikTok (Overlay + Contenuto)",
+        "en": "Avatar Reel / TikTok (Overlay + Content)"
+      },
+      "desc": {
+        "it": "Avatar parlante sovrapposto a contenuti/prodotti (2–4 immagini: avatar, contenuto #1, scena opzionale, secondo oggetto) ideale per Reel e TikTok.",
+        "en": "Talking avatar layered with content/product visuals (2–4 images: avatar, content #1, optional scene, extra prop) ideal for Reels and TikTok."
+      },
+      "slots": [
+        {
+          "index": 1,
+          "role": "subject",
+          "allowed_types": [
+            "character"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "content_prop",
+          "allowed_types": [
+            "prop",
+            "style"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 3,
+          "role": "scene",
+          "allowed_types": [
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "partially_preserved",
+          "allowed_retentions": [
+            "weak_reference",
+            "partially_preserved",
+            "fully_preserved"
+          ]
+        },
+        {
+          "index": 4,
+          "role": "secondary_prop",
+          "allowed_types": [
+            "prop"
+          ],
+          "required": false,
+          "default_retention": "fully_preserved"
+        }
+      ],
+      "constraints": {
+        "max_pictures": 4,
+        "max_shots_by_duration": {
+          "5": 1,
+          "10": 2,
+          "15": 3
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "handheld"
+        ],
+        "disallowed_cameras": [
+          "orbit",
+          "dolly_zoom"
+        ],
+        "allow_lighting_override": "conditional_on_scene_retention_not_fully_preserved",
+        "requires_dialogue": true,
+        "prompt_rules": [
+          "talking_avatar_lip_sync",
+          "preserve_facial_identity"
+        ]
+      },
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M2_env_mode",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "avatar_reel"
+      ]
+    },
+    "T7_avatar_dialogue_duo": {
+      "id": "T7_avatar_dialogue_duo",
+      "level": 7,
+      "category": "avatar_social",
+      "name": {
+        "it": "Doppio Avatar / Intervista Podcast",
+        "en": "Duo Avatar / Podcast Interview"
+      },
+      "desc": {
+        "it": "Due soggetti in conversazione o intervista (2–3 immagini: soggetto 1, soggetto 2, scena opzionale) con parlato sincronizzato.",
+        "en": "Two subjects in conversation or interview (2–3 images: subject 1, subject 2, optional scene) with synchronized speech."
+      },
+      "slots": [
+        {
+          "index": 1,
+          "role": "subject_1",
+          "allowed_types": [
+            "character"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "subject_2",
+          "allowed_types": [
+            "character"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 3,
+          "role": "scene",
+          "allowed_types": [
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "partially_preserved"
+        }
+      ],
+      "constraints": {
+        "max_pictures": 3,
+        "max_shots_by_duration": {
+          "5": 1,
+          "10": 2,
+          "15": 3
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "pan",
+          "handheld"
+        ],
+        "disallowed_cameras": [
+          "dolly_zoom"
+        ],
+        "allow_lighting_override": "conditional_on_scene_retention_not_fully_preserved",
+        "requires_dialogue": true,
+        "prompt_rules": [
+          "forbid_spatial_reference_labels",
+          "require_visual_trait_anchoring",
+          "talking_avatar_lip_sync"
+        ]
+      },
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M2_env_mode",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "avatar_duo"
+      ]
+    },
+    "T8_product_showcase": {
+      "id": "T8_product_showcase",
+      "level": 8,
+      "category": "transfer_product",
+      "name": {
+        "it": "Vetrina Prodotto / Commercial",
+        "en": "Product Showcase / Commercial"
+      },
+      "desc": {
+        "it": "Valorizza un oggetto o prodotto (1–3 immagini: prodotto, scena di riferimento, soggetto/mano opzionale) con movimenti camera fluidi.",
+        "en": "Highlights a product or object (1–3 images: product, optional scene, optional presenter) with smooth camera motion."
+      },
+      "slots": [
+        {
+          "index": 1,
+          "role": "secondary_prop",
+          "allowed_types": [
+            "prop"
+          ],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "scene",
+          "allowed_types": [
+            "scene"
+          ],
+          "required": false,
+          "default_retention": "partially_preserved"
+        },
+        {
+          "index": 3,
+          "role": "subject",
+          "allowed_types": [
+            "character"
+          ],
+          "required": false,
+          "default_retention": "fully_preserved"
+        }
+      ],
+      "constraints": {
+        "max_pictures": 3,
+        "max_shots_by_duration": {
+          "5": 2,
+          "10": 3,
+          "15": 4
+        },
+        "allowed_cameras": [
+          "static",
+          "push",
+          "pull",
+          "orbit",
+          "tilt"
+        ],
+        "disallowed_cameras": [],
+        "allow_lighting_override": "conditional_on_scene_retention_not_fully_preserved"
+      },
+      "compatible_modifiers": [
+        "M1_keyframe",
+        "M2_env_mode",
+        "M3_audio_motion",
+        "M4_shot_budget"
+      ],
+      "maps_to_templates": [
+        "product"
       ]
     }
   },
@@ -1167,5 +1440,43 @@
         "text": "The subject speaks softly in a calm, intimate tone with natural breathing and subtle facial warmth."
       }
     }
-  }
+  },
+  "tier_categories": [
+    {
+      "id": "scene_subject",
+      "title": {
+        "it": "Scena & Soggetto",
+        "en": "Scene & Subject"
+      },
+      "desc": {
+        "it": "Workflow base e multi-soggetto per ancoraggio identità e ambientazione.",
+        "en": "Core single and multi-subject workflows for identity and environment."
+      },
+      "default_open": true
+    },
+    {
+      "id": "avatar_social",
+      "title": {
+        "it": "Avatar Parlante & Social (Reel / TikTok)",
+        "en": "Talking Avatar & Social (Reel / TikTok)"
+      },
+      "desc": {
+        "it": "Personaggi animati con lip-sync, overlay contenuti/prodotti (2-4 ref) o interviste.",
+        "en": "Lip-sync talking avatars, content/product overlays (2-4 refs), or duo interviews."
+      },
+      "default_open": true
+    },
+    {
+      "id": "transfer_product",
+      "title": {
+        "it": "Trasferimento Attributi, Stile & Prodotto",
+        "en": "Attribute, Style & Product Transfer"
+      },
+      "desc": {
+        "it": "Cambio abiti/accessori, trasferimento stile visivo e vetrine prodotto.",
+        "en": "Outfit/accessory transfer, visual style transfer, and product showcases."
+      },
+      "default_open": false
+    }
+  ]
 }
