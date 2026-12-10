@@ -226,6 +226,10 @@
     "desc": {
       "it": "Ogni tier definisce quante immagini servono e come vengono usate nel prompt MiniMax H3.",
       "en": "Each tier defines how many images are needed and how they are used in the MiniMax H3 prompt."
+    },
+    "load_fail": {
+      "it": "Impossibile caricare i tier. Verifica che il motore sia attivo.",
+      "en": "Could not load tiers. Check that the engine is running."
     }
   },
   "media": {
@@ -262,6 +266,10 @@
     "desc": {
       "it": "Definisci come ogni immagine influenza il video finale e quanti tagli usare.",
       "en": "Define how each image influences the final video and how many cuts to use."
+    },
+    "load_fail": {
+      "it": "Modificatori non disponibili.",
+      "en": "Modifiers not available."
     }
   },
   "quality": {
