@@ -1255,7 +1255,8 @@
           "role": "secondary_prop",
           "allowed_types": [
             "prop",
-            "scene"
+            "scene",
+            "character"
           ],
           "required": false,
           "default_retention": "fully_preserved"
@@ -1265,7 +1266,8 @@
           "role": "secondary_prop",
           "allowed_types": [
             "prop",
-            "scene"
+            "scene",
+            "character"
           ],
           "required": false,
           "default_retention": "fully_preserved"
@@ -1637,6 +1639,57 @@
           "en": "Calm / Intimate"
         },
         "text": "The subject speaks softly in a calm, intimate tone with natural breathing and subtle facial warmth."
+      }
+    },
+    "overlay_layouts": {
+      "fullscreen": {
+        "label": {
+          "it": "A schermo intero (Presentatore principale)",
+          "en": "Full-screen (Main presenter)"
+        },
+        "text": "{speaker} is framed as the main full-frame subject speaking directly to camera."
+      },
+      "pip_bottom_right": {
+        "label": {
+          "it": "Riquadro PiP in basso a destra",
+          "en": "PiP corner (Bottom-right)"
+        },
+        "text": "{speaker} appears as a clean picture-in-picture talking-head overlay anchored in the bottom-right corner over the main visual content, never obstructing key slide details."
+      },
+      "pip_bottom_left": {
+        "label": {
+          "it": "Riquadro PiP in basso a sinistra",
+          "en": "PiP corner (Bottom-left)"
+        },
+        "text": "{speaker} appears as a clean picture-in-picture talking-head overlay anchored in the bottom-left corner over the main visual content, never obstructing key slide details."
+      },
+      "pip_circle_bottom_right": {
+        "label": {
+          "it": "Bolla circolare in basso a destra (Loom / Reel)",
+          "en": "Circular bubble (Bottom-right)"
+        },
+        "text": "{speaker} appears inside a crisp circular talking-head bubble anchored in the bottom-right corner, speaking while the main slides and visuals remain clearly visible."
+      },
+      "pip_top_right": {
+        "label": {
+          "it": "Riquadro PiP in alto a destra",
+          "en": "PiP corner (Top-right)"
+        },
+        "text": "{speaker} appears as a compact picture-in-picture talking-head overlay in the top-right corner while the primary showcase occupies the center and lower frame."
+      },
+      "split_left": {
+        "label": {
+          "it": "Split-screen (Avatar a sinistra · Slide a destra)",
+          "en": "Split-screen (Avatar left · Content right)"
+        },
+        "text": "Split-screen composition: {speaker} occupies the left panel speaking to camera while the right panel showcases the main slides and product visuals."
+      },
+      "split_right": {
+        "label": {
+          "it": "Split-screen (Slide a sinistra · Avatar a destra)",
+          "en": "Split-screen (Content left · Avatar right)"
+        },
+        "text": "Split-screen composition: the left panel showcases the main slides and product visuals while {speaker} occupies the right panel speaking to camera."
       }
     }
   },

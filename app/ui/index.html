@@ -274,12 +274,15 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div><label for="f-extra" data-i18n="params.extra">Dettagli extra</label><input id="f-extra" name="extra_notes" type="text" class="fld" data-i18n-ph="params.extra_ph" placeholder="Particolari aggiuntivi per lo shot..."/></div>
 <div class="step4-full"><label for="f-action" data-i18n="params.action">Descrizione azione</label><textarea id="f-action" name="action" class="fld" rows="2" data-i18n-ph="params.action_ph" placeholder="Descrivi cosa accade nella scena (opzionale)..."></textarea><span class="hint" data-i18n="params.action_h">Azione principale del soggetto e dinamica della scena</span></div>
 <details id="avatar-details" class="avatar-details step4-full">
-<summary><span data-i18n="params.avatar_section">Avatar, Dialogo &amp; Sfondo</span><span class="tier-cat-chev">&#9662;</span></summary>
+<summary><span data-i18n="params.avatar_section">Avatar Parlante (Lip-Sync &amp; Overlay)</span><span class="tier-cat-chev">&#9662;</span></summary>
 <div class="avatar-box" id="avatar-box">
-<div style="grid-column:1/-1"><label for="f-speech" data-i18n="params.speech">Testo parlato / Dialogo (&lt;d&gt;)</label><textarea id="f-speech" name="speech_text" class="fld" rows="2" data-i18n-ph="params.speech_ph" placeholder="Scrivi la frase che il personaggio deve pronunciare..."></textarea><span class="hint" id="speech-hint" data-i18n="params.speech_h">Usa il tag nativo &lt;d&gt;...&lt;/d&gt; di MiniMax H3 per il lip-sync</span></div>
+<div class="avatar-toggle-row"><label class="avatar-toggle-lbl"><input type="checkbox" id="f-avatar-enabled"/><span data-i18n="params.avatar_enabled">Attiva Avatar Parlante in sovraimpressione</span></label><span class="hint" id="avatar-enabled-note"></span></div>
+<div class="avatar-warn-banner" id="avatar-missing-warn" hidden data-i18n="params.avatar_missing_ref">Assegna una foto al ruolo Personaggio / Avatar nello Step 2 per includerlo nel video.</div>
+<div><label for="f-avatar-layout" data-i18n="params.avatar_layout">Posizione &amp; Layout Avatar</label><select id="f-avatar-layout" name="avatar_layout" class="fld"></select></div>
 <div><label for="f-avatar-mode" data-i18n="params.avatar_mode">Modalità avatar</label><select id="f-avatar-mode" name="avatar_mode" class="fld"></select></div>
 <div><label for="f-avatar-framing" data-i18n="params.avatar_framing">Inquadratura</label><select id="f-avatar-framing" name="avatar_framing" class="fld"></select></div>
 <div><label for="f-avatar-bg" data-i18n="params.avatar_bg">Sfondo (senza foto scena)</label><select id="f-avatar-bg" name="avatar_bg" class="fld"></select><span class="hint" id="avatar-bg-hint"></span></div>
+<div style="grid-column:1/-1"><label for="f-speech" data-i18n="params.speech">Testo parlato / Dialogo (&lt;d&gt;)</label><textarea id="f-speech" name="speech_text" class="fld" rows="2" data-i18n-ph="params.speech_ph" placeholder="Scrivi la frase che il personaggio deve pronunciare..."></textarea><span class="hint" id="speech-hint" data-i18n="params.speech_h">Usa il tag nativo &lt;d&gt;...&lt;/d&gt; di MiniMax H3 per il lip-sync</span></div>
 </div>
 </details>
 <details id="titles-details" class="avatar-details step4-full">
@@ -490,8 +493,8 @@ assetStatus:{},assetInputs:{},downloads:{},logs:[],
 refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],historySelected:{},historyPreviewId:null,projects:[],currentProject:null,now:0,historySort:{col:null,dir:'asc'},
 previewEnabled:false,previewImage:null,
 browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[]},
-promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],
-pb:{template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},
+promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],avatarLayoutOptions:[],
+pb:{template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},
 promptEdited:false,extraSlots:0,
 genForm:{prompt:'',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'fp16',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1},
 tier:null,openCats:{},
@@ -536,6 +539,15 @@ var H3_DEFAULT_AVATAR_SETTINGS={
     news_anchor:{label:{it:'Telegiornale / Formale',en:'Broadcast / Formal'},text:'The subject delivers the lines with poised broadcast posture, steady gaze, crisp articulation, and minimal head movement.'},
     storyteller:{label:{it:'Narrativo espressivo',en:'Expressive storyteller'},text:'The subject speaks with engaging emotional expression, subtle hand gestures, and dynamic facial reactions synchronized to the spoken words.'},
     calm_intimate:{label:{it:'Calmo / Intimo',en:'Calm / Intimate'},text:'The subject speaks softly in a calm, intimate tone with natural breathing and subtle facial warmth.'}
+  },
+  overlay_layouts:{
+    fullscreen:{label:{it:'A schermo intero (Presentatore principale)',en:'Full-screen (Main presenter)'},text:'{speaker} is framed as the main full-frame subject speaking directly to camera.'},
+    pip_bottom_right:{label:{it:'Riquadro PiP in basso a destra',en:'PiP corner (Bottom-right)'},text:'{speaker} appears as a clean picture-in-picture talking-head overlay anchored in the bottom-right corner over the main visual content, never obstructing key slide details.'},
+    pip_bottom_left:{label:{it:'Riquadro PiP in basso a sinistra',en:'PiP corner (Bottom-left)'},text:'{speaker} appears as a clean picture-in-picture talking-head overlay anchored in the bottom-left corner over the main visual content, never obstructing key slide details.'},
+    pip_circle_bottom_right:{label:{it:'Bolla circolare in basso a destra (Loom / Reel)',en:'Circular bubble (Bottom-right)'},text:'{speaker} appears inside a crisp circular talking-head bubble anchored in the bottom-right corner, speaking while the main slides and visuals remain clearly visible.'},
+    pip_top_right:{label:{it:'Riquadro PiP in alto a destra',en:'PiP corner (Top-right)'},text:'{speaker} appears as a compact picture-in-picture talking-head overlay in the top-right corner while the primary showcase occupies the center and lower frame.'},
+    split_left:{label:{it:'Split-screen (Avatar a sinistra · Slide a destra)',en:'Split-screen (Avatar left · Content right)'},text:'Split-screen composition: {speaker} occupies the left panel speaking to camera while the right panel showcases the main slides and product visuals.'},
+    split_right:{label:{it:'Split-screen (Slide a sinistra · Avatar a destra)',en:'Split-screen (Content left · Avatar right)'},text:'Split-screen composition: the left panel showcases the main slides and product visuals while {speaker} occupies the right panel speaking to camera.'}
   }
 };
 var H3_DEFAULT_T5_TIER={id:'T5_talking_avatar',level:5,name:{it:'Avatar parlante (Lip-Sync)',en:'Talking avatar (Lip-Sync)'},desc:{it:'Anima una foto di un personaggio facendogli leggere un testo con lip-sync naturale, scegliendo sfondo, inquadratura e modalità avatar.',en:'Animates a character photo to speak a script with natural lip-sync, choosing background, framing and avatar mode.'},slots:[{index:1,role:'subject',allowed_types:['character'],required:true,default_retention:'fully_preserved'},{index:2,role:'scene',allowed_types:['scene'],required:false,default_retention:'partially_preserved',allowed_retentions:['weak_reference','partially_preserved','fully_preserved']}],constraints:{max_pictures:2,max_shots_by_duration:{'5':1,'10':1,'15':2},allowed_cameras:['static','push','handheld'],disallowed_cameras:['orbit','dolly_zoom','tracking'],allow_lighting_override:'conditional_on_scene_retention_not_fully_preserved',requires_dialogue:true,prompt_rules:['talking_avatar_lip_sync','preserve_facial_identity']},compatible_modifiers:['M1_keyframe','M2_env_mode','M3_audio_motion','M4_shot_budget'],maps_to_templates:['talking_avatar']};
@@ -667,6 +679,8 @@ function h3ApplyTierDefinition(lib,tierId){
     if(allowedCams.indexOf(state.pb.camera)<0) state.pb.camera=allowedCams[0];
   }
   if(tierDef.constraints&&tierDef.constraints.requires_dialogue){
+    state.pb.avatarEnabled=true;
+    state.pb.avatarLayout=(tierId==='T6_avatar_reel_overlay')?'pip_bottom_right':'fullscreen';
     state.pb.camera='static';
     state.pb.lighting='studio';
     state.pb.music='none';
@@ -677,6 +691,9 @@ function h3ApplyTierDefinition(lib,tierId){
     if(tierId==='T6_avatar_reel_overlay'){
       state.genForm.aspect_ratio='9:16 (Portrait Widescreen)';
     }
+  }else{
+    state.pb.avatarEnabled=false;
+    state.pb.avatarLayout=(tierId==='T9_animated_slideshow'||tierId==='T10_tech_spec_promo'||tierId==='T8_product_showcase')?'pip_bottom_right':'fullscreen';
   }
   state.modifiers.m4.max_shots=h3EffectiveMaxShots(lib,tierId,state.modifiers.m4.duration_sec,state.modifiers.m1);
   state.promptEdited=false;
@@ -839,14 +856,25 @@ function buildComposedPrompt(lib,params){
       if(tags.scene && shotsText.indexOf('{scene}')<0 && summaryText.indexOf('{scene}')<0){
         shotLine+=' Set inside '+tagList('scene')+'.';
       }
-      if(tags.character && shotsText.indexOf('{character}')<0 && summaryText.indexOf('{character}')<0){
-        shotLine+=' Presented with '+tagList('character')+'.';
-      }
       var hasSceneImg=ordered.some(function(item){ return item.roleId==='scene'; });
       var bgKey=params.pb.avatarBg;
       var tierNeedsDlg=!!(h3TierDef(lib,params.tier)&&h3TierDef(lib,params.tier).constraints&&h3TierDef(lib,params.tier).constraints.requires_dialogue);
+      var cleanSpeechPre=h3SanitizeDialogue(params.pb.speechText||'');
+      var avEnabled=!!params.pb.avatarEnabled||tierNeedsDlg||!!cleanSpeechPre;
+      var avLayouts=(avatarSet&&avatarSet.overlay_layouts)||{};
+      var avLayoutKey=params.pb.avatarLayout||'fullscreen';
+      var avLayoutObj=avLayouts[avLayoutKey];
+      if(tags.character && shotsText.indexOf('{character}')<0 && summaryText.indexOf('{character}')<0){
+        if(avEnabled && avLayoutObj && avLayoutObj.text){
+          shotLine+=' '+h3EnsurePeriod(avLayoutObj.text.replace('{speaker}',tagList('character')));
+        }else{
+          shotLine+=' Presented with '+tagList('character')+'.';
+        }
+      }else if(tags.character && avEnabled && avLayoutKey!=='fullscreen' && avLayoutObj && avLayoutObj.text){
+        shotLine+=' '+h3EnsurePeriod(avLayoutObj.text.replace('{speaker}',tagList('character')));
+      }
       if(!hasSceneImg && bgKey && avatarSet.backgrounds && avatarSet.backgrounds[bgKey]){
-        if(tierNeedsDlg || bgKey!=='keep_photo' || h3SanitizeDialogue(params.pb.speechText)){
+        if(tierNeedsDlg || bgKey!=='keep_photo' || cleanSpeechPre){
           shotLine+=' '+h3EnsurePeriod(avatarSet.backgrounds[bgKey].text);
         }
       }
@@ -872,11 +900,16 @@ function buildComposedPrompt(lib,params){
   }
 
   var tierObj=h3TierDef(lib,params.tier);
+  var emittedLipSync=false;
   if(tierObj&&tierObj.constraints&&tierObj.constraints.prompt_rules&&compose.prompt_rules){
     tierObj.constraints.prompt_rules.forEach(function(rk){
       if(rk==='talking_avatar_lip_sync' && !cleanSpeech && params.tier!=='T5_talking_avatar') return;
+      if(rk==='talking_avatar_lip_sync') emittedLipSync=true;
       if(compose.prompt_rules[rk]) out.push(h3EnsurePeriod(compose.prompt_rules[rk]));
     });
+  }
+  if(cleanSpeech && !emittedLipSync && compose.prompt_rules && compose.prompt_rules.talking_avatar_lip_sync){
+    out.push(h3EnsurePeriod(compose.prompt_rules.talking_avatar_lip_sync));
   }
 
   if(mods&&mods.m1&&mods.m1!=='none'){
@@ -967,6 +1000,8 @@ async function submitGeneration(){
         style:state.pb.style,
         action:state.pb.action,
         speech_text:state.pb.speechText,
+        avatar_enabled:!!state.pb.avatarEnabled,
+        avatar_layout:state.pb.avatarLayout||'fullscreen',
         avatar_bg:state.pb.avatarBg,
         avatar_framing:state.pb.avatarFraming,
         avatar_mode:state.pb.avatarMode,
@@ -1004,7 +1039,7 @@ async function h3ApiErr(r){ try{ var d=await r.json(); return (d&&d.detail&&d.de
 async function cancelJob(id){ var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } if(state.activeJob&&state.activeJob.job_id===id) state.activeJob=Object.assign({},state.activeJob,{status:'cancelled'}); notify(t('toast.cancelled')); await loadQueue(); await loadHistory(); }
 async function deleteJob(id){ var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } await loadHistory(); await loadQueue(); }
 async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; } state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; setTab('studio'); state.step=6; state.maxStep=6; renderStepper(); renderStepPanels(); notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
-async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=o.model_profile||'standard'; if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=4; state.maxStep=5; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); }
+async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=o.model_profile||'standard'; if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=4; state.maxStep=5; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); }
 async function saveRules(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({rules:state.rules})}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } notify(t('toast.config_saved')); await engineAction('/api/v1/engine/restart'); }
 async function togglePreview(){ var next=!state.previewEnabled; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{enabled:next}})}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } state.previewEnabled=next; state.previewImage=null; if(next){ notify(t('toast.preview_restart')); await engineAction('/api/v1/engine/restart'); } renderStepPanels(); }
 function blocksTotal(){ if(!state.activeJob) return 0; return Math.max(1,Math.min(60,state.activeJob.total_steps||8)); }
@@ -1032,6 +1067,8 @@ function renderAvatarSelects(){
   if(av.backgrounds) state.avatarBgOptions=mapAv(av.backgrounds);
   if(av.framings) state.avatarFramingOptions=mapAv(av.framings);
   if(av.modes) state.avatarModeOptions=mapAv(av.modes);
+  if(av.overlay_layouts) state.avatarLayoutOptions=mapAv(av.overlay_layouts);
+  if(state.avatarLayoutOptions.length) state.pb.avatarLayout=fillSelect('f-avatar-layout',state.avatarLayoutOptions,state.pb.avatarLayout);
   if(state.avatarModeOptions.length) state.pb.avatarMode=fillSelect('f-avatar-mode',state.avatarModeOptions,state.pb.avatarMode);
   if(state.avatarFramingOptions.length) state.pb.avatarFraming=fillSelect('f-avatar-framing',state.avatarFramingOptions,state.pb.avatarFraming);
   if(state.avatarBgOptions.length) state.pb.avatarBg=fillSelect('f-avatar-bg',state.avatarBgOptions,state.pb.avatarBg);
@@ -1063,6 +1100,8 @@ function syncFreeFields(){
   var fs=document.getElementById('f-style'); if(fs&&state.pb.style) fs.value=state.pb.style;
   var fa=document.getElementById('f-action'); if(fa&&document.activeElement!==fa) fa.value=state.pb.action||'';
   var fsp=document.getElementById('f-speech'); if(fsp&&document.activeElement!==fsp) fsp.value=state.pb.speechText||'';
+  var fae=document.getElementById('f-avatar-enabled');
+  var fal=document.getElementById('f-avatar-layout'); if(fal&&state.pb.avatarLayout) fal.value=state.pb.avatarLayout;
   var fam=document.getElementById('f-avatar-mode'); if(fam&&state.pb.avatarMode) fam.value=state.pb.avatarMode;
   var faf=document.getElementById('f-avatar-framing'); if(faf&&state.pb.avatarFraming) faf.value=state.pb.avatarFraming;
   var fab=document.getElementById('f-avatar-bg'); if(fab&&state.pb.avatarBg) fab.value=state.pb.avatarBg;
@@ -1090,13 +1129,26 @@ function syncFreeFields(){
   }
   var ordered=h3OrderedRefs(state.refImages,state.pb.roles||{});
   var hasSceneImg=ordered.some(function(item){ return item.roleId==='scene'; });
+  var hasCharImg=ordered.some(function(item){ return item.roleId==='character'; });
+  var reqDlg=!!(tierDef&&tierDef.constraints&&tierDef.constraints.requires_dialogue);
+  var avActive=!!(reqDlg||state.pb.avatarEnabled||h3SanitizeDialogue(state.pb.speechText));
+  if(fae){
+    fae.checked=avActive;
+    fae.disabled=reqDlg;
+  }
+  var avNote=document.getElementById('avatar-enabled-note');
+  if(avNote) avNote.textContent=reqDlg?t('params.avatar_native_note'):'';
+  var avBox=document.getElementById('avatar-box');
+  if(avBox) avBox.classList.toggle('is-disabled',!avActive);
+  [fal,fam,faf,fs].forEach(function(el){ if(el) el.disabled=!avActive; });
+  var avWarn=document.getElementById('avatar-missing-warn');
+  if(avWarn) avWarn.hidden=!(avActive && !hasCharImg);
   var abh=document.getElementById('avatar-bg-hint');
   if(fab){
-    fab.disabled=hasSceneImg;
+    fab.disabled=!avActive||hasSceneImg;
     if(abh) abh.textContent=hasSceneImg?t('params.avatar_bg_locked'):'';
   }
   var sh=document.getElementById('speech-hint');
-  var reqDlg=!!(tierDef&&tierDef.constraints&&tierDef.constraints.requires_dialogue);
   if(sh){
     var needSpeech=reqDlg&&!h3DialogueReady();
     sh.textContent=needSpeech?t('params.speech_required'):t('params.speech_h');
@@ -1104,7 +1156,7 @@ function syncFreeFields(){
   }
   var avDet=document.getElementById('avatar-details');
   if(avDet){
-    avDet.open=reqDlg||!!h3SanitizeDialogue(state.pb.speechText);
+    avDet.open=avActive;
   }
   var tdDet=document.getElementById('titles-details');
   if(tdDet){
@@ -2027,7 +2079,9 @@ async function init(){
     safeOn('f-music','onchange',function(){ state.pb.music=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-style','onchange',function(){ state.pb.style=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-action','oninput',function(){ state.pb.action=this.value; state.promptEdited=false; });
-    safeOn('f-speech','oninput',function(){ state.pb.speechText=this.value; state.promptEdited=false; renderStepPanels(); });
+    safeOn('f-speech','oninput',function(){ state.pb.speechText=this.value; if(this.value.trim()) state.pb.avatarEnabled=true; state.promptEdited=false; renderStepPanels(); });
+    safeOn('f-avatar-enabled','onchange',function(){ state.pb.avatarEnabled=!!this.checked; if(this.checked && (!state.pb.avatarLayout||state.pb.avatarLayout==='fullscreen') && (state.tier==='T9_animated_slideshow'||state.tier==='T10_tech_spec_promo'||state.tier==='T8_product_showcase')) state.pb.avatarLayout='pip_bottom_right'; state.promptEdited=false; renderStepPanels(); });
+    safeOn('f-avatar-layout','onchange',function(){ state.pb.avatarLayout=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-avatar-mode','onchange',function(){ state.pb.avatarMode=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-avatar-framing','onchange',function(){ state.pb.avatarFraming=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-avatar-bg','onchange',function(){ state.pb.avatarBg=this.value; state.promptEdited=false; renderStepPanels(); });

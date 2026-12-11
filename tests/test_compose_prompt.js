@@ -227,5 +227,22 @@ const p19b = build(lib, {
 });
 check("19 T9 slideshow sequenzia 3 slide e T10 specs integra prop/scena/titolo", p19a.indexOf("<Picture 1>") >= 0 && p19a.indexOf("highlight <Picture 2>") >= 0 && p19a.indexOf("highlight <Picture 3>") >= 0 && p19b.indexOf("<Picture 1>") >= 0 && p19b.indexOf("<Picture 2>") >= 0 && p19b.indexOf('reading "4K 60FPS"') >= 0);
 
+// 20. T9_animated_slideshow con Avatar Parlante opzionale + layout PiP + testo parlato <d>
+const p20 = build(lib, {
+  tier: "T9_animated_slideshow",
+  refImages: [{ data: "s1" }, { data: "s2" }, { data: "av" }],
+  pb: {
+    template: "animated_slideshow", roles: ["prop", "prop", "character"],
+    preserve: { face: true, outfit: true, body: false },
+    sceneUse: "none", camera: "push", lighting: "studio", music: "none",
+    style: "commercial_clean", action: "",
+    avatarEnabled: true, avatarLayout: "pip_bottom_right",
+    avatarMode: "presenter", avatarFraming: "medium_chest", avatarBg: "keep_photo",
+    speechText: "Benvenuti alla presentazione!",
+    textOverlay: "", extra: ""
+  }
+});
+check("20 T9 con Avatar Parlante PiP e lip-sync integra <Picture 1> overlay, 2 slide e <d>", p20.indexOf("<Picture 1> appears as a clean picture-in-picture talking-head overlay anchored in the bottom-right corner") >= 0 && p20.indexOf("<Picture 2>") >= 0 && p20.indexOf("highlight <Picture 3>") >= 0 && p20.indexOf("<d>Benvenuti alla presentazione!</d>") >= 0 && p20.indexOf("Keep mouth articulation") >= 0);
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

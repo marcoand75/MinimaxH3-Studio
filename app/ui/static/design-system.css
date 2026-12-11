@@ -1344,6 +1344,32 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
 .data-table th, .data-table td { font-size: calc(12px * var(--fs-scale, 1)); }
 .proj-bar-name { font-size: calc(13px * var(--fs-scale, 1)); }
 
+/* ---------- Avatar toggle & warning ---------- */
+.avatar-toggle-row {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface-2);
+  border: 1px solid var(--border-default);
+}
+.avatar-toggle-lbl { display: inline-flex; align-items: center; gap: 8px; margin: 0; cursor: pointer; text-transform: none; font-size: calc(12.5px * var(--fs-scale, 1)); font-weight: 700; color: var(--text-primary); }
+.avatar-warn-banner {
+  grid-column: 1 / -1;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: var(--status-warning-bg, rgba(245, 158, 11, 0.14));
+  border: 1px solid var(--status-warning);
+  color: var(--status-warning);
+  font-size: calc(11.5px * var(--fs-scale, 1));
+  font-weight: 600;
+}
+.avatar-box.is-disabled > div:not(.avatar-toggle-row):not(.avatar-warn-banner) { opacity: 0.5; }
+
 /* ---------- History multi-select & inline preview ---------- */
 .history-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .history-toolbar-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }

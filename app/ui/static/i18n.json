@@ -502,8 +502,24 @@
       "en": "Turbo (8)"
     },
     "avatar_section": {
-      "it": "Avatar, Dialogo & Sfondo",
-      "en": "Avatar, Dialogue & Backdrop"
+      "it": "Avatar Parlante (Lip-Sync & Overlay)",
+      "en": "Talking Avatar (Lip-Sync & Overlay)"
+    },
+    "avatar_enabled": {
+      "it": "Attiva Avatar Parlante in sovraimpressione",
+      "en": "Enable Talking Avatar overlay"
+    },
+    "avatar_layout": {
+      "it": "Posizione & Layout Avatar",
+      "en": "Avatar Position & Layout"
+    },
+    "avatar_missing_ref": {
+      "it": "Assegna una foto al ruolo Personaggio / Avatar nello Step 2 per includerlo nel video.",
+      "en": "Assign a photo to the Character / Avatar role in Step 2 to include it in the video."
+    },
+    "avatar_native_note": {
+      "it": "Avatar attivo di serie in questo workflow.",
+      "en": "Avatar is active by default in this workflow."
     },
     "speech": {
       "it": "Testo parlato / Dialogo (<d>)",

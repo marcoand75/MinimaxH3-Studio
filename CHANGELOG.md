@@ -8,6 +8,12 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 35: Avatar Parlante opzionale con layout di sovraimpressione su presentazioni, schede tecniche e workflow generali (`app/data/prompt_library.json`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `tests/test_compose_prompt.js`) —
+  - Aggiunti 7 layout di posizionamento e sovraimpressione (`avatar_settings.overlay_layouts`: schermo intero, PiP basso-destra/sinistra, bolla circolare Loom/Reel, PiP alto-destra, split-screen sinistra/destra) tradotti in regole di regia MiniMax H3.
+  - Abilitato il ruolo `character` anche negli slot opzionali di `T9_animated_slideshow` (oltre a `T10_tech_spec_promo`).
+  - Step 4 (`#avatar-details`): nuovo toggle *Attiva Avatar Parlante in sovraimpressione* (`#f-avatar-enabled`), selettore `#f-avatar-layout`, avviso intelligente se manca una foto `character` nello Step 2, e attivazione automatica della regola `talking_avatar_lip_sync` su qualsiasi tier quando è inserito un testo `<d>...</d>`.
+  - Aggiunto test di regressione 20 in `tests/test_compose_prompt.js` (35/35 PASS).
+
 - Step 34: accordion Step 1, titoli sezione evidenti e card tier schematiche (`app/ui/index.html`, `app/ui/static/design-system.css`) —
   - Step 1 (`renderTierGrid`): tutte le macrocategorie `.tier-cat` partono collassate di default (tranne quella del tier eventualmente già selezionato) e si comportano da accordion esclusivo (aprire una sezione chiude automaticamente l'altra).
   - Titoli `.tier-cat-head` / `.tier-cat-title` resi più evidenti con bordo laterale attivo, badge conteggio evidenziato e contrasto migliorato.
