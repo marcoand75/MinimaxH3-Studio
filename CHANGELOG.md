@@ -8,6 +8,11 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 33: barra superiore responsiva, selettore dimensione testo UI e fix troncamenti (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`) —
+  - Riorganizzata `.app-header` (rimossa altezza fissa `48px` e `overflow: auto` su `.app-tabs`): sotto i `1380px` i tab passano su una riga dedicata sotto brand e telemetria, eliminando sovrapposizioni e scrollbar orizzontali in finestra non fullscreen.
+  - Aggiunto selettore dimensioni testo UI `#font-scale-grp` (`A-` / `A` / `A+` → `--fs-scale` `0.9` / `1` / `1.15`) persistito in `localStorage` (`h3-font-scale`).
+  - Rimossa la troncatura `ellipsis` da `.stepbar .step-desc` così le descrizioni dello stepper vanno a capo in modo leggibile senza tagli.
+
 - Step 32: Storico job (preview inline & eliminazione multipla) e Gestore Progetti completi (`app/projects.py`, `app/main.py`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `.gitignore`) —
   - Storico job (`#view-history`): aggiunta selezione multipla con checkbox per riga + *Seleziona tutto* + pulsante *Elimina selezionati (N)*, pulsante diretto `⬇ MP4` e pulsante `▶ Anteprima` che apre un player `<video>` in linea direttamente nella tabella.
   - Gestore Progetti (`app/projects.py` + API `/api/v1/projects*`): salvataggio autoconsistente in `data/projects/<id>/` con `project.json` (tier, pb, titolazioni, modificatori M1–M4, parametri, prompt) e cartella `assets/` (copie locali di immagini e risorse M3 video/audio), più export/import `.h3proj.zip`.

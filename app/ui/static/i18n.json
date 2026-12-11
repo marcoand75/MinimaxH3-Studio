@@ -80,6 +80,22 @@
     "engine_starting": {
       "it": "Avvio in corso",
       "en": "Starting"
+    },
+    "font_size": {
+      "it": "Dimensione testo",
+      "en": "Text size"
+    },
+    "font_sm": {
+      "it": "Testo piccolo",
+      "en": "Small text"
+    },
+    "font_md": {
+      "it": "Testo normale",
+      "en": "Normal text"
+    },
+    "font_lg": {
+      "it": "Testo grande",
+      "en": "Large text"
     }
   },
   "steps": {
