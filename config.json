@@ -189,7 +189,12 @@
     "extra_cli_args": [
       "--disable-auto-launch",
       "--disable-metadata",
-      "--disable-comfy-compiler"
+      "--disable-comfy-compiler",
+      "--disable-dynamic-vram",
+      "--disable-async-offload",
+      "--disable-pinned-memory",
+      "--disable-cuda-graphs",
+      "--lowvram"
     ],
     "local_custom_nodes_source": "M:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes"
   },

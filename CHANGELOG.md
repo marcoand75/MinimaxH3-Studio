@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 55: modalità stabilità GPU ≤ 8 GB VRAM (`config.json`, `app/ui/index.html`) —
+  - Aggiunti a `engine.extra_cli_args` i flag di stabilità del `.bat` originale (`--disable-dynamic-vram`, `--disable-async-offload`, `--disable-pinned-memory`, `--disable-cuda-graphs`, `--lowvram`) e impostato `attention_backend: "default"`.
+  - Aggiunto nella scheda **Motore** il selettore `#e-lowvram` (*Modalità stabilità 8 GB VRAM o inferiore*) con spiegazione esplicita.
+
 - Step 54: tag espressivi dialogo, risoluzioni consigliate e scheduler `simple` (`config.json`, `app/config.py`, `app/ui/index.html`) —
   - Aggiunti pulsanti rapidi in `#speech-tags-bar` sopra `#f-speech` per inserire tag nativi (`<chuckle>`, `<sighs>`, `<inhale>`, `<exhale>`, `<emm>`, `<whisper></whisper>`), preservati da `h3SanitizeDialogue()`.
   - Aggiornate le opzioni di `#f-mp` con le risoluzioni consigliate (`0.2 ~512×288` fino a `0.98 ~1280×720`).

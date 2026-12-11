@@ -446,6 +446,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div style="grid-column:1/-1"><label for="e-resize" data-i18n="engine.resize">Resize reference</label><button id="e-resize" class="chip w-full" type="button" aria-pressed="true"><span id="e-resize-label" data-i18n="engine.resize_on">☑ Attivo</span></button></div>
 <div><label for="e-resize-mp" data-i18n="engine.resize_mp">Max megapixel reference</label><input id="e-resize-mp" name="max_reference_megapixels" type="number" class="fld" step="0.1" min="0.1" max="1.0" value="1.0" inputmode="decimal"/></div>
 <div><label for="e-cfg" data-i18n="engine.cfg">CFG (fisso)</label><input id="e-cfg" name="cfg" type="text" class="fld" value="1.0" disabled style="opacity:.6"/></div>
+<div style="grid-column:1/-1"><label for="e-lowvram">Modalità stabilità 8 GB VRAM (o inferiore)</label><select id="e-lowvram" class="fld"><option value="true">Attiva (necessaria per GPU ≤ 8 GB VRAM)</option><option value="false">Disattiva (solo GPU ≥ 12–16 GB VRAM)</option></select><span class="hint">Applica --disable-dynamic-vram, --disable-async-offload, --disable-pinned-memory, --disable-cuda-graphs, --lowvram per evitare errori CUDA 700.</span></div>
 </div>
 <h4 class="step4-group-title" style="margin-top:14px">Ottimizzazioni VRAM (H3-Optimizations)</h4>
 <div class="step4-grid">
@@ -1113,7 +1114,11 @@ async function saveRules(){
     kitchen_v_memory_mode:(document.getElementById('e-h3-kitchen')||{}).value||'Lower VRAM (slower)',
     chunk_rows:parseInt((document.getElementById('e-h3-chunk')||{}).value,10)||4096
   };
-  var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({rules:state.rules,defaults:{h3_optimizations:h3o}})});
+  var lowvram=((document.getElementById('e-lowvram')||{}).value!=='false');
+  var baseArgs=['--disable-auto-launch','--disable-metadata','--disable-comfy-compiler'];
+  var lowArgs=['--disable-dynamic-vram','--disable-async-offload','--disable-pinned-memory','--disable-cuda-graphs','--lowvram'];
+  var extraCli=lowvram?baseArgs.concat(lowArgs):baseArgs;
+  var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({rules:state.rules,engine:{extra_cli_args:extraCli},defaults:{h3_optimizations:h3o}})});
   if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
   state.config=await r.json();
   notify(t('toast.config_saved'));
@@ -1852,6 +1857,8 @@ function renderEngineForm(){
   var ed=document.getElementById('e-h3-denser'); if(ed) ed.value=(h3o.denser_early_late_steps===false)?'false':'true';
   var ek=document.getElementById('e-h3-kitchen'); if(ek) ek.value=h3o.kitchen_v_memory_mode||'Lower VRAM (slower)';
   var ec=document.getElementById('e-h3-chunk'); if(ec) ec.value=String(h3o.chunk_rows||4096);
+  var cli=(state.config&&state.config.engine&&state.config.engine.extra_cli_args)||[];
+  var elv=document.getElementById('e-lowvram'); if(elv) elv.value=(cli.indexOf('--lowvram')>=0)?'true':'false';
 }
 function renderEngine(){ renderEngineForm(); }
 function renderSetup(){ var wrap=document.getElementById('setup-list'); if(!wrap) return; var slots=assetSlots(); var allValid=slots.length>0&&slots.every(function(s){ var i=state.assetStatus[s]; return i&&i.valid; }); var banner=allValid?'<div class="status-pill ok" style="margin-bottom:8px">✓ '+esc(t('setup.all_ready'))+'</div>':''; var html=banner+slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('setup.download'),path:''}; var dl=state.downloads['dl_'+slot]; var spec=state.config.model_assets&&state.config.model_assets[slot]; return '<div class="setup-slot"><div class="setup-slot-header"><div class="setup-slot-info"><span class="setup-slot-icon">'+(info.valid?'✅':'⏳')+'</span><span class="setup-slot-name">'+esc(slot)+'</span><span class="setup-slot-path">'+esc(info.path||'')+'</span></div>'+((!info.valid&&spec)?'<button class="btn btn-primary" type="button" data-slot="'+esc(slot)+'">'+esc(t('setup.download'))+'</button>':'')+'</div>'+(dl?'<div class="space-y-1"><div class="dl-bar"><div class="dl-fill" style="width:'+dl.progress_pct+'%"></div></div><div class="dl-meta"><span>'+esc(dl.status)+' '+esc(dl.progress_pct)+'%</span><span>'+esc(dl.speed_mbps)+' MB/s · ETA '+esc(dl.eta_sec??'-')+'s</span></div></div>':'')+'</div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('button[data-slot]').forEach(function(b){ b.onclick=function(){ triggerAssetDownload(b.dataset.slot); }; }); }
