@@ -658,11 +658,19 @@ async def extract_job_frames(job_id: str):
     existing = _list_job_frames(job_id)
     if len(existing) == 3:
         return {"frames": existing}
-    out_name = job.get("output_filename") or ""
-    if not out_name:
-        raise HTTPException(status_code=400, detail="Nessun file video associato al job")
-    video_path = Path(config_store.data.paths.output_dir) / out_name
-    if not video_path.is_file():
+    out_dir = Path(config_store.data.paths.output_dir)
+    out_url = str(job.get("output_url") or "")
+    out_name = str(job.get("output_filename") or "")
+    candidates = []
+    if out_url.startswith("/api/v1/outputs/"):
+        rel = out_url[len("/api/v1/outputs/"):].lstrip("/")
+        if rel and ".." not in rel.split("/"):
+            candidates.append(out_dir / rel)
+    if out_name:
+        candidates.append(out_dir / out_name)
+        candidates.append(out_dir / "minimax_h3" / out_name)
+    video_path = next((p for p in candidates if p.is_file()), None)
+    if not video_path:
         raise HTTPException(status_code=404, detail="File video non trovato su disco")
 
     fdir = _job_frames_dir(job_id)

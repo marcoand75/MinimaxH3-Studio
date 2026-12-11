@@ -10,7 +10,8 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 - Step 41: dettagli job nello Storico, parlato/titoli a destra ed estrazione 3 frame (`app/main.py`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `.gitignore`) —
   - Storico job (`#view-history`): aggiunto pulsante `ℹ Dettagli` anche su job falliti/annullati/interrotti; layout a 2 colonne con riassunto schematico impostazioni, testo parlato (`<d>`), testi/titolazioni a video ed eventuale errore nella colonna destra.
-  - Estrazione 3 frame (Inizio, Metà, Fine) tramite `ffmpeg` (`POST /api/v1/jobs/{id}/extract-frames`, `GET /api/v1/jobs/{id}/frames`): salvataggio in `data/frames/<job_id>/` (ignorato in `.gitignore`), caricamento automatico se già estratti, griglia miniature con zoom (`#frame-zoom-modal`) e download PNG singolo.
+  - Estrazione 3 frame (Inizio, Metà, Fine) tramite `ffmpeg` (`POST /api/v1/jobs/{id}/extract-frames`, `GET /api/v1/jobs/{id}/frames`): salvataggio in `data/frames/<job_id>/` (ignorato in `.gitignore`), caricamento automatico se già estratti, griglia miniature con zoom (`#frame-zoom-modal`) e download PNG singolo; risolto il percorso con sottocartella `minimax_h3/` da `output_url`.
+  - Dettagli job con chip schematiche (`.hist-chips`): mostra Tier, Modello, LoRA (`4-step` / `8-step` / `Nessuna`), Modalità/Steps, Video VAE, Durata, Risoluzione/Formato, Seed, Immagini, Stile, Camera, Luce, Musica e Modificatori `M1`/`M2`.
 
 - Step 40: anteprima live a sequenza di frame (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `app/asset_manager.py`, `app/supervisor.py`, `tests/test_preview_gallery.js`) —
   - Galleria frame: ogni frame di anteprima ricevuto via WS viene accumulato (ultimi 1/4/8/16 step, selettore `#f-preview-seq`), con didascalia `Step N/M · LIVE`, miniature cliccabili per rivedere gli step precedenti e messaggio di attesa del primo frame.

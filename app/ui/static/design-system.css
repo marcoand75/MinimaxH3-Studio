@@ -1408,6 +1408,20 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
 .hist-kv-item { display: flex; flex-direction: column; gap: 1px; }
 .hist-kv-k { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
 .hist-kv-v { font-size: calc(11.5px * var(--fs-scale, 1)); font-weight: 700; color: var(--text-primary); word-break: break-word; }
+.hist-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.hist-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: var(--bg-canvas);
+  font-size: calc(11px * var(--fs-scale, 1));
+  line-height: 1.3;
+}
+.hist-chip-k { color: var(--text-muted); font-weight: 700; text-transform: uppercase; font-size: 9.5px; }
+.hist-chip-v { color: var(--text-primary); font-weight: 700; }
 .hist-text-box {
   font-size: calc(12px * var(--fs-scale, 1));
   line-height: 1.45;
