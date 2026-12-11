@@ -6,6 +6,7 @@ Degrada graceful senza GPU NVIDIA o senza pynvml installato.
 """
 
 import asyncio
+import time
 from typing import Callable, Dict, Optional
 
 try:
@@ -55,20 +56,35 @@ class HardwareTelemetry:
                 }
             except Exception:
                 pass
+        cpu_pct = round(psutil.cpu_percent(interval=None), 1)
+        disk_mbps = 0.0
+        try:
+            io = psutil.disk_io_counters()
+            now = time.time()
+            if io is not None:
+                prev = getattr(self, "_prev_disk", None)
+                cur_bytes = io.read_bytes + io.write_bytes
+                if prev is not None and now > prev[0]:
+                    disk_mbps = round(max(0.0, (cur_bytes - prev[1]) / (now - prev[0]) / (1024**2)), 1)
+                self._prev_disk = (now, cur_bytes)
+        except Exception:
+            pass
         return {
+            "cpu_pct": cpu_pct,
+            "disk_mbps": disk_mbps,
             "ram_total_gb": round(vm.total / (1024**3), 1),
             "ram_used_gb": round(vm.used / (1024**3), 1),
             "ram_pct": vm.percent,
             "gpu": gpu_info,
         }
 
-    async def sample_loop(self, broadcast_cb: Callable[[dict], None], interval: float = 2.0):
+    async def sample_loop(self, broadcast_cb: Callable[[dict], None], interval: float = 1.0):
         """Loop di campionamento: emette `telemetry` ogni `interval` secondi."""
         while True:
             broadcast_cb({"type": "telemetry", "data": self.snapshot()})
             await asyncio.sleep(interval)
 
-    def start(self, broadcast_cb: Callable[[dict], None], interval: float = 2.0):
+    def start(self, broadcast_cb: Callable[[dict], None], interval: float = 1.0):
         if self._task and not self._task.done():
             return self._task
         self._task = asyncio.create_task(self.sample_loop(broadcast_cb, interval))

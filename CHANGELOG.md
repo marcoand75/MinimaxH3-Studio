@@ -8,6 +8,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 62: stato elaborazione live in topbar, rimozione tasto generazione laterale, barra animata workflow, errori selezionabili e grafici CPU/GPU/Disco 1s (`app/telemetry.py`, `app/ui/index.html`, `app/ui/static/design-system.css`) — aggiunto campionamento `cpu_pct` e `disk_mbps` ogni 1s, stato `Elaborazione...`/`In coda...` animato in topbar, linea animata nel pannello workflow, `user-select: text` su `#job-error` e barre risorse CPU/GPU/Disco.
 - Step 61: fix cambio lingua per barra progetti e dropdown ruoli immagini (`app/ui/index.html`) — aggiunti `renderProjectBar()` e `renderProjects()` in `setLang()`, e traduzione tramite `t('roles.' + id)` in `h3SlotRoleOptions()`.
 - Step 60: console motore real-time spostata in popup modale accessibile dalla topbar (`app/ui/index.html`) — aggiunto pulsante `>_` accanto a VRAM/RAM nella barra superiore, modale scrollabile con selezione testo, copia log, pulisci e chiusura `×`, rimossa la card dalla vista Motore.
 - Step 59: matrice di compatibilità modelli/VAE/LoRA verificata su `config.json` (`app/workflow_builder.py`, `app/ui/index.html`) — consentito `Lower VRAM (slower)` per `standard` (`int8_convrot`) e `fast` (`w6a8`), bloccato per `ultra` (`nf4`) e GGUF (`Q2_K`, `Q3_K`, `Q4_K`).
