@@ -414,6 +414,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <button type="button" class="lib-subtab" data-lib-cat="props">🎒 Oggetti &amp; Accessori</button>
 <button type="button" class="lib-subtab" data-lib-cat="scenes">🏞️ Scene</button>
 </div>
+<div class="lib-layout">
 <div class="lib-form-card">
 <div class="step4-grid">
 <div><label for="lib-name">Nome *</label><input type="text" id="lib-name" class="fld" placeholder="Es. Marco Presenter / Sneakers Bianche / Studio Moderno"/></div>
@@ -426,7 +427,11 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <button type="button" class="btn btn-secondary" id="btn-lib-reset">Nuovo / Annulla</button>
 </div>
 </div>
+<div class="lib-right">
+<div class="lib-right-head"><input type="search" id="lib-search" class="fld" placeholder="🔍 Cerca per nome o descrizione..." aria-label="Cerca nella libreria"/><span class="badge" id="lib-count">0</span></div>
 <div class="lib-grid" id="lib-grid"></div>
+</div>
+</div>
 </div>
 </section>
 <section class="view" id="view-engine" hidden>
@@ -2278,7 +2283,13 @@ function renderLibrary(){
   document.querySelectorAll('#lib-subtabs .lib-subtab').forEach(function(b){ b.classList.toggle('active', b.dataset.libCat===state.libCat); });
   renderLibraryFormMedia();
   var grid=document.getElementById('lib-grid'); if(!grid) return;
-  var items=(state.libraryItems||[]).filter(function(it){ return it.category===state.libCat; });
+  var q=String((document.getElementById('lib-search')||{}).value||'').trim().toLowerCase();
+  var items=(state.libraryItems||[]).filter(function(it){
+    if(it.category!==state.libCat) return false;
+    if(!q) return true;
+    return String(it.name||'').toLowerCase().indexOf(q)>=0 || String(it.description||'').toLowerCase().indexOf(q)>=0;
+  });
+  var cntEl=document.getElementById('lib-count'); if(cntEl) cntEl.textContent=String(items.length);
   if(!items.length){ grid.innerHTML='<p class="empty-hint">Nessuna risorsa salvata in questa categoria.</p>'; return; }
   grid.innerHTML=items.map(function(it){
     var thumb=it.thumbnail_url?'<img class="lib-card-thumb" src="'+esc(it.thumbnail_url)+'" alt=""/>':'<div class="lib-card-thumb"></div>';
@@ -2450,6 +2461,7 @@ async function init(){
     safeOn('btn-lib-audio-del','onclick',function(){ state.libForm.audio=null; renderLibraryFormMedia(); });
     safeOn('btn-lib-save','onclick',saveLibraryItem);
     safeOn('btn-lib-reset','onclick',resetLibraryForm);
+    safeOn('lib-search','oninput',renderLibrary);
     safeOn('btn-proj-save','onclick',function(){ saveCurrentProject(null,false); });
     safeOn('btn-proj-save-as','onclick',function(){ saveCurrentProject('',true); });
     safeOn('btn-proj-new','onclick',resetStudioNew);

@@ -1499,8 +1499,17 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
   border-radius: var(--radius-md);
   border: 1px solid var(--border-default);
   background: var(--bg-surface-1);
-  margin-bottom: 14px;
 }
+.lib-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 1024px) { .lib-layout { grid-template-columns: 1fr; } }
+.lib-right { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.lib-right-head { display: flex; align-items: center; gap: 8px; }
+.lib-right-head input.fld { flex: 1; }
 .lib-img-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .lib-img-item {
   position: relative;

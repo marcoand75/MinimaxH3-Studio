@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 52: layout a 2 colonne per **Libreria** con filtro di ricerca in tempo reale (`app/ui/index.html`, `app/ui/static/design-system.css`) —
+  - Colonna sinistra: form creazione/modifica risorsa (Avatar, Oggetto/Accessorio, Scena).
+  - Colonna destra: barra di ricerca in tempo reale (`#lib-search`) per nome e descrizione con contatore (`#lib-count`) e griglia card.
+
 - Step 50: selettore Text Encoder `NVFP4` / `GGUF Q2_K_M` (`app/asset_manager.py`, `app/ui/index.html`) —
   - Collegato automaticamente `qwen3vl_32b_minimax_h3-Q2_K_M.gguf` in `models_registry/text_encoders/` tramite `_sync_optional_variants()`.
   - Aggiunto selettore `#f-te-mode` in Step 4 (*Qwen3-VL NVFP4* vs *Qwen3-VL GGUF Q2_K_M*) e inoltro `text_encoder_path` in `submitGeneration()` verso `CLIPLoaderGGUF` in `app/workflow_builder.py`.
