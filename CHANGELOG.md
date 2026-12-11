@@ -8,6 +8,11 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 32: Storico job (preview inline & eliminazione multipla) e Gestore Progetti completi (`app/projects.py`, `app/main.py`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `.gitignore`) —
+  - Storico job (`#view-history`): aggiunta selezione multipla con checkbox per riga + *Seleziona tutto* + pulsante *Elimina selezionati (N)*, pulsante diretto `⬇ MP4` e pulsante `▶ Anteprima` che apre un player `<video>` in linea direttamente nella tabella.
+  - Gestore Progetti (`app/projects.py` + API `/api/v1/projects*`): salvataggio autoconsistente in `data/projects/<id>/` con `project.json` (tier, pb, titolazioni, modificatori M1–M4, parametri, prompt) e cartella `assets/` (copie locali di immagini e risorse M3 video/audio), più export/import `.h3proj.zip`.
+  - UI Studio: barra progetto persistente in cima allo Studio (*Salva*, *Salva come...*, *Nuovo*, *Importa .zip*) e pannello *Progetti salvati* in Step 1 con anteprima, apertura istantanea (ripristino completo di immagini e impostazioni), export ed eliminazione.
+
 - Step 31: aggiornamento e redesign pagina Info (`app/main.py`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`) —
   - Aggiunto endpoint sicuro `GET /api/v1/docs/{doc_name:path}` con whitelist dei file Markdown consentiti (`docs/*.md`, `README*.md`, `CHANGELOG.md`) per evitare link 404.
   - Rinnovata la vista `#view-about` con `.about-shell`: header con badge live (versione app, libreria prompt, stato motore), griglia 2 colonne (*Funzionalità principali* aggiornate a T0–T10/M1–M4/titolazioni/SuperDraft e *Architettura & Motore*), griglia documentazione con viewer Markdown integrato e barra metadati.

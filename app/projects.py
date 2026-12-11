@@ -1,0 +1,287 @@
+"""Gestione progetti autoconsistenti per MiniMax H3 Studio.
+
+Ogni progetto è salvato in ``data/projects/<project_id>/`` con:
+- ``project.json``: metadati + stato completo dello Studio (tier, pb, genForm, modifiers, titleTracks)
+- ``assets/``: copie locali delle immagini di riferimento e delle eventuali risorse M3 (video/audio)
+
+Supporta anche export/import in archivio ``.h3proj.zip``.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import mimetypes
+import re
+import shutil
+import time
+import uuid
+import zipfile
+from pathlib import Path
+from typing import Any, Dict, List, Optional
+
+
+_SAFE_ID_RE = re.compile(r"^[a-zA-Z0-9_-]{4,64}$")
+
+
+def _slugify(text: str) -> str:
+    s = re.sub(r"[^a-zA-Z0-9_-]+", "-", (text or "").strip().lower()).strip("-")
+    return s[:32] or "proj"
+
+
+def _decode_data_url(data_url: str) -> tuple[bytes, str]:
+    """Decodifica una data URL base64 restituendo (bytes, estensione)."""
+    if not data_url.startswith("data:") or ";base64," not in data_url:
+        raise ValueError("Data URL non valida")
+    header, b64 = data_url.split(";base64,", 1)
+    mime = header[5:].split(";")[0].strip().lower()
+    ext_map = {
+        "image/png": ".png",
+        "image/jpeg": ".jpg",
+        "image/webp": ".webp",
+        "image/gif": ".gif",
+        "video/mp4": ".mp4",
+        "video/webm": ".webm",
+        "audio/wav": ".wav",
+        "audio/mpeg": ".mp3",
+        "audio/mp4": ".m4a",
+        "audio/ogg": ".ogg",
+    }
+    ext = ext_map.get(mime) or mimetypes.guess_extension(mime) or ".bin"
+    return base64.b64decode(b64), ext
+
+
+class ProjectStore:
+    """Archivio su disco dei progetti completi in ``data/projects``."""
+
+    def __init__(self, root_dir: Path) -> None:
+        self.root_dir = Path(root_dir)
+        self.root_dir.mkdir(parents=True, exist_ok=True)
+
+    def _proj_dir(self, project_id: str) -> Path:
+        if not _SAFE_ID_RE.match(project_id or ""):
+            raise ValueError("ID progetto non valido")
+        p = (self.root_dir / project_id).resolve()
+        if p.parent != self.root_dir.resolve():
+            raise ValueError("Percorso progetto non consentito")
+        return p
+
+    def list_projects(self) -> List[Dict[str, Any]]:
+        """Elenca tutti i progetti salvati ordinati per aggiornamento decrescente."""
+        items: List[Dict[str, Any]] = []
+        for d in self.root_dir.iterdir():
+            if not d.is_dir():
+                continue
+            meta_file = d / "project.json"
+            if not meta_file.is_file():
+                continue
+            try:
+                data = json.loads(meta_file.read_text(encoding="utf-8"))
+            except Exception:
+                continue
+            pid = data.get("id") or d.name
+            assets = data.get("assets") or []
+            thumb = assets[0].get("rel_path") if assets else None
+            studio = data.get("studio") or {}
+            pb = studio.get("pb") or {}
+            items.append(
+                {
+                    "id": pid,
+                    "name": data.get("name") or pid,
+                    "tier": data.get("tier") or studio.get("tier") or "",
+                    "created_at": data.get("created_at") or 0,
+                    "updated_at": data.get("updated_at") or 0,
+                    "ref_count": len(assets),
+                    "title_count": len(pb.get("titleTracks") or []),
+                    "thumbnail_url": (
+                        f"/api/v1/projects/{pid}/asset/{thumb}" if thumb else None
+                    ),
+                }
+            )
+        items.sort(key=lambda x: float(x.get("updated_at") or 0), reverse=True)
+        return items
+
+    def get_project(self, project_id: str) -> Dict[str, Any]:
+        """Carica il manifest completo di un progetto con gli URL dei suoi asset."""
+        pdir = self._proj_dir(project_id)
+        meta_file = pdir / "project.json"
+        if not meta_file.is_file():
+            raise FileNotFoundError("Progetto non trovato")
+        data = json.loads(meta_file.read_text(encoding="utf-8"))
+        for a in data.get("assets") or []:
+            rel = a.get("rel_path")
+            if rel:
+                a["url"] = f"/api/v1/projects/{project_id}/asset/{rel}"
+        for m in data.get("m3_assets") or []:
+            rel = m.get("rel_path")
+            if rel:
+                m["url"] = f"/api/v1/projects/{project_id}/asset/{rel}"
+        return data
+
+    def save_project(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+        """Salva o aggiorna un progetto e tutte le sue risorse su disco."""
+        name = str(payload.get("name") or "Progetto senza nome").strip()[:120]
+        raw_id = payload.get("id")
+        now = time.time()
+        if raw_id and _SAFE_ID_RE.match(str(raw_id)):
+            project_id = str(raw_id)
+        else:
+            project_id = f"{_slugify(name)}-{uuid.uuid4().hex[:8]}"
+
+        pdir = self._proj_dir(project_id)
+        assets_dir = pdir / "assets"
+        assets_dir.mkdir(parents=True, exist_ok=True)
+
+        existing_meta: Dict[str, Any] = {}
+        meta_file = pdir / "project.json"
+        if meta_file.is_file():
+            try:
+                existing_meta = json.loads(meta_file.read_text(encoding="utf-8"))
+            except Exception:
+                existing_meta = {}
+
+        # Salviamo le immagini di riferimento in assets/ mantenendo eventuali file già presenti
+        saved_assets: List[Dict[str, Any]] = []
+        keep_files: set[str] = set()
+        for idx, ref in enumerate(payload.get("ref_images") or []):
+            if not ref:
+                continue
+            fname = str(ref.get("name") or f"ref_{idx}.png")
+            role = str(ref.get("role") or "character")
+            data_url = ref.get("data") or ""
+            rel_path = ref.get("rel_path") or ""
+            if data_url.startswith("data:") and ";base64," in data_url:
+                raw_bytes, ext = _decode_data_url(data_url)
+                dest_name = f"ref_{idx}_{uuid.uuid4().hex[:6]}{ext}"
+                (assets_dir / dest_name).write_bytes(raw_bytes)
+                rel_path = f"assets/{dest_name}"
+            elif rel_path and (pdir / rel_path).is_file():
+                pass
+            else:
+                continue
+            keep_files.add(Path(rel_path).name)
+            saved_assets.append(
+                {
+                    "slot": len(saved_assets),
+                    "role": role,
+                    "filename": fname,
+                    "rel_path": rel_path,
+                }
+            )
+
+        # Salviamo eventuali risorse M3 (video_refs / audio_refs)
+        saved_m3: List[Dict[str, Any]] = []
+        for idx, mref in enumerate(payload.get("m3_assets") or []):
+            if not mref:
+                continue
+            kind = "video" if mref.get("kind") == "video" else "audio"
+            fname = str(mref.get("name") or f"m3_{kind}_{idx}.bin")
+            retention = str(mref.get("retention") or "reference")
+            data_url = mref.get("data") or ""
+            rel_path = mref.get("rel_path") or ""
+            if data_url.startswith("data:") and ";base64," in data_url:
+                raw_bytes, ext = _decode_data_url(data_url)
+                dest_name = f"m3_{kind}_{idx}_{uuid.uuid4().hex[:6]}{ext}"
+                (assets_dir / dest_name).write_bytes(raw_bytes)
+                rel_path = f"assets/{dest_name}"
+            elif rel_path and (pdir / rel_path).is_file():
+                pass
+            else:
+                rel_path = ""
+            if rel_path:
+                keep_files.add(Path(rel_path).name)
+            saved_m3.append(
+                {
+                    "kind": kind,
+                    "index": idx,
+                    "filename": fname,
+                    "retention": retention,
+                    "rel_path": rel_path,
+                }
+            )
+
+        # Pulizia vecchi asset orfani non più referenziati nel progetto
+        for old_file in assets_dir.iterdir():
+            if old_file.is_file() and old_file.name not in keep_files:
+                old_file.unlink(missing_ok=True)
+
+        studio = payload.get("studio") or {}
+        doc = {
+            "version": 1,
+            "id": project_id,
+            "name": name,
+            "tier": studio.get("tier") or payload.get("tier") or "",
+            "created_at": existing_meta.get("created_at") or now,
+            "updated_at": now,
+            "studio": studio,
+            "assets": saved_assets,
+            "m3_assets": saved_m3,
+        }
+        meta_file.write_text(
+            json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        return self.get_project(project_id)
+
+    def delete_project(self, project_id: str) -> bool:
+        """Elimina un progetto e tutte le sue risorse su disco."""
+        pdir = self._proj_dir(project_id)
+        if not pdir.exists():
+            return False
+        shutil.rmtree(pdir, ignore_errors=False)
+        return True
+
+    def resolve_asset(self, project_id: str, rel_path: str) -> Path:
+        """Risolve in sicurezza un file asset interno al progetto."""
+        pdir = self._proj_dir(project_id)
+        clean = (rel_path or "").replace("\\", "/").lstrip("/")
+        if not clean.startswith("assets/") or ".." in clean.split("/"):
+            raise ValueError("Percorso asset non consentito")
+        target = (pdir / clean).resolve()
+        if target.parent != (pdir / "assets").resolve() or not target.is_file():
+            raise FileNotFoundError("Asset non trovato")
+        return target
+
+    def export_zip(self, project_id: str) -> tuple[str, bytes]:
+        """Esporta il progetto completo (manifest + assets/) in un archivio ZIP."""
+        pdir = self._proj_dir(project_id)
+        if not (pdir / "project.json").is_file():
+            raise FileNotFoundError("Progetto non trovato")
+        data = json.loads((pdir / "project.json").read_text(encoding="utf-8"))
+        slug = _slugify(data.get("name") or project_id)
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            for item in pdir.rglob("*"):
+                if item.is_file():
+                    zf.write(item, item.relative_to(pdir).as_posix())
+        return f"{slug}.h3proj.zip", buf.getvalue()
+
+    def import_zip(self, raw_bytes: bytes) -> Dict[str, Any]:
+        """Importa un archivio ``.h3proj.zip`` assegnando un nuovo ID univoco."""
+        buf = io.BytesIO(raw_bytes)
+        with zipfile.ZipFile(buf, "r") as zf:
+            names = zf.namelist()
+            if "project.json" not in names:
+                raise ValueError("Archivio progetto non valido: project.json mancante")
+            meta = json.loads(zf.read("project.json").decode("utf-8"))
+            name = str(meta.get("name") or "Progetto importato").strip()[:120]
+            new_id = f"{_slugify(name)}-{uuid.uuid4().hex[:8]}"
+            pdir = self._proj_dir(new_id)
+            assets_dir = pdir / "assets"
+            assets_dir.mkdir(parents=True, exist_ok=True)
+            for member in names:
+                if member == "project.json" or not member.startswith("assets/"):
+                    continue
+                if ".." in member.split("/") or member.endswith("/"):
+                    continue
+                dest = (pdir / member).resolve()
+                if dest.parent == assets_dir.resolve():
+                    dest.write_bytes(zf.read(member))
+            now = time.time()
+            meta["id"] = new_id
+            meta["created_at"] = now
+            meta["updated_at"] = now
+            (pdir / "project.json").write_text(
+                json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            return self.get_project(new_id)

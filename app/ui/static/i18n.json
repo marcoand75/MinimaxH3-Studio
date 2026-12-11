@@ -883,6 +883,100 @@
       "it": "Scarica MP4",
       "en": "Download MP4"
     },
+    "preview": {
+      "it": "Anteprima",
+      "en": "Preview"
+    },
+    "close_preview": {
+      "it": "Chiudi anteprima",
+      "en": "Close preview"
+    },
+    "select_all": {
+      "it": "Seleziona tutto",
+      "en": "Select all"
+    },
+    "delete_selected": {
+      "it": "Elimina selezionati",
+      "en": "Delete selected"
+    },
+    "confirm_del_multi": {
+      "it": "Eliminare {n} job selezionati?",
+      "en": "Delete {n} selected jobs?"
+    },
+    "deleted_multi": {
+      "it": "Job selezionati eliminati",
+      "en": "Selected jobs deleted"
+    }
+  },
+  "projects": {
+    "bar_label": {
+      "it": "Progetto",
+      "en": "Project"
+    },
+    "unsaved": {
+      "it": "Nuovo progetto (non salvato)",
+      "en": "New project (unsaved)"
+    },
+    "save": {
+      "it": "Salva",
+      "en": "Save"
+    },
+    "save_as": {
+      "it": "Salva come...",
+      "en": "Save as..."
+    },
+    "new": {
+      "it": "Nuovo",
+      "en": "New"
+    },
+    "import": {
+      "it": "Importa .zip",
+      "en": "Import .zip"
+    },
+    "export": {
+      "it": "Esporta .zip",
+      "en": "Export .zip"
+    },
+    "manager_title": {
+      "it": "Progetti salvati",
+      "en": "Saved projects"
+    },
+    "manager_hint": {
+      "it": "Ogni progetto salva immagini, risorse M3, titolazioni, tier e parametri.",
+      "en": "Each project bundles images, M3 assets, titles, tier and settings."
+    },
+    "empty": {
+      "it": "Nessun progetto salvato. Configura il lavoro e clicca Salva in alto.",
+      "en": "No saved projects yet. Configure your work and click Save above."
+    },
+    "open": {
+      "it": "Apri",
+      "en": "Open"
+    },
+    "delete": {
+      "it": "Elimina",
+      "en": "Delete"
+    },
+    "name_ph": {
+      "it": "Nome progetto (es. Reel Prodotto Estate)",
+      "en": "Project name (e.g. Summer Product Reel)"
+    },
+    "saved_ok": {
+      "it": "Progetto salvato con tutte le risorse",
+      "en": "Project saved with all assets"
+    },
+    "loaded_ok": {
+      "it": "Progetto caricato",
+      "en": "Project loaded"
+    },
+    "deleted_ok": {
+      "it": "Progetto eliminato",
+      "en": "Project deleted"
+    },
+    "confirm_delete": {
+      "it": "Eliminare il progetto selezionato e le sue risorse?",
+      "en": "Delete the selected project and its assets?"
+    },
     "running": {
       "it": "in esecuzione",
       "en": "running"
@@ -1092,6 +1186,100 @@
     "download": {
       "it": "Scarica MP4",
       "en": "Download MP4"
+    },
+    "preview": {
+      "it": "Anteprima",
+      "en": "Preview"
+    },
+    "close_preview": {
+      "it": "Chiudi anteprima",
+      "en": "Close preview"
+    },
+    "select_all": {
+      "it": "Seleziona tutto",
+      "en": "Select all"
+    },
+    "delete_selected": {
+      "it": "Elimina selezionati",
+      "en": "Delete selected"
+    },
+    "confirm_del_multi": {
+      "it": "Eliminare {n} job selezionati?",
+      "en": "Delete {n} selected jobs?"
+    },
+    "deleted_multi": {
+      "it": "Job selezionati eliminati",
+      "en": "Selected jobs deleted"
+    }
+  },
+  "projects": {
+    "bar_label": {
+      "it": "Progetto",
+      "en": "Project"
+    },
+    "unsaved": {
+      "it": "Nuovo progetto (non salvato)",
+      "en": "New project (unsaved)"
+    },
+    "save": {
+      "it": "Salva",
+      "en": "Save"
+    },
+    "save_as": {
+      "it": "Salva come...",
+      "en": "Save as..."
+    },
+    "new": {
+      "it": "Nuovo",
+      "en": "New"
+    },
+    "import": {
+      "it": "Importa .zip",
+      "en": "Import .zip"
+    },
+    "export": {
+      "it": "Esporta .zip",
+      "en": "Export .zip"
+    },
+    "manager_title": {
+      "it": "Progetti salvati",
+      "en": "Saved projects"
+    },
+    "manager_hint": {
+      "it": "Ogni progetto salva immagini, risorse M3, titolazioni, tier e parametri.",
+      "en": "Each project bundles images, M3 assets, titles, tier and settings."
+    },
+    "empty": {
+      "it": "Nessun progetto salvato. Configura il lavoro e clicca Salva in alto.",
+      "en": "No saved projects yet. Configure your work and click Save above."
+    },
+    "open": {
+      "it": "Apri",
+      "en": "Open"
+    },
+    "delete": {
+      "it": "Elimina",
+      "en": "Delete"
+    },
+    "name_ph": {
+      "it": "Nome progetto (es. Reel Prodotto Estate)",
+      "en": "Project name (e.g. Summer Product Reel)"
+    },
+    "saved_ok": {
+      "it": "Progetto salvato con tutte le risorse",
+      "en": "Project saved with all assets"
+    },
+    "loaded_ok": {
+      "it": "Progetto caricato",
+      "en": "Project loaded"
+    },
+    "deleted_ok": {
+      "it": "Progetto eliminato",
+      "en": "Project deleted"
+    },
+    "confirm_delete": {
+      "it": "Eliminare il progetto selezionato e le sue risorse?",
+      "en": "Delete the selected project and its assets?"
     }
   },
   "engine": {

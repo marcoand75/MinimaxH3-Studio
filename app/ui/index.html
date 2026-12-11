@@ -213,11 +213,30 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <main class="main" id="main-content">
 <section class="view grid-2" id="view-studio">
 <div>
+<div class="proj-bar" id="proj-bar">
+<div class="proj-bar-info"><span class="proj-bar-badge" data-i18n="projects.bar_label">Progetto</span><span class="proj-bar-name" id="proj-current-name" data-i18n="projects.unsaved">Nuovo progetto (non salvato)</span></div>
+<div class="proj-bar-actions">
+<button type="button" class="btn btn-primary btn-sm" id="btn-proj-save" data-i18n="projects.save">Salva</button>
+<button type="button" class="btn btn-secondary btn-sm" id="btn-proj-save-as" data-i18n="projects.save_as">Salva come...</button>
+<button type="button" class="btn btn-secondary btn-sm" id="btn-proj-new" data-i18n="projects.new">Nuovo</button>
+<button type="button" class="btn btn-secondary btn-sm" id="btn-proj-import" data-i18n="projects.import">Importa .zip</button>
+<input type="file" id="proj-import-file" class="sr-file" accept=".zip"/>
+</div>
+</div>
+<div class="proj-save-inline" id="proj-save-inline" hidden>
+<input type="text" id="proj-name-input" class="fld" data-i18n-ph="projects.name_ph" placeholder="Nome progetto (es. Reel Prodotto Estate)"/>
+<button type="button" class="btn btn-primary btn-sm" id="proj-save-confirm" data-i18n="projects.save">Salva</button>
+<button type="button" class="btn btn-secondary btn-sm" id="proj-save-cancel" data-i18n="about.close">Chiudi</button>
+</div>
 <div class="app-card">
 <div class="stepbar" id="stepper"></div>
 </div>
 <div class="step-panel" id="step-panels">
 <div id="step1" class="step-panel" hidden>
+<details class="proj-mgr" id="proj-mgr">
+<summary><span data-i18n="projects.manager_title">Progetti salvati</span><span class="badge" id="proj-mgr-count">0</span></summary>
+<div class="proj-mgr-body"><p class="hint" data-i18n="projects.manager_hint">Ogni progetto salva immagini, risorse M3, titolazioni, tier e parametri.</p><div id="proj-mgr-list"></div></div>
+</details>
 <h3 class="step-name" data-i18n="tier.title">1 · Scegli il tipo di lavoro</h3>
 <p class="hint" data-i18n="tier.desc">Ogni tier definisce quante immagini servono e come vengono usate nel prompt MiniMax H3.</p>
 <div class="tier-cats" id="tier-grid"></div>
@@ -370,8 +389,8 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </section>
 <section class="view" id="view-history" hidden>
 <div class="app-card">
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem"><div><h3 class="step-name" data-i18n="history.title">Storico job</h3><p class="hint" data-i18n="history.desc">Ricarica un job nello Studio o rieseguilo.</p></div><button id="btn-history-refresh" class="btn btn-secondary" style="font-size:.5625rem" data-i18n="top.refresh">↻ Aggiorna</button></div>
-<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col" data-sort="id" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_id">ID</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="status" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_status">Stato</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="date" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_date">Data</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="duration" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_dur">Durata</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="model" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_model">Modello</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="images" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_imgs">Immagini</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-i18n="history.col_actions">Azioni</th></tr></thead><tbody id="history-tbody"></tbody></table></div>
+<div class="history-toolbar"><div><h3 class="step-name" data-i18n="history.title">Storico job</h3><p class="hint" data-i18n="history.desc">Ricarica un job nello Studio o rieseguilo.</p></div><div class="history-toolbar-actions"><button id="btn-history-del-sel" class="btn btn-danger btn-sm" type="button" hidden data-i18n="history.delete_selected">Elimina selezionati</button><button id="btn-history-refresh" class="btn btn-secondary" style="font-size:.5625rem" data-i18n="top.refresh">↻ Aggiorna</button></div></div>
+<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col" class="hist-chk-col"><input type="checkbox" id="history-select-all" aria-label="Seleziona tutto"/></th><th scope="col" data-sort="id" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_id">ID</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="status" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_status">Stato</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="date" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_date">Data</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="duration" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_dur">Durata</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="model" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_model">Modello</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="images" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_imgs">Immagini</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-i18n="history.col_actions">Azioni</th></tr></thead><tbody id="history-tbody"></tbody></table></div>
 <p class="history-empty" id="history-empty" data-i18n="history.empty">Nessun job nello storico.</p>
 </div>
 </section>
@@ -471,7 +490,7 @@ tab:'studio', step:1, maxStep:1,
 status:{engine_status:'stopped',queue_size:0,telemetry:{}},
 config:{paths:{},model_assets:{},network:{},defaults:{},app_version:'',model_profiles:{},preview:{},rules:{ref_resize:{}},vram_tiers:{}},
 assetStatus:{},assetInputs:{},downloads:{},logs:[],
-refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],now:0,historySort:{col:null,dir:'asc'},
+refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],historySelected:{},historyPreviewId:null,projects:[],currentProject:null,now:0,historySort:{col:null,dir:'asc'},
 previewEnabled:false,previewImage:null,
 browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[]},
 promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],
@@ -1619,13 +1638,25 @@ function renderVideo(){ var vp=document.getElementById('video-player'); var db=d
 function renderHistory(){
   var tbody=document.getElementById('history-tbody');
   var empty=document.getElementById('history-empty');
+  var selAll=document.getElementById('history-select-all');
+  var delSelBtn=document.getElementById('btn-history-del-sel');
   var ths=document.querySelectorAll('.data-table th[data-sort]');
   ths.forEach(function(th){ th.setAttribute('aria-sort','none'); th.classList.remove('sort-active'); });
   if(state.historySort.col){
     var active=document.querySelector('.data-table th[data-sort="'+state.historySort.col+'"]');
     if(active){ active.setAttribute('aria-sort',state.historySort.dir); active.classList.add('sort-active'); }
   }
-  if(!state.historyJobs.length){ tbody.innerHTML=''; empty.hidden=false; return; }
+  var updateMultiBtn=function(){
+    var cnt=Object.keys(state.historySelected).filter(function(k){ return state.historySelected[k]; }).length;
+    if(delSelBtn){
+      delSelBtn.hidden=cnt===0;
+      delSelBtn.textContent=t('history.delete_selected')+' ('+cnt+')';
+    }
+    if(selAll){
+      selAll.checked=state.historyJobs.length>0 && state.historyJobs.every(function(j){ return !!state.historySelected[j.job_id]; });
+    }
+  };
+  if(!state.historyJobs.length){ tbody.innerHTML=''; empty.hidden=false; updateMultiBtn(); return; }
   empty.hidden=true;
   var jobs=state.historyJobs.slice();
   if(state.historySort.col){
@@ -1639,11 +1670,226 @@ function renderHistory(){
     var st=j.status;
     var pill=st==='completed'?'ok':(st==='failed'?'err':(st==='queued'||st==='running'?'warn':'idle'));
     var stLabel=t('queue.'+st)||st;
-    var dlBtn=(st==='completed'&&j.output_url)?'<a class="btn btn-secondary" href="'+esc(j.output_url)+'" download aria-label="'+esc(t('history.download'))+'">MP4</a>':'';
-    return '<tr><td class="font-mono text-slate-300">'+esc(j.job_id.slice(0,8))+'</td><td><span class="status-pill '+pill+'">'+esc(stLabel)+'</span></td><td class="font-mono text-slate-400">'+fmtDate(j.created_at)+'</td><td class="font-mono text-slate-400 num">'+esc((j.overrides&&j.overrides.duration_sec?j.overrides.duration_sec+' s':'—'))+'</td><td class="font-mono text-slate-400">'+esc((j.overrides&&j.overrides.model_profile)||'standard')+'</td><td class="font-mono text-slate-400 num">'+esc((j.staged_images||[]).length)+'</td><td class="history-actions">'+dlBtn+'<button class="btn btn-primary" type="button" aria-label="'+esc(t('history.reload'))+'" data-act="load" data-id="'+esc(j.job_id)+'" data-i18n="history.reload">Ricarica</button><button class="btn btn-success" type="button" aria-label="'+esc(t('history.rerun'))+'" data-act="rerun" data-id="'+esc(j.job_id)+'" data-i18n="history.rerun">Esegui</button><button class="btn btn-danger" type="button" aria-label="'+esc(t('history.delete'))+'" data-act="del" data-id="'+esc(j.job_id)+'">×</button></td></tr>';
+    var hasVid=!!j.output_url;
+    var isPrev=state.historyPreviewId===j.job_id;
+    var pvBtn=hasVid?'<button class="btn btn-secondary" type="button" data-act="preview" data-id="'+esc(j.job_id)+'">'+(isPrev?'✕ '+esc(t('history.close_preview')):'▶ '+esc(t('history.preview')))+'</button>':'';
+    var dlBtn=hasVid?'<a class="btn btn-secondary" href="'+esc(j.output_url)+'" download aria-label="'+esc(t('history.download'))+'">⬇ MP4</a>':'';
+    var checked=state.historySelected[j.job_id]?' checked':'';
+    var row='<tr data-job-row="'+esc(j.job_id)+'"><td class="hist-chk-col"><input type="checkbox" class="hist-chk" data-id="'+esc(j.job_id)+'"'+checked+'/></td><td class="font-mono text-slate-300">'+esc(j.job_id.slice(0,8))+'</td><td><span class="status-pill '+pill+'">'+esc(stLabel)+'</span></td><td class="font-mono text-slate-400">'+fmtDate(j.created_at)+'</td><td class="font-mono text-slate-400 num">'+esc((j.overrides&&j.overrides.duration_sec?j.overrides.duration_sec+' s':'—'))+'</td><td class="font-mono text-slate-400">'+esc((j.overrides&&j.overrides.model_profile)||'standard')+'</td><td class="font-mono text-slate-400 num">'+esc((j.staged_images||[]).length)+'</td><td class="history-actions">'+pvBtn+dlBtn+'<button class="btn btn-primary" type="button" aria-label="'+esc(t('history.reload'))+'" data-act="load" data-id="'+esc(j.job_id)+'" data-i18n="history.reload">Ricarica</button><button class="btn btn-success" type="button" aria-label="'+esc(t('history.rerun'))+'" data-act="rerun" data-id="'+esc(j.job_id)+'" data-i18n="history.rerun">Esegui</button><button class="btn btn-danger" type="button" aria-label="'+esc(t('history.delete'))+'" data-act="del" data-id="'+esc(j.job_id)+'">×</button></td></tr>';
+    if(isPrev && hasVid){
+      row+='<tr class="history-preview-row"><td colspan="8"><div class="history-preview-box"><div class="history-preview-head"><span>'+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls autoplay playsinline preload="metadata"></video></div></td></tr>';
+    }
+    return row;
   }).join('');
-  tbody.querySelectorAll('[data-act]').forEach(function(b){ var id=b.dataset.id; if(b.dataset.act==='load') b.onclick=function(){ loadJob(id); }; else if(b.dataset.act==='rerun') b.onclick=function(){ rerunJob(id); }; else b.onclick=function(){ deleteJob(id); }; });
+  tbody.querySelectorAll('.hist-chk').forEach(function(chk){
+    chk.onchange=function(){
+      if(chk.checked) state.historySelected[chk.dataset.id]=true;
+      else delete state.historySelected[chk.dataset.id];
+      updateMultiBtn();
+    };
+  });
+  if(selAll){
+    selAll.onchange=function(){
+      state.historySelected={};
+      if(selAll.checked) state.historyJobs.forEach(function(j){ state.historySelected[j.job_id]=true; });
+      renderHistory();
+    };
+  }
+  tbody.querySelectorAll('[data-act]').forEach(function(b){
+    var id=b.dataset.id;
+    if(b.dataset.act==='load') b.onclick=function(){ loadJob(id); };
+    else if(b.dataset.act==='rerun') b.onclick=function(){ rerunJob(id); };
+    else if(b.dataset.act==='preview') b.onclick=function(){ state.historyPreviewId=(state.historyPreviewId===id)?null:id; renderHistory(); };
+    else b.onclick=function(){ deleteJob(id); };
+  });
   ths.forEach(function(th){ th.onclick=function(){ var col=th.dataset.sort; if(state.historySort.col===col){ state.historySort.dir=state.historySort.dir==='asc'?'desc':'asc'; }else{ state.historySort.col=col; state.historySort.dir='asc'; } renderHistory(); }; });
+  updateMultiBtn();
+}
+async function deleteSelectedJobs(){
+  var ids=Object.keys(state.historySelected).filter(function(k){ return state.historySelected[k]; });
+  if(!ids.length) return;
+  if(!confirm(t('history.confirm_del_multi').replace('{n}',String(ids.length)))) return;
+  for(var i=0;i<ids.length;i++){
+    await api('/api/v1/jobs/'+ids[i],{method:'DELETE'});
+    delete state.historySelected[ids[i]];
+    if(state.historyPreviewId===ids[i]) state.historyPreviewId=null;
+  }
+  notify(t('history.deleted_multi'));
+  await loadHistory();
+  await loadQueue();
+}
+
+async function h3UrlToDataUrl(url){
+  var resp=await fetch(url,{headers:apiHeaders()});
+  if(!resp.ok) throw new Error('Asset fetch failed');
+  var blob=await resp.blob();
+  return await new Promise(function(res,rej){
+    var fr=new FileReader();
+    fr.onload=function(){ res(fr.result); };
+    fr.onerror=rej;
+    fr.readAsDataURL(blob);
+  });
+}
+function renderProjectBar(){
+  var el=document.getElementById('proj-current-name');
+  if(!el) return;
+  el.textContent=(state.currentProject&&state.currentProject.name)?state.currentProject.name:t('projects.unsaved');
+}
+async function loadProjects(){
+  try{
+    var r=await api('/api/v1/projects');
+    if(!r.ok) return;
+    var d=await r.json();
+    state.projects=d.projects||[];
+    renderProjects();
+  }catch(_){}
+}
+function renderProjects(){
+  renderProjectBar();
+  var cntEl=document.getElementById('proj-mgr-count');
+  var listEl=document.getElementById('proj-mgr-list');
+  var mgr=document.getElementById('proj-mgr');
+  if(cntEl) cntEl.textContent=String(state.projects.length);
+  if(!listEl) return;
+  if(mgr && state.projects.length>0 && !state.tier && !mgr.dataset.userToggled){ mgr.open=true; }
+  if(!state.projects.length){
+    listEl.innerHTML='<p class="empty-hint" style="margin-top:8px">'+esc(t('projects.empty'))+'</p>';
+    return;
+  }
+  var curId=state.currentProject&&state.currentProject.id;
+  listEl.innerHTML='<div class="proj-grid">'+state.projects.map(function(p){
+    var thumb=p.thumbnail_url?'<img class="proj-thumb" src="'+esc(p.thumbnail_url)+'" alt=""/>':'<div class="proj-thumb">🎬</div>';
+    return '<div class="proj-card'+(curId===p.id?' active':'')+'"><div class="proj-card-top">'+thumb+'<div class="proj-card-meta"><div class="proj-card-title" title="'+esc(p.name)+'">'+esc(p.name)+'</div><div class="proj-card-sub">'+esc(p.tier||'—')+' · '+esc(String(p.ref_count||0))+' ref'+(p.title_count?' · '+p.title_count+' tit':'')+' · '+fmtDate(p.updated_at)+'</div></div></div><div class="proj-card-actions"><button type="button" class="btn btn-primary" data-pact="open" data-pid="'+esc(p.id)+'">'+esc(t('projects.open'))+'</button><a class="btn btn-secondary" href="/api/v1/projects/'+esc(p.id)+'/export" download>'+esc(t('projects.export'))+'</a><button type="button" class="btn btn-danger" data-pact="del" data-pid="'+esc(p.id)+'">'+esc(t('projects.delete'))+'</button></div></div>';
+  }).join('')+'</div>';
+  listEl.querySelectorAll('[data-pact]').forEach(function(b){
+    var pid=b.dataset.pid;
+    if(b.dataset.pact==='open') b.onclick=function(){ openProject(pid); };
+    else if(b.dataset.pact==='del') b.onclick=function(){ deleteProjectItem(pid); };
+  });
+}
+function resetStudioNew(){
+  state.currentProject=null;
+  state.step=1; state.maxStep=1; state.tier=null; state.extraSlots=0; state.promptEdited=false;
+  state.modifiers={m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}};
+  state.refImages=[];
+  state.genForm=Object.assign({},state.genForm,{prompt:'',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'fp16',steps:20,duration_sec:10.0,aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1});
+  state.pb={template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''};
+  ['f-prompt','f-action','f-speech','f-text','f-extra'].forEach(function(fid){ var el=document.getElementById(fid); if(el) el.value=''; });
+  state.activeJob=null; state.previewImage=null;
+  renderProjectBar(); renderProjects(); renderStepper(); renderStepPanels(); renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo();
+}
+async function saveCurrentProject(nameOverride, saveAsNew){
+  var name=(nameOverride!=null?String(nameOverride):((state.currentProject&&state.currentProject.name)||'')).trim();
+  if(!name){
+    var box=document.getElementById('proj-save-inline');
+    var inp=document.getElementById('proj-name-input');
+    if(box&&inp){ box.hidden=false; box.dataset.saveAs=saveAsNew?'1':'0'; inp.value=(state.currentProject&&state.currentProject.name)||''; inp.focus(); }
+    return;
+  }
+  var refs=state.refImages.map(function(img,idx){
+    if(!img) return null;
+    return {
+      name: img.name||('ref_'+idx+'.png'),
+      role: (state.pb.roles&&state.pb.roles[idx])||'character',
+      data: (img.data&&img.data.indexOf('data:')===0)?img.data:'',
+      rel_path: img.rel_path||''
+    };
+  }).filter(Boolean);
+  var m3Assets=[];
+  ['video_refs','audio_refs'].forEach(function(k){
+    var kind=k==='video_refs'?'video':'audio';
+    ((state.modifiers&&state.modifiers.m3&&state.modifiers.m3[k])||[]).forEach(function(item){
+      if(!item) return;
+      m3Assets.push({
+        kind:kind, name:item.name||(kind+'.bin'), retention:item.retention||'reference',
+        data:(item.data&&item.data.indexOf('data:')===0)?item.data:'',
+        rel_path:item.rel_path||''
+      });
+    });
+  });
+  var payload={
+    id: (!saveAsNew && state.currentProject && state.currentProject.id) ? state.currentProject.id : null,
+    name: name,
+    tier: state.tier,
+    studio: {
+      tier: state.tier,
+      openCats: state.openCats||{},
+      pb: state.pb,
+      genForm: state.genForm,
+      promptEdited: !!state.promptEdited,
+      modifiers: state.modifiers,
+      extraSlots: state.extraSlots||0
+    },
+    ref_images: refs,
+    m3_assets: m3Assets
+  };
+  var r=await api('/api/v1/projects',{method:'POST',body:JSON.stringify(payload)});
+  if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+  var d=await r.json();
+  state.currentProject=d.project;
+  if(d.project&&d.project.assets){
+    d.project.assets.forEach(function(a,i){ if(state.refImages[i]) state.refImages[i].rel_path=a.rel_path; });
+  }
+  var box=document.getElementById('proj-save-inline'); if(box) box.hidden=true;
+  notify(t('projects.saved_ok'));
+  await loadProjects();
+}
+async function openProject(pid){
+  var r=await api('/api/v1/projects/'+encodeURIComponent(pid));
+  if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+  var d=await r.json();
+  var p=d.project;
+  if(!p) return;
+  var st=p.studio||{};
+  state.currentProject={id:p.id,name:p.name};
+  state.tier=st.tier||p.tier||null;
+  state.openCats=st.openCats||{};
+  state.pb=Object.assign({template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},st.pb||{});
+  state.genForm=Object.assign({},state.genForm,st.genForm||{});
+  state.promptEdited=!!st.promptEdited;
+  state.extraSlots=st.extraSlots||0;
+  state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},st.modifiers||{});
+  var loadedRefs=[];
+  for(var i=0;i<(p.assets||[]).length;i++){
+    var a=p.assets[i];
+    var dataUrl=a.url?await h3UrlToDataUrl(a.url).catch(function(){return '';}):'';
+    loadedRefs.push({preview:dataUrl||a.url||'',data:dataUrl,name:a.filename||('ref_'+i+'.png'),rel_path:a.rel_path||''});
+    state.pb.roles[i]=a.role||state.pb.roles[i]||'character';
+  }
+  state.refImages=loadedRefs;
+  if(p.m3_assets&&p.m3_assets.length){
+    var vList=[], aList=[];
+    for(var mi=0;mi<p.m3_assets.length;mi++){
+      var m=p.m3_assets[mi];
+      var mData=m.url?await h3UrlToDataUrl(m.url).catch(function(){return '';}):'';
+      var obj={name:m.filename,retention:m.retention||'reference',data:mData,rel_path:m.rel_path||''};
+      if(m.kind==='video') vList.push(obj); else aList.push(obj);
+    }
+    state.modifiers.m3={video_refs:vList,audio_refs:aList};
+  }
+  state.step=state.tier?(loadedRefs.length?4:2):1;
+  state.maxStep=6;
+  setTab('studio');
+  renderProjectBar(); renderProjects(); renderStepper(); renderStepPanels();
+  notify(t('projects.loaded_ok')+': '+p.name);
+}
+async function deleteProjectItem(pid){
+  if(!confirm(t('projects.confirm_delete'))) return;
+  var r=await api('/api/v1/projects/'+encodeURIComponent(pid),{method:'DELETE'});
+  if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+  if(state.currentProject&&state.currentProject.id===pid){ state.currentProject=null; }
+  notify(t('projects.deleted_ok'));
+  await loadProjects();
+}
+async function importProjectFile(file){
+  if(!file) return;
+  var fd=new FormData();
+  fd.append('file',file);
+  var resp=await fetch('/api/v1/projects/import',{method:'POST',headers:apiHeaders(),body:fd});
+  if(!resp.ok){ notify(t('about.doc_error'),'error'); return; }
+  var d=await resp.json();
+  await loadProjects();
+  if(d.project&&d.project.id) await openProject(d.project.id);
 }
 function getHistoryCell(j,col){ switch(col){ case'id':return (j.job_id||'').slice(0,8); case'status':return j.status||''; case'date':return j.created_at||0; case'duration':return (j.overrides&&j.overrides.duration_sec)||0; case'model':return ((j.overrides&&j.overrides.model_profile)||'standard'); case'images':return (j.staged_images||[]).length; default:return ''; } }
 function engineAction(ep){ notify(t('toast.running')); api(ep,{method:'POST'}).then(async function(r){ if(!r.ok){ throw new Error(await h3ApiErr(r)); } return pollStatus(); }).then(function(){ notify(t('toast.ok')); }).catch(function(e){ notify(e.message,'error'); }); }
@@ -1666,6 +1912,7 @@ async function init(){
   await pollStatus();
   await loadQueue();
   await loadHistory();
+  await loadProjects();
   renderStepper();
   renderStepPanels();
   renderSummary();
@@ -1756,6 +2003,15 @@ async function init(){
     safeOn('btn-generate','onclick',submitGeneration);
     safeOn('btn-generate-side','onclick',submitGeneration);
     safeOn('btn-history-refresh','onclick',loadHistory);
+    safeOn('btn-history-del-sel','onclick',deleteSelectedJobs);
+    safeOn('btn-proj-save','onclick',function(){ saveCurrentProject(null,false); });
+    safeOn('btn-proj-save-as','onclick',function(){ saveCurrentProject('',true); });
+    safeOn('btn-proj-new','onclick',resetStudioNew);
+    safeOn('btn-proj-import','onclick',function(){ var inp=document.getElementById('proj-import-file'); if(inp) inp.click(); });
+    safeOn('proj-import-file','onchange',function(e){ if(e.target.files&&e.target.files[0]) importProjectFile(e.target.files[0]); e.target.value=''; });
+    safeOn('proj-save-confirm','onclick',function(){ var inp=document.getElementById('proj-name-input'); var box=document.getElementById('proj-save-inline'); saveCurrentProject(inp?inp.value:'', box&&box.dataset.saveAs==='1'); });
+    safeOn('proj-save-cancel','onclick',function(){ var box=document.getElementById('proj-save-inline'); if(box) box.hidden=true; });
+    var mgrEl=document.getElementById('proj-mgr'); if(mgrEl){ mgrEl.addEventListener('toggle',function(){ mgrEl.dataset.userToggled='1'; }); }
     safeOn('e-te','onchange',function(){ state.rules.text_encoder_device=this.value; });
     safeOn('e-attn','onchange',function(){ state.rules.attention_backend=this.value; });
     safeOn('e-reserve','onchange',function(){ state.rules.reserve_vram=parseFloat(this.value)||0.9; });

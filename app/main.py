@@ -17,9 +17,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 import httpx
-from fastapi import Depends, FastAPI, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi import Depends, FastAPI, File, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
 from app.asset_manager import AssetLinker, validate_model_header
@@ -27,6 +27,7 @@ from app.comfy_client import ComfyAPIClient
 from app.config import config_store
 from app.installer_manager import ResilientDownloader
 from app.job_queue import JobStore
+from app.projects import ProjectStore
 from app.supervisor import ComfyEngineSupervisor
 from app.telemetry import HardwareTelemetry
 from app.workflow_builder import H3WorkflowBuilder
@@ -77,6 +78,7 @@ downloader = ResilientDownloader(
     broadcast_cb=hub.broadcast_sync,
 )
 job_store = JobStore(Path(config_store.data.paths.install_dir) / "data" / "state.db")
+project_store = ProjectStore(Path(config_store.data.paths.install_dir) / "data" / "projects")
 telemetry = HardwareTelemetry(config_store.data.engine.cuda_device_id)
 
 JOBS: Dict[str, dict] = {}
@@ -753,6 +755,77 @@ async def get_doc_markdown(doc_name: str):
         raise HTTPException(status_code=404, detail="File non trovato")
     content = target.read_text(encoding="utf-8", errors="replace")
     return {"file": clean, "content": content}
+
+
+@app.get("/api/v1/projects")
+async def list_projects(_: None = Depends(verify_api_key)):
+    return {"projects": project_store.list_projects()}
+
+
+@app.post("/api/v1/projects")
+async def save_project(payload: Dict[str, Any], _: None = Depends(verify_api_key)):
+    try:
+        saved = project_store.save_project(payload)
+        return {"project": saved}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/v1/projects/import")
+async def import_project(file: UploadFile = File(...), _: None = Depends(verify_api_key)):
+    raw = await file.read()
+    try:
+        imported = project_store.import_zip(raw)
+        return {"project": imported}
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/v1/projects/{project_id}")
+async def get_project(project_id: str, _: None = Depends(verify_api_key)):
+    try:
+        return {"project": project_store.get_project(project_id)}
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Progetto non trovato")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.delete("/api/v1/projects/{project_id}")
+async def delete_project(project_id: str, _: None = Depends(verify_api_key)):
+    try:
+        ok = project_store.delete_project(project_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not ok:
+        raise HTTPException(status_code=404, detail="Progetto non trovato")
+    return {"deleted": project_id}
+
+
+@app.get("/api/v1/projects/{project_id}/asset/{rel_path:path}")
+async def get_project_asset(project_id: str, rel_path: str):
+    try:
+        target = project_store.resolve_asset(project_id, rel_path)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Asset non trovato")
+    return FileResponse(target)
+
+
+@app.get("/api/v1/projects/{project_id}/export")
+async def export_project(project_id: str, _: None = Depends(verify_api_key)):
+    try:
+        filename, data = project_store.export_zip(project_id)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Progetto non trovato")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    return Response(
+        content=data,
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
+    )
 
 
 # --- menu desktop nativo (app/desktop.py: splash + scelta Inizia/Configura) ---
