@@ -148,7 +148,12 @@ class H3WorkflowBuilder:
                 "precision_mode": opt["precision_mode"],
                 "qkv_streaming_mode": opt["qkv_streaming_mode"],
                 "embedding_memory_mode": opt["embedding_memory_mode"],
-                "kitchen_v_memory_mode": "Standard" if opt["kitchen_v_memory_mode"] == "Auto" else opt["kitchen_v_memory_mode"],
+                "kitchen_v_memory_mode": (
+                    "Standard"
+                    if (opt["kitchen_v_memory_mode"] in ("Auto", "Lower VRAM (slower)") and model_profile != "fast")
+                    or opt["kitchen_v_memory_mode"] == "Auto"
+                    else opt["kitchen_v_memory_mode"]
+                ),
             }
         )
         wf["153"]["inputs"]["residency"] = opt["vbar_residency"]
