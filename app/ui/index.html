@@ -164,114 +164,6 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <link rel="stylesheet" href="/static/design-system.css" />
 <script>
 (function(){try{var t=localStorage.getItem('h3-theme')||'dark';document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('h3-lang')||'it';document.documentElement.setAttribute('lang',l);var fs=localStorage.getItem('h3-font-scale')||'1';document.documentElement.style.setProperty('--fs-scale',fs);}catch(e){}})();
-async function loadCatalogUI(){
-  try{
-    var r=await api('/api/v1/catalog'); if(!r.ok) return;
-    var cat=await r.json();
-    var vSel=document.getElementById('cfg-vram-override');
-    var rSel=document.getElementById('cfg-ram-override');
-    var nChk=document.getElementById('cfg-enable-nsfw');
-    if(vSel&&state.config) vSel.value=state.config.vram_override_gb?String(state.config.vram_override_gb):'';
-    if(rSel&&state.config) rSel.value=state.config.ram_override_gb?String(state.config.ram_override_gb):'';
-    if(nChk) nChk.checked=!!cat.enable_nsfw;
-    var tBox=document.getElementById('catalog-tiers');
-    if(tBox&&cat.tiers){
-      tBox.innerHTML=Object.keys(cat.tiers).map(function(tid){
-        var t=cat.tiers[tid];
-        var fl=t.models&&t.models.fl2va&&t.models.fl2va.installed;
-        var rf=t.models&&t.models.ref2va&&t.models.ref2va.installed;
-        var ok=fl&&rf;
-        return '<div class="card" style="padding:.6rem"><strong>'+t.label+'</strong><div class="hint">'+(ok?'Pronto su disco':'Mancano file')+'</div><button class="btn btn-sm" onclick="downloadCatalogTier(\''+tid+'\')">'+(ok?'Verifica / Aggiorna':'Scarica Bundle')+'</button></div>';
-      }).join('');
-    }
-    var cEnh=document.getElementById('catalog-enhancers');
-    if(cEnh&&cat.enhancer_loras){
-      cEnh.innerHTML=cat.enhancer_loras.map(function(e){
-        return '<div class="card" style="padding:.45rem;display:flex;justify-content:space-between;align-items:center;gap:.4rem"><span style="font-size:.82rem">'+e.ui_label+'</span>'+(e.installed?'<span class="badge">OK</span>':'<button class="btn btn-sm" onclick="downloadCatalogEnhancer(\''+e.id+'\')">Scarica</button>')+'</div>';
-      }).join('');
-    }
-    var wEnh=document.getElementById('enhancers-box');
-    if(wEnh&&cat.enhancer_loras){
-      var inst=cat.enhancer_loras.filter(function(e){return e.installed;});
-      if(!state.genForm.enabled_enhancers) state.genForm.enabled_enhancers=[];
-      wEnh.innerHTML=inst.length?'<label style="display:block;margin-bottom:.3rem">Miglioramenti Video (Enhancer)</label><div style="display:flex;flex-wrap:wrap;gap:.5rem">'+inst.map(function(e){
-        var chk=state.genForm.enabled_enhancers.indexOf(e.id)>=0?' checked':'';
-        var inc=JSON.stringify(e.incompatible_with||[]).replace(/"/g,'&quot;');
-        return '<label title="'+(e.ui_description||'')+'" style="display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;cursor:pointer"><input type="checkbox" class="enh-chk" value="'+e.id+'" data-incompat="'+inc+'"'+chk+'/> '+e.ui_label+'</label>';
-      }).join('')+'</div>':'<span class="hint">Nessuna LoRA Enhancer scaricata su disco. Puoi scaricarle dalla scheda <b>Setup</b>.</span>';
-      function syncEnhCompat(){
-        var blocked={};
-        wEnh.querySelectorAll('.enh-chk:checked').forEach(function(x){
-          try{ JSON.parse(x.getAttribute('data-incompat')||'[]').forEach(function(id){ blocked[id]=true; }); }catch(_e){}
-        });
-        var arr=[];
-        wEnh.querySelectorAll('.enh-chk').forEach(function(x){
-          var dis=!!blocked[x.value];
-          x.disabled=dis;
-          if(dis&&x.checked) x.checked=false;
-          if(x.checked) arr.push(x.value);
-        });
-        state.genForm.enabled_enhancers=arr;
-      }
-      wEnh.querySelectorAll('.enh-chk').forEach(function(cb){ cb.onchange=syncEnhCompat; });
-      syncEnhCompat();
-    }
-  }catch(_e){}
-}
-async function downloadCatalogTier(tid){
-  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({tier:tid})});
-  if(r.ok){ var d=await r.json(); notify(d.queued?('Download avviato: '+d.queued+' file'):'Tutti i file del bundle sono già presenti'); }
-}
-async function downloadCatalogEnhancer(eid){
-  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({enhancer_id:eid})});
-  if(r.ok){ var d=await r.json(); notify(d.queued?'Download LoRA avviato':'LoRA già presente'); }
-}
-safeOn('cfg-vram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
-safeOn('cfg-ram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
-safeOn('cfg-enable-nsfw','onchange',async function(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!this.checked})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
-function setAdvDisabled(dis){
-  var grid=document.getElementById('step4-advanced-grid'); if(!grid) return;
-  grid.querySelectorAll('input,select,button').forEach(function(el){ el.disabled=!!dis; });
-  grid.style.opacity=dis?'0.65':'1';
-}
-function applySmartPreset(v){
-  state.genForm.quality_preset=v||'';
-  var fqp=document.getElementById('f-quality-preset'); if(fqp) fqp.value=state.genForm.quality_preset;
-  if(!v){
-    setAdvDisabled(false);
-    var sum=document.getElementById('smart-preset-summary');
-    if(sum) sum.textContent='Personalizzato: modifica liberamente le opzioni avanzate qui sotto.';
-    if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
-    return;
-  }
-  var vram=(state.config&&state.config.vram_override_gb)||8;
-  var profs=(typeof usableProfiles==='function')?usableProfiles():[];
-  var hasFast=profs.some(function(p){return p.id==='fast';});
-  var hasStd=profs.some(function(p){return p.id==='standard';});
-  var hasUltra=profs.some(function(p){return p.id==='ultra';});
-  if(vram<=6&&hasUltra) state.genForm.model_profile='ultra';
-  else if(vram<=8&&hasFast) state.genForm.model_profile='fast';
-  else if(hasStd) state.genForm.model_profile='standard';
-  else if(profs.length) state.genForm.model_profile=profs[0].id;
-  state.genForm.video_vae_mode=(vram<=8)?'int8':'fp16';
-  if(v==='draft'){ state.genForm.quality_mode='superdraft'; state.genForm.use_turbo_lora='true'; state.genForm.steps=4; state.genForm.megapixels=(vram>=16)?0.3:0.2; state.genForm.scheduler='simple'; }
-  else if(v==='balanced'){ state.genForm.quality_mode='turbo'; state.genForm.use_turbo_lora='true'; state.genForm.steps=8; state.genForm.megapixels=(vram>=16)?0.6:0.4; state.genForm.scheduler='beta'; }
-  else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=(vram>=16)?0.98:0.4; state.genForm.scheduler='simple'; }
-  else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; state.genForm.scheduler='simple'; }
-  var fm=document.getElementById('f-model'); if(fm) fm.value=state.genForm.model_profile;
-  var fmd=document.getElementById('f-mode'); if(fmd) fmd.value=state.genForm.quality_mode;
-  document.querySelectorAll('#seg-mode .seg-option').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.mode===state.genForm.quality_mode?'true':'false'); });
-  var fv=document.getElementById('f-vae'); if(fv) fv.value=state.genForm.video_vae_mode;
-  var fst=document.getElementById('f-steps'); if(fst) fst.value=state.genForm.steps;
-  var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
-  var fsc=document.getElementById('f-scheduler'); if(fsc) fsc.value=state.genForm.scheduler;
-  var sum=document.getElementById('smart-preset-summary');
-  if(sum) sum.textContent='Preimpostazione ('+vram+' GB): '+state.genForm.model_profile+' · '+state.genForm.steps+' step · '+state.genForm.megapixels+' MP · VAE '+state.genForm.video_vae_mode.toUpperCase();
-  if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
-  setAdvDisabled(true);
-}
-safeOn('f-quality-preset','onchange',function(){ applySmartPreset(this.value); });
-setTimeout(loadCatalogUI, 400);
 </script>
 </head>
 <body>
@@ -366,28 +258,30 @@ setTimeout(loadCatalogUI, 400);
 <h3 class="step-name" data-i18n="quality.title">4 · Qualità e durata</h3>
 <p class="hint" data-i18n="quality.desc">Imposta risoluzione, passi di campionamento, durata e stile prima della generazione.</p>
 <div class="step4-group">
-<h4 class="step4-group-title">Qualità, Durata &amp; Formato</h4>
+<h4 class="step4-group-title">Qualità, Modalità &amp; Formato</h4>
 <div class="step4-grid">
-<div><label for="f-quality-preset">Profilo Qualità &amp; Velocità</label><select id="f-quality-preset" class="fld"><option value="draft">Bozza Rapida (4 step · Ultra-veloce)</option><option value="balanced" selected>Bilanciato (8 step · Consigliato)</option><option value="hq">Alta Qualità (20 step · Dettaglio)</option><option value="cinema">Cinema Master (28 step · 720p+)</option><option value="">Personalizzato (Avanzate)</option></select><span class="hint" id="smart-preset-summary">Selezione automatica in base al tuo hardware</span></div>
-<div><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld" step="0.5" min="1" max="15" value="10" inputmode="decimal"/><span class="hint" data-i18n="params.duration_h">1–15 s · frame 17k+5</span></div>
+<div><label for="f-quality-preset">Qualità &amp; Velocità</label><select id="f-quality-preset" class="fld"><option value="draft">Bozza Rapida · Prove in pochi secondi</option><option value="balanced" selected>Bilanciato · Consigliato per risultati ottimali</option><option value="hq">Alta Qualità · Massimo dettaglio</option><option value="cinema">Cinema Master · 720p+ esteso (16+ GB VRAM)</option><option value="">Personalizzato (Avanzato)</option></select><span class="hint" id="smart-preset-summary">L'app seleziona automaticamente parametri, modello e ottimizzazioni per il tuo hardware.</span></div>
+<div><label for="f-arch-mode">Comportamento Motore</label><select id="f-arch-mode" class="fld"><option value="auto">Automatico (Consigliato)</option><option value="ref2va">Avatar &amp; Multi-Riferimento (Ref2VA)</option><option value="fl2va">Immagine Singola / Solo Testo (FL2VA)</option></select><span class="hint" id="arch-mode-hint">Sceglie automaticamente il motore giusto per foto, testo e LoRA scelte.</span></div>
+<div><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld" step="0.5" min="1" max="15" value="10" inputmode="decimal"/><span class="hint" data-i18n="params.duration_h">Lunghezza del video generato (1–15 secondi)</span></div>
 <div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)" data-i18n="params.fmt_916_short">9:16</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)" data-i18n="params.fmt_169_short">16:9</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)" data-i18n="params.fmt_11_short">1:1</button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
-<div id="enhancers-box" style="grid-column:1/-1;margin-top:.25rem"></div>
+<div id="enhancers-box" style="grid-column:1/-1;margin-top:.35rem"></div>
 </div>
-<details id="step4-advanced" style="margin-top:.75rem;border-top:1px solid var(--app-border);padding-top:.6rem">
-<summary style="cursor:pointer;font-size:.86rem;font-weight:600;color:var(--app-text-muted)">⚙️ Opzioni avanzate motore (attive solo con "Personalizzato")</summary>
-<div id="step4-advanced-grid" class="step4-grid" style="margin-top:.6rem">
-<div><label for="f-model" data-i18n="params.model">Modello</label><select id="f-model" name="model_profile" class="fld"></select><span class="hint" id="model-hint"></span></div>
-<div><label id="lbl-mode" data-i18n="params.mode">Modalità</label><div class="segmented w-full" id="seg-mode" role="radiogroup" aria-labelledby="lbl-mode"><button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="full" data-i18n="params.mode_full_short">Full (20)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="turbo" data-i18n="params.mode_turbo_short">Turbo (8)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="superdraft" data-i18n="params.mode_superdraft_short">SuperDraft (4)</button></div><select id="f-mode" name="quality_mode" class="sr-file" tabindex="-1" aria-hidden="true"><option value="full">Full</option><option value="turbo">Turbo</option><option value="superdraft">SuperDraft</option></select><span class="hint" id="mode-hint"></span></div>
-<div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select></div>
-<div><label for="f-te-mode">Text Encoder</label><select id="f-te-mode" class="fld"><option value="nvfp4">Qwen3-VL NVFP4 (14.6 GB)</option></select><span class="hint">Unico Text Encoder compatibile rilevato</span></div>
-<div><label for="f-steps" data-i18n="params.steps">Steps</label><input id="f-steps" name="steps" type="number" class="fld" min="1" max="100" value="20" inputmode="numeric"/><span class="hint" data-i18n="params.steps_h">Passi di campionamento</span></div>
-<div><label for="f-mp" data-i18n="params.mp">Megapixel</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2">0.2 · Test (~512×288)</option><option value="0.3">0.3 · Veloce (~640×360)</option><option value="0.4">0.4 · Consigliato (~864×480)</option><option value="0.6">0.6 · Alta (~960×544)</option><option value="0.98">0.98 · Max HD (~1280×720)</option></select><span class="hint" data-i18n="params.mp_h">Risoluzione totale</span></div>
-<div><label for="f-scheduler">Scheduler</label><select id="f-scheduler" class="fld"><option value="simple">simple (Consigliato)</option><option value="beta">beta (Azione veloce)</option></select><span class="hint">Sampler: res_multistep</span></div>
-<div><label for="f-seed" data-i18n="params.seed">Seed</label><input id="f-seed" name="seed" type="number" class="fld" value="-1" inputmode="numeric"/><span class="hint" data-i18n="params.seed_h">-1 = casuale</span></div>
-<div><label for="f-kj-preview">Anteprima (KJ)</label><select id="f-kj-preview" class="fld"><option value="false">Disattiva (veloce)</option><option value="true">Attiva (TAESD)</option></select><span class="hint">Mini preview durante i passi</span></div>
-<div><label for="f-kj-frames">Fotogrammi preview</label><select id="f-kj-frames" class="fld"><option value="8">8 frame</option><option value="12">12 frame</option><option value="20" selected>20 frame</option></select><span class="hint">Usati se Anteprima (KJ) è attiva</span></div>
+<div id="step4-advanced-wrap" hidden style="margin-top:.85rem;border-top:1px dashed var(--app-border);padding-top:.75rem">
+<h4 class="step4-group-title">⚙️ Parametri Tecnici Avanzati (Modalità Personalizzata)</h4>
+<p class="hint" style="margin-bottom:.5rem">Questa sezione è visibile e attiva solo quando scegli <strong>Personalizzato (Avanzato)</strong>. Ogni campo controlla direttamente il grafo ComfyUI.</p>
+<div id="step4-advanced-grid" class="step4-grid">
+<div><label for="f-model" data-i18n="params.model">Modello Base (UNet)</label><select id="f-model" name="model_profile" class="fld"></select><span class="hint" id="model-hint">Checkpoint di diffusione caricato dal motore (INT8/W6A8/GGUF)</span></div>
+<div><label id="lbl-mode" data-i18n="params.mode">Modalità Campionamento</label><div class="segmented w-full" id="seg-mode" role="radiogroup" aria-labelledby="lbl-mode"><button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="full" data-i18n="params.mode_full_short">Full (20)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="turbo" data-i18n="params.mode_turbo_short">Turbo (8)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="superdraft" data-i18n="params.mode_superdraft_short">SuperDraft (4)</button></div><select id="f-mode" name="quality_mode" class="sr-file" tabindex="-1" aria-hidden="true"><option value="full">Full</option><option value="turbo">Turbo</option><option value="superdraft">SuperDraft</option></select><span class="hint" id="mode-hint">Full = nessuna Turbo LoRA · Turbo = accelerazione 8 step · SuperDraft = 4 step</span></div>
+<div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select><span class="hint">Decoder dei fotogrammi video: INT8 dimezza l'uso VRAM su GPU 6–8 GB</span></div>
+<div><label for="f-te-mode">Text Encoder (Qwen3-VL)</label><select id="f-te-mode" class="fld"><option value="nvfp4">Qwen3-VL NVFP4 (14.6 GB RAM)</option><option value="gguf">Qwen3-VL GGUF Q2_K_M (12.2 GB RAM)</option></select><span class="hint">Modello di comprensione testo/immagini eseguito in RAM di sistema</span></div>
+<div><label for="f-steps" data-i18n="params.steps">Steps di Denoise</label><input id="f-steps" name="steps" type="number" class="fld" min="1" max="100" value="20" inputmode="numeric"/><span class="hint">Numero di passaggi: 4–8 con Turbo LoRA, 20–28 senza Turbo LoRA</span></div>
+<div><label for="f-mp" data-i18n="params.mp">Megapixel Output</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2">0.2 · Test (~512×288)</option><option value="0.3">0.3 · Veloce (~640×360)</option><option value="0.4">0.4 · Consigliato (~864×480)</option><option value="0.6">0.6 · Alta (~960×544)</option><option value="0.98">0.98 · Max HD (~1280×720)</option></select><span class="hint">Area pixel totale: valori alti aumentano dettaglio ma richiedono più VRAM/tempo</span></div>
+<div><label for="f-scheduler">Scheduler</label><select id="f-scheduler" class="fld"><option value="simple">simple (Consigliato)</option><option value="beta">beta (Azione veloce)</option></select><span class="hint">Curva dei sigma (Sampler: res_multistep / euler su Turbo 4-step e NSFW)</span></div>
+<div><label for="f-seed" data-i18n="params.seed">Seed</label><input id="f-seed" name="seed" type="number" class="fld" value="-1" inputmode="numeric"/><span class="hint" data-i18n="params.seed_h">Seme casuale (-1 = nuovo ogni volta; valore fisso = riproducibile)</span></div>
+<div><label for="f-kj-preview">Anteprima Live (TAESD)</label><select id="f-kj-preview" class="fld"><option value="false">Disattiva (veloce)</option><option value="true">Attiva (TAESD)</option></select><span class="hint">Mostra fotogrammi intermedi durante il sampling (richiede più VRAM su 8 GB)</span></div>
+<div><label for="f-kj-frames">Fotogrammi Preview</label><select id="f-kj-frames" class="fld"><option value="8">8 frame</option><option value="12">12 frame</option><option value="20" selected>20 frame</option></select><span class="hint">Numero di fotogrammi campionati per la mini preview live</span></div>
 </div>
-</details>
+</div>
 </div>
 <div class="step4-group">
 <h4 class="step4-group-title">Regia &amp; Stile</h4>
@@ -649,41 +543,95 @@ setTimeout(loadCatalogUI, 400);
 </section>
 <section class="view" id="view-setup" hidden>
 <div class="app-card" id="catalog-panel" style="margin-bottom:16px">
-  <h3 class="step-name" style="margin-top:0">⚙️ Profilo Hardware, Bundle Modelli &amp; Opzioni NSFW</h3>
-  <p class="hint">Scegli i tagli VRAM/RAM (o lascia Auto), scarica il bundle completo per la tua fascia e gestisci i miglioramenti LoRA.</p>
-  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0 12px">
-    <label>VRAM GPU <select id="cfg-vram-override" class="fld" style="width:auto"><option value="">Auto</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24+ GB</option></select></label>
-    <label>RAM Sistema <select id="cfg-ram-override" class="fld" style="width:auto"><option value="">Auto</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select></label>
-    <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="cfg-enable-nsfw"/> Abilita contenuti NSFW (18+)</label>
+  <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+    <div>
+      <h3 class="step-name" style="margin-top:0">🖥️ 1 · Configurazione Hardware &amp; Preferenze</h3>
+      <p class="hint">Seleziona la memoria della tua scheda video e RAM di sistema (oppure lascia <strong>Auto</strong>): l'app configurerà automaticamente modelli, qualità e sicurezza memoria.</p>
+    </div>
+    <button type="button" id="btn-hw-detect" class="btn btn-secondary btn-sm">🔄 Aggiorna Rilevamento</button>
   </div>
-  <div id="catalog-tiers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-bottom:12px"></div>
-  <h4 style="margin:8px 0 6px;font-size:.92rem">LoRA Enhancer &amp; Add-on Disponibili</h4>
-  <div id="catalog-enhancers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px"></div>
+  <div id="catalog-hw-banner" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size:12.5px">Rilevamento hardware in corso...</div>
+
+  <div class="setup-hero-grid">
+    <div class="big-selector-box">
+      <div class="big-selector-title">Memoria Scheda Video (VRAM GPU)</div>
+      <div class="big-selector-sub">Determina risoluzione massima, modello base consigliato e strategie anti-OOM.</div>
+      <div class="big-pill-group" id="vram-big-pills">
+        <button type="button" class="big-pill" data-vram=""><span class="big-pill-main">Auto</span><span class="big-pill-tag">Rilevata</span></button>
+        <button type="button" class="big-pill" data-vram="6"><span class="big-pill-main">6 GB</span><span class="big-pill-tag">Compatto</span></button>
+        <button type="button" class="big-pill" data-vram="8"><span class="big-pill-main">8 GB</span><span class="big-pill-tag">Bilanciato</span></button>
+        <button type="button" class="big-pill" data-vram="16"><span class="big-pill-main">16 GB</span><span class="big-pill-tag">Alta Qualità</span></button>
+        <button type="button" class="big-pill" data-vram="24"><span class="big-pill-main">24+ GB</span><span class="big-pill-tag">Studio</span></button>
+      </div>
+    </div>
+    <div class="big-selector-box">
+      <div class="big-selector-title">Memoria di Sistema (RAM)</div>
+      <div class="big-selector-sub">Usata per caricare il Text Encoder Qwen3-VL senza occupare preziosa VRAM GPU.</div>
+      <div class="big-pill-group" id="ram-big-pills">
+        <button type="button" class="big-pill" data-ram=""><span class="big-pill-main">Auto</span><span class="big-pill-tag">Rilevata</span></button>
+        <button type="button" class="big-pill" data-ram="16"><span class="big-pill-main">16 GB</span><span class="big-pill-tag">Minimo</span></button>
+        <button type="button" class="big-pill" data-ram="32"><span class="big-pill-main">32 GB</span><span class="big-pill-tag">Consigliato</span></button>
+        <button type="button" class="big-pill" data-ram="64"><span class="big-pill-main">64+ GB</span><span class="big-pill-tag">Ottimale</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="nsfw-toggle-card" id="nsfw-master-card">
+    <div>
+      <div class="big-selector-title">🔞 Contenuti Adulti &amp; Modelli NSFW (18+)</div>
+      <div class="big-selector-sub" style="margin-bottom:0">Se disattivato, tutte le LoRA e le opzioni NSFW restano completamente nascoste dall'interfaccia e dai download.</div>
+    </div>
+    <button type="button" class="nsfw-switch-btn" id="btn-nsfw-master-toggle">DISATTIVO</button>
+  </div>
 </div>
+
+<div class="app-card" id="setup-models-card" style="margin-bottom:16px">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+    <div>
+      <h3 class="step-name" style="margin-top:0">📦 2 · Modelli Consigliati per la tua Selezione</h3>
+      <p class="hint">Cartella libreria attiva: <code id="catalog-models-root">—</code> — i file già presenti sono riconosciuti automaticamente senza duplicazioni.</p>
+    </div>
+    <span id="catalog-dl-status" class="hint"></span>
+  </div>
+  <div id="catalog-tiers" class="bundle-grid"></div>
+</div>
+
+<div class="app-card" id="setup-loras-common-card" style="margin-bottom:16px">
+  <h3 class="step-name" style="margin-top:0">✨ 3 · LoRA Comuni (Volti, Fisica, Movimento, Stile &amp; Camera)</h3>
+  <p class="hint">Add-on facoltativi scaricabili con un clic: una volta installati compaiono automaticamente come semplici spunte nel Wizard di creazione video.</p>
+  <div id="setup-loras-common" class="lora-cat-grid"></div>
+</div>
+
+<div class="app-card" id="setup-loras-nsfw-card" hidden style="margin-bottom:16px;border-color:rgba(245,158,11,0.45)">
+  <h3 class="step-name" style="margin-top:0">🔞 4 · LoRA NSFW (18+)</h3>
+  <p class="hint">Add-on per contenuti adulti (Action Adapter Video+Audio per modalità FL2VA e Anatomy Adapter impilabili). L'app gestisce in automatico trigger word, compatibilità e sampler richiesti.</p>
+  <div id="setup-loras-nsfw" class="lora-cat-grid"></div>
+</div>
+
 <div class="app-card" style="margin-bottom:16px">
-<h3 class="step-name">🧭 Onboarding Guidato: Hardware &amp; Scanner Modelli</h3>
-<p class="hint">Analizza il tuo hardware per scegliere i modelli adatti, usa la cartella portable <code>./models</code> oppure scansiona una cartella esistente senza copiare file.</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
-<button type="button" id="btn-hw-detect" class="btn btn-secondary btn-sm">🖥️ Rileva hardware</button>
-<button type="button" id="btn-hw-apply" class="btn btn-primary btn-sm" hidden>✨ Applica profilo consigliato</button>
-<span id="hw-summary" class="hint"></span>
-</div>
-<div class="fld-row" style="margin-top:12px">
-<label for="scan-folder-path">Cartella modelli (Portable o personalizzata)</label>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<input id="scan-folder-path" type="text" class="fld" style="flex:1;min-width:220px" placeholder="es. M:\ComfyUI_windows_portable\ComfyUI\models"/>
-<button type="button" id="btn-scan-portable" class="btn btn-secondary btn-sm">📁 Usa ./models</button>
-<button type="button" id="btn-scan-run" class="btn btn-primary btn-sm">🔎 Scansiona cartella</button>
-</div>
-</div>
-<div id="scan-results" class="hint" style="margin-top:8px"></div>
-<div style="margin-top:8px"><button type="button" id="btn-scan-apply" class="btn btn-success btn-sm" hidden>✅ Mappa modelli trovati in config</button></div>
-</div>
-<div class="app-card setup-card">
-<h3 class="step-name setup-title" data-i18n="setup.title">Setup guidato &amp; download</h3>
-<p class="hint" data-i18n="setup.desc">Verifica o scarica i file mancanti con resume HTTP e controllo integrità.</p>
-<div class="setup-list" id="setup-list"></div>
-<div class="setup-actions"><button id="btn-download-all" class="btn btn-primary" data-i18n="setup.download_all">Scarica tutti i mancanti</button><button id="btn-complete-setup" class="btn btn-success" data-i18n="setup.complete">Completa &amp; avvia motore</button></div>
+  <details>
+    <summary style="cursor:pointer;font-weight:700;font-size:13.5px">🛠️ Strumenti Cartella Locale, Scanner Modelli &amp; Avvio Motore</summary>
+    <div style="margin-top:12px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <button type="button" id="btn-hw-apply" class="btn btn-primary btn-sm" hidden>✨ Applica profilo consigliato ai parametri motore</button>
+        <span id="hw-summary" class="hint"></span>
+      </div>
+      <div class="fld-row">
+        <label for="scan-folder-path">Scansiona un'altra cartella modelli (es. installazione ComfyUI portable)</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <input id="scan-folder-path" type="text" class="fld" style="flex:1;min-width:220px" placeholder="es. M:\ComfyUI_windows_portable\ComfyUI\models"/>
+          <button type="button" id="btn-scan-portable" class="btn btn-secondary btn-sm">📁 Usa ./models</button>
+          <button type="button" id="btn-scan-run" class="btn btn-primary btn-sm">🔎 Scansiona cartella</button>
+        </div>
+      </div>
+      <div id="scan-results" class="hint" style="margin-top:8px"></div>
+      <div style="margin-top:8px"><button type="button" id="btn-scan-apply" class="btn btn-success btn-sm" hidden>✅ Mappa modelli trovati in config</button></div>
+      <hr style="margin:14px 0;border:none;border-top:1px solid var(--border-subtle)"/>
+      <h4 style="margin:0 0 6px;font-size:13px" data-i18n="setup.title">Slot Core &amp; Download Diretto</h4>
+      <div class="setup-list" id="setup-list"></div>
+      <div class="setup-actions" style="margin-top:10px"><button id="btn-download-all" class="btn btn-primary" data-i18n="setup.download_all">Scarica tutti i mancanti</button><button id="btn-complete-setup" class="btn btn-success" data-i18n="setup.complete">Completa &amp; avvia motore</button></div>
+    </div>
+  </details>
 </div>
 </section>
 <section class="view" id="view-about" hidden>
@@ -747,7 +695,7 @@ browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[
 promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],avatarLayoutOptions:[],
 pb:{template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},
 promptEdited:false,extraSlots:0,
-genForm:{prompt:'',quality_preset:'balanced',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'fp16',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[]},
+genForm:{prompt:'',quality_preset:'balanced',arch_mode:'auto',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'fp16',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[]},
 tier:null,openCats:{},
 modifiers:{m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},
 rules:{text_encoder_device:'cpu',attention_backend:'sage',reserve_vram:0.9,ref_resize:{enabled:true,max_megapixels:1.0}}
@@ -1230,16 +1178,20 @@ async function submitGeneration(){
       try{ state.genForm.prompt=buildComposedPrompt(state.promptLibrary||{},state); var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; }catch(_){}
     }
     var ordered=h3OrderedRefs(state.refImages,state.pb.roles||{});
-    if(!ordered.length){ notify(t('prompt.need_img'),'error'); return; }
+    var archMode=(state.genForm&&state.genForm.arch_mode)||'auto';
+    var allowNoImg=(archMode==='fl2va')||(archMode==='auto'&&state.catalog&&Array.isArray(state.genForm.enabled_enhancers)&&state.genForm.enabled_enhancers.some(function(id){ var e=(state.catalog.enhancer_loras||[]).find(function(x){return x.id===id;}); return e&&e.compatible_arch&&e.compatible_arch.length===1&&e.compatible_arch[0]==='fl2va'; }));
+    if(!ordered.length&&!allowNoImg){ notify(t('prompt.need_img'),'error'); return; }
     var refPayload=[];
     for(var i=0;i<ordered.length;i++){ refPayload.push(await h3RefPayload(ordered[i].img)); }
+    var qp=(state.genForm.quality_preset!==undefined)?state.genForm.quality_preset:'';
     var payload={
       prompt:state.genForm.prompt,
       ref_images:refPayload,
       overrides:{
         use_turbo_lora:state.genForm.use_turbo_lora==='true'||state.genForm.quality_mode==='superdraft',
         quality_mode:state.genForm.quality_mode||'full',
-        quality_preset:state.genForm.quality_preset||'',
+        quality_preset:qp,
+        arch_mode:archMode,
         enabled_enhancers:state.genForm.enabled_enhancers||[],
         enable_kj_preview:!!state.previewEnabled,
         preview_frames:parseInt((document.getElementById('f-kj-frames')||{}).value,10)||20,
@@ -1267,10 +1219,10 @@ async function submitGeneration(){
         extra_notes:state.pb.extra
       }
     };
-    if(state.genForm.quality_mode==='superdraft'){
+    if(!qp && state.genForm.quality_mode==='superdraft'){
       payload.overrides.turbo_lora_path='minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors';
     }
-    if(state.genForm.video_vae_mode==='int8'){
+    if(!qp && state.genForm.video_vae_mode==='int8'){
       payload.overrides.video_vae_path='minimax_h3_video_vae_int8_convrot.safetensors';
     }
     var teMode=(document.getElementById('f-te-mode')||{}).value||'nvfp4';
@@ -1301,7 +1253,7 @@ async function h3ApiErr(r){ try{ var d=await r.json(); return (d&&d.detail&&d.de
 async function cancelJob(id){ if(!confirm(t('queue.confirm_cancel'))) return; var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } if(state.activeJob&&state.activeJob.job_id===id) state.activeJob=Object.assign({},state.activeJob,{status:'cancelled'}); notify(t('toast.cancelled')); await loadQueue(); await loadHistory(); }
 async function deleteJob(id){ if(!confirm(t('history.confirm_del_one'))) return; var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } await loadHistory(); await loadQueue(); }
 async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; } state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; setTab('studio'); state.step=6; state.maxStep=6; renderStepper(); renderStepPanels(); notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
-async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=o.model_profile||'standard'; if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=4; state.maxStep=5; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); loadCatalogUI(); }
+async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=o.model_profile||'standard'; if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.quality_preset=(o.quality_preset!==undefined)?o.quality_preset:''; state.genForm.arch_mode=o.arch_mode||'auto'; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=4; state.maxStep=5; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); loadCatalogUI(); }
 async function saveRules(){
   var h3o={
     vbar_residency:(document.getElementById('e-h3-vbar')||{}).value||'0 blocks',
@@ -1636,7 +1588,8 @@ function renderStepPanels(){
   safeDis('s5-prev',state.step<=1);
   safeDis('s6-prev',state.step<=1);
   var hasRefs=state.refImages.some(Boolean);
-  var genDis=state.submitting||!state.tier||!hasRefs||!h3DialogueReady();
+  var allowNoImg=(state.genForm.arch_mode==='fl2va');
+  var genDis=state.submitting||!state.tier||(!hasRefs&&!allowNoImg)||!h3DialogueReady();
   var genTxt=state.submitting?t('gen.sending'):t('gen.start');
   ['btn-generate','btn-generate-side'].forEach(function(gid){
     var gb=document.getElementById(gid);
@@ -2651,6 +2604,9 @@ async function openProject(pid){
   state.openCats=st.openCats||{};
   state.pb=Object.assign({template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},st.pb||{});
   state.genForm=Object.assign({},state.genForm,st.genForm||{});
+  if(!st.genForm||st.genForm.quality_preset===undefined) state.genForm.quality_preset='';
+  if(!state.genForm.arch_mode) state.genForm.arch_mode='auto';
+  if(!Array.isArray(state.genForm.enabled_enhancers)) state.genForm.enabled_enhancers=[];
   state.promptEdited=!!st.promptEdited;
   state.extraSlots=st.extraSlots||0;
   state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},st.modifiers||{});
@@ -2675,7 +2631,7 @@ async function openProject(pid){
   state.step=state.tier?(loadedRefs.length?4:2):1;
   state.maxStep=6;
   setTab('studio');
-  renderProjectBar(); renderProjects(); renderStepper(); renderStepPanels();
+  renderProjectBar(); renderProjects(); renderStepper(); renderStepPanels(); loadCatalogUI();
   notify(t('projects.loaded_ok')+': '+p.name);
 }
 async function deleteProjectItem(pid){
@@ -2782,6 +2738,256 @@ function engineAction(ep){ notify(t('toast.running')); api(ep,{method:'POST'}).t
 function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ if(state.activeJob&&state.activeJob.job_id===m.job.job_id) state.activeJob=m.job; renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); if(state.tab==='history') loadHistory(); }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
 function renderConsole(){ var box=document.getElementById('engine-console'); if(!box) return; box.innerHTML=state.logs.map(function(l){ return '<div>'+esc(l)+'</div>'; }).join(''); box.scrollTop=box.scrollHeight; }
 function updatePromptMeta(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var meta=document.getElementById('pe-meta'); if(meta) meta.textContent=t('prompt.counters').replace('{chars}',String(ta.value.length)).replace('{lines}',String(ta.value.split('\n').length)); }
+var _catalogTimer=null;
+function h3ArchLabel(archs){
+  if(!archs||!archs.length) return 'Tutte le modalità';
+  var hasF=archs.indexOf('fl2va')>=0, hasR=archs.indexOf('ref2va')>=0;
+  if(hasF&&hasR) return 'Avatar/Multi-Ref + Singola/Testo';
+  if(hasF) return 'Solo Immagine Singola / Testo (FL2VA)';
+  return 'Solo Avatar & Multi-Riferimento (Ref2VA)';
+}
+function h3FileStatusBadge(spec, dlMap){
+  var fn=spec.download_filename||spec.filename;
+  var dl=(dlMap&&dlMap[fn])||(dlMap&&dlMap[spec.filename]);
+  if(spec.installed) return '<span class="pill-badge ok">✓ Installato</span>';
+  if(dl&&(dl.status==='downloading'||dl.status==='queued')) return '<span class="pill-badge info">⬇ In download...</span>';
+  if(dl&&dl.status==='error') return '<span class="pill-badge miss" title="'+esc(dl.error||'')+'">⚠ Errore</span>';
+  return '<span class="pill-badge miss">Mancante</span>';
+}
+async function loadCatalogUI(){
+  try{
+    var r=await api('/api/v1/catalog'); if(!r.ok) return;
+    var cat=await r.json();
+    state.catalog=cat;
+    renderSetupCatalog(cat);
+    renderStep4Enhancers(cat);
+    var dlMap=cat.active_downloads||{};
+    var anyDl=Object.keys(dlMap).some(function(k){ var st=dlMap[k]&&dlMap[k].status; return st==='queued'||st==='downloading'; });
+    if(_catalogTimer){ clearTimeout(_catalogTimer); _catalogTimer=null; }
+    if(anyDl){ _catalogTimer=setTimeout(loadCatalogUI,3000); }
+  }catch(e){ console.warn('[catalog]',e); }
+}
+function renderSetupCatalog(cat){
+  var hw=cat.hardware||{};
+  var hb=document.getElementById('catalog-hw-banner');
+  if(hb){
+    var tierLbl=(cat.tiers&&cat.tiers[cat.active_tier])?cat.tiers[cat.active_tier].label:cat.active_tier;
+    hb.innerHTML='<strong>Hardware rilevato:</strong> '+esc(hw.gpu_name||'GPU')+' · VRAM: <strong>'+esc(String(hw.detected_vram_gb||0))+' GB</strong> · RAM: <strong>'+esc(String(hw.detected_ram_gb||0))+' GB</strong> · Disco libero: <strong>'+esc(String(hw.disk_free_gb||0))+' GB</strong><br/><span class="hint">Configurazione attiva in uso: <strong>'+esc(String(cat.effective_vram_gb))+' GB VRAM</strong> / <strong>'+esc(String(cat.effective_ram_gb))+' GB RAM</strong> → Profilo consigliato: <strong>'+esc(tierLbl)+'</strong></span>';
+  }
+  var mroot=document.getElementById('catalog-models-root'); if(mroot) mroot.textContent=cat.models_root||'—';
+  var vVal=(cat.vram_override_gb!==null&&cat.vram_override_gb!==undefined)?String(cat.vram_override_gb):'';
+  document.querySelectorAll('#vram-big-pills .big-pill').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-vram')===vVal);
+    b.onclick=function(){ setVramOverride(b.getAttribute('data-vram')); };
+  });
+  var rVal=(cat.ram_override_gb!==null&&cat.ram_override_gb!==undefined)?String(cat.ram_override_gb):'';
+  document.querySelectorAll('#ram-big-pills .big-pill').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('data-ram')===rVal);
+    b.onclick=function(){ setRamOverride(b.getAttribute('data-ram')); };
+  });
+  var nCard=document.getElementById('nsfw-master-card');
+  var nBtn=document.getElementById('btn-nsfw-master-toggle');
+  if(nCard) nCard.classList.toggle('active',!!cat.enable_nsfw);
+  if(nBtn){
+    nBtn.classList.toggle('on',!!cat.enable_nsfw);
+    nBtn.textContent=cat.enable_nsfw?'ATTIVO (18+)':'DISATTIVO';
+    nBtn.onclick=function(){ toggleNsfwMaster(!cat.enable_nsfw); };
+  }
+
+  var dlMap=cat.active_downloads||{};
+  var dlNames=Object.keys(dlMap).filter(function(k){ var st=dlMap[k].status; return st==='queued'||st==='downloading'; });
+  var dlStat=document.getElementById('catalog-dl-status');
+  if(dlStat) dlStat.textContent=dlNames.length?('Download in corso ('+dlNames.length+' file)...'):'';
+
+  var tBox=document.getElementById('catalog-tiers');
+  if(tBox&&cat.tiers){
+    var keys=Object.keys(cat.tiers);
+    keys.sort(function(a,b){ if(a===cat.active_tier) return -1; if(b===cat.active_tier) return 1; return 0; });
+    var shVae=cat.shared_vae||{};
+    var tur=cat.turbo_loras||{};
+    tBox.innerHTML=keys.map(function(tid){
+      var t=cat.tiers[tid];
+      var isRec=(tid===cat.active_tier);
+      var rows=[];
+      ['ref2va','fl2va'].forEach(function(arch){
+        var m=(t.models||{})[arch]; if(!m) return;
+        rows.push('<div class="bundle-file-row"><div><strong>'+esc(m.label||arch)+'</strong><div class="bundle-file-desc">'+esc(m.role_desc||'')+' · ~'+esc(String(m.size_gb||'?'))+' GB</div></div>'+h3FileStatusBadge(m,dlMap)+'</div>');
+      });
+      var teList=t.text_encoders||[];
+      var teBest=teList.find(function(x){return x.installed;})||teList[0];
+      if(teBest){
+        rows.push('<div class="bundle-file-row"><div><strong>Text Encoder: '+esc(teBest.label)+'</strong><div class="bundle-file-desc">Comprensione testo/immagini su RAM</div></div>'+h3FileStatusBadge(teBest,dlMap)+'</div>');
+      }
+      if(shVae.video) rows.push('<div class="bundle-file-row"><div><strong>'+esc(shVae.video.label||'Video VAE')+'</strong></div>'+h3FileStatusBadge(shVae.video,dlMap)+'</div>');
+      if(shVae.audio) rows.push('<div class="bundle-file-row"><div><strong>'+esc(shVae.audio.label||'Audio VAE')+'</strong></div>'+h3FileStatusBadge(shVae.audio,dlMap)+'</div>');
+      var turArr=Object.keys(tur).map(function(k){return tur[k];});
+      var turOk=turArr.filter(function(x){return x.installed;}).length;
+      rows.push('<div class="bundle-file-row"><div><strong>Acceleratori Turbo (4/8-step)</strong><div class="bundle-file-desc">'+turOk+' / '+turArr.length+' presenti</div></div><span class="pill-badge '+(turOk>=2?'ok':'warn')+'">'+(turOk>=2?'✓ Pronti':'Incompleti')+'</span></div>');
+
+      var btnTxt=t.ready?'✓ Bundle Completo (Verifica Mancanti)':'⬇️ Scarica Bundle Mancanti';
+      return '<div class="bundle-card'+(isRec?' recommended':'')+'"><div class="bundle-head"><div><div class="bundle-title">'+esc(t.label)+'</div><div class="bundle-file-desc">'+esc(t.summary||'')+'</div></div>'+(isRec?'<span class="pill-badge ok">★ Consigliato per te</span>':'')+'</div><div class="bundle-file-list">'+rows.join('')+'</div><button type="button" class="btn '+(isRec&&!t.ready?'btn-primary':'btn-secondary')+' btn-sm" data-dl-tier="'+esc(tid)+'">'+btnTxt+'</button></div>';
+    }).join('');
+    tBox.querySelectorAll('[data-dl-tier]').forEach(function(b){ b.onclick=function(){ downloadCatalogTier(b.dataset.dlTier); }; });
+  }
+
+  function renderLoraGrid(el, list, isNsfw){
+    if(!el) return;
+    if(!list.length){ el.innerHTML='<span class="hint">Nessun add-on in questa sezione.</span>'; return; }
+    el.innerHTML=list.map(function(e){
+      var reqWarn=(e.requires_node&&!e.node_installed)?'<span class="pill-badge warn">Nodo '+esc(e.requires_node)+' mancante</span>':'';
+      var archBadge='<span class="pill-badge info">'+esc(h3ArchLabel(e.compatible_arch))+'</span>';
+      var act=e.installed?'<span class="pill-badge ok">✓ Installata</span>':(e.repo?'<button type="button" class="btn btn-primary btn-sm" data-dl-enh="'+esc(e.id)+'">⬇️ Scarica</button>':'<span class="pill-badge warn">Solo locale</span>');
+      return '<div class="lora-card'+(isNsfw?' nsfw-card':'')+'"><div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><strong>'+esc(e.ui_label)+'</strong>'+act+'</div><div class="enh-desc" style="margin-top:4px">'+esc(e.ui_description||'')+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+archBadge+reqWarn+'</div>'+(e.prompt_rule?'<div class="enh-meta">Regola: '+esc(e.prompt_rule)+'</div>':'')+'</div></div>';
+    }).join('');
+    el.querySelectorAll('[data-dl-enh]').forEach(function(b){ b.onclick=function(){ downloadCatalogEnhancer(b.dataset.dlEnh); }; });
+  }
+
+  var allEnh=cat.enhancer_loras||[];
+  renderLoraGrid(document.getElementById('setup-loras-common'), allEnh.filter(function(e){return !e.nsfw;}), false);
+  var nsfwCard=document.getElementById('setup-loras-nsfw-card');
+  if(nsfwCard) nsfwCard.hidden=!cat.enable_nsfw;
+  if(cat.enable_nsfw){
+    renderLoraGrid(document.getElementById('setup-loras-nsfw'), allEnh.filter(function(e){return !!e.nsfw;}), true);
+  }
+}
+
+function renderStep4Enhancers(cat){
+  var wEnh=document.getElementById('enhancers-box'); if(!wEnh) return;
+  var all=(cat&&cat.enhancer_loras)||[];
+  var inst=all.filter(function(e){ return e.installed && (!e.nsfw || cat.enable_nsfw); });
+  if(!Array.isArray(state.genForm.enabled_enhancers)) state.genForm.enabled_enhancers=[];
+  var instIds={}; inst.forEach(function(e){ instIds[e.id]=true; });
+  state.genForm.enabled_enhancers=state.genForm.enabled_enhancers.filter(function(id){ return !!instIds[id]; });
+
+  if(!inst.length){
+    wEnh.innerHTML='<span class="hint">Nessuna LoRA Enhancer installata su disco. Puoi scaricarle dalla scheda <b>Setup</b>.</span>';
+    return;
+  }
+
+  function makeCard(e){
+    var chk=state.genForm.enabled_enhancers.indexOf(e.id)>=0?' checked':'';
+    return '<label class="enh-card'+(e.nsfw?' nsfw-enh':'')+'" data-enh-card="'+esc(e.id)+'">'+
+      '<input type="checkbox" class="enh-chk" value="'+esc(e.id)+'" style="margin-top:2px"'+chk+'/>'+
+      '<div><div class="enh-title">'+esc(e.ui_label)+'</div><div class="enh-desc">'+esc(e.ui_description||'')+'</div><div class="enh-meta" data-enh-reason="'+esc(e.id)+'">'+esc(h3ArchLabel(e.compatible_arch))+'</div></div></label>';
+  }
+  var commonList=inst.filter(function(e){return !e.nsfw;});
+  var nsfwList=inst.filter(function(e){return !!e.nsfw;});
+  var html='';
+  if(commonList.length){
+    html+='<label style="display:block;margin-bottom:4px;font-weight:700">✨ Miglioramenti Video (Enhancer)</label><div class="enh-card-grid">'+commonList.map(makeCard).join('')+'</div>';
+  }
+  if(nsfwList.length&&cat.enable_nsfw){
+    html+='<label style="display:block;margin:10px 0 4px;font-weight:700;color:#f59e0b">🔞 Opzioni Contenuti Adulti (18+)</label><div class="enh-card-grid">'+nsfwList.map(makeCard).join('')+'</div>';
+  }
+  wEnh.innerHTML=html;
+
+  window.syncEnhCompat=function(){
+    var archMode=(state.genForm&&state.genForm.arch_mode)||'auto';
+    var checkedIds=[];
+    wEnh.querySelectorAll('.enh-chk:checked').forEach(function(x){ checkedIds.push(x.value); });
+    var byId={}; inst.forEach(function(e){ byId[e.id]=e; });
+    var blocked={};
+    checkedIds.forEach(function(id){
+      var sp=byId[id]; if(!sp) return;
+      (sp.incompatible_with||[]).forEach(function(inc){ blocked[inc]='Incompatibile con '+sp.ui_label; });
+    });
+    var lockedArch=(archMode==='fl2va'||archMode==='ref2va')?archMode:null;
+    if(!lockedArch){
+      for(var i=0;i<checkedIds.length;i++){
+        var sp=byId[checkedIds[i]];
+        if(sp&&sp.compatible_arch&&sp.compatible_arch.length===1){ lockedArch=sp.compatible_arch[0]; break; }
+      }
+    }
+    var arr=[];
+    wEnh.querySelectorAll('.enh-chk').forEach(function(x){
+      var sp=byId[x.value]; if(!sp) return;
+      var reason=blocked[x.value]||'';
+      if(!reason && sp.requires_node && !sp.node_installed) reason='Nodo '+sp.requires_node+' mancante';
+      if(!reason && lockedArch && sp.compatible_arch && sp.compatible_arch.indexOf(lockedArch)<0){
+        reason=(lockedArch==='ref2va')?'Solo modalità Immagine Singola / Testo (FL2VA)':'Solo modalità Avatar / Multi-Ref (Ref2VA)';
+      }
+      var dis=!!reason;
+      x.disabled=dis;
+      if(dis&&x.checked) x.checked=false;
+      var card=wEnh.querySelector('[data-enh-card="'+x.value+'"]'); if(card) card.classList.toggle('disabled',dis);
+      var rEl=wEnh.querySelector('[data-enh-reason="'+x.value+'"]');
+      if(rEl) rEl.textContent=dis?('⚠ '+reason):h3ArchLabel(sp.compatible_arch);
+      if(x.checked) arr.push(x.value);
+    });
+    state.genForm.enabled_enhancers=arr;
+  };
+  wEnh.querySelectorAll('.enh-chk').forEach(function(cb){ cb.onchange=window.syncEnhCompat; });
+  window.syncEnhCompat();
+}
+
+async function downloadCatalogTier(tid){
+  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({tier:tid})});
+  if(r.ok){ var d=await r.json(); notify(d.queued?('Download avviato ('+d.queued+' file mancanti)...'):'Tutti i file del bundle sono già presenti su disco'); loadCatalogUI(); }
+  else { notify(await h3ApiErr(r),'error'); }
+}
+async function downloadCatalogEnhancer(eid){
+  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({enhancer_id:eid})});
+  if(r.ok){ var d=await r.json(); notify(d.queued?'Download LoRA avviato...':'LoRA già presente su disco'); loadCatalogUI(); }
+  else { notify(await h3ApiErr(r),'error'); }
+}
+async function setVramOverride(val){
+  var v=val?parseInt(val,10):null;
+  var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})});
+  if(r.ok){ state.config=await r.json(); await loadCatalogUI(); if(state.genForm.quality_preset) applySmartPreset(state.genForm.quality_preset); notify('Profilo VRAM aggiornato'); }
+}
+async function setRamOverride(val){
+  var v=val?parseInt(val,10):null;
+  var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})});
+  if(r.ok){ state.config=await r.json(); await loadCatalogUI(); notify('Profilo RAM aggiornato'); }
+}
+async function toggleNsfwMaster(nextVal){
+  var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!nextVal})});
+  if(r.ok){ state.config=await r.json(); await loadCatalogUI(); notify(nextVal?'Opzioni NSFW (18+) abilitate':'Opzioni NSFW nascoste'); }
+}
+function setAdvDisabled(dis){
+  var wrap=document.getElementById('step4-advanced-wrap');
+  var grid=document.getElementById('step4-advanced-grid');
+  if(wrap) wrap.hidden=!!dis;
+  if(grid) grid.querySelectorAll('input,select,button').forEach(function(el){ el.disabled=!!dis; });
+}
+function applySmartPreset(v){
+  state.genForm.quality_preset=v||'';
+  var fqp=document.getElementById('f-quality-preset'); if(fqp) fqp.value=state.genForm.quality_preset;
+  var fam=document.getElementById('f-arch-mode'); if(fam) fam.value=state.genForm.arch_mode||'auto';
+  var sum=document.getElementById('smart-preset-summary');
+  if(!v){
+    setAdvDisabled(false);
+    if(sum) sum.textContent='Personalizzato: usa direttamente i parametri tecnici qui sotto.';
+    if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
+    return;
+  }
+  var vram=(state.catalog&&state.catalog.effective_vram_gb)||(state.config&&state.config.vram_override_gb)||8;
+  var profs=usableProfiles();
+  var hasFast=profs.some(function(p){return p.id==='fast';});
+  var hasStd=profs.some(function(p){return p.id==='standard';});
+  var hasUltra=profs.some(function(p){return p.id==='ultra';});
+  if(vram<=6.5&&hasUltra) state.genForm.model_profile='ultra';
+  else if(vram<=11.5&&hasFast) state.genForm.model_profile='fast';
+  else if(hasStd) state.genForm.model_profile='standard';
+  else if(profs.length) state.genForm.model_profile=profs[0].id;
+  state.genForm.video_vae_mode=(vram<=11.5)?'int8':'fp16';
+  var desc='';
+  if(v==='draft'){ state.genForm.quality_mode='superdraft'; state.genForm.use_turbo_lora='true'; state.genForm.steps=4; state.genForm.megapixels=(vram>=16)?0.3:0.2; state.genForm.scheduler='simple'; desc='Bozza ultra-veloce in 4 passaggi con risoluzione leggera.'; }
+  else if(v==='balanced'){ state.genForm.quality_mode='turbo'; state.genForm.use_turbo_lora='true'; state.genForm.steps=8; state.genForm.megapixels=(vram>=16)?0.6:0.4; state.genForm.scheduler='beta'; desc='Equilibrio ottimale: 8 passaggi accelerati e nitidezza elevata.'; }
+  else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=(vram>=16)?0.98:0.4; state.genForm.scheduler='simple'; desc='Qualità alta a 20 passaggi senza accelerazione Turbo.'; }
+  else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; state.genForm.scheduler='simple'; desc='Resa Cinema 720p+ a 28 passaggi (ideale con 16+ GB VRAM).'; }
+  var fm=document.getElementById('f-model'); if(fm) fm.value=state.genForm.model_profile;
+  var fmd=document.getElementById('f-mode'); if(fmd) fmd.value=state.genForm.quality_mode;
+  document.querySelectorAll('#seg-mode .seg-option').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.mode===state.genForm.quality_mode?'true':'false'); });
+  var fv=document.getElementById('f-vae'); if(fv) fv.value=state.genForm.video_vae_mode;
+  var fst=document.getElementById('f-steps'); if(fst) fst.value=state.genForm.steps;
+  var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
+  var fsc=document.getElementById('f-scheduler'); if(fsc) fsc.value=state.genForm.scheduler;
+  if(sum) sum.textContent=desc+' Configurazione automatica per '+Math.round(vram)+' GB VRAM.';
+  if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
+  setAdvDisabled(true);
+}
+
 async function init(){
   window.addEventListener('beforeunload',function(ev){
     var busy=(state.queueJobs||[]).some(function(j){ return j.status==='running'||j.status==='queued'; })||(state.activeJob&&(state.activeJob.status==='running'||state.activeJob.status==='queued'));
@@ -2835,6 +3041,8 @@ async function init(){
     safeOn('pe-expand','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var big=ta.style.minHeight==='420px'; ta.style.minHeight=big?'140px':'420px'; });
     safeOn('pe-format','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var v=ta.value||''; v=v.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(); ta.value=v; var el=document.getElementById('pe-status'); if(el) el.textContent=t('prompt.composed'); });
     safeOn('pe-fullscreen','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; ta.classList.toggle('pe-fullscreen'); });
+    safeOn('f-quality-preset','onchange',function(){ applySmartPreset(this.value); });
+    safeOn('f-arch-mode','onchange',function(){ state.genForm.arch_mode=this.value||'auto'; if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); renderStepPanels(); });
     safeOn('f-model','onchange',function(){ state.genForm.model_profile=this.value; h3SyncModelCompat(); renderStepPanels(); });
     safeOn('f-kj-preview','onchange',async function(){ var next=(this.value==='true'); state.previewEnabled=next; if(state.genForm) state.genForm.enable_kj_preview=next; state.previewImage=null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{enabled:next,method:'latent2rgb'}})}); if(r.ok) state.config=await r.json(); h3SyncModelCompat(); if(next){ notify(t('toast.preview_restart')); await engineAction('/api/v1/engine/restart'); } });
     safeOn('f-kj-frames','onchange',async function(){ var n=parseInt(this.value,10)||20; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{sequence_limit:n}})}); if(r.ok) state.config=await r.json(); });
@@ -2972,115 +3180,6 @@ async function init(){
 }
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
-/* H3-UI-BUILD: 2026-12-09b — canonical role ordering (<Picture 1>=Subject 1), inline extra detail in shot, quote sanitization */
-async function loadCatalogUI(){
-  try{
-    var r=await api('/api/v1/catalog'); if(!r.ok) return;
-    var cat=await r.json();
-    var vSel=document.getElementById('cfg-vram-override');
-    var rSel=document.getElementById('cfg-ram-override');
-    var nChk=document.getElementById('cfg-enable-nsfw');
-    if(vSel&&state.config) vSel.value=state.config.vram_override_gb?String(state.config.vram_override_gb):'';
-    if(rSel&&state.config) rSel.value=state.config.ram_override_gb?String(state.config.ram_override_gb):'';
-    if(nChk) nChk.checked=!!cat.enable_nsfw;
-    var tBox=document.getElementById('catalog-tiers');
-    if(tBox&&cat.tiers){
-      tBox.innerHTML=Object.keys(cat.tiers).map(function(tid){
-        var t=cat.tiers[tid];
-        var fl=t.models&&t.models.fl2va&&t.models.fl2va.installed;
-        var rf=t.models&&t.models.ref2va&&t.models.ref2va.installed;
-        var ok=fl&&rf;
-        return '<div class="card" style="padding:.6rem"><strong>'+t.label+'</strong><div class="hint">'+(ok?'Pronto su disco':'Mancano file')+'</div><button class="btn btn-sm" onclick="downloadCatalogTier(\''+tid+'\')">'+(ok?'Verifica / Aggiorna':'Scarica Bundle')+'</button></div>';
-      }).join('');
-    }
-    var cEnh=document.getElementById('catalog-enhancers');
-    if(cEnh&&cat.enhancer_loras){
-      cEnh.innerHTML=cat.enhancer_loras.map(function(e){
-        return '<div class="card" style="padding:.45rem;display:flex;justify-content:space-between;align-items:center;gap:.4rem"><span style="font-size:.82rem">'+e.ui_label+'</span>'+(e.installed?'<span class="badge">OK</span>':'<button class="btn btn-sm" onclick="downloadCatalogEnhancer(\''+e.id+'\')">Scarica</button>')+'</div>';
-      }).join('');
-    }
-    var wEnh=document.getElementById('enhancers-box');
-    if(wEnh&&cat.enhancer_loras){
-      var inst=cat.enhancer_loras.filter(function(e){return e.installed;});
-      if(!state.genForm.enabled_enhancers) state.genForm.enabled_enhancers=[];
-      wEnh.innerHTML=inst.length?'<label style="display:block;margin-bottom:.3rem">Miglioramenti Video (Enhancer)</label><div style="display:flex;flex-wrap:wrap;gap:.5rem">'+inst.map(function(e){
-        var chk=state.genForm.enabled_enhancers.indexOf(e.id)>=0?' checked':'';
-        var inc=JSON.stringify(e.incompatible_with||[]).replace(/"/g,'&quot;');
-        return '<label title="'+(e.ui_description||'')+'" style="display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;cursor:pointer"><input type="checkbox" class="enh-chk" value="'+e.id+'" data-incompat="'+inc+'"'+chk+'/> '+e.ui_label+'</label>';
-      }).join('')+'</div>':'<span class="hint">Nessuna LoRA Enhancer scaricata su disco. Puoi scaricarle dalla scheda <b>Setup</b>.</span>';
-      function syncEnhCompat(){
-        var blocked={};
-        wEnh.querySelectorAll('.enh-chk:checked').forEach(function(x){
-          try{ JSON.parse(x.getAttribute('data-incompat')||'[]').forEach(function(id){ blocked[id]=true; }); }catch(_e){}
-        });
-        var arr=[];
-        wEnh.querySelectorAll('.enh-chk').forEach(function(x){
-          var dis=!!blocked[x.value];
-          x.disabled=dis;
-          if(dis&&x.checked) x.checked=false;
-          if(x.checked) arr.push(x.value);
-        });
-        state.genForm.enabled_enhancers=arr;
-      }
-      wEnh.querySelectorAll('.enh-chk').forEach(function(cb){ cb.onchange=syncEnhCompat; });
-      syncEnhCompat();
-    }
-  }catch(_e){}
-}
-async function downloadCatalogTier(tid){
-  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({tier:tid})});
-  if(r.ok){ var d=await r.json(); notify(d.queued?('Download avviato: '+d.queued+' file'):'Tutti i file del bundle sono già presenti'); }
-}
-async function downloadCatalogEnhancer(eid){
-  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({enhancer_id:eid})});
-  if(r.ok){ var d=await r.json(); notify(d.queued?'Download LoRA avviato':'LoRA già presente'); }
-}
-safeOn('cfg-vram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
-safeOn('cfg-ram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
-safeOn('cfg-enable-nsfw','onchange',async function(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!this.checked})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
-function setAdvDisabled(dis){
-  var grid=document.getElementById('step4-advanced-grid'); if(!grid) return;
-  grid.querySelectorAll('input,select,button').forEach(function(el){ el.disabled=!!dis; });
-  grid.style.opacity=dis?'0.65':'1';
-}
-function applySmartPreset(v){
-  state.genForm.quality_preset=v||'';
-  var fqp=document.getElementById('f-quality-preset'); if(fqp) fqp.value=state.genForm.quality_preset;
-  if(!v){
-    setAdvDisabled(false);
-    var sum=document.getElementById('smart-preset-summary');
-    if(sum) sum.textContent='Personalizzato: modifica liberamente le opzioni avanzate qui sotto.';
-    if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
-    return;
-  }
-  var vram=(state.config&&state.config.vram_override_gb)||8;
-  var profs=(typeof usableProfiles==='function')?usableProfiles():[];
-  var hasFast=profs.some(function(p){return p.id==='fast';});
-  var hasStd=profs.some(function(p){return p.id==='standard';});
-  var hasUltra=profs.some(function(p){return p.id==='ultra';});
-  if(vram<=6&&hasUltra) state.genForm.model_profile='ultra';
-  else if(vram<=8&&hasFast) state.genForm.model_profile='fast';
-  else if(hasStd) state.genForm.model_profile='standard';
-  else if(profs.length) state.genForm.model_profile=profs[0].id;
-  state.genForm.video_vae_mode=(vram<=8)?'int8':'fp16';
-  if(v==='draft'){ state.genForm.quality_mode='superdraft'; state.genForm.use_turbo_lora='true'; state.genForm.steps=4; state.genForm.megapixels=(vram>=16)?0.3:0.2; state.genForm.scheduler='simple'; }
-  else if(v==='balanced'){ state.genForm.quality_mode='turbo'; state.genForm.use_turbo_lora='true'; state.genForm.steps=8; state.genForm.megapixels=(vram>=16)?0.6:0.4; state.genForm.scheduler='beta'; }
-  else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=(vram>=16)?0.98:0.4; state.genForm.scheduler='simple'; }
-  else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; state.genForm.scheduler='simple'; }
-  var fm=document.getElementById('f-model'); if(fm) fm.value=state.genForm.model_profile;
-  var fmd=document.getElementById('f-mode'); if(fmd) fmd.value=state.genForm.quality_mode;
-  document.querySelectorAll('#seg-mode .seg-option').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.mode===state.genForm.quality_mode?'true':'false'); });
-  var fv=document.getElementById('f-vae'); if(fv) fv.value=state.genForm.video_vae_mode;
-  var fst=document.getElementById('f-steps'); if(fst) fst.value=state.genForm.steps;
-  var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
-  var fsc=document.getElementById('f-scheduler'); if(fsc) fsc.value=state.genForm.scheduler;
-  var sum=document.getElementById('smart-preset-summary');
-  if(sum) sum.textContent='Preimpostazione ('+vram+' GB): '+state.genForm.model_profile+' · '+state.genForm.steps+' step · '+state.genForm.megapixels+' MP · VAE '+state.genForm.video_vae_mode.toUpperCase();
-  if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
-  setAdvDisabled(true);
-}
-safeOn('f-quality-preset','onchange',function(){ applySmartPreset(this.value); });
-setTimeout(loadCatalogUI, 400);
 </script>
 </body>
 </html>

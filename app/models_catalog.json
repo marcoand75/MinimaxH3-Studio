@@ -1,5 +1,5 @@
 {
-  "schema_version": "2.0",
+  "schema_version": "2.1",
   "global_rules": {
     "cfg": 1.0,
     "fps": 24,
@@ -11,123 +11,322 @@
   "tiers": {
     "6gb": {
       "label": "6 GB VRAM (Compatto / Zero-OOM)",
+      "summary": "Ideale per schede con 6 GB di VRAM. Usa quantizzazione leggera e decodifica a riquadri.",
       "max_vram_gb": 6,
       "min_ram_gb": 32,
       "max_ref_images": 2,
       "max_ref_megapixels": 0.6,
-      "comfy_args": ["--lowvram", "--disable-smart-memory", "--disable-async-offload", "--reserve-vram", "0.9", "--use-pytorch-cross-attention"],
+      "comfy_args": [
+        "--lowvram",
+        "--disable-smart-memory",
+        "--disable-async-offload",
+        "--reserve-vram", "0.9",
+        "--use-pytorch-cross-attention"
+      ],
       "vae_tiled": true,
       "vae_tile_size": 256,
       "vae_overlap": 64,
       "head_groups": 14,
       "ffn_chunk_size": 2048,
       "presets": {
-        "draft": { "steps": 4, "width": 512, "height": 288, "use_turbo": "4step" },
-        "balanced": { "steps": 8, "width": 640, "height": 368, "use_turbo": "8step" },
-        "hq": { "steps": 20, "width": 640, "height": 368, "use_turbo": null }
+        "draft": { "steps": 4, "width": 512, "height": 288, "megapixels": 0.2, "use_turbo": "4step", "scheduler": "simple", "sampler": "euler" },
+        "balanced": { "steps": 8, "width": 640, "height": 368, "megapixels": 0.3, "use_turbo": "8step", "scheduler": "beta", "sampler": "res_multistep" },
+        "hq": { "steps": 20, "width": 640, "height": 368, "megapixels": 0.3, "use_turbo": null, "scheduler": "simple", "sampler": "res_multistep" }
       },
       "models": {
-        "fl2va": { "filename": "minimax_h3_fl2va_pruned-UD-Q2_K_XL.gguf", "repo": "unsloth/MiniMax-H3-GGUF", "loader": "UnetLoaderGGUF", "size_gb": 8.06 },
-        "ref2va": { "filename": "minimax_h3_ref2va_pruned-UD-Q2_K_XL.gguf", "repo": "unsloth/MiniMax-H3-GGUF", "loader": "UnetLoaderGGUF", "size_gb": 8.10 }
+        "ref2va": {
+          "label": "Motore Avatar & Multi-Riferimento (Ref2VA)",
+          "role_desc": "Anima personaggi, oggetti e scene da più immagini mantenendo l'identità.",
+          "filename": "minimax_h3_ref2va_pruned-Q2_K.gguf",
+          "repo": "unsloth/MiniMax-H3-GGUF",
+          "subfolder": "",
+          "loader": "UnetLoaderGGUF",
+          "size_gb": 6.2
+        },
+        "fl2va": {
+          "label": "Motore Testo / Immagine Singola (FL2VA)",
+          "role_desc": "Genera video da testo libero oppure da fotogramma iniziale/finale.",
+          "filename": "minimax_h3_fl2va_pruned-UD-Q2_K_XL.gguf",
+          "alt_filenames": ["minimax_h3_fl2va_pruned-Q2_K.gguf"],
+          "repo": "unsloth/MiniMax-H3-GGUF",
+          "subfolder": "",
+          "loader": "UnetLoaderGGUF",
+          "size_gb": 7.51
+        }
       },
       "text_encoders": [
-        { "id": "te_light", "label": "Standard Leggero (12.2 GB RAM)", "filename": "qwen3vl_32b_minimax_h3-Q2_K_M.gguf", "repo": "unsloth/MiniMax-H3-GGUF", "loader": "CLIPLoaderGGUF" },
-        { "id": "te_hq", "label": "Alta Precisione (17 GB - richiede >=48 GB RAM)", "filename": "qwen3vl_32b_minimax_h3-Q4_K_M.gguf", "repo": "Abiray/MiniMax-H3-GGUF", "loader": "CLIPLoaderGGUF" }
+        {
+          "id": "te_light",
+          "label": "Qwen3-VL Q2_K_M (Leggero ~12.2 GB RAM)",
+          "filename": "qwen3vl_32b_minimax_h3-Q2_K_M.gguf",
+          "repo": "unsloth/MiniMax-H3-GGUF",
+          "subfolder": "",
+          "loader": "CLIPLoaderGGUF"
+        },
+        {
+          "id": "te_hq",
+          "label": "Qwen3-VL Q4_K_M (Bilanciato ~17 GB RAM)",
+          "filename": "qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+          "repo": "unsloth/MiniMax-H3-GGUF",
+          "subfolder": "",
+          "loader": "CLIPLoaderGGUF"
+        }
       ]
     },
     "8gb": {
-      "label": "8 GB VRAM (Bilanciato / GGUF)",
+      "label": "8 GB VRAM (Bilanciato / GGUF & W6A8)",
+      "summary": "Consigliato per RTX 3060/3070/4060/4070 8 GB. Qualità alta con ottimo equilibrio velocità/VRAM.",
       "max_vram_gb": 8,
       "min_ram_gb": 32,
       "max_ref_images": 3,
       "max_ref_megapixels": 0.7,
-      "comfy_args": ["--lowvram", "--disable-async-offload", "--reserve-vram", "0.9", "--use-pytorch-cross-attention"],
+      "comfy_args": [
+        "--lowvram",
+        "--disable-async-offload",
+        "--reserve-vram", "0.9",
+        "--use-pytorch-cross-attention"
+      ],
       "vae_tiled": true,
       "vae_tile_size": 512,
       "vae_overlap": 64,
       "head_groups": 14,
       "ffn_chunk_size": 4096,
       "presets": {
-        "draft": { "steps": 4, "width": 640, "height": 368, "use_turbo": "4step" },
-        "balanced": { "steps": 8, "width": 832, "height": 480, "use_turbo": "8step" },
-        "hq": { "steps": 20, "width": 960, "height": 544, "use_turbo": null }
+        "draft": { "steps": 4, "width": 640, "height": 368, "megapixels": 0.2, "use_turbo": "4step", "scheduler": "simple", "sampler": "euler" },
+        "balanced": { "steps": 8, "width": 832, "height": 480, "megapixels": 0.4, "use_turbo": "8step", "scheduler": "beta", "sampler": "res_multistep" },
+        "hq": { "steps": 20, "width": 960, "height": 544, "megapixels": 0.6, "use_turbo": null, "scheduler": "simple", "sampler": "res_multistep" }
       },
       "models": {
-        "fl2va": { "filename": "minimax_h3_fl2va_pruned-Q4_K_M.gguf", "repo": "Abiray/MiniMax-H3-GGUF", "loader": "UnetLoaderGGUF", "size_gb": 18.2 },
-        "ref2va": { "filename": "minimax_h3_ref2va_pruned-Q4_K_M.gguf", "repo": "Abiray/MiniMax-H3-GGUF", "loader": "UnetLoaderGGUF", "size_gb": 18.2 }
+        "ref2va": {
+          "label": "Motore Avatar & Multi-Riferimento (Ref2VA)",
+          "role_desc": "Anima personaggi, oggetti e scene da più immagini mantenendo l'identità.",
+          "filename": "MiniMax-H3-Ref2VA-Q4_K_M.gguf",
+          "alt_filenames": [
+            "minimax_h3_ref2va_pruned-Q4_K.gguf",
+            "minimax_h3_ref2va_pruned-Q3_K.gguf",
+            "minimax_h3_ref2va_pruned_w6a8.safetensors"
+          ],
+          "repo": "Abiray/MiniMax-H3-GGUF",
+          "subfolder": "unet",
+          "loader": "UnetLoaderGGUF",
+          "size_gb": 18.49
+        },
+        "fl2va": {
+          "label": "Motore Testo / Immagine Singola (FL2VA)",
+          "role_desc": "Genera video da testo libero oppure da fotogramma iniziale/finale.",
+          "filename": "MiniMax-H3-FL2VA-Q4_K_M.gguf",
+          "alt_filenames": [
+            "minimax_h3_fl2va_pruned-Q4_K.gguf",
+            "minimax_h3_fl2va_pruned_w6a8.safetensors"
+          ],
+          "repo": "Abiray/MiniMax-H3-GGUF",
+          "subfolder": "unet",
+          "loader": "UnetLoaderGGUF",
+          "size_gb": 18.5
+        }
       },
       "text_encoders": [
-        { "id": "te_nvfp4", "label": "NVFP4 Ottimizzato (14.6 GB - consigliato)", "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "repo": "Comfy-Org/MiniMax-H3", "subfolder": "text_encoders", "loader": "CLIPLoader" },
-        { "id": "te_gguf_q4", "label": "GGUF Q4_K_M (14.6-17.0 GB)", "filename": "qwen3vl_32b_minimax_h3-Q4_K_M.gguf", "repo": "Abiray/MiniMax-H3-GGUF", "loader": "CLIPLoaderGGUF" }
+        {
+          "id": "te_nvfp4",
+          "label": "Qwen3-VL NVFP4 (Veloce ~14.6 GB RAM)",
+          "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+          "repo": "Comfy-Org/MiniMax-H3",
+          "subfolder": "text_encoders",
+          "loader": "CLIPLoader"
+        },
+        {
+          "id": "te_gguf_q4",
+          "label": "Qwen3-VL GGUF Q4_K_M (~16.9 GB RAM)",
+          "filename": "qwen3vl_32b_minimax_h3-Q4_K_M.gguf",
+          "repo": "Abiray/MiniMax-H3-GGUF",
+          "subfolder": "text_encoders",
+          "loader": "CLIPLoaderGGUF"
+        }
       ]
     },
     "16gb": {
-      "label": "16 GB VRAM (Alta Qualità / INT8 Nativo)",
+      "label": "16+ GB VRAM (Alta Qualità / INT8 Nativo)",
+      "summary": "Per GPU 12–24+ GB. Massima precisione nativa con risoluzione fino a 720p+ e 28 step.",
       "max_vram_gb": 16,
       "min_ram_gb": 32,
       "max_ref_images": 5,
       "max_ref_megapixels": 1.0,
-      "comfy_args": ["--reserve-vram", "0.8"],
+      "comfy_args": [
+        "--reserve-vram", "0.8"
+      ],
       "vae_tiled": false,
       "vae_tile_size": 768,
       "vae_overlap": 64,
       "head_groups": 14,
       "ffn_chunk_size": 4096,
       "presets": {
-        "draft": { "steps": 4, "width": 832, "height": 480, "use_turbo": "4step" },
-        "balanced": { "steps": 8, "width": 1280, "height": 720, "use_turbo": "8step" },
-        "hq": { "steps": 20, "width": 1344, "height": 768, "use_turbo": null },
-        "cinema": { "steps": 28, "width": 1344, "height": 768, "use_turbo": null }
+        "draft": { "steps": 4, "width": 832, "height": 480, "megapixels": 0.3, "use_turbo": "4step", "scheduler": "simple", "sampler": "euler" },
+        "balanced": { "steps": 8, "width": 1280, "height": 720, "megapixels": 0.6, "use_turbo": "8step", "scheduler": "beta", "sampler": "res_multistep" },
+        "hq": { "steps": 20, "width": 1344, "height": 768, "megapixels": 0.98, "use_turbo": null, "scheduler": "simple", "sampler": "res_multistep" },
+        "cinema": { "steps": 28, "width": 1344, "height": 768, "megapixels": 0.98, "use_turbo": null, "scheduler": "simple", "sampler": "res_multistep" }
       },
       "models": {
-        "fl2va": { "filename": "minimax_h3_fl2va_pruned_int8_convrot.safetensors", "repo": "Comfy-Org/MiniMax-H3", "subfolder": "diffusion_models", "loader": "UNETLoader", "size_gb": 21.0 },
-        "ref2va": { "filename": "minimax_h3_ref2va_pruned_int8_convrot.safetensors", "repo": "Comfy-Org/MiniMax-H3", "subfolder": "diffusion_models", "loader": "UNETLoader", "size_gb": 21.0 }
+        "ref2va": {
+          "label": "Motore Avatar & Multi-Riferimento (Ref2VA INT8)",
+          "role_desc": "Qualità massima per avatar coerenti e multi-riferimento.",
+          "filename": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+          "repo": "Comfy-Org/MiniMax-H3",
+          "subfolder": "diffusion_models",
+          "loader": "UNETLoader",
+          "size_gb": 21.0
+        },
+        "fl2va": {
+          "label": "Motore Testo / Immagine Singola (FL2VA INT8)",
+          "role_desc": "Qualità massima per Testo-to-Video e First/Last Frame.",
+          "filename": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+          "repo": "Comfy-Org/MiniMax-H3",
+          "subfolder": "diffusion_models",
+          "loader": "UNETLoader",
+          "size_gb": 21.0
+        }
       },
       "text_encoders": [
-        { "id": "te_nvfp4", "label": "Standard Veloce NVFP4 (15.7 GB)", "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors", "repo": "Comfy-Org/MiniMax-H3", "subfolder": "text_encoders", "loader": "CLIPLoader" },
-        { "id": "te_int8", "label": "Massima Fedeltà INT8 (25.3 GB - richiede >=48 GB RAM)", "filename": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors", "repo": "Comfy-Org/MiniMax-H3", "subfolder": "text_encoders", "loader": "CLIPLoader" }
+        {
+          "id": "te_nvfp4",
+          "label": "Qwen3-VL NVFP4 (Veloce ~15.7 GB RAM)",
+          "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+          "repo": "Comfy-Org/MiniMax-H3",
+          "subfolder": "text_encoders",
+          "loader": "CLIPLoader"
+        },
+        {
+          "id": "te_int8",
+          "label": "Qwen3-VL INT8 (Max Fedeltà ~25.3 GB - richiede >=48 GB RAM)",
+          "filename": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
+          "repo": "Comfy-Org/MiniMax-H3",
+          "subfolder": "text_encoders",
+          "loader": "CLIPLoader"
+        }
       ]
     }
   },
   "shared_vae": {
-    "video": { "filename": "minimax_h3_video_vae_fp16.safetensors", "repo": "Comfy-Org/MiniMax-H3", "subfolder": "vae" },
-    "audio": { "filename": "minimax_h3_audio_vae_fp32.safetensors", "repo": "Comfy-Org/MiniMax-H3", "subfolder": "vae" }
+    "video": {
+      "label": "Video VAE FP16 (Decodifica Video)",
+      "filename": "minimax_h3_video_vae_fp16.safetensors",
+      "repo": "Comfy-Org/MiniMax-H3",
+      "subfolder": "vae",
+      "size_gb": 4.85
+    },
+    "video_int8": {
+      "label": "Video VAE INT8 (Risparmio -40% VRAM)",
+      "filename": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "repo": "Comfy-Org/MiniMax-H3",
+      "subfolder": "vae",
+      "size_gb": 2.95
+    },
+    "audio": {
+      "label": "Audio VAE FP32 (Sintesi Voce & Suoni)",
+      "filename": "minimax_h3_audio_vae_fp32.safetensors",
+      "repo": "Comfy-Org/MiniMax-H3",
+      "subfolder": "vae",
+      "size_gb": 0.58
+    }
   },
   "turbo_loras": {
-    "fl2va_8step": { "filename": "minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors", "repo": "lightx2v/Minimax-h3-Turbo", "compatible_arch": ["fl2va"], "steps": 8, "strength": 1.0, "sampler": "res_multistep", "scheduler": "beta" },
-    "ref2va_8step": { "filename": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors", "repo": "lightx2v/Minimax-h3-Turbo", "compatible_arch": ["ref2va"], "steps": 8, "strength": 1.0, "sampler": "res_multistep", "scheduler": "beta" },
-    "fl2va_4step": { "filename": "minimax_h3_fl2v_turbo_4step_v1.3_768p_comfyui_bf16.safetensors", "repo": "lightx2v/Minimax-h3-Turbo", "compatible_arch": ["fl2va"], "steps": 4, "strength": 1.0, "sampler": "euler", "scheduler": "simple" },
-    "ref2va_4step": { "filename": "minimax_h3_ref2v_turbo_4step_v1.3_768p_comfyui_bf16.safetensors", "repo": "lightx2v/Minimax-h3-Turbo", "compatible_arch": ["ref2va"], "steps": 4, "strength": 1.0, "sampler": "euler", "scheduler": "simple" }
+    "ref2va_8step": {
+      "label": "Turbo 8-Step Ref2VA v1.1 (Acceleratore Bilanciato)",
+      "filename": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+      "alt_filenames": ["minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors"],
+      "repo": "lightx2v/Minimax-h3-Turbo",
+      "subfolder": "",
+      "compatible_arch": ["ref2va"],
+      "steps": 8,
+      "strength": 1.0,
+      "sampler": "res_multistep",
+      "scheduler": "beta"
+    },
+    "fl2va_8step": {
+      "label": "Turbo 8-Step FL2VA v1.2 (Acceleratore Bilanciato)",
+      "filename": "minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors",
+      "alt_filenames": ["minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"],
+      "repo": "lightx2v/Minimax-h3-Turbo",
+      "subfolder": "",
+      "compatible_arch": ["fl2va"],
+      "steps": 8,
+      "strength": 1.0,
+      "sampler": "res_multistep",
+      "scheduler": "beta"
+    },
+    "ref2va_4step": {
+      "label": "Turbo 4-Step Ref2VA v1.0 (Bozza Ultra-Rapida)",
+      "filename": "minimax_h3_ref2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors",
+      "alt_filenames": ["minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"],
+      "repo": "lightx2v/Minimax-h3-Turbo",
+      "subfolder": "",
+      "compatible_arch": ["ref2va"],
+      "steps": 4,
+      "strength": 1.0,
+      "sampler": "euler",
+      "scheduler": "simple"
+    },
+    "fl2va_4step": {
+      "label": "Turbo 4-Step FL2VA v1.3 (Bozza Ultra-Rapida)",
+      "filename": "minimax_h3_fl2v_turbo_4step_v1.3_768p_comfyui_bf16.safetensors",
+      "alt_filenames": ["minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors"],
+      "repo": "lightx2v/Minimax-h3-Turbo",
+      "subfolder": "",
+      "compatible_arch": ["fl2va"],
+      "steps": 4,
+      "strength": 1.0,
+      "sampler": "euler",
+      "scheduler": "simple"
+    }
   },
   "enhancer_loras": [
     {
-      "id": "avatar_fidelity",
-      "ui_label": "Coerenza Volto e Identità Avatar",
-      "ui_description": "Mantiene i tratti del viso fedeli alle immagini di riferimento durante movimenti ampi.",
+      "id": "avatar_realism",
+      "ui_label": "Realismo Volti & Persone",
+      "ui_description": "Migliora naturalezza della pelle, espressività umana e coerenza dei volti in qualsiasi modalità.",
       "category": "avatar",
       "nsfw": false,
-      "compatible_arch": ["ref2va"],
-      "filename": "h3_image_reference_fidelity_v1.safetensors",
+      "compatible_arch": ["fl2va", "ref2va"],
+      "filename": "h3-realism-people-t2v-i2v-r2v.safetensors",
+      "alt_filenames": ["minimax_h3-realism-people-t2v-i2v-r2v.safetensors"],
       "repo": "Alex995647/loras-minimax-h3",
+      "subfolder": "h3-realism-people",
       "trigger_word": null,
-      "prompt_append": null,
-      "prompt_rule": "Non ridefinire nel prompt i tratti somatici già presenti nelle foto reference; descrivi azione ed espressione.",
-      "strength_full": 0.95,
-      "strength_turbo": 0.80,
+      "prompt_append": "natural lifelike skin texture, authentic human micro-expressions",
+      "prompt_rule": "Compatibile con tutti i rami (Avatar Multi-Ref e Scena Singola).",
+      "strength_full": 0.80,
+      "strength_turbo": 0.65,
+      "incompatible_with": ["camera_crossview"]
+    },
+    {
+      "id": "avatar_speech",
+      "ui_label": "Espressività Viso & Parlato Naturale",
+      "ui_description": "Ottimizza articolazione labiale, sguardi ed espressività del volto nei video parlati.",
+      "category": "avatar",
+      "nsfw": false,
+      "compatible_arch": ["fl2va", "ref2va"],
+      "filename": "nafasp_h3_lora_v2_500.safetensors",
+      "repo": "Alex995647/loras-minimax-h3",
+      "subfolder": "natural-face-speech-minimax-h3",
+      "trigger_word": null,
+      "prompt_append": "natural conversational facial animation, expressive eye contact",
+      "prompt_rule": "Ideale per Avatar Parlanti, Presenter e Reel con voce.",
+      "strength_full": 0.80,
+      "strength_turbo": 0.65,
       "incompatible_with": ["camera_crossview"]
     },
     {
       "id": "anatomy_detail",
-      "ui_label": "Dettaglio Occhi, Pelle e Mani",
-      "ui_description": "Migliora la nitidezza di occhi, texture cutanea e articolazione delle mani nei primi piani.",
+      "ui_label": "Dettaglio Occhi, Pelle e Mani (Polyhedron)",
+      "ui_description": "Riduce micro-artefatti su occhi, pelle e dita delle mani nei primi piani.",
       "category": "avatar",
       "nsfw": false,
       "compatible_arch": ["fl2va"],
-      "filename": "minimax_h3_t2va_polyhedron_detail.safetensors",
+      "filename": "polyhedron_minimax_h3_image_lora_v2__perfe8ct.safetensors",
       "repo": "Alex995647/loras-minimax-h3",
+      "subfolder": "minimax-h3-t2va-t2v-polyhedron-perfect-eyes-perfect-skin",
       "trigger_word": null,
       "prompt_append": "detailed natural skin texture, expressive clear eyes, natural hand and finger articulation",
-      "prompt_rule": "Ideale su inquadrature mezzo busto o primo piano.",
+      "prompt_rule": "Solo per modalità Immagine Singola / Solo Testo (FL2VA).",
       "strength_full": 0.75,
       "strength_turbo": 0.65,
       "incompatible_with": []
@@ -139,11 +338,12 @@
       "category": "motion",
       "nsfw": false,
       "compatible_arch": ["fl2va", "ref2va"],
-      "filename": "minimax_h3_spatial_physics_v2.safetensors",
+      "filename": "wushu_spatial_physics_v2_1000_pruned.safetensors",
       "repo": "Alex995647/loras-minimax-h3",
+      "subfolder": "spatial-physics-lora-v2-1000-steps",
       "trigger_word": null,
       "prompt_append": "natural physical weight, realistic gravity and momentum, accurate contact shadows",
-      "prompt_rule": "Ridurre strength a 0.45 se combinata con Fluidità Movimento.",
+      "prompt_rule": "Se attiva insieme a Fluidità Movimento, il sistema dimezza automaticamente i pesi per evitare artefatti.",
       "strength_full": 0.70,
       "strength_turbo": 0.60,
       "incompatible_with": ["camera_crossview"]
@@ -155,11 +355,13 @@
       "category": "motion",
       "nsfw": false,
       "compatible_arch": ["fl2va", "ref2va"],
-      "filename": "better_motion_minimax_h3.safetensors",
+      "filename": "mvmt_h3_lora_v1_500.safetensors",
+      "alt_filenames": ["minimax-h3_ref2va_8Step_motion_enhancer.safetensors"],
       "repo": "Alex995647/loras-minimax-h3",
+      "subfolder": "better-motion-ltx-minimax-h3",
       "trigger_word": null,
       "prompt_append": "smooth continuous motion, fluid natural body transitions",
-      "prompt_rule": "Ridurre strength a 0.45 se combinata con Fisica e Gravità Realistica.",
+      "prompt_rule": "Se attiva insieme a Fisica Realistica, il sistema dimezza i pesi a 0.45 / 0.35.",
       "strength_full": 0.70,
       "strength_turbo": 0.55,
       "incompatible_with": ["camera_crossview"]
@@ -171,11 +373,13 @@
       "category": "style",
       "nsfw": false,
       "compatible_arch": ["fl2va", "ref2va"],
-      "filename": "minimax_h3_cinematic_look.safetensors",
+      "filename": "Minimax H3 Cinematic Look (No Tensor Errors).safetensors",
+      "download_filename": "Minimax H3真实电影质感V0.1（解决张量报错）.safetensors",
       "repo": "Alex995647/loras-minimax-h3",
+      "subfolder": "minimax-h3-cinematic-look-no-tensor-errors",
       "trigger_word": null,
       "prompt_append": "cinematic lighting, shallow depth of field, subtle 35mm film aesthetic",
-      "prompt_rule": "Non combinare con Realismo Estremo Adulti.",
+      "prompt_rule": "Non combinabile con Realismo Estremo Adulti né con CrossView.",
       "strength_full": 0.65,
       "strength_turbo": 0.55,
       "incompatible_with": ["camera_crossview", "nsfw_realism"]
@@ -183,33 +387,51 @@
     {
       "id": "camera_crossview",
       "ui_label": "Controllo Angolazione Camera 3D (CrossView)",
-      "ui_description": "Genera rotazioni e cambi di prospettiva 3D guidati dal depth-warp dell'immagine.",
+      "ui_description": "Orbita e cambio prospettiva 3D da riferimento singolo (esclude gli altri enhancer).",
       "category": "camera",
       "nsfw": false,
       "compatible_arch": ["ref2va"],
       "requires_node": "ComfyUI-CrossViewWarp",
-      "filename": "MiniMax-H3_Ref2VA-LoRA-CrossView-Warp_v1.safetensors",
+      "filename": "MiniMax-H3_Ref2VA-LoRA-CrossView-Warp_v1_3500.safetensors",
       "repo": "Cseti/MiniMax-H3_Ref2VA-LoRA-CrossView-Warp_v1",
+      "subfolder": "",
       "trigger_word": "crossview",
       "prompt_override_mode": "trigger_only",
-      "prompt_rule": "Sostituisce il prompt con la sola parola chiave 'crossview' per lasciare il controllo geometrico al depth-warp.",
+      "prompt_rule": "Modalità esclusiva: imposta automaticamente il prompt su 'crossview'.",
       "strength_full": 0.90,
       "strength_turbo": 0.80,
-      "incompatible_with": ["avatar_fidelity", "physics_motion", "better_motion", "cinematic_look"]
+      "incompatible_with": ["avatar_realism", "avatar_speech", "physics_motion", "better_motion", "cinematic_look"]
+    },
+    {
+      "id": "nsfw_unlocked",
+      "ui_label": "NSFW Unlocked Generale (Ref2VA + FL2VA)",
+      "ui_description": "Sblocca rese e movimenti non censurati mantenendo supporto ad Avatar e multi-riferimento.",
+      "category": "nsfw",
+      "nsfw": true,
+      "compatible_arch": ["fl2va", "ref2va"],
+      "filename": "Minimax_H3_Unlocked_V2_MiniMax H3 NSFW Unlocked.safetensors",
+      "repo": "",
+      "subfolder": "",
+      "trigger_word": null,
+      "prompt_rule": "Funziona sia con Avatar/Ref2VA sia con FL2VA.",
+      "strength_full": 0.85,
+      "strength_turbo": 0.70,
+      "incompatible_with": []
     },
     {
       "id": "nsfw_aio",
       "ui_label": "Dinamica Adulti Realistica (AIO v2.5)",
-      "ui_description": "Adattatore video+audio per scene adulti realistiche con movimento naturale.",
+      "ui_description": "Adattatore video+audio per scene adulti realistiche in modalità FL2VA (Immagine Singola / Testo).",
       "category": "nsfw",
       "nsfw": true,
       "compatible_arch": ["fl2va"],
       "filename": "HMNSFW-AIO-V2.5.safetensors",
       "repo": "Hearmeman/minimax-h3-loras",
+      "subfolder": "",
       "trigger_word": null,
       "sampler_override": "euler",
       "scheduler_override": "beta",
-      "prompt_rule": "Richiede prosa descrittiva continua (165-260 parole, no liste di tag) con descrizione dell'azione e dell'audio.",
+      "prompt_rule": "Solo FL2VA. Richiede prosa continua dettagliata con azione e audio; forza sampler euler + beta.",
       "strength_full": 0.85,
       "strength_turbo": 0.70,
       "incompatible_with": ["nsfw_realism"]
@@ -217,61 +439,65 @@
     {
       "id": "nsfw_realism",
       "ui_label": "Realismo Estremo Adulti (Video + Audio)",
-      "ui_description": "Massimo realismo visivo e sonoro per scene adulti ad alta dinamica.",
+      "ui_description": "Massimo realismo visivo e sonoro per scene adulti in modalità FL2VA.",
       "category": "nsfw",
       "nsfw": true,
       "compatible_arch": ["fl2va"],
       "filename": "HMNSFW-Extreme-Realism.safetensors",
       "repo": "Hearmeman/minimax-h3-loras",
+      "subfolder": "",
       "trigger_word": null,
       "sampler_override": "euler",
       "scheduler_override": "beta",
-      "prompt_rule": "Usare prosa naturale dettagliata descrivendo luci reali, movimenti fisici e suoni ambientali.",
+      "prompt_rule": "Solo FL2VA. Non combinabile con Cinematic Look o AIO v2.5.",
       "strength_full": 0.85,
       "strength_turbo": 0.70,
       "incompatible_with": ["nsfw_aio", "cinematic_look"]
     },
     {
       "id": "nsfw_anatomy_breasts",
-      "ui_label": "Dettaglio Anatomico Seno (Adapter)",
-      "ui_description": "Adattatore anatomico impilabile per coerenza proporzionale.",
+      "ui_label": "Dettaglio Anatomico Seno (HMBreasts v2)",
+      "ui_description": "Adattatore anatomico impilabile per forma e proporzioni naturali.",
       "category": "nsfw_anatomy",
       "nsfw": true,
       "compatible_arch": ["fl2va", "ref2va"],
-      "filename": "HMBreasts.safetensors",
+      "filename": "HMBreastsV2.safetensors",
       "repo": "Hearmeman/minimax-h3-loras",
+      "subfolder": "",
       "trigger_word": "HMBreasts",
-      "prompt_rule": "Inietta automaticamente il token 'HMBreasts' nella descrizione del soggetto.",
+      "prompt_rule": "Inietta automaticamente il token 'HMBreasts' nel prompt.",
       "strength_full": 0.90,
       "strength_turbo": 0.75,
       "incompatible_with": []
     },
     {
       "id": "nsfw_anatomy_penis",
-      "ui_label": "Dettaglio Anatomico Maschile (Adapter)",
+      "ui_label": "Dettaglio Anatomico Maschile (HMPenis v2)",
       "ui_description": "Adattatore anatomico impilabile con controllo prospettico camera.",
       "category": "nsfw_anatomy",
       "nsfw": true,
       "compatible_arch": ["fl2va", "ref2va"],
-      "filename": "HMPenis.safetensors",
+      "filename": "HMPenis_v2_e35.safetensors",
       "repo": "Hearmeman/minimax-h3-loras",
+      "subfolder": "",
       "trigger_word": "HMPenis",
-      "prompt_rule": "Richiede 'HMPenis' abbinato alla direzione camera nel prompt ('front', 'back' o 'side').",
+      "prompt_rule": "Inietta 'HMPenis' e aggiunge automaticamente 'front view' se mancano front/back/side.",
       "strength_full": 0.90,
       "strength_turbo": 0.75,
       "incompatible_with": []
     },
     {
       "id": "nsfw_anatomy_pussy",
-      "ui_label": "Dettaglio Anatomico Femminile (Adapter)",
+      "ui_label": "Dettaglio Anatomico Femminile (HMPussy v2)",
       "ui_description": "Adattatore anatomico impilabile per fedeltà dei dettagli.",
       "category": "nsfw_anatomy",
       "nsfw": true,
       "compatible_arch": ["fl2va", "ref2va"],
-      "filename": "HMPussy.safetensors",
+      "filename": "HMPussyV2.safetensors",
       "repo": "Hearmeman/minimax-h3-loras",
+      "subfolder": "",
       "trigger_word": null,
-      "prompt_rule": "Nessun token fisso; richiede termini anatomici espliciti in prosa naturale inglese.",
+      "prompt_rule": "Nessun token speciale; usa prosa descrittiva esplicita in inglese.",
       "strength_full": 0.90,
       "strength_turbo": 0.75,
       "incompatible_with": []

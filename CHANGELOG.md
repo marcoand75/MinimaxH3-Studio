@@ -6,6 +6,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto — 2026-12-12
+
+- Step 64: catalogo modelli/LoRA verificato su Hugging Face (`app/models_catalog.json` v2.1), redesign pagina Setup con selettori grandi VRAM/RAM/NSFW, Wizard Step 4 semplificato (`#step4-advanced-wrap` nascosto se non `Personalizzato`), supporto duale `Ref2VA`/`FL2VA`, `MiniMaxH3HeadGroupQKV` automatico per GGUF e `h3_audio_fix` per PyAV/AAC (`app/asset_manager.py`, `app/main.py`, `app/workflow_builder.py`, `app/ui/index.html`, `app/ui/static/design-system.css`).
+
 ### Aggiunto — 2026-12-11
 
 - Step 63: impostato `format: "mp4"` e `codec: "h264"` su `SaveVideo` (nodo 149) in `app/templates/h3_ref2va_api.json` per prevenire l'errore PyAV `avcodec_send_frame() returned 22` in fase di muxing finale.
@@ -67,6 +71,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 - Step 43: rimossa la gestione dell'anteprima live durante la generazione (`app/supervisor.py`, `app/ui/index.html`, rimosso `tests/test_preview_gallery.js`) —
   - Rimossi i flag `--preview-method` e `--preview-size` dall'avvio di ComfyUI in `app/supervisor.py` per evitare overhead e rallentamenti durante il campionamento.
   - Rimossi dalla UI i controlli live di Step 4 (`#btn-preview`, `#f-preview-seq`, `#f-preview-method`), il box `#preview-wrap` nel pannello job attivo e il listener WS `preview` (resta intatta l'anteprima video e l'estrazione 3 frame nello Storico job).
+
+### Aggiunto — 2026-12-12
+
+- Step 64: catalogo modelli/LoRA verificato su Hugging Face (`app/models_catalog.json` v2.1), redesign pagina Setup con selettori grandi VRAM/RAM/NSFW, Wizard Step 4 semplificato (`#step4-advanced-wrap` nascosto se non `Personalizzato`), supporto duale `Ref2VA`/`FL2VA`, `MiniMaxH3HeadGroupQKV` automatico per GGUF e `h3_audio_fix` per PyAV/AAC (`app/asset_manager.py`, `app/main.py`, `app/workflow_builder.py`, `app/ui/index.html`, `app/ui/static/design-system.css`).
 
 ### Aggiunto — 2026-12-11
 

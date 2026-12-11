@@ -316,6 +316,19 @@ class AssetLinker:
             for cat in categories:
                 entry[cat] = f"{cat}/"
             data["minimax_h3_registry"] = entry
+
+        # Espone anche la libreria modelli utente completa (senza copiare file),
+        # così tutte le LoRA, Enhancer e checkpoint FL2VA/Ref2VA scaricati sono
+        # subito visibili a ComfyUI anche se in sottocartelle.
+        user_root = Path(self.cfg.model_assets.video_vae.path).parent.parent
+        if user_root.is_dir() and user_root.resolve() != self.registry_dir.resolve():
+            lib_entry: Dict[str, str] = {"base_path": str(user_root)}
+            for cat in REGISTRY_CATEGORIES:
+                if (user_root / cat).is_dir():
+                    lib_entry[cat] = f"{cat}/"
+            if len(lib_entry) > 1:
+                data["minimax_h3_user_library"] = lib_entry
+
         data.update(direct)
 
         yaml_path = self.extra_model_paths_path()
