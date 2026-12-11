@@ -156,7 +156,13 @@ async def queue_worker():
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 if p.get("preview"):
                     hub.broadcast_sync(
-                        {"type": "preview", "job_id": job_id, "image": p["preview"]}
+                        {
+                            "type": "preview",
+                            "job_id": job_id,
+                            "image": p["preview"],
+                            "step": job.get("step", 0),
+                            "total_steps": job.get("total_steps", 0),
+                        }
                     )
 
             history = await comfy_client.execute_prompt_and_wait(graph, progress_cb=on_progress)
@@ -214,13 +220,33 @@ async def queue_worker():
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 await job_store.update_job(job_id, {"status": "cancelled"})
             else:
+                err_text = str(exc)
+                low = err_text.lower()
+                # Errori CUDA "sticky" (es. illegal memory access, codice 700): il contesto
+                # CUDA del motore resta corrotto, quindi va riavviato per i job successivi.
+                cuda_sticky = (
+                    "illegal memory access" in low
+                    or "sticky error" in low
+                    or "cuda_error_illegal_address" in low
+                )
+                if cuda_sticky:
+                    err_text += (
+                        "\n\n[H3 Studio] Errore CUDA irreversibile: il motore viene riavviato "
+                        "automaticamente. Riprova con VAE FP16, risoluzione 0.4 MP o attention "
+                        "'default' (Motore → Regole) per isolare la causa."
+                    )
                 job["status"] = "failed"
-                job["error"] = str(exc)
+                job["error"] = err_text
                 job["finished_at"] = time.time()
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 await job_store.update_job(
-                    job_id, {"status": "failed", "error": str(exc)}
+                    job_id, {"status": "failed", "error": err_text}
                 )
+                if cuda_sticky:
+                    try:
+                        await supervisor.restart()
+                    except Exception as restart_exc:
+                        print(f"[WARN] riavvio motore dopo errore CUDA fallito: {restart_exc}")
         finally:
             JOB_QUEUE.task_done()
 

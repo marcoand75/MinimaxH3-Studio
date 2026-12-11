@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 39: gestione errori CUDA "sticky" e base per anteprima a sequenza (`app/main.py`, `app/config.py`, `app/supervisor.py`, `app/ui/static/i18n.json`) —
+  - Se un job fallisce con `illegal memory access` / `Sticky error` (CUDA 700) il contesto CUDA del motore resta corrotto: ora il worker lo rileva, aggiunge un suggerimento operativo all'errore e riavvia automaticamente ComfyUI.
+  - Anteprima live (lavoro parziale, UI sequenza non ancora implementata): `PreviewConfig` accetta `method` e `sequence_limit`, il supervisor usa `--preview-method` configurabile e l'evento WS `preview` include `step`/`total_steps`; aggiunte le chiavi i18n `params.preview_seq*` e `params.preview_method` (non ancora usate dalla UI).
+
 - Step 38: pulsante *Apri cartella* nella barra Gestione Progetti (`app/main.py`, `app/ui/index.html`, `app/ui/static/i18n.json`) —
   - Aggiunto endpoint `POST /api/v1/projects/open-folder` per aprire `data/projects` in Esplora Risorse su Windows (`os.startfile`).
   - Aggiunto pulsante `📁 Cartella` (`#btn-proj-folder`) in `#proj-bar` con traduzioni IT/EN.

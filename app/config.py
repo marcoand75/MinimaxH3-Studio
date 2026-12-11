@@ -225,6 +225,8 @@ class PreviewConfig(BaseModel):
 
     enabled: bool = False
     max_size: int = 300
+    method: str = "latent2rgb"
+    sequence_limit: int = 8
 
 
 class AppConfig(BaseModel):

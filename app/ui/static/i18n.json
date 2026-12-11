@@ -381,6 +381,22 @@
       "it": "Frame a ~300 px durante i passi",
       "en": "Frames at ~300 px during steps"
     },
+    "preview_seq": {
+      "it": "Sequenza frame anteprima",
+      "en": "Preview frame sequence"
+    },
+    "preview_seq_1": {
+      "it": "Solo ultimo frame",
+      "en": "Latest frame only"
+    },
+    "preview_seq_n": {
+      "it": "Ultimi {n} step",
+      "en": "Last {n} steps"
+    },
+    "preview_method": {
+      "it": "Metodo preview",
+      "en": "Preview method"
+    },
     "fmt_916": {
       "it": "9:16 Verticale",
       "en": "9:16 Vertical"
