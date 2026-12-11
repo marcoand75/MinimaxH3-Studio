@@ -162,7 +162,7 @@ class H3WorkflowBuilder:
         wf["154"]["inputs"]["video_budget"] = float(opt["video_attention_budget"])
         wf["154"]["inputs"]["denser_early_late_steps"] = bool(opt["denser_early_late_steps"])
 
-        # 7a-bis. Catena LoRA Enhancer dal catalogo (con gating NSFW)
+        # 7a-bis. Catena LoRA Enhancer dal catalogo (con gating NSFW e regole prompt/sampler)
         enabled_enhancers = overrides.get("enabled_enhancers") or []
         last_model_ref = ["154", 0]
         if enabled_enhancers:
@@ -170,14 +170,22 @@ class H3WorkflowBuilder:
             if cat_path.exists():
                 cat_data = json.loads(cat_path.read_text(encoding="utf-8"))
                 enh_map = {e["id"]: e for e in cat_data.get("enhancer_loras", [])}
-                for idx, eid in enumerate(enabled_enhancers):
+                active_specs = []
+                for eid in enabled_enhancers:
                     spec = enh_map.get(eid)
-                    if not spec:
-                        continue
-                    if spec.get("nsfw") and not config.enable_nsfw:
-                        continue
+                    if spec and not (spec.get("nsfw") and not config.enable_nsfw):
+                        active_specs.append(spec)
+
+                both_motion = ("physics_motion" in enabled_enhancers) and ("better_motion" in enabled_enhancers)
+                prompt_text = str(wf.get("125", {}).get("inputs", {}).get("prompt") or "")
+                trigger_only_word = None
+
+                for idx, spec in enumerate(active_specs):
                     nid = str(200 + idx)
-                    strength = float(spec.get("strength_turbo", 0.7) if use_turbo else spec.get("strength_full", 0.8))
+                    if both_motion and spec["id"] in ("physics_motion", "better_motion"):
+                        strength = 0.35 if use_turbo else 0.45
+                    else:
+                        strength = float(spec.get("strength_turbo", 0.7) if use_turbo else spec.get("strength_full", 0.8))
                     wf[nid] = {
                         "class_type": "LoraLoaderModelOnly",
                         "inputs": {
@@ -187,6 +195,27 @@ class H3WorkflowBuilder:
                         },
                     }
                     last_model_ref = [nid, 0]
+
+                    if spec.get("prompt_override_mode") == "trigger_only" and spec.get("trigger_word"):
+                        trigger_only_word = spec["trigger_word"]
+                    elif spec.get("trigger_word"):
+                        tw = spec["trigger_word"]
+                        if tw.lower() not in prompt_text.lower():
+                            prompt_text = f"{tw}, {prompt_text}" if prompt_text else tw
+                        if tw == "HMPenis" and not any(k in prompt_text.lower() for k in ("front", "back", "side")):
+                            prompt_text = f"{prompt_text}, front view"
+                    if spec.get("prompt_append"):
+                        pa = spec["prompt_append"]
+                        if pa.lower() not in prompt_text.lower():
+                            prompt_text = f"{prompt_text}, {pa}" if prompt_text else pa
+
+                    if spec.get("sampler_override") and "129" in wf:
+                        wf["129"]["inputs"]["sampler_name"] = spec["sampler_override"]
+                    if spec.get("scheduler_override") and "128" in wf:
+                        wf["128"]["inputs"]["scheduler"] = spec["scheduler_override"]
+
+                if "125" in wf and "inputs" in wf["125"]:
+                    wf["125"]["inputs"]["prompt"] = trigger_only_word if trigger_only_word else prompt_text
                 if "126" in wf and "inputs" in wf["126"]:
                     wf["126"]["inputs"]["model"] = last_model_ref
 

@@ -1156,7 +1156,7 @@ async def get_models_catalog():
     for k, vae in data.get("shared_vae", {}).items():
         vae["installed"] = _find_model_file(models_root, ["vae"], vae["filename"])
 
-    for t in data.get("turbo_loras", []):
+    for t in data.get("turbo_loras", {}).values():
         t["installed"] = _find_model_file(models_root, ["loras"], t["filename"])
 
     enhancers = []
@@ -1198,7 +1198,7 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
         for _, vae in data.get("shared_vae", {}).items():
             if not _find_model_file(models_root, ["vae"], vae["filename"]):
                 items.append({"repo": vae["repo"], "filename": vae["filename"], "subfolder": vae.get("subfolder", ""), "dest_dir": str(models_root / "vae")})
-        for t in data.get("turbo_loras", []):
+        for t in data.get("turbo_loras", {}).values():
             if t.get("steps") == 8 and not _find_model_file(models_root, ["loras"], t["filename"]):
                 items.append({"repo": t["repo"], "filename": t["filename"], "subfolder": "", "dest_dir": str(models_root / "loras")})
 
