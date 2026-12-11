@@ -186,7 +186,8 @@
     "cuda_device_id": 0,
     "extra_cli_args": [
       "--disable-auto-launch",
-      "--disable-metadata"
+      "--disable-metadata",
+      "--disable-comfy-compiler"
     ],
     "local_custom_nodes_source": "M:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes"
   },

@@ -126,7 +126,11 @@ class EngineConfig(BaseModel):
     idle_unload_timeout_sec: int = 0
     cuda_device_id: int = 0
     extra_cli_args: List[str] = Field(
-        default_factory=lambda: ["--disable-auto-launch", "--disable-metadata"]
+        default_factory=lambda: [
+            "--disable-auto-launch",
+            "--disable-metadata",
+            "--disable-comfy-compiler",
+        ]
     )
     # Cartella custom_nodes locale da cui copiare i custom node se presenti (ADR-003)
     local_custom_nodes_source: str = ""

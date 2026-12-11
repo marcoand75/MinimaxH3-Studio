@@ -14,6 +14,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   - Nuovi rami prompt e categoria `presentation_specs`: `T9_animated_slideshow` (Presentazione animata 2–6 slide) e `T10_tech_spec_promo` (Scheda Tecnica / Specs & Feature Promo con callout a tempo), con 2 nuovi preset dedicati.
   - Modalità `SuperDraft (4)` (Turbo LoRA 4-step `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors` + risoluzione `0.2 MP`) e selettore Video VAE (`FP16` 4.85 GB vs `INT8` `minimax_h3_video_vae_int8_convrot.safetensors` 2.95 GB già disponibile in `M:\`).
   - Fix linking in `app/asset_manager.py` (`_sync_optional_variants`): collega automaticamente in `models_registry/vae` e `models_registry/loras` anche le varianti opzionali (`minimax_h3_video_vae_int8_convrot.safetensors` e i LoRA 4-step) presenti nella stessa cartella sorgente su `M:\`, risolvendo l'errore ComfyUI `Value not in list`.
+  - Fix `aimdo memory compile error` sul nodo 125 (`SamplerCustomAdvanced`): aggiunto `--disable-comfy-compiler` a `engine.extra_cli_args` in `config.json` e `app/config.py` per disabilitare `MallocGraph` incompatibile con `vbar_residency: "0 blocks"` e LoRA 4-step su UNet INT8.
   - Test di regressione `17`, `18`, `19` aggiunti a `tests/test_compose_prompt.js` (34/34 PASS) e verifica E2E browser completa.
 
 ### Aggiunto — 2026-12-10
