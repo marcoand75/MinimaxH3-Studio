@@ -151,7 +151,8 @@ class H3WorkflowBuilder:
                 "embedding_memory_mode": opt["embedding_memory_mode"],
                 "kitchen_v_memory_mode": (
                     "Standard"
-                    if (opt["kitchen_v_memory_mode"] in ("Auto", "Lower VRAM (slower)") and model_profile not in ("standard", "fast"))
+                    if use_turbo
+                    or (opt["kitchen_v_memory_mode"] in ("Auto", "Lower VRAM (slower)") and model_profile not in ("standard", "fast"))
                     or opt["kitchen_v_memory_mode"] == "Auto"
                     else opt["kitchen_v_memory_mode"]
                 ),
