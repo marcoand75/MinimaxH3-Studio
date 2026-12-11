@@ -117,6 +117,7 @@ MENU_HTML = f"""<!DOCTYPE html>
   <div class="ver">v{_APP_VER}</div>
   <div class="actions">
     <a class="row primary" id="btn-start" href="/menu/start">&#9654; <span id="lbl-start">Inizia</span></a>
+    <a class="row" id="btn-library" href="/menu/library">&#128100; <span id="lbl-library">Gestione Avatar / Oggetti</span></a>
     <a class="row" id="btn-manage" href="/menu/manage">&#9881; <span id="lbl-manage">Configura / Gestisci</span></a>
   </div>
   <div class="hint" id="lbl-hint">Inizia: workflow guidato a 6 passaggi (Tier, Immagini, Modificatori, Qualit&agrave; &amp; Avatar, Review, Genera).<br>

@@ -181,6 +181,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <nav class="app-tabs" aria-label="Navigazione principale" data-i18n-aria="a11y.main_nav">
   <button class="tab-btn active" type="button" data-tab="studio" data-i18n="nav.studio" aria-current="page">Studio</button>
   <button class="tab-btn" type="button" data-tab="history" data-i18n="nav.history">Storico</button>
+  <button class="tab-btn" type="button" data-tab="library">Libreria</button>
   <button class="tab-btn" type="button" data-tab="engine" data-i18n="nav.engine">Motore</button>
   <button class="tab-btn" type="button" data-tab="assets" data-i18n="nav.assets">Modelli</button>
   <button class="tab-btn" type="button" data-tab="setup" data-i18n="nav.setup">Setup</button>
@@ -403,6 +404,30 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <p class="history-empty" id="history-empty" data-i18n="history.empty">Nessun job nello storico.</p>
 </div>
 </section>
+<section class="view" id="view-library" hidden>
+<div class="app-card">
+<h3 class="step-name">Libreria Risorse (Avatar · Oggetti · Scene)</h3>
+<p class="hint">Salva personaggi, accessori/oggetti e scene con foto primaria, immagini multiple, audio e descrizione per riusarli nello Studio.</p>
+<div class="lib-subtabs" id="lib-subtabs">
+<button type="button" class="lib-subtab active" data-lib-cat="avatars">👤 Avatar</button>
+<button type="button" class="lib-subtab" data-lib-cat="props">🎒 Oggetti &amp; Accessori</button>
+<button type="button" class="lib-subtab" data-lib-cat="scenes">🏞️ Scene</button>
+</div>
+<div class="lib-form-card">
+<div class="step4-grid">
+<div><label for="lib-name">Nome *</label><input type="text" id="lib-name" class="fld" placeholder="Es. Marco Presenter / Sneakers Bianche / Studio Moderno"/></div>
+<div><label for="lib-audio">Audio opzionale</label><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn btn-secondary btn-sm" id="btn-lib-audio">Carica audio</button><span class="hint" id="lib-audio-name">Nessuno</span><button type="button" class="btn btn-danger btn-sm" id="btn-lib-audio-del" hidden>×</button><input type="file" id="lib-audio-input" accept="audio/*" class="sr-file"/></div></div>
+<div style="grid-column:1/-1"><label for="lib-desc">Descrizione (opzionale · integrata nel prompt)</label><textarea id="lib-desc" class="fld" rows="2" placeholder="Es. Uomo 35 anni con occhiali neri e polo scura / Sneakers minimal in pelle bianca..."></textarea></div>
+<div style="grid-column:1/-1"><label>Immagini (clicca su una foto per impostarla come ★ Primaria)</label><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn btn-secondary btn-sm" id="btn-lib-imgs">+ Aggiungi foto</button><input type="file" id="lib-imgs-input" accept="image/*" multiple class="sr-file"/></div><div class="lib-img-strip" id="lib-img-strip"></div></div>
+</div>
+<div style="display:flex;gap:8px;margin-top:12px">
+<button type="button" class="btn btn-primary" id="btn-lib-save">Salva risorsa</button>
+<button type="button" class="btn btn-secondary" id="btn-lib-reset">Nuovo / Annulla</button>
+</div>
+</div>
+<div class="lib-grid" id="lib-grid"></div>
+</div>
+</section>
 <section class="view" id="view-engine" hidden>
 <div class="app-card">
 <h3 class="step-name" data-i18n="engine.rules_title">Regole di generazione</h3>
@@ -514,7 +539,7 @@ tab:'studio', step:1, maxStep:1,
 status:{engine_status:'stopped',queue_size:0,telemetry:{}},
 config:{paths:{},model_assets:{},network:{},defaults:{},app_version:'',model_profiles:{},preview:{},rules:{ref_resize:{}},vram_tiers:{}},
 assetStatus:{},assetInputs:{},downloads:{},logs:[],
-refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],historySelected:{},historyPreviewId:null,historyFrames:{},projects:[],currentProject:null,now:0,historySort:{col:null,dir:'asc'},
+refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],historySelected:{},historyPreviewId:null,historyFrames:{},projects:[],currentProject:null,libraryItems:[],libCat:'avatars',libForm:{id:null,name:'',description:'',images:[],primary_index:0,audio:null},now:0,historySort:{col:null,dir:'asc'},
 previewEnabled:false,previewImage:null,previewFrames:[],previewSel:null,previewJobId:null,
 browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[]},
 promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],avatarLayoutOptions:[],
@@ -805,7 +830,8 @@ function buildComposedPrompt(lib,params){
   for(var i=0;i<n;i++){
     var rId=ordered[i].roleId;
     var role=rolesLib[rId]||{definition:rId};
-    out.push('* image_'+(i+1)+': <Picture '+(i+1)+'> '+h3Norm(role.definition)+'.');
+    var libDesc=(ordered[i].ref&&ordered[i].ref.libDesc)?(' — '+h3Norm(ordered[i].ref.libDesc)):'';
+    out.push('* image_'+(i+1)+': <Picture '+(i+1)+'> '+h3Norm(role.definition)+libDesc+'.');
   }
 
   out.push('','summary: '+fill(summaryText).replace(primaryProp, propTags.length>1?tagList('prop'):primaryProp),'','retention_analysis:');
@@ -1518,12 +1544,16 @@ function renderMediaSlots(){
     var roleOpts=h3SlotRoleOptions(lib,slot);
     var curRole=state.pb.roles[idx]||h3SlotRoleId(lib,slot);
     var roleSel='<select class="media-role" data-role-idx="'+idx+'" aria-label="'+esc(t('media.role_label'))+'">'+roleOpts.map(function(o){ return '<option value="'+esc(o.id)+'"'+(o.id===curRole?' selected':'')+'>'+esc(o.label)+'</option>'; }).join('')+'</select>';
+    var wantCat=(curRole==='character'||curRole==='character2')?'avatars':(curRole==='scene'?'scenes':((curRole==='prop'||curRole==='outfit')?'props':null));
+    var libOpts=(state.libraryItems||[]).filter(function(it){ return !wantCat||it.category===wantCat; });
+    var libPick=libOpts.length?'<select class="fld media-lib-pick" data-lib-idx="'+idx+'"><option value="">📚 Da Libreria...</option>'+libOpts.map(function(it){ return '<option value="'+esc(it.category+'|'+it.id)+'">'+esc(it.name)+'</option>'; }).join('')+'</select>':'';
     html+='<div class="media-slot'+(hasImg?' filled':'')+'">'
       +'<div class="media-slot-header"><span class="slot-num">'+slot.index+'</span><span class="slot-role">'+esc(slot.role)+'</span>'+(slot.required?'<span class="slot-required" title="Obbligatorio">*</span>':'')+'</div>'
       +roleSel
       +(hasImg
         ?'<img src="'+esc(hasImg.preview)+'" class="media-thumb" alt=""/><div class="media-slot-actions"><span class="hint" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(hasImg.name||'image')+'</span><button class="media-del" type="button" data-idx="'+idx+'" aria-label="Rimuovi">&times;</button></div>'
         :'<button type="button" class="media-add" data-pick-idx="'+slot.index+'"><span data-i18n="media.add">'+esc(t('media.add'))+'</span></button><input type="file" id="media-input-'+slot.index+'" accept="image/*" class="sr-file"/>')
+      +libPick
       +'</div>';
   });
   if(tierDef.dynamic_extra_slots && slots.length<maxPic){
@@ -1535,6 +1565,20 @@ function renderMediaSlots(){
       var i=parseInt(sel.dataset.roleIdx,10);
       state.pb.roles[i]=sel.value;
       state.promptEdited=false;
+      renderStepPanels();
+    };
+  });
+  wrap.querySelectorAll('.media-lib-pick').forEach(function(sel){
+    sel.onchange=async function(){
+      var val=sel.value; if(!val) return;
+      var parts=val.split('|'), cat=parts[0], iid=parts[1], idx=parseInt(sel.dataset.libIdx,10);
+      var item=state.libraryItems.find(function(x){ return x.category===cat && x.id===iid; });
+      if(!item||!item.thumbnail_url) return;
+      var dataUrl=await h3UrlToDataUrl(item.thumbnail_url).catch(function(){return '';});
+      if(!dataUrl) return;
+      state.refImages[idx]={preview:dataUrl,data:dataUrl,name:item.name+'.png',libDesc:item.description||'',libName:item.name};
+      state.promptEdited=false;
+      renderMediaSlots();
       renderStepPanels();
     };
   });
@@ -2192,6 +2236,81 @@ async function importProjectFile(file){
   await loadProjects();
   if(d.project&&d.project.id) await openProject(d.project.id);
 }
+async function loadLibrary(){
+  try{
+    var r=await api('/api/v1/library');
+    if(!r.ok) return;
+    var d=await r.json();
+    state.libraryItems=d.items||[];
+    renderLibrary();
+  }catch(_){}
+}
+function resetLibraryForm(){
+  state.libForm={id:null,name:'',description:'',images:[],primary_index:0,audio:null};
+  var ln=document.getElementById('lib-name'); if(ln) ln.value='';
+  var ld=document.getElementById('lib-desc'); if(ld) ld.value='';
+  renderLibraryFormMedia();
+}
+function renderLibraryFormMedia(){
+  var strip=document.getElementById('lib-img-strip');
+  if(strip){
+    strip.innerHTML=(state.libForm.images||[]).map(function(img,idx){
+      var isP=(idx===state.libForm.primary_index);
+      return '<div class="lib-img-item'+(isP?' primary':'')+'" data-limg="'+idx+'"><img src="'+esc(img.preview||img.url||img.data)+'" alt=""/>'+(isP?'<span class="lib-img-badge">★ Primaria</span>':'')+'<button type="button" class="lib-img-del" data-ldel="'+idx+'">×</button></div>';
+    }).join('');
+    strip.querySelectorAll('[data-limg]').forEach(function(el){
+      el.onclick=function(ev){ if(ev.target.dataset.ldel!==undefined) return; state.libForm.primary_index=parseInt(el.dataset.limg,10); renderLibraryFormMedia(); };
+    });
+    strip.querySelectorAll('[data-ldel]').forEach(function(b){
+      b.onclick=function(ev){ ev.stopPropagation(); var i=parseInt(b.dataset.ldel,10); state.libForm.images.splice(i,1); if(state.libForm.primary_index>=state.libForm.images.length) state.libForm.primary_index=0; renderLibraryFormMedia(); };
+    });
+  }
+  var an=document.getElementById('lib-audio-name'), ad=document.getElementById('btn-lib-audio-del');
+  if(an) an.textContent=(state.libForm.audio&&state.libForm.audio.filename)||'Nessuno';
+  if(ad) ad.hidden=!state.libForm.audio;
+}
+function renderLibrary(){
+  document.querySelectorAll('#lib-subtabs .lib-subtab').forEach(function(b){ b.classList.toggle('active', b.dataset.libCat===state.libCat); });
+  renderLibraryFormMedia();
+  var grid=document.getElementById('lib-grid'); if(!grid) return;
+  var items=(state.libraryItems||[]).filter(function(it){ return it.category===state.libCat; });
+  if(!items.length){ grid.innerHTML='<p class="empty-hint">Nessuna risorsa salvata in questa categoria.</p>'; return; }
+  grid.innerHTML=items.map(function(it){
+    var thumb=it.thumbnail_url?'<img class="lib-card-thumb" src="'+esc(it.thumbnail_url)+'" alt=""/>':'<div class="lib-card-thumb"></div>';
+    return '<div class="lib-card"><div class="lib-card-top">'+thumb+'<div><div class="lib-card-title">'+esc(it.name)+'</div><div class="hint">'+it.image_count+' foto'+(it.has_audio?' · 🔊 Audio':'')+'</div></div></div>'+(it.description?'<div class="lib-card-desc">'+esc(it.description)+'</div>':'')+'<div style="display:flex;gap:6px"><button type="button" class="btn btn-primary btn-sm" data-lib-edit="'+esc(it.id)+'">Modifica</button><button type="button" class="btn btn-danger btn-sm" data-lib-del="'+esc(it.id)+'">Elimina</button></div></div>';
+  }).join('');
+  grid.querySelectorAll('[data-lib-edit]').forEach(function(b){ b.onclick=function(){ editLibraryItem(state.libCat, b.dataset.libEdit); }; });
+  grid.querySelectorAll('[data-lib-del]').forEach(function(b){ b.onclick=function(){ deleteLibraryItem(state.libCat, b.dataset.libDel); }; });
+}
+async function editLibraryItem(cat, id){
+  var r=await api('/api/v1/library/'+encodeURIComponent(cat)+'/'+encodeURIComponent(id));
+  if(!r.ok) return;
+  var it=(await r.json()).item;
+  var pIdx=0;
+  (it.images||[]).forEach(function(im,i){ if(im.rel_path===it.primary_image) pIdx=i; });
+  state.libForm={id:it.id, name:it.name||'', description:it.description||'', images:(it.images||[]).map(function(im){ return {filename:im.filename, rel_path:im.rel_path, preview:im.url}; }), primary_index:pIdx, audio:it.audio||null};
+  var ln=document.getElementById('lib-name'); if(ln) ln.value=state.libForm.name;
+  var ld=document.getElementById('lib-desc'); if(ld) ld.value=state.libForm.description;
+  renderLibraryFormMedia();
+}
+async function saveLibraryItem(){
+  var name=(document.getElementById('lib-name')||{}).value||'';
+  var desc=(document.getElementById('lib-desc')||{}).value||'';
+  if(!name.trim()){ notify('Inserisci il nome','error'); return; }
+  if(!state.libForm.images.length){ notify('Carica almeno una foto','error'); return; }
+  var r=await api('/api/v1/library/'+encodeURIComponent(state.libCat),{method:'POST',body:JSON.stringify({id:state.libForm.id, name:name.trim(), description:desc.trim(), images:state.libForm.images, primary_index:state.libForm.primary_index, audio:state.libForm.audio})});
+  if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+  notify('Risorsa salvata');
+  resetLibraryForm();
+  await loadLibrary();
+}
+async function deleteLibraryItem(cat, id){
+  if(!confirm('Eliminare questa risorsa dalla libreria?')) return;
+  var r=await api('/api/v1/library/'+encodeURIComponent(cat)+'/'+encodeURIComponent(id),{method:'DELETE'});
+  if(!r.ok) return;
+  notify('Risorsa eliminata');
+  await loadLibrary();
+}
 function getHistoryCell(j,col){ switch(col){ case'id':return (j.job_id||'').slice(0,8); case'status':return j.status||''; case'date':return j.created_at||0; case'duration':return (j.overrides&&j.overrides.duration_sec)||0; case'model':return ((j.overrides&&j.overrides.model_profile)||'standard'); case'images':return (j.staged_images||[]).length; default:return ''; } }
 function engineAction(ep){ notify(t('toast.running')); api(ep,{method:'POST'}).then(async function(r){ if(!r.ok){ throw new Error(await h3ApiErr(r)); } return pollStatus(); }).then(function(){ notify(t('toast.ok')); }).catch(function(e){ notify(e.message,'error'); }); }
 function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ if(state.activeJob&&state.activeJob.job_id===m.job.job_id) state.activeJob=m.job; renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); if(state.tab==='history') loadHistory(); }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
@@ -2218,6 +2337,7 @@ async function init(){
   await loadQueue();
   await loadHistory();
   await loadProjects();
+  await loadLibrary();
   renderStepper();
   renderStepPanels();
   renderSummary();
@@ -2231,7 +2351,7 @@ async function init(){
   applyI18n();
   connectWS();
   window.__h3={state:state,t:t,templates:function(){return state.templates.length;},profiles:function(){return Object.keys(state.config.model_profiles||{}).length;}};
-  var qp=new URLSearchParams(location.search); if(qp.get('mode')==='manage'){ setTab('engine'); console.log('[h3] modalita gestione (menu desktop)'); }else if(qp.get('mode')==='start'){ setTab('studio'); }
+  var qp=new URLSearchParams(location.search); if(qp.get('mode')==='manage'){ setTab('engine'); console.log('[h3] modalita gestione (menu desktop)'); }else if(qp.get('mode')==='library'){ setTab('library'); }else if(qp.get('mode')==='start'){ setTab('studio'); }
   console.log('[h3] init completato: templates='+state.templates.length+' profiles='+Object.keys(state.config.model_profiles||{}).length+' assets='+Object.keys(state.assetStatus||{}).length);
   state.now=Date.now()/1000;
   setInterval(function(){ state.now=Date.now()/1000; renderStatusBar(); renderJob(); },1000);
@@ -2311,6 +2431,14 @@ async function init(){
     safeOn('btn-generate-side','onclick',submitGeneration);
     safeOn('btn-history-refresh','onclick',loadHistory);
     safeOn('btn-history-del-sel','onclick',deleteSelectedJobs);
+    document.querySelectorAll('#lib-subtabs .lib-subtab').forEach(function(b){ b.onclick=function(){ state.libCat=b.dataset.libCat; resetLibraryForm(); renderLibrary(); }; });
+    safeOn('btn-lib-imgs','onclick',function(){ var i=document.getElementById('lib-imgs-input'); if(i) i.click(); });
+    safeOn('lib-imgs-input','onchange',function(e){ Array.from(e.target.files||[]).forEach(function(f){ var r=new FileReader(); r.onload=function(ev){ state.libForm.images.push({filename:f.name,data:ev.target.result,preview:ev.target.result}); renderLibraryFormMedia(); }; r.readAsDataURL(f); }); e.target.value=''; });
+    safeOn('btn-lib-audio','onclick',function(){ var i=document.getElementById('lib-audio-input'); if(i) i.click(); });
+    safeOn('lib-audio-input','onchange',function(e){ var f=e.target.files&&e.target.files[0]; if(!f) return; var r=new FileReader(); r.onload=function(ev){ state.libForm.audio={filename:f.name,data:ev.target.result}; renderLibraryFormMedia(); }; r.readAsDataURL(f); e.target.value=''; });
+    safeOn('btn-lib-audio-del','onclick',function(){ state.libForm.audio=null; renderLibraryFormMedia(); });
+    safeOn('btn-lib-save','onclick',saveLibraryItem);
+    safeOn('btn-lib-reset','onclick',resetLibraryForm);
     safeOn('btn-proj-save','onclick',function(){ saveCurrentProject(null,false); });
     safeOn('btn-proj-save-as','onclick',function(){ saveCurrentProject('',true); });
     safeOn('btn-proj-new','onclick',resetStudioNew);

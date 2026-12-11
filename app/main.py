@@ -28,6 +28,7 @@ from app.config import config_store
 from app.installer_manager import ResilientDownloader
 from app.job_queue import JobStore
 from app.projects import ProjectStore
+from app.resource_library import ResourceLibraryStore
 from app.supervisor import ComfyEngineSupervisor
 from app.telemetry import HardwareTelemetry
 from app.workflow_builder import H3WorkflowBuilder
@@ -79,6 +80,7 @@ downloader = ResilientDownloader(
 )
 job_store = JobStore(Path(config_store.data.paths.install_dir) / "data" / "state.db")
 project_store = ProjectStore(Path(config_store.data.paths.install_dir) / "data" / "projects")
+library_store = ResourceLibraryStore(Path(config_store.data.paths.install_dir) / "data" / "library")
 telemetry = HardwareTelemetry(config_store.data.engine.cuda_device_id)
 
 JOBS: Dict[str, dict] = {}
@@ -971,9 +973,62 @@ async def ui_menu_start():
     return RedirectResponse("/?mode=start")
 
 
+@app.get("/api/v1/library")
+async def list_library_items(category: Optional[str] = None, _: None = Depends(verify_api_key)):
+    try:
+        return {"items": library_store.list_items(category)}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.get("/api/v1/library/{category}/{item_id}")
+async def get_library_item(category: str, item_id: str, _: None = Depends(verify_api_key)):
+    try:
+        return {"item": library_store.get_item(category, item_id)}
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Risorsa non trovata")
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.post("/api/v1/library/{category}")
+async def save_library_item(category: str, payload: Dict[str, Any], _: None = Depends(verify_api_key)):
+    try:
+        return {"item": library_store.save_item(category, payload)}
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+@app.delete("/api/v1/library/{category}/{item_id}")
+async def delete_library_item(category: str, item_id: str, _: None = Depends(verify_api_key)):
+    try:
+        ok = library_store.delete_item(category, item_id)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    if not ok:
+        raise HTTPException(status_code=404, detail="Risorsa non trovata")
+    return {"deleted": item_id}
+
+
+@app.get("/api/v1/library/{category}/{item_id}/asset/{rel_path:path}")
+async def get_library_asset(category: str, item_id: str, rel_path: str):
+    try:
+        target = library_store.resolve_asset(category, item_id, rel_path)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="Asset non trovato")
+    return FileResponse(target)
+
+
 @app.get("/menu/manage")
 async def ui_menu_manage():
     return RedirectResponse("/?mode=manage")
+
+
+@app.get("/menu/library")
+async def ui_menu_library():
+    return RedirectResponse("/?mode=library")
 
 
 @app.get("/health")

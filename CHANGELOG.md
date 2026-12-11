@@ -8,6 +8,12 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 46: Libreria Risorse (Avatar · Oggetti · Scene) su filesystem e menu di avvio (`app/resource_library.py`, `app/main.py`, `app/desktop.py`, `app/ui/index.html`, `app/ui/static/design-system.css`, `.gitignore`) —
+  - Menu iniziale (`app/desktop.py`): aggiunto il terzo pulsante *Gestione Avatar / Oggetti* (`/menu/library` → `/?mode=library`).
+  - Storage su filesystem (`data/library/{avatars,props,scenes}/<id>/` con `item.json` + `assets/`, ignorato in `.gitignore`) e API REST `/api/v1/library*`.
+  - Nuova scheda **Libreria** (`#view-library`): creazione/modifica di Avatar, Oggetti/Accessori e Scene con nome obbligatorio, descrizione opzionale, audio opzionale e 1+ immagini con selezione della foto `★ Primaria`.
+  - Integrazione in Step 2 (`renderMediaSlots`) con selettore rapido `📚 Da Libreria...` per ogni slot e iniezione automatica della descrizione della risorsa in `subject_definitions` dentro `buildComposedPrompt()`.
+
 - Step 45: compatibilità dinamica Modello/LoRA e `ModelPreviewOverrideKJ` opzionale (`app/workflow_builder.py`, `app/supervisor.py`, `app/ui/index.html`) —
   - Collegato `ComfyUI-KJNodes` in `engine/ComfyUI/custom_nodes/ComfyUI-KJNodes` (junction verso `M:\`).
   - `app/workflow_builder.py` e `app/supervisor.py`: supporto opzionale a `ModelPreviewOverrideKJ` (`enable_kj_preview`, `preview_frames` 8/12/20, `taeh3.safetensors`) + `--preview-method taesd`, attivo solo su richiesta dell'utente in Step 4 (`#f-kj-preview`, `#f-kj-frames`).
