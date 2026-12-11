@@ -432,7 +432,9 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <section class="view" id="view-about" hidden>
 <div class="app-card">
 <div class="about-body" id="about-body"></div>
-<button id="btn-about-close" class="btn btn-primary w-full" style="margin-top:1rem" data-i18n="about.close">Chiudi</button>
+<div style="margin-top:14px;display:flex;justify-content:flex-end">
+<button id="btn-about-close" class="btn btn-primary" type="button" data-i18n="about.close">Torna allo Studio</button>
+</div>
 </div>
 </section>
 </main>
@@ -1562,7 +1564,51 @@ function selectBrowsedFile(p){ state.assetInputs[state.browser.targetSlot]=p; do
 function renderEngineForm(){ document.getElementById('e-te').value=state.rules.text_encoder_device; document.getElementById('e-attn').value=state.rules.attention_backend; document.getElementById('e-reserve').value=state.rules.reserve_vram; document.getElementById('e-resize').classList.toggle('on',state.rules.ref_resize.enabled); document.getElementById('e-resize').setAttribute('aria-pressed',state.rules.ref_resize.enabled?'true':'false'); document.getElementById('e-resize-label').textContent=state.rules.ref_resize.enabled?t('engine.resize_on'):t('engine.resize_off'); document.getElementById('e-resize-mp').value=state.rules.ref_resize.max_megapixels; document.getElementById('engine-rules-txt').textContent=t('engine.rules_notes_txt'); }
 function renderEngine(){ renderEngineForm(); }
 function renderSetup(){ var wrap=document.getElementById('setup-list'); if(!wrap) return; var slots=assetSlots(); var allValid=slots.length>0&&slots.every(function(s){ var i=state.assetStatus[s]; return i&&i.valid; }); var banner=allValid?'<div class="status-pill ok" style="margin-bottom:8px">✓ '+esc(t('setup.all_ready'))+'</div>':''; var html=banner+slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('setup.download'),path:''}; var dl=state.downloads['dl_'+slot]; var spec=state.config.model_assets&&state.config.model_assets[slot]; return '<div class="setup-slot"><div class="setup-slot-header"><div class="setup-slot-info"><span class="setup-slot-icon">'+(info.valid?'✅':'⏳')+'</span><span class="setup-slot-name">'+esc(slot)+'</span><span class="setup-slot-path">'+esc(info.path||'')+'</span></div>'+((!info.valid&&spec)?'<button class="btn btn-primary" type="button" data-slot="'+esc(slot)+'">'+esc(t('setup.download'))+'</button>':'')+'</div>'+(dl?'<div class="space-y-1"><div class="dl-bar"><div class="dl-fill" style="width:'+dl.progress_pct+'%"></div></div><div class="dl-meta"><span>'+esc(dl.status)+' '+esc(dl.progress_pct)+'%</span><span>'+esc(dl.speed_mbps)+' MB/s · ETA '+esc(dl.eta_sec??'-')+'s</span></div></div>':'')+'</div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('button[data-slot]').forEach(function(b){ b.onclick=function(){ triggerAssetDownload(b.dataset.slot); }; }); }
-function renderAbout(){ var wrap=document.getElementById('about-body'); if(!wrap) return; var lib=state.promptLibrary||{}; var features=lib.about_features||[t('about.features_list.0'),t('about.features_list.1'),t('about.features_list.2'),t('about.features_list.3'),t('about.features_list.4'),t('about.features_list.5')]; var rawDocs=(I18N&&I18N.about&&Array.isArray(I18N.about.docs_links))?I18N.about.docs_links:[]; var docs=rawDocs.map(function(d){ return {file:d.file,label:d[LANG]||d.it||d.en||d.file}; }); var html='<h3 data-i18n="about.intro"></h3>'; html+='<h3 data-i18n="about.features"></h3><ul>'+features.map(function(f){return '<li>'+esc(f)+'</li>';}).join('')+'</ul>'; html+='<h3 data-i18n="about.docs"></h3><ul>'+docs.map(function(d){return '<li><a href="'+esc(d.file)+'" target="_blank">'+esc(d.label)+'</a></li>';}).join('')+'</ul>'; html+='<p><strong data-i18n="about.version">Versione</strong> <code id="about-ver">'+esc(state.config.app_version||'1.2.0')+'</code></p>'; html+='<p><strong data-i18n="about.license">Licenza</strong> <code>'+esc(t('about.license_val'))+'</code></p>'; html+='<p><strong data-i18n="about.third">Terze parti</strong> ComfyUI, ComfyUI-GGUF, H3-Optimizations, VHS, Qwen3-VL, SageAttention</p>'; html+='<p><strong data-i18n="about.author">Autore</strong> '+esc(t('about.author_val'))+'</p>'; wrap.innerHTML=html; applyI18n(); }
+function renderAbout(){
+  var wrap=document.getElementById('about-body');
+  if(!wrap) return;
+  var lib=state.promptLibrary||{};
+  var features=Array.isArray(t('about.features_list'))?t('about.features_list'):(lib.about_features||[]);
+  var specs=Array.isArray(t('about.specs_items'))?t('about.specs_items'):[];
+  var rawDocs=(I18N&&I18N.about&&Array.isArray(I18N.about.docs_links))?I18N.about.docs_links:[];
+  var docs=rawDocs.map(function(d){ return {file:d.file,label:d[LANG]||d.it||d.en||d.file}; });
+  var appVer=state.config.app_version||'1.0.0';
+  var libVer=lib.version||'1.2.0';
+  var engSt=t('top.engine_'+(state.status.engine_status||'stopped'));
+  var html='<div class="about-shell">';
+  html+='<div class="about-hero"><div class="about-hero-main"><div class="about-hero-icon">H3</div><div><h3 class="about-hero-title">'+esc(t('about.title'))+'</h3><p class="about-hero-sub">'+esc(t('about.intro'))+'</p></div></div>';
+  html+='<div class="about-badges"><span class="about-badge">'+esc(t('about.app_ver'))+': <code>'+esc(appVer)+'</code></span><span class="about-badge">'+esc(t('about.lib_ver'))+': <code>'+esc(libVer)+'</code></span><span class="about-badge">'+esc(t('about.engine_label'))+': <strong>'+esc(engSt)+'</strong></span></div></div>';
+  html+='<div class="about-grid">';
+  html+='<div class="about-subcard"><h4>'+esc(t('about.features'))+'</h4><ul class="about-list">'+features.map(function(f){ return '<li>'+esc(f)+'</li>'; }).join('')+'</ul></div>';
+  html+='<div class="about-subcard"><h4>'+esc(t('about.specs_title'))+'</h4><ul class="about-list">'+specs.map(function(s){ return '<li>'+esc(s)+'</li>'; }).join('')+'</ul></div>';
+  html+='</div>';
+  html+='<div class="about-subcard"><h4>'+esc(t('about.docs'))+'</h4><div class="about-docs-grid">'+docs.map(function(d){ return '<button class="about-doc-btn" type="button" data-doc="'+esc(d.file)+'" data-label="'+esc(d.label)+'">📄 '+esc(d.label)+'</button>'; }).join('')+'</div>';
+  html+='<div class="about-doc-viewer" id="about-doc-viewer" hidden><div class="about-doc-head"><span id="about-doc-title"></span><button class="btn btn-secondary btn-sm" id="about-doc-close" type="button">'+esc(t('about.doc_close'))+'</button></div><pre class="about-doc-pre" id="about-doc-pre"></pre></div></div>';
+  html+='<div class="about-meta-bar"><div class="about-meta-items"><span><strong>'+esc(t('about.license'))+':</strong> <code>'+esc(t('about.license_val'))+'</code></span><span><strong>'+esc(t('about.third'))+':</strong> ComfyUI, ComfyUI-GGUF, H3-Optimizations, VHS, Qwen3-VL, SageAttention</span><span><strong>'+esc(t('about.author'))+':</strong> '+esc(t('about.author_val'))+'</span></div></div>';
+  html+='</div>';
+  wrap.innerHTML=html;
+  wrap.querySelectorAll('.about-doc-btn').forEach(function(btn){
+    btn.onclick=async function(){
+      var file=btn.dataset.doc, label=btn.dataset.label||file;
+      wrap.querySelectorAll('.about-doc-btn').forEach(function(b){ b.classList.toggle('active', b===btn); });
+      var viewer=document.getElementById('about-doc-viewer');
+      var titleEl=document.getElementById('about-doc-title');
+      var preEl=document.getElementById('about-doc-pre');
+      if(!viewer||!titleEl||!preEl) return;
+      titleEl.textContent=label+' ('+file+')';
+      preEl.textContent=t('about.doc_loading');
+      viewer.hidden=false;
+      try{
+        var r=await api('/api/v1/docs/'+file);
+        if(!r.ok){ preEl.textContent=t('about.doc_error'); return; }
+        var data=await r.json();
+        preEl.textContent=data.content||t('about.doc_error');
+      }catch(_){ preEl.textContent=t('about.doc_error'); }
+    };
+  });
+  var closeDoc=document.getElementById('about-doc-close');
+  if(closeDoc){ closeDoc.onclick=function(){ var v=document.getElementById('about-doc-viewer'); if(v) v.hidden=true; wrap.querySelectorAll('.about-doc-btn').forEach(function(b){ b.classList.remove('active'); }); }; }
+}
 function renderHeader(){ var dot=document.getElementById('engine-dot'); var st=state.status.engine_status||'stopped'; dot.className='status-dot '+(st==='ready'?'status-ready':(st==='starting'?'status-starting':(st==='error'?'status-error':'status-stopped'))); document.getElementById('engine-state').textContent=t('top.engine_'+st); var gpu=state.status.telemetry?.gpu; if(gpu&&gpu.available){ document.getElementById('vram-value').textContent='VRAM '+fmtMb(gpu.vram_used_mb)+' / '+fmtMb(gpu.vram_total_mb); }else{ document.getElementById('vram-value').textContent='VRAM —/— MB'; } var monitorDot=document.getElementById('monitor-dot'); if(monitorDot) monitorDot.className='status-dot '+(st==='ready'?'status-ready':(st==='starting'?'status-starting':(st==='error'?'status-error':'status-stopped'))); var ram=state.status.telemetry?.ram_used_gb; document.getElementById('ram-value').textContent='RAM '+(ram?(ram.toFixed(1)+' GB'):'— GB'); }
 function renderStatusBar(){ document.getElementById('foot-engine').textContent='Engine '+ (state.status.engine_status||'stopped'); document.getElementById('foot-queue').textContent='Queue '+ (state.status.queue_size||0); if(state.activeJob){ document.getElementById('foot-job').textContent='Job '+state.activeJob.status+' '+(state.activeJob.progress_pct||0)+'%'; }else{ document.getElementById('foot-job').textContent='Pronto'; } }
 function renderSummary(){ var s=jobSamples(); var vramNow=s.length?fmtMb(s[s.length-1].vram_mb):'— MB'; var vramPeak=s.length?fmtMb(Math.max.apply(null,s.map(function(x){return x.vram_mb||0;}))):'— MB'; var ramNow=s.length?((s[s.length-1].ram_gb||0).toFixed(1)+' GB'):'— GB'; var ramPeak=s.length?(Math.max.apply(null,s.map(function(x){return x.ram_gb||0;})).toFixed(1)+' GB'):'— GB'; document.getElementById('sum-vram-now').textContent=vramNow; document.getElementById('sum-vram-peak').textContent=vramPeak; document.getElementById('sum-ram-now').textContent=ramNow; document.getElementById('sum-ram-peak').textContent=ramPeak; drawSpark(); }

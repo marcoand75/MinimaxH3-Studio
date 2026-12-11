@@ -1310,42 +1310,94 @@
   },
   "about": {
     "title": {
-      "it": "Informazioni",
-      "en": "About"
+      "it": "Informazioni su MiniMax H3 Studio",
+      "en": "About MiniMax H3 Studio"
     },
     "intro": {
-      "it": "Server applicativo Windows che incapsula un motore Mini-ComfyUI headless dedicato al workflow MiniMax H3 Reference-to-Video (ref2va) con audio stereo nativo.",
-      "en": "Windows application server embedding a headless Mini-ComfyUI engine dedicated to the MiniMax H3 Reference-to-Video (ref2va) workflow with native stereo audio."
+      "it": "Studio locale Windows con motore Mini-ComfyUI headless dedicato al workflow MiniMax H3 Reference-to-Video (Ref2VA) con audio stereo nativo e controllo completo di regia.",
+      "en": "Local Windows studio embedding a headless Mini-ComfyUI engine dedicated to the MiniMax H3 Reference-to-Video (Ref2VA) workflow with native stereo audio and full directing control."
     },
     "features": {
-      "it": "Funzionalità",
-      "en": "Features"
+      "it": "Funzionalità principali",
+      "en": "Key features"
     },
     "features_list": {
       "it": [
         "Flusso guidato in 6 passaggi (Tipo → Immagini → Modificatori → Qualità → Review → Genera)",
-        "Prompt Ref2VA generati con le regole ufficiali MiniMax H3 (6 sezioni, inglese)",
-        "Multi-riferimento: Personaggio 1, Personaggio 2, Scena, Abiti, Stile, Oggetto",
-        "Coda FIFO con annullo, blocchi step, ETA e ora di fine stimata",
-        "Anteprima live a ~300 px (VHS latent preview)",
-        "Storico job con ricarica ed esecuzione",
-        "Regole motore selezionabili (text encoder CPU, SageAttention, reserve VRAM, resize ref)",
-        "Design system chiaro/scuro, bilingue IT/EN, accessibile"
+        "11 Tier (T0–T10) organizzati in 4 macrocategorie collassabili (Scena, Avatar/Reel, Stile/Prodotto, Presentazioni & Specs)",
+        "Modificatori M1–M4: ancoraggio Keyframe, blocco scena, motion/audio reference e budget shot/durata",
+        "Avatar parlante, Reel/TikTok con slide multiple sequenziate, dialogo a 2 avatar e lip-sync (<d>...</d>)",
+        "Titolazioni a tempo personalizzabili (inizio, fine, posizione) e prompt Ref2VA a 6 sezioni",
+        "Modalità Full (20), Turbo (8) e SuperDraft (4 step · 0.2 MP) con Video VAE FP16 o INT8",
+        "Coda FIFO con blocchi step, ETA, anteprima live e storico SQLite con ricarica/ripetizione",
+        "Design system chiaro/scuro, bilingue IT/EN, document viewer integrato"
       ],
       "en": [
         "Guided 6-step flow (Type → Images → Modifiers → Quality → Review → Generate)",
-        "Ref2VA prompts generated with the official MiniMax H3 rules (6 sections, English)",
-        "Multi-reference: Character 1, Character 2, Scene, Outfit, Style, Object",
-        "FIFO queue with cancel, step blocks, ETA and estimated finish time",
-        "Live preview at ~300 px (VHS latent preview)",
-        "Job history with reload and re-run",
-        "Selectable engine rules (text encoder on CPU, SageAttention, reserve VRAM, ref resize)",
-        "Light/dark design system, IT/EN bilingual, accessible"
+        "11 Tiers (T0–T10) grouped into 4 collapsible categories (Scene, Avatar/Reel, Style/Product, Presentations & Specs)",
+        "M1–M4 Modifiers: Keyframe anchor, scene lock, motion/audio reference and shot/duration budget",
+        "Talking avatar, Reel/TikTok with sequenced multi-slides, 2-avatar dialogue and lip-sync (<d>...</d>)",
+        "Timed on-screen titles (start, end, position) and 6-section Ref2VA prompt composition",
+        "Full (20), Turbo (8) and SuperDraft (4 steps · 0.2 MP) modes with FP16 or INT8 Video VAE",
+        "FIFO queue with step blocks, ETA, live preview and SQLite history with reload/re-run",
+        "Light/dark design system, IT/EN bilingual, built-in documentation viewer"
       ]
     },
+    "specs_title": {
+      "it": "Architettura & Motore",
+      "en": "Architecture & Engine"
+    },
+    "specs_items": {
+      "it": [
+        "Backend FastAPI + WebSocket + app Desktop PyWebView",
+        "Motore Mini-ComfyUI headless con nodo nativo MiniMaxH3ReferenceToVideo",
+        "Text Encoder Qwen3-VL-32B (CPU/RAM) + Video VAE FP16 (4.85 GB) / INT8 (2.95 GB) + Audio VAE FP32",
+        "Turbo LoRA 8-step & 4-step con ottimizzazioni H3-Optimizations e --disable-comfy-compiler",
+        "Collegamento modelli zero-duplicazione tramite hardlink/symlink da libreria esistente"
+      ],
+      "en": [
+        "FastAPI + WebSocket backend + PyWebView Desktop app",
+        "Headless Mini-ComfyUI engine with native MiniMaxH3ReferenceToVideo node",
+        "Qwen3-VL-32B Text Encoder (CPU/RAM) + Video VAE FP16 (4.85 GB) / INT8 (2.95 GB) + Audio VAE FP32",
+        "8-step & 4-step Turbo LoRA with H3-Optimizations and --disable-comfy-compiler",
+        "Zero-duplication model linking via hardlink/symlink from existing library"
+      ]
+    },
+    "runtime_title": {
+      "it": "Stato istanza",
+      "en": "Instance status"
+    },
+    "app_ver": {
+      "it": "Versione App",
+      "en": "App Version"
+    },
+    "lib_ver": {
+      "it": "Libreria Prompt",
+      "en": "Prompt Library"
+    },
+    "engine_label": {
+      "it": "Motore",
+      "en": "Engine"
+    },
+    "profile_label": {
+      "it": "Profilo attivo",
+      "en": "Active profile"
+    },
     "docs": {
-      "it": "Documentazione",
-      "en": "Documentation"
+      "it": "Documentazione integrata",
+      "en": "Built-in documentation"
+    },
+    "doc_loading": {
+      "it": "Caricamento documento...",
+      "en": "Loading document..."
+    },
+    "doc_error": {
+      "it": "Impossibile caricare il documento selezionato.",
+      "en": "Unable to load the selected document."
+    },
+    "doc_close": {
+      "it": "Chiudi documento",
+      "en": "Close document"
     },
     "docs_links": [
       {
@@ -1354,9 +1406,9 @@
         "en": "User guide"
       },
       {
-        "file": "docs/RULES.md",
-        "it": "Regole motore",
-        "en": "Engine rules"
+        "file": "docs/MODELS.md",
+        "it": "Modelli e VRAM",
+        "en": "Models & VRAM"
       },
       {
         "file": "docs/PROMPT_LIBRARY.md",
@@ -1364,19 +1416,34 @@
         "en": "Prompt library"
       },
       {
+        "file": "docs/RULES.md",
+        "it": "Regole motore",
+        "en": "Engine rules"
+      },
+      {
         "file": "docs/API.md",
         "it": "Riferimento API",
         "en": "API reference"
       },
       {
+        "file": "docs/FAQ.md",
+        "it": "FAQ",
+        "en": "FAQ"
+      },
+      {
+        "file": "CHANGELOG.md",
+        "it": "Changelog",
+        "en": "Changelog"
+      },
+      {
         "file": "README.md",
-        "it": "README (italiano)",
-        "en": "README (Italian)"
+        "it": "README (IT)",
+        "en": "README (IT)"
       },
       {
         "file": "README.en.md",
-        "it": "README (inglese)",
-        "en": "README (English)"
+        "it": "README (EN)",
+        "en": "README (EN)"
       }
     ],
     "version": {
@@ -1401,8 +1468,8 @@
     },
     "author_val": "marcoand75",
     "close": {
-      "it": "Chiudi",
-      "en": "Close"
+      "it": "Torna allo Studio",
+      "en": "Back to Studio"
     }
   },
   "roles": {

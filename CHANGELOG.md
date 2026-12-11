@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 31: aggiornamento e redesign pagina Info (`app/main.py`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`) —
+  - Aggiunto endpoint sicuro `GET /api/v1/docs/{doc_name:path}` con whitelist dei file Markdown consentiti (`docs/*.md`, `README*.md`, `CHANGELOG.md`) per evitare link 404.
+  - Rinnovata la vista `#view-about` con `.about-shell`: header con badge live (versione app, libreria prompt, stato motore), griglia 2 colonne (*Funzionalità principali* aggiornate a T0–T10/M1–M4/titolazioni/SuperDraft e *Architettura & Motore*), griglia documentazione con viewer Markdown integrato e barra metadati.
+
 - Step 30: sequenziamento multi-slide (`prop`), titolazioni a tempo, tier `T9`/`T10`, modalità `SuperDraft` e selettore Video VAE `FP16`/`INT8` (`app/data/prompt_library.json`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `tests/test_compose_prompt.js`) —
   - Fix multi-slide / multi-prop in `buildComposedPrompt()` e `h3ResolveIdx()`: rimosso il limite di 2 elementi per i `prop`, inserita la prima slide/oggetto in `[Shot 1]` e generate transizioni temporizzate esplicite (`At 00:05.000, the visual focus transitions cleanly to highlight <Picture i> clearly in frame.`) per tutte le slide successive.
   - Titolazioni a tempo (`#titles-details` in Step 4): gestione dinamica di tracce titolo con inizio, fine (sec), testo e posizione (`lower-third`, `center-screen`, `top-banner`) tradotte nel prompt nel formato `At HH:MM.mmm to HH:MM.mmm, display crisp on-screen title text reading "..." at <pos>.`.

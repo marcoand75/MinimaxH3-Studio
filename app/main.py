@@ -729,6 +729,32 @@ UI_STATIC_DIR.mkdir(parents=True, exist_ok=True)
 app.mount("/static", StaticFiles(directory=UI_STATIC_DIR), name="static")
 
 
+_ALLOWED_DOC_FILES = {
+    "README.md",
+    "README.en.md",
+    "CHANGELOG.md",
+    "docs/USER_GUIDE.md",
+    "docs/RULES.md",
+    "docs/PROMPT_LIBRARY.md",
+    "docs/API.md",
+    "docs/MODELS.md",
+    "docs/FAQ.md",
+    "docs/ARCHITECTURE.md",
+}
+
+
+@app.get("/api/v1/docs/{doc_name:path}")
+async def get_doc_markdown(doc_name: str):
+    clean = doc_name.replace("\\", "/").lstrip("/")
+    if clean not in _ALLOWED_DOC_FILES:
+        raise HTTPException(status_code=404, detail="Documento non disponibile")
+    target = (Path(__file__).resolve().parent.parent / clean).resolve()
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="File non trovato")
+    content = target.read_text(encoding="utf-8", errors="replace")
+    return {"file": clean, "content": content}
+
+
 # --- menu desktop nativo (app/desktop.py: splash + scelta Inizia/Configura) ---
 @app.get("/menu", response_class=HTMLResponse)
 async def ui_menu():
