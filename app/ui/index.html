@@ -198,7 +198,7 @@ async function loadCatalogUI(){
         var chk=state.genForm.enabled_enhancers.indexOf(e.id)>=0?' checked':'';
         var inc=JSON.stringify(e.incompatible_with||[]).replace(/"/g,'&quot;');
         return '<label title="'+(e.ui_description||'')+'" style="display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;cursor:pointer"><input type="checkbox" class="enh-chk" value="'+e.id+'" data-incompat="'+inc+'"'+chk+'/> '+e.ui_label+'</label>';
-      }).join('')+'</div>':'';
+      }).join('')+'</div>':'<span class="hint">Nessuna LoRA Enhancer scaricata su disco. Puoi scaricarle dalla scheda <b>Setup</b>.</span>';
       function syncEnhCompat(){
         var blocked={};
         wEnh.querySelectorAll('.enh-chk:checked').forEach(function(x){
@@ -229,6 +229,16 @@ async function downloadCatalogEnhancer(eid){
 safeOn('cfg-vram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
 safeOn('cfg-ram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
 safeOn('cfg-enable-nsfw','onchange',async function(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!this.checked})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+safeOn('f-quality-preset','onchange',function(){
+  var v=this.value; if(!v) return;
+  if(v==='draft'){ state.genForm.quality_mode='superdraft'; state.genForm.use_turbo_lora='true'; state.genForm.steps=4; state.genForm.megapixels=0.2; }
+  else if(v==='balanced'){ state.genForm.quality_mode='turbo'; state.genForm.use_turbo_lora='true'; state.genForm.steps=8; state.genForm.megapixels=0.4; }
+  else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=0.6; }
+  else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; }
+  var fst=document.getElementById('f-steps'); if(fst) fst.value=state.genForm.steps;
+  var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
+  if(typeof syncQualityUI==='function') syncQualityUI();
+});
 setTimeout(loadCatalogUI, 400);
 </script>
 </head>
@@ -337,8 +347,14 @@ setTimeout(loadCatalogUI, 400);
 <div><label for="f-scheduler">Scheduler</label><select id="f-scheduler" class="fld"><option value="simple">simple (Consigliato)</option><option value="beta">beta (Azione veloce)</option></select><span class="hint">Sampler: res_multistep</span></div>
 <div><label for="f-seed" data-i18n="params.seed">Seed</label><input id="f-seed" name="seed" type="number" class="fld" value="-1" inputmode="numeric"/><span class="hint" data-i18n="params.seed_h">-1 = casuale</span></div>
 <div><label for="f-kj-preview">Anteprima (KJ)</label><select id="f-kj-preview" class="fld"><option value="false">Disattiva (veloce)</option><option value="true">Attiva (TAESD)</option></select><span class="hint">Mini preview durante i passi</span></div>
-<div id="enhancers-box" style="grid-column:1/-1;margin-top:.5rem"></div>
 <div><label for="f-kj-frames">Fotogrammi preview</label><select id="f-kj-frames" class="fld"><option value="8">8 frame</option><option value="12">12 frame</option><option value="20" selected>20 frame</option></select><span class="hint">Usati se Anteprima (KJ) è attiva</span></div>
+</div>
+</div>
+<div class="step4-group">
+<h4 class="step4-group-title">Profilo Rapido &amp; Miglioramenti Video (Enhancer)</h4>
+<div class="step4-grid">
+<div><label for="f-quality-preset">Profilo Qualità &amp; Velocità</label><select id="f-quality-preset" class="fld"><option value="">Personalizzato</option><option value="draft">Bozza Rapida (4 step · Turbo 4x)</option><option value="balanced">Bilanciato (8 step · Turbo 8x)</option><option value="hq">Alta Qualità (20 step · Full)</option><option value="cinema">Cinema Master (28 step · Full)</option></select><span class="hint">Imposta automaticamente passi e modalità</span></div>
+<div id="enhancers-box" style="grid-column:1/-1;margin-top:.25rem"></div>
 </div>
 </div>
 <div class="step4-group">
@@ -510,16 +526,6 @@ setTimeout(loadCatalogUI, 400);
 </div>
 </section>
 <section class="view" id="view-engine" hidden>
-<div class="card" id="catalog-panel" style="margin-bottom:1rem">
-  <h3 style="margin-top:0">Hardware, Bundle Modelli &amp; Enhancer</h3>
-  <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:.75rem">
-    <label>VRAM GPU <select id="cfg-vram-override" class="fld" style="width:auto"><option value="">Auto</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24+ GB</option></select></label>
-    <label>RAM Sistema <select id="cfg-ram-override" class="fld" style="width:auto"><option value="">Auto</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select></label>
-    <label style="display:inline-flex;align-items:center;gap:.35rem;cursor:pointer"><input type="checkbox" id="cfg-enable-nsfw"/> Abilita contenuti NSFW (18+)</label>
-  </div>
-  <div id="catalog-tiers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.5rem;margin-bottom:.75rem"></div>
-  <div id="catalog-enhancers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.4rem"></div>
-</div>
 <div class="app-card">
 <h3 class="step-name" data-i18n="engine.rules_title">Regole di generazione</h3>
 <p class="hint" data-i18n="engine.rules_desc">Regole fisse H3 (docs/RULES.md): Ref2VA pruned, text encoder su CPU, CFG 1.0, SageAttention, reserve-vram, resize reference.</p>
@@ -610,6 +616,18 @@ setTimeout(loadCatalogUI, 400);
 </div>
 </section>
 <section class="view" id="view-setup" hidden>
+<div class="app-card" id="catalog-panel" style="margin-bottom:16px">
+  <h3 class="step-name" style="margin-top:0">⚙️ Profilo Hardware, Bundle Modelli &amp; Opzioni NSFW</h3>
+  <p class="hint">Scegli i tagli VRAM/RAM (o lascia Auto), scarica il bundle completo per la tua fascia e gestisci i miglioramenti LoRA.</p>
+  <div style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:10px 0 12px">
+    <label>VRAM GPU <select id="cfg-vram-override" class="fld" style="width:auto"><option value="">Auto</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24+ GB</option></select></label>
+    <label>RAM Sistema <select id="cfg-ram-override" class="fld" style="width:auto"><option value="">Auto</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select></label>
+    <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="cfg-enable-nsfw"/> Abilita contenuti NSFW (18+)</label>
+  </div>
+  <div id="catalog-tiers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-bottom:12px"></div>
+  <h4 style="margin:8px 0 6px;font-size:.92rem">LoRA Enhancer &amp; Add-on Disponibili</h4>
+  <div id="catalog-enhancers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:6px"></div>
+</div>
 <div class="app-card" style="margin-bottom:16px">
 <h3 class="step-name">🧭 Onboarding Guidato: Hardware &amp; Scanner Modelli</h3>
 <p class="hint">Analizza il tuo hardware per scegliere i modelli adatti, usa la cartella portable <code>./models</code> oppure scansiona una cartella esistente senza copiare file.</p>
@@ -706,7 +724,7 @@ var ws=null;
 function apiHeaders(){ return state.config.network&&state.config.network.api_key?{'X-API-Key':state.config.network.api_key}:{}; }
 async function api(path,opts){ var h=Object.assign({'Content-Type':'application/json'},apiHeaders(),opts&&opts.headers||{}); var resp=await fetch(path,Object.assign({headers:h},opts)); var body=await resp.text(); return { ok:resp.ok, status:resp.status, headers:resp.headers, json:function(){ try{ return Promise.resolve(JSON.parse(body)); }catch(e){ return Promise.resolve({}); } }, text:function(){ return Promise.resolve(body); } }; }
 function notify(msg,type){ type=type||'info'; var el=document.createElement('div'); el.className='toast '+(type==='error'?'error':'info'); el.setAttribute('role',type==='error'?'alert':'status'); el.innerHTML='<span>'+esc(msg)+'</span><button class="close" type="button" aria-label="'+esc(t('about.close'))+'">&times;</button>'; el.querySelector('.close').onclick=function(){ el.remove(); }; document.getElementById('toast-container').appendChild(el); setTimeout(function(){ el.remove(); },4000); }
-function setTab(tab){ state.tab=tab; document.querySelectorAll('.tab-btn').forEach(function(b){ var active=b.dataset.tab===tab; b.classList.toggle('active',active); if(active) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); document.querySelectorAll('.view').forEach(function(v){ v.hidden=v.id!=='view-'+tab; }); if(tab==='assets') loadAssets(); if(tab==='history') loadHistory(); if(tab==='engine') renderEngine(); if(tab==='setup'){ loadDownloads(); renderSetup(); } if(tab==='about') renderAbout(); }
+function setTab(tab){ state.tab=tab; document.querySelectorAll('.tab-btn').forEach(function(b){ var active=b.dataset.tab===tab; b.classList.toggle('active',active); if(active) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); }); document.querySelectorAll('.view').forEach(function(v){ v.hidden=v.id!=='view-'+tab; }); if(tab==='assets') loadAssets(); if(tab==='history') loadHistory(); if(tab==='engine') renderEngine(); if(tab==='setup'){ loadDownloads(); renderSetup(); loadCatalogUI(); } if(tab==='studio'){ loadCatalogUI(); } if(tab==='about') renderAbout(); }
 function usableProfiles(){ var profs=state.config.model_profiles||{}; var out=[]; for(var id of ['standard','fast','ultra','6gb','8gb','10gb']){ var p=profs[id]; if(!p) continue; var info=state.assetStatus[p.slot]; if(info&&info.valid){ var warn=p.verified===false?' ⚠':''; out.push({id:id,label:(p.label||id)+warn,vram:p.vram||'',note:(p.note||'')+(p.verified===false?' · non verificato (metadati GGUF)':'')}); } } if(!out.length) out.push({id:'standard',label:'Standard (int8 · 19,5 GB)',vram:'12 GB+',note:''}); return out; }
 function profileHint(){ var p=usableProfiles().find(function(x){return x.id===state.genForm.model_profile;})||usableProfiles()[0]; return (p.note||'')+(p.vram?' · '+t('params.profile_vram')+' '+p.vram:''); }
 function turboWarning(){ var p=usableProfiles().find(function(x){return x.id===state.genForm.model_profile;}); if(!p||state.genForm.use_turbo_lora!=='true') return ''; var slot=state.config.model_profiles?state.config.model_profiles[state.genForm.model_profile]?.slot:null; var path=slot&&state.assetStatus[slot]?state.assetStatus[slot].path:''; return /nf4|bf16/i.test(path); }
@@ -1342,7 +1360,7 @@ function stageClass(stageId){ var j=state.activeJob; if(!j) return 'pending'; va
 function jobSamples(){ var j=state.activeJob; return (j&&j.samples)?j.samples:[]; }
 function drawSpark(){ var c=document.getElementById('spark'); if(!c) return; var dpr=window.devicePixelRatio||1; var w=c.clientWidth||c.width/dpr; var h=c.clientHeight||c.height/dpr; c.width=w*dpr; c.height=h*dpr; var ctx=c.getContext('2d'); ctx.scale(dpr,dpr); var s=jobSamples(); var left=40, right=10, top=10, bottom=16; var iw=w-left-right, ih=h-top-bottom; ctx.clearRect(0,0,w,h); var cs=getComputedStyle(document.documentElement); var gridColor=cs.getPropertyValue('--chart-grid').trim(); var axisColor=cs.getPropertyValue('--border-subtle').trim()||gridColor; var areaA=cs.getPropertyValue('--chart-area-1').trim(); var areaB=cs.getPropertyValue('--chart-area-2').trim(); var pointStroke=cs.getPropertyValue('--bg-canvas').trim(); if(!gridColor||!areaA||!areaB) return; ctx.strokeStyle=gridColor; ctx.lineWidth=1; for(var k=1;k<4;k++){ var y=top+ih*k/4; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(left+iw,y); ctx.stroke(); } if(!s.length){ ctx.beginPath(); ctx.moveTo(left,top+ih); ctx.lineTo(left+iw,top+ih); ctx.strokeStyle=axisColor; ctx.stroke(); return; } var vramData=s.map(function(x){return x.vram_mb||0;}); var ramData=s.map(function(x){return (x.ram_gb||0)*1024;}); var maxV=Math.max.apply(null,vramData.concat(ramData)); if(maxV<=0) maxV=1; var ramp=ctx.createLinearGradient(0,0,0,h); ramp.addColorStop(0,areaA); ramp.addColorStop(1,areaB); ctx.fillStyle=ramp; ctx.fillRect(left,top,iw,ih); ctx.beginPath(); ctx.moveTo(left+iw,top+ih); ctx.lineTo(left+iw,top); ctx.lineTo(left,top); ctx.strokeStyle=axisColor; ctx.stroke(); var vrColor=cs.getPropertyValue('--app-spark-vram').trim(); var rmColor=cs.getPropertyValue('--app-spark-ram').trim(); if(!vrColor||!rmColor) return; function drawLine(data,color){ ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2; ctx.lineCap='round'; ctx.lineJoin='round'; for(var i=0;i<data.length;i++){ var x=left+(i/(Math.max(1,data.length-1)))*iw; var y=top+ih*(1-data[i]/maxV); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); } drawLine(vramData,vrColor); drawLine(ramData,rmColor); var last=s[s.length-1]; if(last){ var lx=left+iw; var lyV=top+ih*(1-(last.vram_mb||0)/maxV); var lyR=top+ih*(1-((last.ram_gb||0)*1024)/maxV); ctx.beginPath(); ctx.arc(lx,lyV,4,0,Math.PI*2); ctx.fillStyle=vrColor; ctx.fill(); ctx.strokeStyle=pointStroke; ctx.lineWidth=1; ctx.stroke(); ctx.beginPath(); ctx.arc(lx,lyR,4,0,Math.PI*2); ctx.fillStyle=rmColor; ctx.fill(); ctx.strokeStyle=pointStroke; ctx.stroke(); } }
 async function pollStatus(){ try{ var r=await api('/api/v1/engine/status'); if(r.ok){ state.status=await r.json(); renderHeader(); renderStatusBar(); } }catch(_){} }
-async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.config=await r.json(); document.getElementById('app-version').textContent='v'+(state.config.app_version||'1.2.0'); state.previewEnabled=!!(state.config.preview&&state.config.preview.enabled); if(state.config.rules){ state.rules=Object.assign({},state.rules,state.config.rules); state.rules.ref_resize=Object.assign({enabled:true,max_megapixels:1.0},state.config.rules.ref_resize||{}); }
+async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.config=await r.json(); loadCatalogUI(); document.getElementById('app-version').textContent='v'+(state.config.app_version||'1.2.0'); state.previewEnabled=!!(state.config.preview&&state.config.preview.enabled); if(state.config.rules){ state.rules=Object.assign({},state.rules,state.config.rules); state.rules.ref_resize=Object.assign({enabled:true,max_megapixels:1.0},state.config.rules.ref_resize||{}); }
 document.body.classList.toggle('aimode-on',!!(state.config.ai&&state.config.ai.aimode)); if(!state.config.setup_completed) setTab('setup'); fillModelSelect(); renderEngineForm(); renderAssetsForm(); renderSetup(); } }
 async function loadPromptLibrary(){ try{ var r=await api('/api/v1/prompt-library'); if(!r.ok) return; var lib=await r.json(); state.promptLibrary=lib; state.templates=lib.templates||[]; state.presets=lib.presets||[]; state.cameraOptions=Object.keys(lib.cameras||{}).map(function(id){return {id:id,label:lib.cameras[id].label};}); state.lightingOptions=Object.keys(lib.lightings||{}).map(function(id){return {id:id,label:lib.lightings[id].label};}); state.musicOptions=Object.keys(lib.musics||{}).map(function(id){return {id:id,label:lib.musics[id].label};}); var stylesSrc=(lib.styles&&Object.keys(lib.styles).length)?lib.styles:H3_DEFAULT_STYLES; state.styleOptions=Object.keys(stylesSrc).map(function(id){return {id:id,label:stylesSrc[id].label};}); var av=(lib.avatar_settings&&Object.keys(lib.avatar_settings).length)?lib.avatar_settings:H3_DEFAULT_AVATAR_SETTINGS; if(lib.tiers&&!lib.tiers.T5_talking_avatar) lib.tiers.T5_talking_avatar=H3_DEFAULT_T5_TIER; if(lib.templates&&!lib.templates.some(function(x){return x.id==='talking_avatar';})) lib.templates.push({id:'talking_avatar',name:'Avatar parlante (Lip-Sync)',desc:'Foto singolo soggetto che parla in camera con script sincronizzato',roles:['character'],summary:'Talking avatar performance of {character} delivering spoken dialogue directly with natural lip-sync and facial expression.',retention:'{character} is fully preserved in facial identity, hair, and attire.',shots:'{style}, {shot} frames {character}. {movement} {action}'}); var mapAv=function(obj){ return Object.keys(obj||{}).map(function(id){ var lbl=obj[id].label; return {id:id,label:(lbl&&typeof lbl==='object')?(lbl[LANG]||lbl.it||id):(lbl||id)}; }); }; state.avatarBgOptions=mapAv(av.backgrounds); state.avatarFramingOptions=mapAv(av.framings); state.avatarModeOptions=mapAv(av.modes); if(lib.compose&&lib.compose.identity_flags){ state.identityFlags=['face','outfit','body'].filter(function(id){return lib.compose.identity_flags[id];}).map(function(id){return {id:id,label:lib.compose.identity_flags[id].label};}); } if(lib.compose&&lib.compose.scene_usage){ state.sceneUsageOptions=Object.keys(lib.compose.scene_usage).map(function(id){return {id:id,label:lib.compose.scene_usage[id].label};}); } if(!state.genForm.prompt){ state.genForm.prompt='subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1>.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: N/A'; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; } renderStepPanels(); renderTemplates(); renderPresets(); renderIdentity(); renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); }catch(e){ console.error('loadPromptLibrary',e); } }
 function fillModelSelect(){ var sel=document.getElementById('f-model'); if(!sel) return; var cur=sel.value; var profs=usableProfiles(); var html=profs.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.label)+(p.vram?' · VRAM '+p.vram:'')+'</option>'; }).join(''); sel.innerHTML=html; if(profs.find(function(p){return p.id===cur;})) sel.value=cur; document.getElementById('model-hint').textContent=profileHint(); }
@@ -2952,7 +2970,7 @@ async function loadCatalogUI(){
         var chk=state.genForm.enabled_enhancers.indexOf(e.id)>=0?' checked':'';
         var inc=JSON.stringify(e.incompatible_with||[]).replace(/"/g,'&quot;');
         return '<label title="'+(e.ui_description||'')+'" style="display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;cursor:pointer"><input type="checkbox" class="enh-chk" value="'+e.id+'" data-incompat="'+inc+'"'+chk+'/> '+e.ui_label+'</label>';
-      }).join('')+'</div>':'';
+      }).join('')+'</div>':'<span class="hint">Nessuna LoRA Enhancer scaricata su disco. Puoi scaricarle dalla scheda <b>Setup</b>.</span>';
       function syncEnhCompat(){
         var blocked={};
         wEnh.querySelectorAll('.enh-chk:checked').forEach(function(x){
@@ -2983,6 +3001,16 @@ async function downloadCatalogEnhancer(eid){
 safeOn('cfg-vram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
 safeOn('cfg-ram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
 safeOn('cfg-enable-nsfw','onchange',async function(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!this.checked})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+safeOn('f-quality-preset','onchange',function(){
+  var v=this.value; if(!v) return;
+  if(v==='draft'){ state.genForm.quality_mode='superdraft'; state.genForm.use_turbo_lora='true'; state.genForm.steps=4; state.genForm.megapixels=0.2; }
+  else if(v==='balanced'){ state.genForm.quality_mode='turbo'; state.genForm.use_turbo_lora='true'; state.genForm.steps=8; state.genForm.megapixels=0.4; }
+  else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=0.6; }
+  else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; }
+  var fst=document.getElementById('f-steps'); if(fst) fst.value=state.genForm.steps;
+  var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
+  if(typeof syncQualityUI==='function') syncQualityUI();
+});
 setTimeout(loadCatalogUI, 400);
 </script>
 </body>
