@@ -170,16 +170,6 @@ class ComfyEngineSupervisor:
             elif backend == "comfykitchen":
                 cmd += ["--use-ck-attention"]
 
-        # Anteprima di generazione a bassa risoluzione (VHS latent preview):
-        # il motore emette frame JPEG durante il campionamento.
-        preview = getattr(self.cfg, "preview", None)
-        if preview is not None and getattr(preview, "enabled", False):
-            method = getattr(preview, "method", "latent2rgb") or "latent2rgb"
-            cmd += ["--preview-method", str(method)]
-            size = int(getattr(preview, "max_size", 0) or 0)
-            if size > 0:
-                cmd += ["--preview-size", str(size)]
-
         creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         self.status = "starting"
         self.process = subprocess.Popen(

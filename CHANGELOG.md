@@ -6,6 +6,12 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Rimosso — 2026-12-11
+
+- Step 43: rimossa la gestione dell'anteprima live durante la generazione (`app/supervisor.py`, `app/ui/index.html`, rimosso `tests/test_preview_gallery.js`) —
+  - Rimossi i flag `--preview-method` e `--preview-size` dall'avvio di ComfyUI in `app/supervisor.py` per evitare overhead e rallentamenti durante il campionamento.
+  - Rimossi dalla UI i controlli live di Step 4 (`#btn-preview`, `#f-preview-seq`, `#f-preview-method`), il box `#preview-wrap` nel pannello job attivo e il listener WS `preview` (resta intatta l'anteprima video e l'estrazione 3 frame nello Storico job).
+
 ### Aggiunto — 2026-12-11
 
 - Step 42: persistenza impostazioni UI in app desktop PyWebView (`app/desktop.py`, `.gitignore`) —
