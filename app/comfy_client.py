@@ -53,7 +53,14 @@ def decode_preview_frame(raw: bytes) -> Optional[str]:
         return None
     if not image_bytes:
         return None
-    mime = "image/png" if image_bytes[:4] == b"\x89PNG" else "image/jpeg"
+    if image_bytes[:4] == b"\x89PNG":
+        mime = "image/png"
+    elif image_bytes[:4] == b"RIFF" and image_bytes[8:12] == b"WEBP":
+        mime = "image/webp"
+    elif image_bytes[:4] == b"GIF8":
+        mime = "image/gif"
+    else:
+        mime = "image/jpeg"
     return f"data:{mime};base64," + base64.b64encode(image_bytes).decode()
 
 
