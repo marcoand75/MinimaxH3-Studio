@@ -284,14 +284,7 @@ async def lifespan(app: FastAPI):
             try:
                 AssetLinker(config_store.data).sync_all_assets()
                 await supervisor.start()
-            except asyncio.CancelledError:
-            if job["status"] == "cancelled":
-                job["error"] = None
-                hub.broadcast_sync({"type": "job_update", "job": job})
-                await job_store.update_job(job_id, {"status": "cancelled"})
-            else:
-                raise
-        except Exception as exc:
+            except Exception as exc:
                 print(f"[WARN] Auto-start motore fallito: {exc}")
 
         asyncio.create_task(_boot_engine_bg())
