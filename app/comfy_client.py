@@ -137,7 +137,12 @@ class ComfyAPIClient:
         client_id = str(uuid.uuid4())
         ws_url = f"{self.ws_base}?clientId={client_id}"
 
-        async with websockets.connect(ws_url, max_size=16 * 1024 * 1024) as ws:
+        async with websockets.connect(
+            ws_url,
+            max_size=16 * 1024 * 1024,
+            ping_interval=None,
+            ping_timeout=None,
+        ) as ws:
             async with httpx.AsyncClient(timeout=30.0) as client:
                 res = await client.post(
                     f"{self.http_base}/prompt",

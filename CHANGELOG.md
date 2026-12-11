@@ -8,6 +8,9 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 36: fix WebSocket ping timeout su caricamenti lunghi ComfyUI (`app/comfy_client.py`) —
+  - Impostati `ping_interval=None, ping_timeout=None` su `websockets.connect()` verso ComfyUI (`127.0.0.1:8188/ws`) per evitare disconnessioni premature (`no close frame received or sent`) durante il caricamento sincrono di `Qwen3-VL` o UNet su generazioni lunghe.
+
 - Step 35: Avatar Parlante opzionale con layout di sovraimpressione su presentazioni, schede tecniche e workflow generali (`app/data/prompt_library.json`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `tests/test_compose_prompt.js`) —
   - Aggiunti 7 layout di posizionamento e sovraimpressione (`avatar_settings.overlay_layouts`: schermo intero, PiP basso-destra/sinistra, bolla circolare Loom/Reel, PiP alto-destra, split-screen sinistra/destra) tradotti in regole di regia MiniMax H3.
   - Abilitato il ruolo `character` anche negli slot opzionali di `T9_animated_slideshow` (oltre a `T10_tech_spec_promo`).
