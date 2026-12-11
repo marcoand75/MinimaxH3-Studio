@@ -270,6 +270,10 @@ class AssetLinker:
                 "minimax_h3_turbo_4step_ema_ckpt850.safetensors",
                 "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
             )),
+            ("text_encoders", assets.text_encoder.path, (
+                "qwen3vl_32b_minimax_h3-Q2_K_M.gguf",
+                "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+            )),
         ]
         already_linked = set(linked)
         for subdir, ref_path, names in candidates:

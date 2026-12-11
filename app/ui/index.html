@@ -262,6 +262,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div><label for="f-model" data-i18n="params.model">Modello</label><select id="f-model" name="model_profile" class="fld"></select><span class="hint" id="model-hint"></span></div>
 <div><label id="lbl-mode" data-i18n="params.mode">Modalità</label><div class="segmented w-full" id="seg-mode" role="radiogroup" aria-labelledby="lbl-mode"><button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="full" data-i18n="params.mode_full_short">Full (20)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="turbo" data-i18n="params.mode_turbo_short">Turbo (8)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="superdraft" data-i18n="params.mode_superdraft_short">SuperDraft (4)</button></div><select id="f-mode" name="quality_mode" class="sr-file" tabindex="-1" aria-hidden="true"><option value="full">Full</option><option value="turbo">Turbo</option><option value="superdraft">SuperDraft</option></select><span class="hint" id="mode-hint"></span></div>
 <div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select></div>
+<div><label for="f-te-mode">Text Encoder</label><select id="f-te-mode" class="fld"><option value="nvfp4">Qwen3-VL NVFP4 (14.6 GB)</option><option value="gguf">Qwen3-VL GGUF Q2_K_M (12.2 GB)</option></select><span class="hint">GGUF evita errori CUDA comfy_kitchen</span></div>
 <div><label for="f-steps" data-i18n="params.steps">Steps</label><input id="f-steps" name="steps" type="number" class="fld" min="1" max="100" value="20" inputmode="numeric"/><span class="hint" data-i18n="params.steps_h">Passi di campionamento</span></div>
 <div><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld" step="0.5" min="1" max="15" value="10" inputmode="decimal"/><span class="hint" data-i18n="params.duration_h">1–15 s · frame 17k+5</span></div>
 <div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)" data-i18n="params.fmt_916_short">9:16</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)" data-i18n="params.fmt_169_short">16:9</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)" data-i18n="params.fmt_11_short">1:1</button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
@@ -1067,6 +1068,10 @@ async function submitGeneration(){
     }
     if(state.genForm.video_vae_mode==='int8'){
       payload.overrides.video_vae_path='minimax_h3_video_vae_int8_convrot.safetensors';
+    }
+    var teMode=(document.getElementById('f-te-mode')||{}).value||'nvfp4';
+    if(teMode==='gguf'){
+      payload.overrides.text_encoder_path='qwen3vl_32b_minimax_h3-Q2_K_M.gguf';
     }
     var r=await api('/api/v1/generate',{method:'POST',body:JSON.stringify(payload)});
     var jr=await r.json();

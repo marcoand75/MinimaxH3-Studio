@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 50: selettore Text Encoder `NVFP4` / `GGUF Q2_K_M` (`app/asset_manager.py`, `app/ui/index.html`) —
+  - Collegato automaticamente `qwen3vl_32b_minimax_h3-Q2_K_M.gguf` in `models_registry/text_encoders/` tramite `_sync_optional_variants()`.
+  - Aggiunto selettore `#f-te-mode` in Step 4 (*Qwen3-VL NVFP4* vs *Qwen3-VL GGUF Q2_K_M*) e inoltro `text_encoder_path` in `submitGeneration()` verso `CLIPLoaderGGUF` in `app/workflow_builder.py`.
+
 - Step 49: fix `AttributeError` su `taeh3.safetensors` con `--preview-method` (`app/supervisor.py`, `app/ui/index.html`) —
   - Impostato `--preview-method latent2rgb` al posto di `taesd` in `app/supervisor.py` e `#f-kj-preview` per evitare il crash `taesd.first_stage_model.show_progress_bar` su `taeh3.safetensors`.
 
