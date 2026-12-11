@@ -229,6 +229,62 @@ class PreviewConfig(BaseModel):
     sequence_limit: int = 8
 
 
+class AIProviderSpec(BaseModel):
+    """Configurazione di un singolo endpoint OpenAI-compatible (OpenAPI)."""
+
+    id: str
+    name: str
+    base_url: str = "http://localhost:11434/v1"
+    api_key: str = ""
+    chat_model: str = ""
+    vision_model: str = ""
+    timeout_sec: float = 60.0
+
+
+class AIPromptsConfig(BaseModel):
+    """Prompt di sistema personalizzabili per l'integrazione LLM."""
+
+    vision_describe: str = (
+        "You are a visual director for MiniMax H3 video generation. Describe the image concisely in English "
+        "(subject appearance, clothing, pose, key props, environment, lighting, colors). Return only the description."
+    )
+    enhance_text: str = (
+        "You are a prompt enhancer for MiniMax H3. Improve clarity, cinematic detail, and natural flow. "
+        "If the field is spoken dialogue, keep the user's language and preserve any <chuckle>, <sighs>, <inhale>, <exhale>, <emm>, <whisper> tags. "
+        "Return only the improved text without quotes or explanations."
+    )
+    compose_ref2va: str = (
+        "You are an expert MiniMax H3 Ref2VA prompt director. Given the JSON specification and reference descriptions, "
+        "output a complete English prompt with the exact 6 sections in order:\n"
+        "subject_definitions:\nsummary:\nretention_analysis:\ndetailed_description:\noverall_soundscape:\nnon_diegetic_music:\n"
+        "Use <Picture N> tags exactly as assigned, keep spoken dialogue inside <d>...</d>, and follow all timing/title/layout instructions."
+    )
+    mermaid_flow: str = (
+        "Generate a clean Mermaid flowchart LR (no markdown fences, no HTML tags, quote node labels with parentheses) "
+        "summarizing the video generation pipeline: inputs (<Picture N>), timing/shots/titles, audio/dialogue, and output settings."
+    )
+
+
+class AIConfig(BaseModel):
+    """Configurazione globale AIMODE e provider LLM."""
+
+    aimode: bool = False
+    active_provider_id: str = "ollama_local"
+    providers: List[AIProviderSpec] = Field(
+        default_factory=lambda: [
+            AIProviderSpec(
+                id="ollama_local",
+                name="Ollama Locale",
+                base_url="http://localhost:11434/v1",
+                api_key="",
+                chat_model="qwen2.5:14b",
+                vision_model="qwen2.5vl:7b",
+            )
+        ]
+    )
+    prompts: AIPromptsConfig = Field(default_factory=AIPromptsConfig)
+
+
 class AppConfig(BaseModel):
     setup_completed: bool = False
     app_version: str = ""
@@ -243,6 +299,7 @@ class AppConfig(BaseModel):
     )
     preview: PreviewConfig = Field(default_factory=PreviewConfig)
     rules: RulesConfig = Field(default_factory=RulesConfig)
+    ai: AIConfig = Field(default_factory=AIConfig)
     vram_tiers: Dict[str, VramTierSpec] = Field(
         default_factory=lambda: {
             "6gb": VramTierSpec(label="6 GB", profile="6gb", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="768x432", megapixels=0.33, max_refs=2, max_frames=97, max_duration=4.0),

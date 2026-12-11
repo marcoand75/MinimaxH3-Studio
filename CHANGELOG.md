@@ -8,6 +8,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 56: integrazione AI opzionale (`AIMODE`) con provider OpenAPI multipli, Vision/Enhance testi e diagramma Mermaid (`app/ai_client.py`, `app/config.py`, `app/main.py`, `app/ui/index.html`, `app/ui/static/design-system.css`) — aggiunta gestione provider OpenAI-compatible (endpoint, API key, modello chat e vision, prompt di sistema configurabili), pulsanti AI subordinati al flag `AIMODE` per descrizione foto da libreria, miglioramento testi/prompt e generazione del diagramma di flusso Mermaid in fase di review.
 - Step 55: modalità stabilità GPU ≤ 8 GB VRAM (`config.json`, `app/ui/index.html`) —
   - Aggiunti a `engine.extra_cli_args` i flag di stabilità del `.bat` originale (`--disable-dynamic-vram`, `--disable-async-offload`, `--disable-pinned-memory`, `--disable-cuda-graphs`, `--lowvram`) e impostato `attention_backend: "default"`.
   - Aggiunto nella scheda **Motore** il selettore `#e-lowvram` (*Modalità stabilità 8 GB VRAM o inferiore*) con spiegazione esplicita.

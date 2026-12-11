@@ -1,0 +1,179 @@
+"""Client OpenAI-compatible (OpenAPI) per Vision, Enhance testi, Prompt Director e Mermaid."""
+
+from __future__ import annotations
+
+import json
+from typing import Any, Dict, List, Optional
+
+import httpx
+
+
+def _headers(api_key: str) -> Dict[str, str]:
+    h = {"Content-Type": "application/json"}
+    if (api_key or "").strip():
+        h["Authorization"] = f"Bearer {api_key.strip()}"
+    return h
+
+
+def _clean_base(base_url: str) -> str:
+    return (base_url or "http://localhost:11434/v1").strip().rstrip("/")
+
+
+async def list_models(base_url: str, api_key: str = "", timeout_sec: float = 15.0) -> List[str]:
+    """Interroga GET /models su un endpoint OpenAI-compatible."""
+    url = f"{_clean_base(base_url)}/models"
+    async with httpx.AsyncClient(timeout=timeout_sec) as client:
+        r = await client.get(url, headers=_headers(api_key))
+        r.raise_for_status()
+        data = r.json()
+    items = data.get("data") if isinstance(data, dict) else data
+    if not isinstance(items, list):
+        return []
+    out: List[str] = []
+    for it in items:
+        if isinstance(it, dict) and it.get("id"):
+            out.append(str(it["id"]))
+        elif isinstance(it, str):
+            out.append(it)
+    return sorted(set(out))
+
+
+async def chat_completion(
+    base_url: str,
+    api_key: str,
+    model: str,
+    messages: List[Dict[str, Any]],
+    temperature: float = 0.4,
+    max_tokens: int = 1200,
+    timeout_sec: float = 60.0,
+) -> str:
+    """Esegue una chiamata POST /chat/completions restituendo il testo della risposta."""
+    if not (model or "").strip():
+        raise ValueError("Nessun modello LLM configurato per questo provider")
+    url = f"{_clean_base(base_url)}/chat/completions"
+    payload = {
+        "model": model.strip(),
+        "messages": messages,
+        "temperature": temperature,
+        "max_tokens": max_tokens,
+    }
+    async with httpx.AsyncClient(timeout=timeout_sec) as client:
+        r = await client.post(url, headers=_headers(api_key), json=payload)
+        r.raise_for_status()
+        data = r.json()
+    choices = data.get("choices") or []
+    if not choices:
+        raise RuntimeError("Risposta LLM vuota (nessun choice)")
+    msg = choices[0].get("message") or {}
+    content = msg.get("content")
+    if isinstance(content, list):
+        return "".join(str(p.get("text", "")) for p in content if isinstance(p, dict)).strip()
+    return str(content or "").strip()
+
+
+async def describe_image(
+    provider: Dict[str, Any],
+    image_data_url: str,
+    role_hint: str,
+    system_prompt: str,
+) -> str:
+    """Usa il vision_model del provider per descrivere un'immagine di riferimento."""
+    model = provider.get("vision_model") or provider.get("chat_model") or ""
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {
+            "role": "user",
+            "content": [
+                {"type": "text", "text": f"Role in video: {role_hint}. Describe concisely in English for MiniMax H3 video generation."},
+                {"type": "image_url", "image_url": {"url": image_data_url}},
+            ],
+        },
+    ]
+    return await chat_completion(
+        provider.get("base_url", ""),
+        provider.get("api_key", ""),
+        model,
+        messages,
+        temperature=0.3,
+        max_tokens=350,
+        timeout_sec=float(provider.get("timeout_sec") or 60.0),
+    )
+
+
+async def enhance_text(
+    provider: Dict[str, Any],
+    text: str,
+    kind: str,
+    system_prompt: str,
+    context: str = "",
+) -> str:
+    """Migliora/espande un testo utente (azione, dialogo, descrizione, extra)."""
+    model = provider.get("chat_model") or provider.get("vision_model") or ""
+    user_msg = f"Field type: {kind}\nContext: {context}\nOriginal text:\n{text}"
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": user_msg},
+    ]
+    return await chat_completion(
+        provider.get("base_url", ""),
+        provider.get("api_key", ""),
+        model,
+        messages,
+        temperature=0.5,
+        max_tokens=500,
+        timeout_sec=float(provider.get("timeout_sec") or 60.0),
+    )
+
+
+async def compose_prompt_ai(
+    provider: Dict[str, Any],
+    spec: Dict[str, Any],
+    system_prompt: str,
+) -> str:
+    """Genera il prompt Ref2VA a 6 sezioni usando il chat_model (o vision_model)."""
+    model = provider.get("chat_model") or provider.get("vision_model") or ""
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": json.dumps(spec, ensure_ascii=False, indent=2)},
+    ]
+    return await chat_completion(
+        provider.get("base_url", ""),
+        provider.get("api_key", ""),
+        model,
+        messages,
+        temperature=0.4,
+        max_tokens=1600,
+        timeout_sec=float(provider.get("timeout_sec") or 90.0),
+    )
+
+
+async def generate_mermaid(
+    provider: Dict[str, Any],
+    spec: Dict[str, Any],
+    system_prompt: str,
+) -> str:
+    """Genera un diagramma Mermaid (flowchart LR) che riassume il flusso del video."""
+    model = provider.get("chat_model") or provider.get("vision_model") or ""
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": json.dumps(spec, ensure_ascii=False, indent=2)},
+    ]
+    raw = await chat_completion(
+        provider.get("base_url", ""),
+        provider.get("api_key", ""),
+        model,
+        messages,
+        temperature=0.2,
+        max_tokens=700,
+        timeout_sec=float(provider.get("timeout_sec") or 60.0),
+    )
+    # Rimuove eventuali fence ```mermaid ... ```
+    clean = raw.strip()
+    if clean.startswith("```"):
+        lines = clean.splitlines()
+        if lines and lines[0].startswith("```"):
+            lines = lines[1:]
+        if lines and lines[-1].strip() == "```":
+            lines = lines[:-1]
+        clean = "\n".join(lines).strip()
+    return clean

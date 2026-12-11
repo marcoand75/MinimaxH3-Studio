@@ -980,6 +980,97 @@ async def export_project(project_id: str, _: None = Depends(verify_api_key)):
     )
 
 
+def _get_ai_provider(provider_id: Optional[str] = None) -> dict:
+    ai_cfg = getattr(config_store.data, "ai", None)
+    if not ai_cfg:
+        raise HTTPException(status_code=400, detail="Configurazione AI non presente")
+    pid = provider_id or ai_cfg.active_provider_id
+    for p in ai_cfg.providers or []:
+        if p.id == pid:
+            return p.model_dump()
+    if ai_cfg.providers:
+        return ai_cfg.providers[0].model_dump()
+    raise HTTPException(status_code=400, detail="Nessun provider AI configurato")
+
+
+@app.post("/api/v1/ai/test", dependencies=[Depends(verify_api_key)])
+async def ai_test_provider(payload: Dict[str, Any]):
+    from app.ai_client import list_models
+    base_url = payload.get("base_url") or _get_ai_provider(payload.get("provider_id")).get("base_url", "")
+    api_key = payload.get("api_key") if "api_key" in payload else _get_ai_provider(payload.get("provider_id")).get("api_key", "")
+    try:
+        models = await list_models(base_url, api_key)
+        return {"ok": True, "models": models}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Connessione LLM fallita: {e}")
+
+
+@app.post("/api/v1/ai/describe-image", dependencies=[Depends(verify_api_key)])
+async def ai_describe_image(payload: Dict[str, Any]):
+    from app.ai_client import describe_image
+    ai_cfg = config_store.data.ai
+    if not ai_cfg.aimode:
+        raise HTTPException(status_code=400, detail="AIMODE non attivo nelle impostazioni")
+    prov = _get_ai_provider(payload.get("provider_id"))
+    img = payload.get("image") or ""
+    if not img:
+        raise HTTPException(status_code=400, detail="Immagine mancante")
+    sys_p = payload.get("system_prompt") or ai_cfg.prompts.vision_describe
+    try:
+        desc = await describe_image(prov, img, str(payload.get("role") or "subject"), sys_p)
+        return {"description": desc}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Errore AI Vision: {e}")
+
+
+@app.post("/api/v1/ai/enhance", dependencies=[Depends(verify_api_key)])
+async def ai_enhance_text(payload: Dict[str, Any]):
+    from app.ai_client import enhance_text
+    ai_cfg = config_store.data.ai
+    if not ai_cfg.aimode:
+        raise HTTPException(status_code=400, detail="AIMODE non attivo nelle impostazioni")
+    prov = _get_ai_provider(payload.get("provider_id"))
+    text = str(payload.get("text") or "").strip()
+    if not text:
+        raise HTTPException(status_code=400, detail="Testo vuoto")
+    sys_p = payload.get("system_prompt") or ai_cfg.prompts.enhance_text
+    try:
+        out = await enhance_text(prov, text, str(payload.get("kind") or "action"), sys_p, str(payload.get("context") or ""))
+        return {"text": out}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Errore AI Enhance: {e}")
+
+
+@app.post("/api/v1/ai/compose-prompt", dependencies=[Depends(verify_api_key)])
+async def ai_compose_prompt(payload: Dict[str, Any]):
+    from app.ai_client import compose_prompt_ai
+    ai_cfg = config_store.data.ai
+    if not ai_cfg.aimode:
+        raise HTTPException(status_code=400, detail="AIMODE non attivo nelle impostazioni")
+    prov = _get_ai_provider(payload.get("provider_id"))
+    sys_p = payload.get("system_prompt") or ai_cfg.prompts.compose_ref2va
+    try:
+        prompt = await compose_prompt_ai(prov, payload.get("spec") or {}, sys_p)
+        return {"prompt": prompt}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Errore AI Compose: {e}")
+
+
+@app.post("/api/v1/ai/mermaid", dependencies=[Depends(verify_api_key)])
+async def ai_generate_mermaid(payload: Dict[str, Any]):
+    from app.ai_client import generate_mermaid
+    ai_cfg = config_store.data.ai
+    if not ai_cfg.aimode:
+        raise HTTPException(status_code=400, detail="AIMODE non attivo nelle impostazioni")
+    prov = _get_ai_provider(payload.get("provider_id"))
+    sys_p = payload.get("system_prompt") or ai_cfg.prompts.mermaid_flow
+    try:
+        code = await generate_mermaid(prov, payload.get("spec") or {}, sys_p)
+        return {"mermaid": code}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Errore AI Mermaid: {e}")
+
+
 # --- menu desktop nativo (app/desktop.py: splash + scelta Inizia/Configura) ---
 @app.get("/menu", response_class=HTMLResponse)
 async def ui_menu():
