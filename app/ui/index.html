@@ -266,7 +266,8 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div><label for="f-steps" data-i18n="params.steps">Steps</label><input id="f-steps" name="steps" type="number" class="fld" min="1" max="100" value="20" inputmode="numeric"/><span class="hint" data-i18n="params.steps_h">Passi di campionamento</span></div>
 <div><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld" step="0.5" min="1" max="15" value="10" inputmode="decimal"/><span class="hint" data-i18n="params.duration_h">1–15 s · frame 17k+5</span></div>
 <div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)" data-i18n="params.fmt_916_short">9:16</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)" data-i18n="params.fmt_169_short">16:9</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)" data-i18n="params.fmt_11_short">1:1</button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
-<div><label for="f-mp" data-i18n="params.mp">Megapixel</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2" data-i18n="params.mp_superdraft">0.2 (SuperDraft)</option><option value="0.3" data-i18n="params.mp_fast">0.3 (Fast)</option><option value="0.4" data-i18n="params.mp_def">0.4 (Default)</option><option value="0.6" data-i18n="params.mp_med">0.6 (Medium)</option><option value="0.98" data-i18n="params.mp_max">0.98 (Max)</option></select><span class="hint" data-i18n="params.mp_h">Risoluzione totale</span></div>
+<div><label for="f-mp" data-i18n="params.mp">Megapixel</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2">0.2 · Test (~512×288)</option><option value="0.3">0.3 · Veloce (~640×360)</option><option value="0.4">0.4 · Consigliato (~864×480)</option><option value="0.6">0.6 · Alta (~960×544)</option><option value="0.98">0.98 · Max HD (~1280×720)</option></select><span class="hint" data-i18n="params.mp_h">Risoluzione totale</span></div>
+<div><label for="f-scheduler">Scheduler</label><select id="f-scheduler" class="fld"><option value="simple">simple (Consigliato)</option><option value="beta">beta (Azione veloce)</option></select><span class="hint">Sampler: res_multistep</span></div>
 <div><label for="f-seed" data-i18n="params.seed">Seed</label><input id="f-seed" name="seed" type="number" class="fld" value="-1" inputmode="numeric"/><span class="hint" data-i18n="params.seed_h">-1 = casuale</span></div>
 <div><label for="f-kj-preview">Anteprima (KJ)</label><select id="f-kj-preview" class="fld"><option value="false">Disattiva (veloce)</option><option value="true">Attiva (TAESD)</option></select><span class="hint">Mini preview durante i passi</span></div>
 <div><label for="f-kj-frames">Fotogrammi preview</label><select id="f-kj-frames" class="fld"><option value="8">8 frame</option><option value="12">12 frame</option><option value="20" selected>20 frame</option></select><span class="hint">Usati se Anteprima (KJ) è attiva</span></div>
@@ -294,7 +295,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div><label for="f-avatar-mode" data-i18n="params.avatar_mode">Modalità avatar</label><select id="f-avatar-mode" name="avatar_mode" class="fld"></select></div>
 <div><label for="f-avatar-framing" data-i18n="params.avatar_framing">Inquadratura</label><select id="f-avatar-framing" name="avatar_framing" class="fld"></select></div>
 <div><label for="f-avatar-bg" data-i18n="params.avatar_bg">Sfondo (senza foto scena)</label><select id="f-avatar-bg" name="avatar_bg" class="fld"></select><span class="hint" id="avatar-bg-hint"></span></div>
-<div style="grid-column:1/-1"><label for="f-speech" data-i18n="params.speech">Testo parlato / Dialogo (&lt;d&gt;)</label><textarea id="f-speech" name="speech_text" class="fld" rows="2" data-i18n-ph="params.speech_ph" placeholder="Scrivi la frase che il personaggio deve pronunciare..."></textarea><span class="hint" id="speech-hint" data-i18n="params.speech_h">Usa il tag nativo &lt;d&gt;...&lt;/d&gt; di MiniMax H3 per il lip-sync</span></div>
+<div style="grid-column:1/-1"><label for="f-speech" data-i18n="params.speech">Testo parlato / Dialogo (&lt;d&gt;)</label><div class="chiprow" id="speech-tags-bar" style="margin-bottom:6px"><button type="button" class="chip" data-stag="<chuckle>">+ &lt;chuckle&gt;</button><button type="button" class="chip" data-stag="<sighs>">+ &lt;sighs&gt;</button><button type="button" class="chip" data-stag="<inhale>">+ &lt;inhale&gt;</button><button type="button" class="chip" data-stag="<exhale>">+ &lt;exhale&gt;</button><button type="button" class="chip" data-stag="<emm>">+ &lt;emm&gt;</button><button type="button" class="chip" data-stag="<whisper></whisper>">+ &lt;whisper&gt;</button></div><textarea id="f-speech" name="speech_text" class="fld" rows="2" data-i18n-ph="params.speech_ph" placeholder="Scrivi la frase che il personaggio deve pronunciare..."></textarea><span class="hint" id="speech-hint" data-i18n="params.speech_h">Usa il tag nativo &lt;d&gt;...&lt;/d&gt; di MiniMax H3 per il lip-sync</span></div>
 </div>
 </details>
 <details id="titles-details" class="avatar-details step4-full">
@@ -609,7 +610,7 @@ var H3_DEFAULT_T5_TIER={id:'T5_talking_avatar',level:5,name:{it:'Avatar parlante
 
 function h3Norm(s){ return String(s==null?'':s).replace(/\s+/g,' ').trim(); }
 function h3SanitizeQuotes(s){ return h3Norm(s).replace(/^["'“”]+|["'“”]+$/g,'').replace(/"/g,"'"); }
-function h3SanitizeDialogue(s){ return h3Norm(s).replace(/[<>]/g,''); }
+function h3SanitizeDialogue(s){ return h3Norm(s).replace(/<(\/?(?:emm|inhale|exhale|chuckle|sighs|gasps|stutter|whisper))>/gi,'__H3TAG_$1__').replace(/[<>]/g,'').replace(/__H3TAG_([^_]+)__/g,'<$1>'); }
 function h3FmtTime(sec){ var s=Math.max(0,Number(sec)||0); var m=Math.floor(s/60); var r=(s-m*60).toFixed(3); if(r.length<6) r='0'+r; return String(m).padStart(2,'0')+':'+r; }
 function h3DialogueReady(){
   var tierDef=h3TierDef(state.promptLibrary,state.tier);
@@ -1046,6 +1047,7 @@ async function submitGeneration(){
         enable_kj_preview:!!state.previewEnabled,
         preview_frames:parseInt((document.getElementById('f-kj-frames')||{}).value,10)||20,
         steps:state.genForm.steps,
+        scheduler:(document.getElementById('f-scheduler')||{}).value||'simple',
         duration_sec:state.genForm.duration_sec,
         aspect_ratio:state.genForm.aspect_ratio,
         megapixels:state.genForm.megapixels,
@@ -2440,6 +2442,7 @@ async function init(){
     safeOn('f-style','onchange',function(){ state.pb.style=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-action','oninput',function(){ state.pb.action=this.value; state.promptEdited=false; });
     safeOn('f-speech','oninput',function(){ state.pb.speechText=this.value; if(this.value.trim()) state.pb.avatarEnabled=true; state.promptEdited=false; renderStepPanels(); });
+    document.querySelectorAll('#speech-tags-bar [data-stag]').forEach(function(b){ b.onclick=function(){ var ta=document.getElementById('f-speech'); if(!ta) return; var tag=b.dataset.stag, pos=ta.selectionStart||ta.value.length; ta.value=ta.value.slice(0,pos)+tag+ta.value.slice(pos); ta.focus(); ta.oninput(); }; });
     safeOn('f-avatar-enabled','onchange',function(){ state.pb.avatarEnabled=!!this.checked; if(this.checked && (!state.pb.avatarLayout||state.pb.avatarLayout==='fullscreen') && (state.tier==='T9_animated_slideshow'||state.tier==='T10_tech_spec_promo'||state.tier==='T8_product_showcase')) state.pb.avatarLayout='pip_bottom_right'; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-avatar-layout','onchange',function(){ state.pb.avatarLayout=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-avatar-mode','onchange',function(){ state.pb.avatarMode=this.value; state.promptEdited=false; renderStepPanels(); });

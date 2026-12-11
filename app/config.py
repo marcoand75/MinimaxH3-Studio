@@ -168,7 +168,7 @@ class DefaultsConfig(BaseModel):
     steps_full: int = 40
     steps_turbo: int = 8
     sampler_name: str = "res_multistep"
-    scheduler: str = "beta"
+    scheduler: str = "simple"
     denoise: float = 1.0
     aspect_ratio: str = "9:16 (Portrait Widescreen)"
     megapixels: float = 0.4

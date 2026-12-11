@@ -8,6 +8,11 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 54: tag espressivi dialogo, risoluzioni consigliate e scheduler `simple` (`config.json`, `app/config.py`, `app/ui/index.html`) —
+  - Aggiunti pulsanti rapidi in `#speech-tags-bar` sopra `#f-speech` per inserire tag nativi (`<chuckle>`, `<sighs>`, `<inhale>`, `<exhale>`, `<emm>`, `<whisper></whisper>`), preservati da `h3SanitizeDialogue()`.
+  - Aggiornate le opzioni di `#f-mp` con le risoluzioni consigliate (`0.2 ~512×288` fino a `0.98 ~1280×720`).
+  - Impostato `scheduler: "simple"` come default (con `res_multistep`) e aggiunto selettore `#f-scheduler` (`simple` / `beta`) in Step 4.
+
 - Step 53: fix sblocco coda dopo annullamento job `running` (`app/main.py`) —
   - Tracciato `CURRENT_EXEC_TASK` in `queue_worker()` e cancellato esplicitamente in `cancel_job()` dopo `interrupt_current_execution()`, evitando che `queue_worker()` resti bloccato su `ws.recv()` impedendo l'avvio dei job successivi in coda.
 

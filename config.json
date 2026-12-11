@@ -117,18 +117,20 @@
   },
   "preview": {
     "enabled": true,
-    "max_size": 300
+    "max_size": 300,
+    "method": "taesd",
+    "sequence_limit": 8
   },
   "rules": {
     "ref2va_only": true,
-    "text_encoder_device": "cpu",
+    "text_encoder_device": "default",
     "cfg": 1.0,
-    "attention_backend": "sage",
-    "reserve_vram": 0.9,
+    "attention_backend": "default",
+    "reserve_vram": 0.2,
     "ref_resize": {
       "enabled": true,
       "max_long_side": 1024,
-      "max_megapixels": 1.0
+      "max_megapixels": 0.8
     }
   },
   "vram_tiers": {
@@ -200,7 +202,7 @@
     "steps_full": 20,
     "steps_turbo": 8,
     "sampler_name": "res_multistep",
-    "scheduler": "beta",
+    "scheduler": "simple",
     "denoise": 1.0,
     "aspect_ratio": "9:16 (Portrait Widescreen)",
     "megapixels": 0.4,
