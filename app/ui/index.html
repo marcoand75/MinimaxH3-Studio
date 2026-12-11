@@ -104,7 +104,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 .history-table tr:hover td{background:var(--app-surface-2)}
 .history-actions{display:flex;gap:.25rem}
 .history-empty{text-align:center;padding:1rem;color:var(--app-text-muted);font-style:italic;font-size:.625rem}
-.engine-console{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem;height:26rem;overflow:auto;font-family:ui-monospace,monospace;font-size:.5625rem;color:var(--app-text);white-space:pre-wrap}
+.engine-console{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem;height:26rem;overflow:auto;font-family:ui-monospace,monospace;font-size:.5625rem;color:var(--app-text);white-space:pre-wrap;user-select:text;-webkit-user-select:text;cursor:text}
 .assets-list{display:flex;flex-direction:column;gap:.5rem}
 .asset-slot{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem}
 .asset-slot-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem}
@@ -462,7 +462,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </div>
 </div>
 <div class="app-card" style="margin-top:.5rem">
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem"><span class="step-name" data-i18n="engine.console">Console motore (real-time)</span><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button></div>
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem"><span class="step-name" data-i18n="engine.console">Console motore (real-time)</span><div style="display:flex;gap:6px"><button id="e-copy" type="button" class="btn-ghost-sm">📋 Copia log</button><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button></div></div>
 <div class="engine-console" id="engine-console"></div>
 </div>
 </section>
@@ -2430,6 +2430,7 @@ async function init(){
     safeOn('btn-generate','onclick',submitGeneration);
     safeOn('btn-generate-side','onclick',submitGeneration);
     safeOn('btn-history-refresh','onclick',loadHistory);
+    safeOn('e-copy','onclick',function(){ var txt=(state.logs||[]).join('\n'); if(!txt) return; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ notify('Log copiato'); }); } });
     safeOn('btn-history-del-sel','onclick',deleteSelectedJobs);
     document.querySelectorAll('#lib-subtabs .lib-subtab').forEach(function(b){ b.onclick=function(){ state.libCat=b.dataset.libCat; resetLibraryForm(); renderLibrary(); }; });
     safeOn('btn-lib-imgs','onclick',function(){ var i=document.getElementById('lib-imgs-input'); if(i) i.click(); });

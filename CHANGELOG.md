@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 47: selezione/copia log motore e fix input `ModelPreviewOverrideKJ` (`app/ui/index.html`, `app/workflow_builder.py`) —
+  - Resa selezionabile la console log in **Motore** (`user-select: text`) e aggiunto pulsante `📋 Copia log` (`#e-copy`).
+  - Corretti i nomi degli input di `ModelPreviewOverrideKJ` in `app/workflow_builder.py` (`suppress_default_preview`, `max_resolution`, `preview_fps`, `preview_frames`, `jpeg_quality`).
+
 - Step 46: Libreria Risorse (Avatar · Oggetti · Scene) su filesystem e menu di avvio (`app/resource_library.py`, `app/main.py`, `app/desktop.py`, `app/ui/index.html`, `app/ui/static/design-system.css`, `.gitignore`) —
   - Menu iniziale (`app/desktop.py`): aggiunto il terzo pulsante *Gestione Avatar / Oggetti* (`/menu/library` → `/?mode=library`).
   - Storage su filesystem (`data/library/{avatars,props,scenes}/<id>/` con `item.json` + `assets/`, ignorato in `.gitignore`) e API REST `/api/v1/library*`.
