@@ -195,6 +195,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </div>
 <div class="vram" id="vram-value">VRAM —/— MB</div>
 <div class="ram" id="ram-value">RAM — GB</div>
+<button type="button" id="btn-console-open" class="btn-ghost-sm" title="Console motore (real-time)" aria-label="Console motore">&gt;_</button>
 </div>
 <span class="queue-count" id="queue-count" data-i18n-args="queue.count">0 in coda</span>
 <div class="font-scale-grp" id="font-scale-grp" role="group" data-i18n-aria="top.font_size" aria-label="Dimensione testo">
@@ -497,10 +498,6 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <button id="e-preload" class="btn btn-secondary" data-i18n="engine.preload">Preload</button>
 </div>
 </div>
-<div class="app-card" style="margin-top:.5rem">
-<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem"><span class="step-name" data-i18n="engine.console">Console motore (real-time)</span><div style="display:flex;gap:6px"><button id="e-copy" type="button" class="btn-ghost-sm">📋 Copia log</button><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button></div></div>
-<div class="engine-console" id="engine-console"></div>
-</div>
 <div class="app-card" style="margin-top:16px">
 <h3 class="step-name">🔄 Versione &amp; Aggiornamenti (GitHub Releases)</h3>
 <p class="hint">Verifica nuove release su GitHub, visualizza le note di rilascio e aggiorna automaticamente preservando configurazione, modelli e progetti.</p>
@@ -574,6 +571,12 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </footer>
 </div>
 <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+<div class="modal" id="console-modal" hidden>
+<div class="modal-card" role="dialog" aria-modal="true" style="max-width:900px;width:92vw">
+<div class="modal-header"><h3 class="modal-title" data-i18n="engine.console">Console motore (real-time)</h3><div style="display:flex;gap:6px;align-items:center"><button id="e-copy" type="button" class="btn-ghost-sm">📋 Copia log</button><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button><button class="modal-close" id="console-close" type="button" aria-label="Chiudi">&times;</button></div></div>
+<div class="modal-body"><div class="engine-console" id="engine-console" style="max-height:65vh;overflow:auto;user-select:text;-webkit-user-select:text"></div></div>
+</div>
+</div>
 <div class="modal" id="picker-modal" hidden>
 <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="picker-title">
 <div class="modal-header"><h3 class="modal-title" id="picker-title" data-i18n="assets.picker_title">Seleziona file modello</h3><button class="modal-close" id="picker-close" type="button" data-i18n-aria="about.close" aria-label="Chiudi">&times;</button></div>
@@ -2793,6 +2796,8 @@ async function init(){
     safeOn('btn-scan-portable','onclick',function(){ var i=document.getElementById('scan-folder-path'); if(i) i.value=(_hwProfile&&_hwProfile.portable_models_dir)||'./models'; });
     safeOn('btn-scan-run','onclick',function(){ scanModelsFolder(this); });
     safeOn('btn-scan-apply','onclick',function(){ applyScannedModels(); });
+    safeOn('btn-console-open','onclick',function(){ var m=document.getElementById('console-modal'); if(m) m.hidden=false; });
+    safeOn('console-close','onclick',function(){ var m=document.getElementById('console-modal'); if(m) m.hidden=true; });
     safeOn('btn-lib-ai-vision','onclick',function(){ aiDescribeLibPhoto(this); });
     safeOn('btn-lib-ai-enhance','onclick',function(){ aiEnhanceField('lib-desc','description',this); });
     safeOn('e-start','onclick',function(){ engineAction('/api/v1/engine/start'); });

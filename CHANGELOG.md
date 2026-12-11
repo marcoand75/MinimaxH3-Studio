@@ -8,6 +8,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 60: console motore real-time spostata in popup modale accessibile dalla topbar (`app/ui/index.html`) — aggiunto pulsante `>_` accanto a VRAM/RAM nella barra superiore, modale scrollabile con selezione testo, copia log, pulisci e chiusura `×`, rimossa la card dalla vista Motore.
 - Step 59: matrice di compatibilità modelli/VAE/LoRA verificata su `config.json` (`app/workflow_builder.py`, `app/ui/index.html`) — consentito `Lower VRAM (slower)` per `standard` (`int8_convrot`) e `fast` (`w6a8`), bloccato per `ultra` (`nf4`) e GGUF (`Q2_K`, `Q3_K`, `Q4_K`).
 - Step 58: blocco combinazione incompatibile `kitchen_v_memory_mode = Lower VRAM (slower)` con modelli non-`fast` (`app/workflow_builder.py`, `app/ui/index.html`) — disabilitata in UI e forzata a `Standard` lato backend quando il modello selezionato non è `fast` (`w6a8`), prevenendo `ConvRotINT8BindingError`.
 - Step 57: gestione release, verifica update GitHub, auto-aggiornamento, rilevamento hardware e scanner cartella modelli (`app/updater.py`, `app/hardware.py`, `app/main.py`, `app/ui/index.html`) — aggiunti endpoint `/api/v1/system/version`, `/api/v1/system/updates`, `/api/v1/system/updates/apply`, `/api/v1/system/updates/status`, `/api/v1/system/hardware` e `/api/v1/models/scan-folder`, con card UI per aggiornamento automatico e onboarding guidato su hardware e mappatura modelli portable/custom.
