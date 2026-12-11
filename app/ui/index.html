@@ -2142,10 +2142,11 @@ async function applyScannedModels(){
 }
 function syncKitchenVMemoryCompatibility(){
   var ek=document.getElementById('e-h3-kitchen'); if(!ek) return;
-  var isFast=(state.genForm&&state.genForm.model_profile)==='fast';
+  var mp=(state.genForm&&state.genForm.model_profile)||'standard';
+  var allowLow=(mp==='standard'||mp==='fast');
   var lowOpt=ek.querySelector('option[value="Lower VRAM (slower)"]');
-  if(lowOpt) lowOpt.disabled=!isFast;
-  if(!isFast && ek.value==='Lower VRAM (slower)'){ ek.value='Standard'; }
+  if(lowOpt) lowOpt.disabled=!allowLow;
+  if(!allowLow && ek.value==='Lower VRAM (slower)'){ ek.value='Standard'; }
 }
 function renderEngine(){ renderEngineForm(); loadSystemVersion(); }
 function renderSetup(){ var wrap=document.getElementById('setup-list'); if(!wrap) return; var slots=assetSlots(); var allValid=slots.length>0&&slots.every(function(s){ var i=state.assetStatus[s]; return i&&i.valid; }); var banner=allValid?'<div class="status-pill ok" style="margin-bottom:8px">✓ '+esc(t('setup.all_ready'))+'</div>':''; var html=banner+slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('setup.download'),path:''}; var dl=state.downloads['dl_'+slot]; var spec=state.config.model_assets&&state.config.model_assets[slot]; return '<div class="setup-slot"><div class="setup-slot-header"><div class="setup-slot-info"><span class="setup-slot-icon">'+(info.valid?'✅':'⏳')+'</span><span class="setup-slot-name">'+esc(slot)+'</span><span class="setup-slot-path">'+esc(info.path||'')+'</span></div>'+((!info.valid&&spec)?'<button class="btn btn-primary" type="button" data-slot="'+esc(slot)+'">'+esc(t('setup.download'))+'</button>':'')+'</div>'+(dl?'<div class="space-y-1"><div class="dl-bar"><div class="dl-fill" style="width:'+dl.progress_pct+'%"></div></div><div class="dl-meta"><span>'+esc(dl.status)+' '+esc(dl.progress_pct)+'%</span><span>'+esc(dl.speed_mbps)+' MB/s · ETA '+esc(dl.eta_sec??'-')+'s</span></div></div>':'')+'</div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('button[data-slot]').forEach(function(b){ b.onclick=function(){ triggerAssetDownload(b.dataset.slot); }; }); }
