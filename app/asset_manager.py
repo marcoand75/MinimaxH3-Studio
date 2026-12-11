@@ -149,6 +149,7 @@ class AssetLinker:
             }
 
         self._sync_extra_catalog(linked, direct)
+        self._sync_optional_variants(linked, direct)
         self._write_extra_model_paths_yaml(linked, direct)
         self._last_results = results
         return results
@@ -251,6 +252,41 @@ class AssetLinker:
                     self._register_direct(subdir, src, direct)
             summary["ok"] += 1
         return summary
+
+    def _sync_optional_variants(
+        self,
+        linked: List[Tuple[str, str]],
+        direct: Dict[str, Dict[str, str]],
+    ) -> None:
+        """Collega varianti opzionali presenti nella stessa cartella (es. Video VAE INT8 e LoRA 4-step)."""
+        assets = self.cfg.model_assets
+        candidates = [
+            ("vae", assets.video_vae.path, (
+                "minimax_h3_video_vae_int8_convrot.safetensors",
+                "minimax_h3_video_vae_fp16.safetensors",
+            )),
+            ("loras", assets.turbo_lora.path, (
+                "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
+                "minimax_h3_turbo_4step_ema_ckpt850.safetensors",
+                "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+            )),
+        ]
+        already_linked = set(linked)
+        for subdir, ref_path, names in candidates:
+            parent = Path(ref_path).parent
+            if not parent.is_dir():
+                continue
+            for fname in names:
+                if (subdir, fname) in already_linked:
+                    continue
+                cand = parent / fname
+                if not cand.is_file():
+                    continue
+                valid, _ = validate_model_header(cand)
+                if not valid:
+                    continue
+                self._link_asset(f"opt_{subdir}", subdir, cand, linked, direct)
+                already_linked.add((subdir, fname))
 
     def _write_extra_model_paths_yaml(
         self,
