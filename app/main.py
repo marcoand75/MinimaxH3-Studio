@@ -220,14 +220,7 @@ async def queue_worker():
                 try:
                     async with httpx.AsyncClient(timeout=10.0) as client:
                         await client.post(job["webhook_url"], json=job)
-                except asyncio.CancelledError:
-            if job["status"] == "cancelled":
-                job["error"] = None
-                hub.broadcast_sync({"type": "job_update", "job": job})
-                await job_store.update_job(job_id, {"status": "cancelled"})
-            else:
-                raise
-        except Exception as exc:
+                except Exception as exc:
                     print(f"[WARN] webhook fallito: {exc}")
 
         except asyncio.CancelledError:
