@@ -41,6 +41,32 @@ class H3WorkflowBuilder:
         defaults = self.cfg.defaults
         assets = self.cfg.model_assets
 
+        # 0. Preimpostazioni da Profilo Qualità (se quality_preset != "")
+        qpreset = str(overrides.get("quality_preset") or "").strip().lower()
+        if qpreset in ("draft", "balanced", "hq", "cinema"):
+            cat_path = Path(__file__).resolve().parent / "models_catalog.json"
+            if cat_path.exists():
+                cat_data = json.loads(cat_path.read_text(encoding="utf-8"))
+                vram = getattr(self.cfg, "vram_override_gb", None) or 8
+                tier_key = "6gb" if vram <= 6 else ("8gb" if vram <= 8 else "16gb")
+                tier_spec = cat_data.get("tiers", {}).get(tier_key, {})
+                p_spec = tier_spec.get("presets", {}).get(qpreset) or tier_spec.get("presets", {}).get("hq")
+                if p_spec:
+                    overrides = dict(overrides)
+                    overrides["steps"] = int(p_spec["steps"])
+                    overrides["use_turbo_lora"] = bool(p_spec.get("use_turbo"))
+                    overrides["cfg"] = float(cat_data.get("global_rules", {}).get("cfg", 1.0))
+                    turbo_tag = p_spec.get("use_turbo")
+                    if turbo_tag == "4step":
+                        overrides["sampler_name"] = "euler"
+                        overrides["scheduler"] = "simple"
+                    elif turbo_tag == "8step":
+                        overrides["sampler_name"] = "res_multistep"
+                        overrides["scheduler"] = "beta"
+                    else:
+                        overrides["sampler_name"] = "res_multistep"
+                        overrides["scheduler"] = "simple"
+
         # 1. UNet Loader (switch automatico Safetensors vs GGUF)
         #    Profilo modello: 'standard' (int8_convrot, default), 'fast' (w6a8)
         #    o 'ultra' (NF4). Lo slot deriva da config.model_profiles.

@@ -229,8 +229,21 @@ async function downloadCatalogEnhancer(eid){
 safeOn('cfg-vram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
 safeOn('cfg-ram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
 safeOn('cfg-enable-nsfw','onchange',async function(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!this.checked})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+function setAdvDisabled(dis){
+  var grid=document.getElementById('step4-advanced-grid'); if(!grid) return;
+  grid.querySelectorAll('input,select,button').forEach(function(el){ el.disabled=!!dis; });
+  grid.style.opacity=dis?'0.65':'1';
+}
 function applySmartPreset(v){
-  if(!v) return;
+  state.genForm.quality_preset=v||'';
+  var fqp=document.getElementById('f-quality-preset'); if(fqp) fqp.value=state.genForm.quality_preset;
+  if(!v){
+    setAdvDisabled(false);
+    var sum=document.getElementById('smart-preset-summary');
+    if(sum) sum.textContent='Personalizzato: modifica liberamente le opzioni avanzate qui sotto.';
+    if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
+    return;
+  }
   var vram=(state.config&&state.config.vram_override_gb)||8;
   var profs=(typeof usableProfiles==='function')?usableProfiles():[];
   var hasFast=profs.some(function(p){return p.id==='fast';});
@@ -253,9 +266,9 @@ function applySmartPreset(v){
   var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
   var fsc=document.getElementById('f-scheduler'); if(fsc) fsc.value=state.genForm.scheduler;
   var sum=document.getElementById('smart-preset-summary');
-  if(sum) sum.textContent='Auto ('+vram+' GB): '+state.genForm.model_profile+' · '+state.genForm.steps+' step · '+state.genForm.megapixels+' MP · VAE '+state.genForm.video_vae_mode.toUpperCase();
-  if(typeof renderStepPanels==='function') renderStepPanels();
+  if(sum) sum.textContent='Preimpostazione ('+vram+' GB): '+state.genForm.model_profile+' · '+state.genForm.steps+' step · '+state.genForm.megapixels+' MP · VAE '+state.genForm.video_vae_mode.toUpperCase();
   if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
+  setAdvDisabled(true);
 }
 safeOn('f-quality-preset','onchange',function(){ applySmartPreset(this.value); });
 setTimeout(loadCatalogUI, 400);
@@ -360,9 +373,9 @@ setTimeout(loadCatalogUI, 400);
 <div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)" data-i18n="params.fmt_916_short">9:16</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)" data-i18n="params.fmt_169_short">16:9</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)" data-i18n="params.fmt_11_short">1:1</button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
 <div id="enhancers-box" style="grid-column:1/-1;margin-top:.25rem"></div>
 </div>
-<details style="margin-top:.75rem;border-top:1px solid var(--app-border);padding-top:.6rem">
-<summary style="cursor:pointer;font-size:.86rem;font-weight:600;color:var(--app-text-muted)">⚙️ Opzioni avanzate motore (impostate automaticamente dal profilo)</summary>
-<div class="step4-grid" style="margin-top:.6rem">
+<details id="step4-advanced" style="margin-top:.75rem;border-top:1px solid var(--app-border);padding-top:.6rem">
+<summary style="cursor:pointer;font-size:.86rem;font-weight:600;color:var(--app-text-muted)">⚙️ Opzioni avanzate motore (attive solo con "Personalizzato")</summary>
+<div id="step4-advanced-grid" class="step4-grid" style="margin-top:.6rem">
 <div><label for="f-model" data-i18n="params.model">Modello</label><select id="f-model" name="model_profile" class="fld"></select><span class="hint" id="model-hint"></span></div>
 <div><label id="lbl-mode" data-i18n="params.mode">Modalità</label><div class="segmented w-full" id="seg-mode" role="radiogroup" aria-labelledby="lbl-mode"><button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="full" data-i18n="params.mode_full_short">Full (20)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="turbo" data-i18n="params.mode_turbo_short">Turbo (8)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="superdraft" data-i18n="params.mode_superdraft_short">SuperDraft (4)</button></div><select id="f-mode" name="quality_mode" class="sr-file" tabindex="-1" aria-hidden="true"><option value="full">Full</option><option value="turbo">Turbo</option><option value="superdraft">SuperDraft</option></select><span class="hint" id="mode-hint"></span></div>
 <div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select></div>
@@ -734,7 +747,7 @@ browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[
 promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],avatarLayoutOptions:[],
 pb:{template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},
 promptEdited:false,extraSlots:0,
-genForm:{prompt:'',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'fp16',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[]},
+genForm:{prompt:'',quality_preset:'balanced',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'fp16',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[]},
 tier:null,openCats:{},
 modifiers:{m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},
 rules:{text_encoder_device:'cpu',attention_backend:'sage',reserve_vram:0.9,ref_resize:{enabled:true,max_megapixels:1.0}}
@@ -1226,6 +1239,7 @@ async function submitGeneration(){
       overrides:{
         use_turbo_lora:state.genForm.use_turbo_lora==='true'||state.genForm.quality_mode==='superdraft',
         quality_mode:state.genForm.quality_mode||'full',
+        quality_preset:state.genForm.quality_preset||'',
         enabled_enhancers:state.genForm.enabled_enhancers||[],
         enable_kj_preview:!!state.previewEnabled,
         preview_frames:parseInt((document.getElementById('f-kj-frames')||{}).value,10)||20,
@@ -1631,6 +1645,10 @@ function renderStepPanels(){
   var outputFormat=document.getElementById('output-format'); if(outputFormat) outputFormat.textContent=String(state.genForm.aspect_ratio||'').split(' ')[0]||'—';
   var outputHint=document.getElementById('output-hint'); if(outputHint) outputHint.textContent=hasRefs?t('output.ready_hint'):t('gen.need_img');
   h3SyncModelCompat();
+  if(typeof applySmartPreset==='function'){
+    var qp=(state.genForm&&state.genForm.quality_preset!==undefined)?state.genForm.quality_preset:'balanced';
+    applySmartPreset(qp);
+  }
   document.getElementById('mode-hint').textContent=turboWarning()?t('params.turbo_warn'):(state.genForm.quality_mode==='superdraft'?t('params.superdraft_hint'):t('params.turbo_hint'));
   document.getElementById('mode-hint').classList.toggle('warning',!!turboWarning());
   document.getElementById('model-hint').textContent=profileHint();
@@ -3020,8 +3038,21 @@ async function downloadCatalogEnhancer(eid){
 safeOn('cfg-vram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
 safeOn('cfg-ram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
 safeOn('cfg-enable-nsfw','onchange',async function(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!this.checked})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+function setAdvDisabled(dis){
+  var grid=document.getElementById('step4-advanced-grid'); if(!grid) return;
+  grid.querySelectorAll('input,select,button').forEach(function(el){ el.disabled=!!dis; });
+  grid.style.opacity=dis?'0.65':'1';
+}
 function applySmartPreset(v){
-  if(!v) return;
+  state.genForm.quality_preset=v||'';
+  var fqp=document.getElementById('f-quality-preset'); if(fqp) fqp.value=state.genForm.quality_preset;
+  if(!v){
+    setAdvDisabled(false);
+    var sum=document.getElementById('smart-preset-summary');
+    if(sum) sum.textContent='Personalizzato: modifica liberamente le opzioni avanzate qui sotto.';
+    if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
+    return;
+  }
   var vram=(state.config&&state.config.vram_override_gb)||8;
   var profs=(typeof usableProfiles==='function')?usableProfiles():[];
   var hasFast=profs.some(function(p){return p.id==='fast';});
@@ -3044,9 +3075,9 @@ function applySmartPreset(v){
   var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
   var fsc=document.getElementById('f-scheduler'); if(fsc) fsc.value=state.genForm.scheduler;
   var sum=document.getElementById('smart-preset-summary');
-  if(sum) sum.textContent='Auto ('+vram+' GB): '+state.genForm.model_profile+' · '+state.genForm.steps+' step · '+state.genForm.megapixels+' MP · VAE '+state.genForm.video_vae_mode.toUpperCase();
-  if(typeof renderStepPanels==='function') renderStepPanels();
+  if(sum) sum.textContent='Preimpostazione ('+vram+' GB): '+state.genForm.model_profile+' · '+state.genForm.steps+' step · '+state.genForm.megapixels+' MP · VAE '+state.genForm.video_vae_mode.toUpperCase();
   if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
+  setAdvDisabled(true);
 }
 safeOn('f-quality-preset','onchange',function(){ applySmartPreset(this.value); });
 setTimeout(loadCatalogUI, 400);
