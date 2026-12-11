@@ -8,6 +8,11 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 34: accordion Step 1, titoli sezione evidenti e card tier schematiche (`app/ui/index.html`, `app/ui/static/design-system.css`) —
+  - Step 1 (`renderTierGrid`): tutte le macrocategorie `.tier-cat` partono collassate di default (tranne quella del tier eventualmente già selezionato) e si comportano da accordion esclusivo (aprire una sezione chiude automaticamente l'altra).
+  - Titoli `.tier-cat-head` / `.tier-cat-title` resi più evidenti con bordo laterale attivo, badge conteggio evidenziato e contrasto migliorato.
+  - Card tier (`renderTierCard`): layout schematico `Input` / `Output` con etichette localizzate leggibili (es. `1. Soggetto *`, `2. Scena *`, `2–4 immagini · max 3 tagli · 🎙️ Lip-Sync`).
+
 - Step 33: barra superiore responsiva, selettore dimensione testo UI e fix troncamenti (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`) —
   - Riorganizzata `.app-header` (rimossa altezza fissa `48px` e `overflow: auto` su `.app-tabs`): sotto i `1380px` i tab passano su una riga dedicata sotto brand e telemetria, eliminando sovrapposizioni e scrollbar orizzontali in finestra non fullscreen.
   - Aggiunto selettore dimensioni testo UI `#font-scale-grp` (`A-` / `A` / `A+` → `--fs-scale` `0.9` / `1` / `1.15`) persistito in `localStorage` (`h3-font-scale`).

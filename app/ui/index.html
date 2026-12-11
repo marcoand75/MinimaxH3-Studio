@@ -1244,11 +1244,37 @@ function renderStepPanels(){
   if(state.step===3) renderModifierGrid();
 }
 function mediaSlotsComplete(){ var tierDef=h3TierDef(state.promptLibrary,state.tier); if(!tierDef) return false; var required=tierDef.slots.filter(function(s){return s.required;}).map(function(s){return s.index;}); for(var i=0;i<required.length;i++){ if(!state.refImages[required[i]-1]) return false; } return true; }
+function h3HumanSlotRole(role){
+  var map={
+    subject: LANG==='it'?'Soggetto':'Subject',
+    subject_1: LANG==='it'?'Soggetto 1':'Subject 1',
+    subject_2: LANG==='it'?'Soggetto 2':'Subject 2',
+    subject2: LANG==='it'?'2º Soggetto':'2nd Subject',
+    scene: LANG==='it'?'Scena':'Scene',
+    outfit: LANG==='it'?'Abiti':'Outfit',
+    style: LANG==='it'?'Stile':'Style',
+    prop: LANG==='it'?'Oggetto':'Object',
+    content_prop: LANG==='it'?'Slide/Oggetto':'Slide/Object',
+    secondary_prop: LANG==='it'?'2ª Slide':'2nd Slide',
+    keyframe: LANG==='it'?'Keyframe':'Keyframe',
+    slide: LANG==='it'?'Slide':'Slide',
+    product: LANG==='it'?'Prodotto':'Product'
+  };
+  return map[role]||role;
+}
 function renderTierCard(id,td){
   var selected=state.tier===id?' on':'';
-  var slotsDesc=(td.slots||[]).map(function(s){ return s.index+':'+s.role; }).join(', ');
-  var maxPic=(td.constraints&&td.constraints.max_pictures)||1;
-  return '<div class="tier-card'+selected+'" data-tier="'+esc(id)+'"><div class="tier-dot">'+(selected?'✓':'○')+'</div><h4 class="tier-name">'+esc((td.name&&td.name[LANG])||(td.name&&td.name.it)||(td.name&&td.name.en)||id)+'</h4><p class="tier-desc">'+esc((td.desc&&td.desc[LANG])||(td.desc&&td.desc.it)||(td.desc&&td.desc.en)||'')+'</p><div class="tier-slots"><span class="tier-slot">Slot: '+slotsDesc+'</span></div><p class="tier-hint">'+esc(maxPic>1?'Fino a '+maxPic+' immagini':'1 immagine')+'</p></div>';
+  var slotsHtml=(td.slots||[]).map(function(s){
+    var lbl=s.index+'. '+h3HumanSlotRole(s.role)+(s.required?' *':'');
+    return '<span class="tier-pill'+(s.required?' req':'')+'">'+esc(lbl)+'</span>';
+  }).join('');
+  var c=td.constraints||{};
+  var maxPic=c.max_pictures||1;
+  var minPic=(td.slots||[]).filter(function(s){return s.required;}).length||1;
+  var capTxt=minPic===maxPic?(maxPic+' '+(maxPic===1?(LANG==='it'?'immagine':'image'):(LANG==='it'?'immagini':'images'))):(minPic+'–'+maxPic+' '+(LANG==='it'?'immagini':'images'));
+  if(c.max_shots>1) capTxt+=' · max '+c.max_shots+' '+(LANG==='it'?'tagli':'shots');
+  if(c.requires_dialogue) capTxt+=' · 🎙️ Lip-Sync';
+  return '<div class="tier-card'+selected+'" data-tier="'+esc(id)+'"><div class="tier-dot">'+(selected?'✓':'○')+'</div><h4 class="tier-name">'+esc((td.name&&td.name[LANG])||(td.name&&td.name.it)||(td.name&&td.name.en)||id)+'</h4><p class="tier-desc">'+esc((td.desc&&td.desc[LANG])||(td.desc&&td.desc.it)||(td.desc&&td.desc.en)||'')+'</p><div class="tier-schema"><div class="tier-schema-row"><span class="tier-schema-k">Input</span><span class="tier-schema-v">'+slotsHtml+'</span></div><div class="tier-schema-row"><span class="tier-schema-k">'+(LANG==='it'?'Output':'Output')+'</span><span class="tier-schema-v">'+esc(capTxt)+'</span></div></div></div>';
 }
 function renderTierGrid(){
   var wrap=document.getElementById('tier-grid'); if(!wrap) return;
@@ -1257,9 +1283,9 @@ function renderTierGrid(){
   var keys=Object.keys(tiers);
   if(!keys.length){ wrap.innerHTML='<p class="empty-hint" style="padding:20px;text-align:center">'+esc(t('tier.load_fail')||'Impossibile caricare i tier. Controlla che il motore sia attivo.')+'</p>'; return; }
   var cats=(lib.tier_categories&&lib.tier_categories.length)?lib.tier_categories:[
-    {id:'scene_subject',title:{it:'Scena & Soggetto',en:'Scene & Subject'},desc:{it:'',en:''},default_open:true},
-    {id:'avatar_social',title:{it:'Avatar Parlante & Social',en:'Talking Avatar & Social'},desc:{it:'',en:''},default_open:true},
-    {id:'transfer_product',title:{it:'Trasferimento & Prodotto',en:'Transfer & Product'},desc:{it:'',en:''},default_open:false}
+    {id:'scene_subject',title:{it:'Scena & Soggetto',en:'Scene & Subject'},desc:{it:'',en:''}},
+    {id:'avatar_social',title:{it:'Avatar Parlante & Social',en:'Talking Avatar & Social'},desc:{it:'',en:''}},
+    {id:'transfer_product',title:{it:'Trasferimento & Prodotto',en:'Transfer & Product'},desc:{it:'',en:''}}
   ];
   var grouped={};
   keys.forEach(function(id){
@@ -1271,7 +1297,7 @@ function renderTierGrid(){
     var list=grouped[cat.id]||[];
     if(!list.length) return;
     var hasSelected=list.indexOf(state.tier)>=0;
-    var isOpen=(cat.id in state.openCats)?state.openCats[cat.id]:(hasSelected||cat.default_open!==false);
+    var isOpen=(cat.id in state.openCats)?!!state.openCats[cat.id]:hasSelected;
     var title=(cat.title&&cat.title[LANG])||(cat.title&&cat.title.it)||cat.id;
     var desc=(cat.desc&&cat.desc[LANG])||(cat.desc&&cat.desc.it)||'';
     html+='<details class="tier-cat" data-cat="'+esc(cat.id)+'"'+(isOpen?' open':'')+'>'
@@ -1280,7 +1306,16 @@ function renderTierGrid(){
   });
   wrap.innerHTML=html;
   wrap.querySelectorAll('.tier-cat').forEach(function(det){
-    det.ontoggle=function(){ state.openCats[det.dataset.cat]=det.open; };
+    det.ontoggle=function(){
+      if(det.open){
+        wrap.querySelectorAll('.tier-cat').forEach(function(other){
+          if(other!==det && other.open) other.open=false;
+          state.openCats[other.dataset.cat]=(other===det);
+        });
+      }else{
+        state.openCats[det.dataset.cat]=false;
+      }
+    };
   });
   wrap.querySelectorAll('.tier-card').forEach(function(c){
     c.onclick=function(){
