@@ -33,6 +33,7 @@ data/*.db-wal
 data/*.db-shm
 data/projects/
 data/frames/
+data/webview_profile/
 *.log
 *.part
 

@@ -349,7 +349,14 @@ def main(argv: Optional[list] = None) -> int:
         except Exception:
             pass
 
-        start_kwargs = {"icon": str(_ICON_ICO)} if _ICON_ICO.exists() else {}
+        storage_dir = ROOT_DIR / "data" / "webview_profile"
+        storage_dir.mkdir(parents=True, exist_ok=True)
+        start_kwargs = {
+            "private_mode": False,
+            "storage_path": str(storage_dir),
+        }
+        if _ICON_ICO.exists():
+            start_kwargs["icon"] = str(_ICON_ICO)
         webview.start(_open_menu, (window,), **start_kwargs)
         print("[desktop] arresto", flush=True)
         return 0
