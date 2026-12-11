@@ -8,6 +8,9 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 49: fix `AttributeError` su `taeh3.safetensors` con `--preview-method` (`app/supervisor.py`, `app/ui/index.html`) —
+  - Impostato `--preview-method latent2rgb` al posto di `taesd` in `app/supervisor.py` e `#f-kj-preview` per evitare il crash `taesd.first_stage_model.show_progress_bar` su `taeh3.safetensors`.
+
 - Step 48: conferme su azioni distruttive e chiusura con lavori attivi (`app/ui/index.html`, `app/desktop.py`, `app/ui/static/i18n.json`) —
   - Aggiunta conferma esplicita su annullamento lavoro in coda/esecuzione (`cancelJob`) e su eliminazione singolo job dallo storico (`deleteJob`).
   - Aggiunta protezione chiusura (`beforeunload` in browser + `window.events.closing` con `MessageBoxW` in PyWebView) quando ci sono lavori `running` o `queued`.

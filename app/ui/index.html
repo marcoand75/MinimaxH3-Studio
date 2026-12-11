@@ -2370,7 +2370,7 @@ async function init(){
     safeOn('pe-format','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var v=ta.value||''; v=v.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(); ta.value=v; var el=document.getElementById('pe-status'); if(el) el.textContent=t('prompt.composed'); });
     safeOn('pe-fullscreen','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; ta.classList.toggle('pe-fullscreen'); });
     safeOn('f-model','onchange',function(){ state.genForm.model_profile=this.value; h3SyncModelCompat(); renderStepPanels(); });
-    safeOn('f-kj-preview','onchange',async function(){ var next=(this.value==='true'); state.previewEnabled=next; state.previewImage=null; await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{enabled:next,method:'taesd'}})}); h3SyncModelCompat(); if(next){ notify(t('toast.preview_restart')); await engineAction('/api/v1/engine/restart'); } });
+    safeOn('f-kj-preview','onchange',async function(){ var next=(this.value==='true'); state.previewEnabled=next; state.previewImage=null; await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{enabled:next,method:'latent2rgb'}})}); h3SyncModelCompat(); if(next){ notify(t('toast.preview_restart')); await engineAction('/api/v1/engine/restart'); } });
     safeOn('f-mode','onchange',function(){
       state.genForm.quality_mode=this.value;
       if(this.value==='superdraft'){
