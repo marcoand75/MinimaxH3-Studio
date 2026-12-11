@@ -1457,3 +1457,26 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
 .frame-thumb-actions { display: flex; gap: 4px; justify-content: center; }
 .frame-thumb-actions .btn { padding: 3px 6px; font-size: 10.5px; flex: 1; text-align: center; }
 .frame-zoom-img { max-width: 90vw; max-height: 80vh; object-fit: contain; border-radius: var(--radius-md); background: #000; display: block; margin: 0 auto; }
+
+/* ---------- Step 4: gruppi ordinati ---------- */
+.step4-group {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface-1);
+}
+.step4-group-title {
+  margin: 0 0 10px;
+  font-size: calc(11.5px * var(--fs-scale, 1));
+  font-weight: 800;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.step4-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+  align-items: start;
+}

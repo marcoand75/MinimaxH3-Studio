@@ -6,6 +6,12 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto — 2026-12-11
+
+- Step 44: riorganizzazione Step 4 (*Qualità e durata*) e controlli `H3-Optimizations` in scheda **Motore** (`app/ui/index.html`, `app/ui/static/design-system.css`) —
+  - Step 4 diviso in due gruppi ordinati (`.step4-group` / `.step4-grid` con `minmax(200px, 1fr)`): *Motore, Qualità & Formato* e *Regia & Stile*, eliminando la griglia a 7 colonne schiacciate e il troncamento dei pulsanti `Full (20)` / `Turbo (8)` / `SuperDraft (4)`.
+  - Scheda **Motore** (`#view-engine`): aggiunti i 5 controlli `H3-Optimizations` con spiegazione inline (`vbar_residency`, `video_attention_budget`, `denser_early_late_steps`, `kitchen_v_memory_mode`, `chunk_rows`), salvati in `defaults.h3_optimizations` tramite `PATCH /api/v1/config`.
+
 ### Rimosso — 2026-12-11
 
 - Step 43: rimossa la gestione dell'anteprima live durante la generazione (`app/supervisor.py`, `app/ui/index.html`, rimosso `tests/test_preview_gallery.js`) —

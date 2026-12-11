@@ -255,24 +255,32 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div id="step4" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="quality.title">4 · Qualità e durata</h3>
 <p class="hint" data-i18n="quality.desc">Imposta risoluzione, passi di campionamento, durata e stile prima della generazione.</p>
-<div class="grid3">
+<div class="step4-group">
+<h4 class="step4-group-title">Motore, Qualità &amp; Formato</h4>
+<div class="step4-grid">
 <div><label for="f-model" data-i18n="params.model">Modello</label><select id="f-model" name="model_profile" class="fld"></select><span class="hint" id="model-hint"></span></div>
 <div><label id="lbl-mode" data-i18n="params.mode">Modalità</label><div class="segmented w-full" id="seg-mode" role="radiogroup" aria-labelledby="lbl-mode"><button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="full" data-i18n="params.mode_full_short">Full (20)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="turbo" data-i18n="params.mode_turbo_short">Turbo (8)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="superdraft" data-i18n="params.mode_superdraft_short">SuperDraft (4)</button></div><select id="f-mode" name="quality_mode" class="sr-file" tabindex="-1" aria-hidden="true"><option value="full">Full</option><option value="turbo">Turbo</option><option value="superdraft">SuperDraft</option></select><span class="hint" id="mode-hint"></span></div>
+<div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select></div>
 <div><label for="f-steps" data-i18n="params.steps">Steps</label><input id="f-steps" name="steps" type="number" class="fld" min="1" max="100" value="20" inputmode="numeric"/><span class="hint" data-i18n="params.steps_h">Passi di campionamento</span></div>
 <div><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld" step="0.5" min="1" max="15" value="10" inputmode="decimal"/><span class="hint" data-i18n="params.duration_h">1–15 s · frame 17k+5</span></div>
 <div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)" data-i18n="params.fmt_916_short">9:16</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)" data-i18n="params.fmt_169_short">16:9</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)" data-i18n="params.fmt_11_short">1:1</button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
 <div><label for="f-mp" data-i18n="params.mp">Megapixel</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2" data-i18n="params.mp_superdraft">0.2 (SuperDraft)</option><option value="0.3" data-i18n="params.mp_fast">0.3 (Fast)</option><option value="0.4" data-i18n="params.mp_def">0.4 (Default)</option><option value="0.6" data-i18n="params.mp_med">0.6 (Medium)</option><option value="0.98" data-i18n="params.mp_max">0.98 (Max)</option></select><span class="hint" data-i18n="params.mp_h">Risoluzione totale</span></div>
-<div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select></div>
 <div><label for="f-seed" data-i18n="params.seed">Seed</label><input id="f-seed" name="seed" type="number" class="fld" value="-1" inputmode="numeric"/><span class="hint" data-i18n="params.seed_h">-1 = casuale</span></div>
+</div>
+</div>
+<div class="step4-group">
+<h4 class="step4-group-title">Regia &amp; Stile</h4>
+<div class="step4-grid">
+<div><label for="f-style" data-i18n="params.style">Stile visivo</label><select id="f-style" name="style" class="fld"></select></div>
 <div><label for="f-camera" data-i18n="params.camera">Camera</label><select id="f-camera" name="camera" class="fld"></select></div>
 <div><label for="f-light" data-i18n="params.light">Luce</label><select id="f-light" name="lighting" class="fld"></select><span class="hint" id="light-hint"></span></div>
 <div><label for="f-music" data-i18n="params.music">Musica</label><select id="f-music" name="music" class="fld"></select></div>
-</div>
-<div class="step4-fields">
-<div><label for="f-style" data-i18n="params.style">Stile visivo</label><select id="f-style" name="style" class="fld"></select></div>
 <div><label for="f-text" data-i18n="params.text">Testo su schermo</label><input id="f-text" name="text_overlay" type="text" class="fld" data-i18n-ph="params.text_ph" placeholder="Testo opzionale nel video..."/></div>
 <div><label for="f-extra" data-i18n="params.extra">Dettagli extra</label><input id="f-extra" name="extra_notes" type="text" class="fld" data-i18n-ph="params.extra_ph" placeholder="Particolari aggiuntivi per lo shot..."/></div>
-<div class="step4-full"><label for="f-action" data-i18n="params.action">Descrizione azione</label><textarea id="f-action" name="action" class="fld" rows="2" data-i18n-ph="params.action_ph" placeholder="Descrivi cosa accade nella scena (opzionale)..."></textarea><span class="hint" data-i18n="params.action_h">Azione principale del soggetto e dinamica della scena</span></div>
+<div style="grid-column:1/-1"><label for="f-action" data-i18n="params.action">Descrizione azione</label><textarea id="f-action" name="action" class="fld" rows="2" data-i18n-ph="params.action_ph" placeholder="Descrivi cosa accade nella scena (opzionale)..."></textarea><span class="hint" data-i18n="params.action_h">Azione principale del soggetto e dinamica della scena</span></div>
+</div>
+</div>
+<div class="step4-fields">
 <details id="avatar-details" class="avatar-details step4-full">
 <summary><span data-i18n="params.avatar_section">Avatar Parlante (Lip-Sync &amp; Overlay)</span><span class="tier-cat-chev">&#9662;</span></summary>
 <div class="avatar-box" id="avatar-box">
@@ -403,6 +411,14 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div style="grid-column:1/-1"><label for="e-resize" data-i18n="engine.resize">Resize reference</label><button id="e-resize" class="chip w-full" type="button" aria-pressed="true"><span id="e-resize-label" data-i18n="engine.resize_on">☑ Attivo</span></button></div>
 <div><label for="e-resize-mp" data-i18n="engine.resize_mp">Max megapixel reference</label><input id="e-resize-mp" name="max_reference_megapixels" type="number" class="fld" step="0.1" min="0.1" max="1.0" value="1.0" inputmode="decimal"/></div>
 <div><label for="e-cfg" data-i18n="engine.cfg">CFG (fisso)</label><input id="e-cfg" name="cfg" type="text" class="fld" value="1.0" disabled style="opacity:.6"/></div>
+</div>
+<h4 class="step4-group-title" style="margin-top:14px">Ottimizzazioni VRAM (H3-Optimizations)</h4>
+<div class="step4-grid">
+<div><label for="e-h3-vbar">AIMDO Residency</label><select id="e-h3-vbar" class="fld"><option value="0 blocks">0 blocks (Minima VRAM · consigliato 8 GB)</option><option value="2 blocks">2 blocks (Bilanciato · workflow originale)</option><option value="stock">stock (Default ComfyUI)</option></select><span class="hint">Quanti blocchi restano fissi in VRAM. 0 blocks evita OOM su GPU 8 GB.</span></div>
+<div><label for="e-h3-budget">Sparse Attention Budget</label><input id="e-h3-budget" type="number" class="fld" step="0.05" min="0.1" max="1.0" value="0.15"/><span class="hint">0.15 = massimo risparmio VRAM/velocità; 1.0 = attention completa.</span></div>
+<div><label for="e-h3-denser">Denser Early/Late Steps</label><select id="e-h3-denser" class="fld"><option value="true">Attivo (consigliato)</option><option value="false">Disattivo</option></select><span class="hint">Più precisione nei primi e ultimi step con Sparse Attention.</span></div>
+<div><label for="e-h3-kitchen">Kitchen V-Memory Mode</label><select id="e-h3-kitchen" class="fld"><option value="Lower VRAM (slower)">Lower VRAM (slower)</option><option value="Auto">Auto</option></select><span class="hint">Riduce il picco VRAM durante la gestione dei tensori.</span></div>
+<div><label for="e-h3-chunk">Chunk Rows (MLP/QKV)</label><select id="e-h3-chunk" class="fld"><option value="2048">2048 (Meno VRAM)</option><option value="4096">4096 (Default)</option><option value="8192">8192 (Più veloce)</option></select><span class="hint">Dimensione blocchi di calcolo; valori più bassi riducono i picchi VRAM.</span></div>
 </div>
 <div class="hint" style="margin-top:.5rem;background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem"><span class="summary-label" data-i18n="engine.rules_notes">Note regole</span><br><span id="engine-rules-txt" data-i18n="engine.rules_notes_txt"></span></div>
 <button id="btn-save-rules" class="btn btn-success w-full" style="margin-top:.5rem" data-i18n="engine.save">Salva regole e riavvia motore</button>
@@ -1046,7 +1062,20 @@ async function cancelJob(id){ var r=await api('/api/v1/jobs/'+id,{method:'DELETE
 async function deleteJob(id){ var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } await loadHistory(); await loadQueue(); }
 async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; } state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; setTab('studio'); state.step=6; state.maxStep=6; renderStepper(); renderStepPanels(); notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
 async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=o.model_profile||'standard'; if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=4; state.maxStep=5; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); }
-async function saveRules(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({rules:state.rules})}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } notify(t('toast.config_saved')); await engineAction('/api/v1/engine/restart'); }
+async function saveRules(){
+  var h3o={
+    vbar_residency:(document.getElementById('e-h3-vbar')||{}).value||'0 blocks',
+    video_attention_budget:parseFloat((document.getElementById('e-h3-budget')||{}).value)||0.15,
+    denser_early_late_steps:((document.getElementById('e-h3-denser')||{}).value!=='false'),
+    kitchen_v_memory_mode:(document.getElementById('e-h3-kitchen')||{}).value||'Lower VRAM (slower)',
+    chunk_rows:parseInt((document.getElementById('e-h3-chunk')||{}).value,10)||4096
+  };
+  var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({rules:state.rules,defaults:{h3_optimizations:h3o}})});
+  if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+  state.config=await r.json();
+  notify(t('toast.config_saved'));
+  await engineAction('/api/v1/engine/restart');
+}
 async function togglePreview(){ var next=!state.previewEnabled; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{enabled:next}})}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } state.previewEnabled=next; state.previewImage=null; state.previewFrames=[]; state.previewSel=null; if(next){ notify(t('toast.preview_restart')); await engineAction('/api/v1/engine/restart'); } renderStepPanels(); }
 function h3PreviewCfg(){ var p=(state.config&&state.config.preview)||{}; return {enabled:!!p.enabled, method:p.method||'latent2rgb', limit:Math.max(1,parseInt(p.sequence_limit,10)||8)}; }
 function pushPreviewFrame(m){
@@ -1728,7 +1757,22 @@ function openFileBrowser(slot,cur){ state.browser.targetSlot=slot; var folder=cu
 async function browsePath(dir){ try{ var r=await api('/api/v1/fs/browse?path='+encodeURIComponent(dir)); if(!r.ok) return; var d=await r.json(); state.browser.currentPath=d.current_path; state.browser.parent=d.parent; state.browser.entries=d.entries; renderPicker(); }catch(_){} }
 function renderPicker(){ var wrap=document.getElementById('picker-list'); var html=state.browser.entries.map(function(e){ return '<button class="browse-item" type="button" data-path="'+esc(e.path)+'"><span class="browse-name">'+(e.is_dir?'📁 ':'📦 ')+esc(e.name)+'</span><span class="browse-size">'+(e.is_dir?'':esc(e.size_gb)+' GB')+'</span></button>'; }).join(''); wrap.innerHTML=html; document.getElementById('picker-path').value=state.browser.currentPath; wrap.querySelectorAll('.browse-item').forEach(function(d){ d.onclick=function(){ var p=d.dataset.path; var e=state.browser.entries.find(function(x){return x.path===p;}); if(e&&e.is_dir) browsePath(p); else selectBrowsedFile(p); }; }); document.getElementById('picker-up').onclick=function(){ browsePath(state.browser.parent); }; document.getElementById('picker-go').onclick=function(){ browsePath(document.getElementById('picker-path').value); }; }
 function selectBrowsedFile(p){ state.assetInputs[state.browser.targetSlot]=p; document.getElementById('picker-modal').hidden=true; renderAssets(); }
-function renderEngineForm(){ document.getElementById('e-te').value=state.rules.text_encoder_device; document.getElementById('e-attn').value=state.rules.attention_backend; document.getElementById('e-reserve').value=state.rules.reserve_vram; document.getElementById('e-resize').classList.toggle('on',state.rules.ref_resize.enabled); document.getElementById('e-resize').setAttribute('aria-pressed',state.rules.ref_resize.enabled?'true':'false'); document.getElementById('e-resize-label').textContent=state.rules.ref_resize.enabled?t('engine.resize_on'):t('engine.resize_off'); document.getElementById('e-resize-mp').value=state.rules.ref_resize.max_megapixels; document.getElementById('engine-rules-txt').textContent=t('engine.rules_notes_txt'); }
+function renderEngineForm(){
+  document.getElementById('e-te').value=state.rules.text_encoder_device;
+  document.getElementById('e-attn').value=state.rules.attention_backend;
+  document.getElementById('e-reserve').value=state.rules.reserve_vram;
+  document.getElementById('e-resize').classList.toggle('on',state.rules.ref_resize.enabled);
+  document.getElementById('e-resize').setAttribute('aria-pressed',state.rules.ref_resize.enabled?'true':'false');
+  document.getElementById('e-resize-label').textContent=state.rules.ref_resize.enabled?t('engine.resize_on'):t('engine.resize_off');
+  document.getElementById('e-resize-mp').value=state.rules.ref_resize.max_megapixels;
+  document.getElementById('engine-rules-txt').textContent=t('engine.rules_notes_txt');
+  var h3o=(state.config&&state.config.defaults&&state.config.defaults.h3_optimizations)||{};
+  var ev=document.getElementById('e-h3-vbar'); if(ev) ev.value=h3o.vbar_residency||'0 blocks';
+  var eb=document.getElementById('e-h3-budget'); if(eb) eb.value=h3o.video_attention_budget!==undefined?h3o.video_attention_budget:0.15;
+  var ed=document.getElementById('e-h3-denser'); if(ed) ed.value=(h3o.denser_early_late_steps===false)?'false':'true';
+  var ek=document.getElementById('e-h3-kitchen'); if(ek) ek.value=h3o.kitchen_v_memory_mode||'Lower VRAM (slower)';
+  var ec=document.getElementById('e-h3-chunk'); if(ec) ec.value=String(h3o.chunk_rows||4096);
+}
 function renderEngine(){ renderEngineForm(); }
 function renderSetup(){ var wrap=document.getElementById('setup-list'); if(!wrap) return; var slots=assetSlots(); var allValid=slots.length>0&&slots.every(function(s){ var i=state.assetStatus[s]; return i&&i.valid; }); var banner=allValid?'<div class="status-pill ok" style="margin-bottom:8px">✓ '+esc(t('setup.all_ready'))+'</div>':''; var html=banner+slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('setup.download'),path:''}; var dl=state.downloads['dl_'+slot]; var spec=state.config.model_assets&&state.config.model_assets[slot]; return '<div class="setup-slot"><div class="setup-slot-header"><div class="setup-slot-info"><span class="setup-slot-icon">'+(info.valid?'✅':'⏳')+'</span><span class="setup-slot-name">'+esc(slot)+'</span><span class="setup-slot-path">'+esc(info.path||'')+'</span></div>'+((!info.valid&&spec)?'<button class="btn btn-primary" type="button" data-slot="'+esc(slot)+'">'+esc(t('setup.download'))+'</button>':'')+'</div>'+(dl?'<div class="space-y-1"><div class="dl-bar"><div class="dl-fill" style="width:'+dl.progress_pct+'%"></div></div><div class="dl-meta"><span>'+esc(dl.status)+' '+esc(dl.progress_pct)+'%</span><span>'+esc(dl.speed_mbps)+' MB/s · ETA '+esc(dl.eta_sec??'-')+'s</span></div></div>':'')+'</div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('button[data-slot]').forEach(function(b){ b.onclick=function(){ triggerAssetDownload(b.dataset.slot); }; }); }
 function renderAbout(){
