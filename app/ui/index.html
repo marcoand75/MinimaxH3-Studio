@@ -501,6 +501,19 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem"><span class="step-name" data-i18n="engine.console">Console motore (real-time)</span><div style="display:flex;gap:6px"><button id="e-copy" type="button" class="btn-ghost-sm">📋 Copia log</button><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button></div></div>
 <div class="engine-console" id="engine-console"></div>
 </div>
+<div class="app-card" style="margin-top:16px">
+<h3 class="step-name">🔄 Versione &amp; Aggiornamenti (GitHub Releases)</h3>
+<p class="hint">Verifica nuove release su GitHub, visualizza le note di rilascio e aggiorna automaticamente preservando configurazione, modelli e progetti.</p>
+<div class="row-2" style="align-items:center;margin-top:10px">
+<div><span class="hint">Versione installata:</span> <strong id="upd-current">—</strong> <span id="upd-badge" class="badge-pill" style="margin-left:8px" hidden></span></div>
+<div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
+<button type="button" id="btn-upd-check" class="btn btn-secondary btn-sm">🔍 Verifica aggiornamenti</button>
+<button type="button" id="btn-upd-apply" class="btn btn-primary btn-sm" hidden>⬇️ Scarica e Aggiorna</button>
+</div>
+</div>
+<div id="upd-status" class="hint" style="margin-top:8px"></div>
+<pre id="upd-notes" class="ai-mermaid-code" style="margin-top:8px;max-height:180px;overflow:auto" hidden></pre>
+</div>
 </section>
 <section class="view" id="view-assets" hidden>
 <div class="app-card">
@@ -519,6 +532,25 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </div>
 </section>
 <section class="view" id="view-setup" hidden>
+<div class="app-card" style="margin-bottom:16px">
+<h3 class="step-name">🧭 Onboarding Guidato: Hardware &amp; Scanner Modelli</h3>
+<p class="hint">Analizza il tuo hardware per scegliere i modelli adatti, usa la cartella portable <code>./models</code> oppure scansiona una cartella esistente senza copiare file.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center">
+<button type="button" id="btn-hw-detect" class="btn btn-secondary btn-sm">🖥️ Rileva hardware</button>
+<button type="button" id="btn-hw-apply" class="btn btn-primary btn-sm" hidden>✨ Applica profilo consigliato</button>
+<span id="hw-summary" class="hint"></span>
+</div>
+<div class="fld-row" style="margin-top:12px">
+<label for="scan-folder-path">Cartella modelli (Portable o personalizzata)</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+<input id="scan-folder-path" type="text" class="fld" style="flex:1;min-width:220px" placeholder="es. M:\ComfyUI_windows_portable\ComfyUI\models"/>
+<button type="button" id="btn-scan-portable" class="btn btn-secondary btn-sm">📁 Usa ./models</button>
+<button type="button" id="btn-scan-run" class="btn btn-primary btn-sm">🔎 Scansiona cartella</button>
+</div>
+</div>
+<div id="scan-results" class="hint" style="margin-top:8px"></div>
+<div style="margin-top:8px"><button type="button" id="btn-scan-apply" class="btn btn-success btn-sm" hidden>✅ Mappa modelli trovati in config</button></div>
+</div>
 <div class="app-card setup-card">
 <h3 class="step-name setup-title" data-i18n="setup.title">Setup guidato &amp; download</h3>
 <p class="hint" data-i18n="setup.desc">Verifica o scarica i file mancanti con resume HTTP e controllo integrità.</p>
@@ -2008,7 +2040,107 @@ async function aiGenerateMermaid(btn){
     codeEl.textContent=d.mermaid||'';
   }finally{ if(btn) btn.disabled=false; }
 }
-function renderEngine(){ renderEngineForm(); }
+var _updLatestInfo=null, _hwProfile=null, _scannedModels=[];
+async function loadSystemVersion(){
+  try{
+    var r=await api('/api/v1/system/version');
+    if(!r.ok) return;
+    var d=await r.json();
+    var el=document.getElementById('upd-current');
+    if(el) el.textContent='v'+(d.version||'0.0.0');
+  }catch(_){}
+}
+async function checkSystemUpdates(btn){
+  var st=document.getElementById('upd-status'), notes=document.getElementById('upd-notes'),
+      badge=document.getElementById('upd-badge'), applyBtn=document.getElementById('btn-upd-apply');
+  if(btn) btn.disabled=true;
+  if(st) st.textContent='Verifica aggiornamenti su GitHub in corso...';
+  try{
+    var r=await api('/api/v1/system/updates');
+    var d=await r.json();
+    _updLatestInfo=d;
+    if(!d.ok){
+      if(st) st.textContent=d.error||'Errore verifica aggiornamenti';
+      return;
+    }
+    if(d.update_available){
+      if(badge){ badge.hidden=false; badge.textContent='Nuova v'+d.latest_version; }
+      if(st) st.textContent='Disponibile v'+d.latest_version+' (attuale v'+d.current_version+')';
+      if(notes && d.release_notes){ notes.hidden=false; notes.textContent=d.release_notes; }
+      if(applyBtn) applyBtn.hidden=false;
+    }else{
+      if(badge){ badge.hidden=false; badge.textContent='Aggiornato'; }
+      if(st) st.textContent='Versione v'+d.current_version+' già aggiornata.';
+      if(applyBtn) applyBtn.hidden=true;
+    }
+  }finally{ if(btn) btn.disabled=false; }
+}
+async function applySystemUpdate(btn){
+  var st=document.getElementById('upd-status');
+  if(btn) btn.disabled=true;
+  try{
+    var payload=_updLatestInfo?{asset_url:_updLatestInfo.asset_url,target_version:_updLatestInfo.latest_version}:{};
+    var r=await api('/api/v1/system/updates/apply',{method:'POST',body:JSON.stringify(payload)});
+    var d=await r.json();
+    if(!d.started){ if(st) st.textContent=d.message||'Impossibile avviare aggiornamento'; return; }
+    var poll=setInterval(async function(){
+      try{
+        var sr=await api('/api/v1/system/updates/status');
+        var sd=await sr.json();
+        if(st) st.textContent=(sd.message||sd.status)+' ('+(sd.progress||0)+'%)';
+        if(sd.status==='done'||sd.status==='error'){
+          clearInterval(poll);
+          if(btn) btn.disabled=false;
+          notify(sd.message||'Aggiornamento terminato', sd.status==='done'?'success':'error');
+        }
+      }catch(_){ clearInterval(poll); if(btn) btn.disabled=false; }
+    },1200);
+  }catch(e){ if(btn) btn.disabled=false; }
+}
+async function detectHardware(btn){
+  var sum=document.getElementById('hw-summary'), applyBtn=document.getElementById('btn-hw-apply');
+  if(btn) btn.disabled=true;
+  try{
+    var r=await api('/api/v1/system/hardware');
+    if(!r.ok) return;
+    _hwProfile=await r.json();
+    if(sum) sum.textContent=_hwProfile.gpu_name+' · RAM '+_hwProfile.ram_gb+' GB · Disco libero '+_hwProfile.disk_free_gb+' GB — '+(_hwProfile.recommendation&&_hwProfile.recommendation.summary||'');
+    if(applyBtn) applyBtn.hidden=false;
+    var inp=document.getElementById('scan-folder-path');
+    if(inp && !inp.value && _hwProfile.portable_models_dir) inp.value=_hwProfile.portable_models_dir;
+  }finally{ if(btn) btn.disabled=false; }
+}
+async function applyHardwareRecommendation(){
+  if(!_hwProfile||!_hwProfile.recommendation) return;
+  var rec=_hwProfile.recommendation;
+  state.genForm.model_profile=rec.unet_profile||'fast';
+  state.genForm.video_vae=rec.video_vae||'int8';
+  await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({engine:{low_vram_mode:!!rec.low_vram_mode}})});
+  notify('Profilo hardware consigliato applicato ('+state.genForm.model_profile+' / '+state.genForm.video_vae+')','success');
+}
+async function scanModelsFolder(btn){
+  var inp=document.getElementById('scan-folder-path'), resEl=document.getElementById('scan-results'), applyBtn=document.getElementById('btn-scan-apply');
+  if(!inp||!inp.value.trim()){ notify('Inserisci una cartella da scansionare','error'); return; }
+  if(btn) btn.disabled=true;
+  try{
+    var r=await api('/api/v1/models/scan-folder',{method:'POST',body:JSON.stringify({folder:inp.value.trim()})});
+    if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+    var d=await r.json();
+    _scannedModels=d.models||[];
+    if(resEl) resEl.textContent=_scannedModels.length?('Trovati '+_scannedModels.length+' modelli: '+_scannedModels.map(function(m){return m.slot+': '+m.filename;}).join(' · ')):'Nessun modello compatibile trovato nella cartella.';
+    if(applyBtn) applyBtn.hidden=!_scannedModels.length;
+  }finally{ if(btn) btn.disabled=false; }
+}
+async function applyScannedModels(){
+  if(!_scannedModels.length) return;
+  var patch={};
+  _scannedModels.forEach(function(m){ if(!patch[m.slot]) patch[m.slot]=m.path; });
+  var r=await api('/api/v1/models/assets',{method:'PUT',body:JSON.stringify(patch)});
+  if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+  notify('Modelli mappati in configurazione senza copiare file','success');
+  if(typeof loadAssets==='function') loadAssets();
+}
+function renderEngine(){ renderEngineForm(); loadSystemVersion(); }
 function renderSetup(){ var wrap=document.getElementById('setup-list'); if(!wrap) return; var slots=assetSlots(); var allValid=slots.length>0&&slots.every(function(s){ var i=state.assetStatus[s]; return i&&i.valid; }); var banner=allValid?'<div class="status-pill ok" style="margin-bottom:8px">✓ '+esc(t('setup.all_ready'))+'</div>':''; var html=banner+slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('setup.download'),path:''}; var dl=state.downloads['dl_'+slot]; var spec=state.config.model_assets&&state.config.model_assets[slot]; return '<div class="setup-slot"><div class="setup-slot-header"><div class="setup-slot-info"><span class="setup-slot-icon">'+(info.valid?'✅':'⏳')+'</span><span class="setup-slot-name">'+esc(slot)+'</span><span class="setup-slot-path">'+esc(info.path||'')+'</span></div>'+((!info.valid&&spec)?'<button class="btn btn-primary" type="button" data-slot="'+esc(slot)+'">'+esc(t('setup.download'))+'</button>':'')+'</div>'+(dl?'<div class="space-y-1"><div class="dl-bar"><div class="dl-fill" style="width:'+dl.progress_pct+'%"></div></div><div class="dl-meta"><span>'+esc(dl.status)+' '+esc(dl.progress_pct)+'%</span><span>'+esc(dl.speed_mbps)+' MB/s · ETA '+esc(dl.eta_sec??'-')+'s</span></div></div>':'')+'</div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('button[data-slot]').forEach(function(b){ b.onclick=function(){ triggerAssetDownload(b.dataset.slot); }; }); }
 function renderAbout(){
   var wrap=document.getElementById('about-body');
@@ -2646,6 +2778,13 @@ async function init(){
     safeOn('btn-ai-extra','onclick',function(){ aiEnhanceField('f-extra','extra',this); });
     safeOn('pe-ai-compose','onclick',function(){ aiComposePrompt(this); });
     safeOn('btn-rv-mermaid','onclick',function(){ aiGenerateMermaid(this); });
+    safeOn('btn-upd-check','onclick',function(){ checkSystemUpdates(this); });
+    safeOn('btn-upd-apply','onclick',function(){ applySystemUpdate(this); });
+    safeOn('btn-hw-detect','onclick',function(){ detectHardware(this); });
+    safeOn('btn-hw-apply','onclick',function(){ applyHardwareRecommendation(); });
+    safeOn('btn-scan-portable','onclick',function(){ var i=document.getElementById('scan-folder-path'); if(i) i.value=(_hwProfile&&_hwProfile.portable_models_dir)||'./models'; });
+    safeOn('btn-scan-run','onclick',function(){ scanModelsFolder(this); });
+    safeOn('btn-scan-apply','onclick',function(){ applyScannedModels(); });
     safeOn('btn-lib-ai-vision','onclick',function(){ aiDescribeLibPhoto(this); });
     safeOn('btn-lib-ai-enhance','onclick',function(){ aiEnhanceField('lib-desc','description',this); });
     safeOn('e-start','onclick',function(){ engineAction('/api/v1/engine/start'); });

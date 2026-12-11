@@ -8,6 +8,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 57: gestione release, verifica update GitHub, auto-aggiornamento, rilevamento hardware e scanner cartella modelli (`app/updater.py`, `app/hardware.py`, `app/main.py`, `app/ui/index.html`) — aggiunti endpoint `/api/v1/system/version`, `/api/v1/system/updates`, `/api/v1/system/updates/apply`, `/api/v1/system/updates/status`, `/api/v1/system/hardware` e `/api/v1/models/scan-folder`, con card UI per aggiornamento automatico e onboarding guidato su hardware e mappatura modelli portable/custom.
 - Step 56: integrazione AI opzionale (`AIMODE`) con provider OpenAPI multipli, Vision/Enhance testi e diagramma Mermaid (`app/ai_client.py`, `app/config.py`, `app/main.py`, `app/ui/index.html`, `app/ui/static/design-system.css`) — aggiunta gestione provider OpenAI-compatible (endpoint, API key, modello chat e vision, prompt di sistema configurabili), pulsanti AI subordinati al flag `AIMODE` per descrizione foto da libreria, miglioramento testi/prompt e generazione del diagramma di flusso Mermaid in fase di review.
 - Step 55: modalità stabilità GPU ≤ 8 GB VRAM (`config.json`, `app/ui/index.html`) —
   - Aggiunti a `engine.extra_cli_args` i flag di stabilità del `.bat` originale (`--disable-dynamic-vram`, `--disable-async-offload`, `--disable-pinned-memory`, `--disable-cuda-graphs`, `--lowvram`) e impostato `attention_backend: "default"`.

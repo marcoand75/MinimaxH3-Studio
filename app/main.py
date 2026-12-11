@@ -1071,6 +1071,62 @@ async def ai_generate_mermaid(payload: Dict[str, Any]):
         raise HTTPException(status_code=502, detail=f"Errore AI Mermaid: {e}")
 
 
+@app.get("/api/v1/system/version", dependencies=[Depends(verify_api_key)])
+async def system_version():
+    from app.updater import ROOT_DIR, DEFAULT_GITHUB_REPO, get_current_version
+
+    return {
+        "version": get_current_version(),
+        "root_dir": str(ROOT_DIR),
+        "repo": DEFAULT_GITHUB_REPO,
+    }
+
+
+@app.get("/api/v1/system/updates", dependencies=[Depends(verify_api_key)])
+async def system_check_updates():
+    from app.updater import update_manager
+
+    return await update_manager.check_for_updates()
+
+
+@app.post("/api/v1/system/updates/apply", dependencies=[Depends(verify_api_key)])
+async def system_apply_update(payload: Optional[Dict[str, Any]] = None):
+    from app.updater import update_manager
+
+    body = payload or {}
+    return await update_manager.start_update(
+        asset_url=body.get("asset_url"),
+        target_version=str(body.get("target_version") or ""),
+    )
+
+
+@app.get("/api/v1/system/updates/status", dependencies=[Depends(verify_api_key)])
+async def system_update_status():
+    from app.updater import update_manager
+
+    return update_manager.progress.to_dict()
+
+
+@app.get("/api/v1/system/hardware", dependencies=[Depends(verify_api_key)])
+async def system_hardware():
+    from app.hardware import detect_hardware_profile
+
+    return detect_hardware_profile()
+
+
+@app.post("/api/v1/models/scan-folder", dependencies=[Depends(verify_api_key)])
+async def models_scan_folder(payload: Dict[str, Any]):
+    from app.hardware import scan_models_folder
+
+    folder = str(payload.get("folder") or "").strip()
+    if not folder:
+        raise HTTPException(status_code=400, detail="Specificare il percorso della cartella da scansionare")
+    try:
+        return scan_models_folder(folder)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 # --- menu desktop nativo (app/desktop.py: splash + scelta Inizia/Configura) ---
 @app.get("/menu", response_class=HTMLResponse)
 async def ui_menu():
