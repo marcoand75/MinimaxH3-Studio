@@ -8,6 +8,11 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 37: audit completo traduzioni i18n (`app/ui/static/i18n.json`, `app/ui/index.html`) —
+  - Ripristinate in `queue` le chiavi mancanti (`cancel`, `queued`, `running`, `completed`, `failed`, `cancelled`, `interrupted`) e rimosse le chiavi di `history` duplicate dentro `queue`.
+  - Corretto `data-i18n="app.subtitle.it"` in `data-i18n="app.subtitle"` nell'header per il cambio lingua IT/EN.
+  - Verificata la copertura di tutte le 331 chiavi statiche + prefissi dinamici su entrambi gli idiomi (`it`/`en`).
+
 - Step 36: fix WebSocket ping timeout su caricamenti lunghi ComfyUI (`app/comfy_client.py`) —
   - Impostati `ping_interval=None, ping_timeout=None` su `websockets.connect()` verso ComfyUI (`127.0.0.1:8188/ws`) per evitare disconnessioni premature (`no close frame received or sent`) durante il caricamento sincrono di `Qwen3-VL` o UNet su generazioni lunghe.
 

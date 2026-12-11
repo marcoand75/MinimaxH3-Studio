@@ -915,29 +915,33 @@
       "it": "Scarica MP4",
       "en": "Download MP4"
     },
-    "preview": {
-      "it": "Anteprima",
-      "en": "Preview"
+    "cancel": {
+      "it": "Annulla job",
+      "en": "Cancel job"
     },
-    "close_preview": {
-      "it": "Chiudi anteprima",
-      "en": "Close preview"
+    "queued": {
+      "it": "in coda",
+      "en": "queued"
     },
-    "select_all": {
-      "it": "Seleziona tutto",
-      "en": "Select all"
+    "running": {
+      "it": "in corso",
+      "en": "running"
     },
-    "delete_selected": {
-      "it": "Elimina selezionati",
-      "en": "Delete selected"
+    "completed": {
+      "it": "completato",
+      "en": "completed"
     },
-    "confirm_del_multi": {
-      "it": "Eliminare {n} job selezionati?",
-      "en": "Delete {n} selected jobs?"
+    "failed": {
+      "it": "fallito",
+      "en": "failed"
     },
-    "deleted_multi": {
-      "it": "Job selezionati eliminati",
-      "en": "Selected jobs deleted"
+    "cancelled": {
+      "it": "annullato",
+      "en": "cancelled"
+    },
+    "interrupted": {
+      "it": "interrotto",
+      "en": "interrupted"
     }
   },
   "projects": {
