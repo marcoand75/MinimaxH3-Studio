@@ -137,6 +137,7 @@ class H3WorkflowBuilder:
         wf["138"]["inputs"]["value"] = prompt
 
         # 7. Ottimizzazioni VRAM H3 (nodi 152, 153, 154)
+        model_profile = str(overrides.get("model_profile") or "standard")
         opt = defaults.h3_optimizations.model_dump()
         opt.update(overrides.get("h3_optimizations") or {})
         wf["152"]["inputs"].update(
