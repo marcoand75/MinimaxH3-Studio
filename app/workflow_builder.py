@@ -155,6 +155,25 @@ class H3WorkflowBuilder:
         wf["154"]["inputs"]["video_budget"] = float(opt["video_attention_budget"])
         wf["154"]["inputs"]["denser_early_late_steps"] = bool(opt["denser_early_late_steps"])
 
+        # 7b. Anteprima opzionale ModelPreviewOverrideKJ (come workflow originale)
+        if bool(overrides.get("enable_kj_preview", False)):
+            pframes = max(1, min(60, int(overrides.get("preview_frames") or 20)))
+            wf["148"] = {
+                "class_type": "ModelPreviewOverrideKJ",
+                "inputs": {
+                    "model": ["154", 0],
+                    "max_width": 480,
+                    "quality": 80,
+                    "enabled": True,
+                    "max_frames": pframes,
+                    "skip_frames": 2,
+                    "taesd": "taeh3.safetensors",
+                    "custom_taesd": "",
+                },
+            }
+            if "126" in wf and "inputs" in wf["126"]:
+                wf["126"]["inputs"]["model"] = ["148", 0]
+
 # 8. Iniezione dinamica 1..9 immagini di riferimento.
         #    Nel core ComfyUI `ref_images` è un input Autogrow (TemplatePrefix
         #    "ref_image_"): in formato API va passato come DICT con le chiavi

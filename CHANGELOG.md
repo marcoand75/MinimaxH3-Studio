@@ -8,6 +8,11 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 45: compatibilità dinamica Modello/LoRA e `ModelPreviewOverrideKJ` opzionale (`app/workflow_builder.py`, `app/supervisor.py`, `app/ui/index.html`) —
+  - Collegato `ComfyUI-KJNodes` in `engine/ComfyUI/custom_nodes/ComfyUI-KJNodes` (junction verso `M:\`).
+  - `app/workflow_builder.py` e `app/supervisor.py`: supporto opzionale a `ModelPreviewOverrideKJ` (`enable_kj_preview`, `preview_frames` 8/12/20, `taeh3.safetensors`) + `--preview-method taesd`, attivo solo su richiesta dell'utente in Step 4 (`#f-kj-preview`, `#f-kj-frames`).
+  - Compatibilità dinamica UI (`h3SyncModelCompat`): selezionando `ultra` (NF4) nasconde/disabilita automaticamente `Turbo (8)` e `SuperDraft (4)` bloccando su `Full (20)`.
+
 - Step 44: riorganizzazione Step 4 (*Qualità e durata*) e controlli `H3-Optimizations` in scheda **Motore** (`app/ui/index.html`, `app/ui/static/design-system.css`) —
   - Step 4 diviso in due gruppi ordinati (`.step4-group` / `.step4-grid` con `minmax(200px, 1fr)`): *Motore, Qualità & Formato* e *Regia & Stile*, eliminando la griglia a 7 colonne schiacciate e il troncamento dei pulsanti `Full (20)` / `Turbo (8)` / `SuperDraft (4)`.
   - Scheda **Motore** (`#view-engine`): aggiunti i 5 controlli `H3-Optimizations` con spiegazione inline (`vbar_residency`, `video_attention_budget`, `denser_early_late_steps`, `kitchen_v_memory_mode`, `chunk_rows`), salvati in `defaults.h3_optimizations` tramite `PATCH /api/v1/config`.

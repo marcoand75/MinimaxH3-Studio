@@ -266,6 +266,8 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)" data-i18n="params.fmt_916_short">9:16</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)" data-i18n="params.fmt_169_short">16:9</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)" data-i18n="params.fmt_11_short">1:1</button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
 <div><label for="f-mp" data-i18n="params.mp">Megapixel</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2" data-i18n="params.mp_superdraft">0.2 (SuperDraft)</option><option value="0.3" data-i18n="params.mp_fast">0.3 (Fast)</option><option value="0.4" data-i18n="params.mp_def">0.4 (Default)</option><option value="0.6" data-i18n="params.mp_med">0.6 (Medium)</option><option value="0.98" data-i18n="params.mp_max">0.98 (Max)</option></select><span class="hint" data-i18n="params.mp_h">Risoluzione totale</span></div>
 <div><label for="f-seed" data-i18n="params.seed">Seed</label><input id="f-seed" name="seed" type="number" class="fld" value="-1" inputmode="numeric"/><span class="hint" data-i18n="params.seed_h">-1 = casuale</span></div>
+<div><label for="f-kj-preview">Anteprima (KJ)</label><select id="f-kj-preview" class="fld"><option value="false">Disattiva (veloce)</option><option value="true">Attiva (TAESD)</option></select><span class="hint">Mini preview durante i passi</span></div>
+<div><label for="f-kj-frames">Fotogrammi preview</label><select id="f-kj-frames" class="fld"><option value="8">8 frame</option><option value="12">12 frame</option><option value="20" selected>20 frame</option></select><span class="hint">Usati se Anteprima (KJ) è attiva</span></div>
 </div>
 </div>
 <div class="step4-group">
@@ -382,6 +384,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div class="job-meta"><span id="job-id"></span><span class="job-status" id="job-status"></span></div>
 <div class="job-progress" id="job-progress"></div>
 <div class="job-times"><div><span class="job-time-label" data-i18n="queue.elapsed">passato</span><span class="job-time-value" id="job-elapsed">—</span></div><div><span class="job-time-label" data-i18n="queue.eta">ETA</span><span class="job-time-value eta" id="job-eta">—</span></div><div><span class="job-time-label" data-i18n="queue.finish">fine ore</span><span class="job-time-value finish" id="job-finish">—</span></div></div>
+<div class="preview-wrap" id="preview-wrap" hidden><img class="preview-img" id="preview-img" width="300" height="300" src="" alt="Anteprima live"/></div>
 <div class="error-msg" id="job-error" hidden></div>
 </div>
 <button id="btn-generate-side" class="btn btn-cta w-full" type="button" data-i18n="gen.start">Genera Video + Audio Stereo</button>
@@ -1008,6 +1011,8 @@ async function submitGeneration(){
       overrides:{
         use_turbo_lora:state.genForm.use_turbo_lora==='true'||state.genForm.quality_mode==='superdraft',
         quality_mode:state.genForm.quality_mode||'full',
+        enable_kj_preview:!!state.previewEnabled,
+        preview_frames:parseInt((document.getElementById('f-kj-frames')||{}).value,10)||20,
         steps:state.genForm.steps,
         duration_sec:state.genForm.duration_sec,
         aspect_ratio:state.genForm.aspect_ratio,
@@ -1352,6 +1357,24 @@ function renderReview(){
 }
 function safeDis(id,val){ var el=document.getElementById(id); if(el) el.disabled=val; }
 function safeOn(id,evt,fn){ var el=document.getElementById(id); if(el) el[evt]=fn; }
+function h3SyncModelCompat(){
+  var prof=state.genForm.model_profile||'standard';
+  var isNf4=(prof==='ultra');
+  document.querySelectorAll('#seg-mode .seg-option').forEach(function(b){
+    var m=b.dataset.mode;
+    var incompat=isNf4 && (m==='turbo'||m==='superdraft');
+    b.hidden=incompat;
+    b.disabled=incompat;
+  });
+  if(isNf4 && state.genForm.quality_mode!=='full'){
+    state.genForm.quality_mode='full';
+    state.genForm.use_turbo_lora='false';
+    state.genForm.steps=20;
+    if(state.genForm.megapixels===0.2) state.genForm.megapixels=0.4;
+  }
+  var fkjp=document.getElementById('f-kj-preview'); if(fkjp) fkjp.value=state.previewEnabled?'true':'false';
+  var fkjf=document.getElementById('f-kj-frames'); if(fkjf) fkjf.disabled=!state.previewEnabled;
+}
 function renderStepPanels(){
   var ids=['step1','step2','step3','step4','step5','step6'];
   for(var i=0;i<ids.length;i++){ document.getElementById(ids[i]).hidden=state.step!==i+1; }
@@ -1381,6 +1404,7 @@ function renderStepPanels(){
   });
   var outputFormat=document.getElementById('output-format'); if(outputFormat) outputFormat.textContent=String(state.genForm.aspect_ratio||'').split(' ')[0]||'—';
   var outputHint=document.getElementById('output-hint'); if(outputHint) outputHint.textContent=hasRefs?t('output.ready_hint'):t('gen.need_img');
+  h3SyncModelCompat();
   document.getElementById('mode-hint').textContent=turboWarning()?t('params.turbo_warn'):(state.genForm.quality_mode==='superdraft'?t('params.superdraft_hint'):t('params.turbo_hint'));
   document.getElementById('mode-hint').classList.toggle('warning',!!turboWarning());
   document.getElementById('model-hint').textContent=profileHint();
@@ -1824,7 +1848,7 @@ function renderHeader(){ var dot=document.getElementById('engine-dot'); var st=s
 function renderStatusBar(){ document.getElementById('foot-engine').textContent='Engine '+ (state.status.engine_status||'stopped'); document.getElementById('foot-queue').textContent='Queue '+ (state.status.queue_size||0); if(state.activeJob){ document.getElementById('foot-job').textContent='Job '+state.activeJob.status+' '+(state.activeJob.progress_pct||0)+'%'; }else{ document.getElementById('foot-job').textContent='Pronto'; } }
 function renderSummary(){ var s=jobSamples(); var vramNow=s.length?fmtMb(s[s.length-1].vram_mb):'— MB'; var vramPeak=s.length?fmtMb(Math.max.apply(null,s.map(function(x){return x.vram_mb||0;}))):'— MB'; var ramNow=s.length?((s[s.length-1].ram_gb||0).toFixed(1)+' GB'):'— GB'; var ramPeak=s.length?(Math.max.apply(null,s.map(function(x){return x.ram_gb||0;})).toFixed(1)+' GB'):'— GB'; document.getElementById('sum-vram-now').textContent=vramNow; document.getElementById('sum-vram-peak').textContent=vramPeak; document.getElementById('sum-ram-now').textContent=ramNow; document.getElementById('sum-ram-peak').textContent=ramPeak; drawSpark(); }
 function renderFlow(){ var bar=document.getElementById('flowbar'); if(!bar) return; var stgs=stages(); bar.innerHTML=stgs.map(function(s){ var cls=stageClass(s.id); return '<div><div class="flowfill" data-state="'+cls+'"></div><span class="flowname">'+esc(s.name)+'</span></div>'; }).join(''); var s=jobSamples(); var j=state.activeJob; if(!j){ document.getElementById('active-label').textContent=t('flow.waiting'); document.getElementById('active-dot').className='active-dot idle'; document.getElementById('active-res').textContent=''; }else{ var sn=stgs.find(function(x){return x.id===j.node_stage;}); document.getElementById('active-label').textContent=(sn?sn.name:j.node_stage||'')+(j.node_label?' · '+j.node_label:''); var dot=document.getElementById('active-dot'); if(j.status==='running') dot.className='active-dot running'; else if(j.status==='queued') dot.className='active-dot idle'; else if(j.status==='completed') dot.className='active-dot'; else if(j.status==='failed') dot.className='active-dot'; dot.style.background=j.status==='running'?'var(--app-primary)':(j.status==='completed'?'var(--app-success)':(j.status==='failed'?'var(--app-danger)':'var(--app-surface-3)')); var ls=j.last_sample; document.getElementById('active-res').textContent=ls?('VRAM '+fmtMb(ls.vram_mb)+' · RAM '+((ls.ram_gb||0).toFixed(1))+' GB'):''; } var wrap=document.getElementById('reslist'); if(!wrap) return; if(!s.length){ wrap.innerHTML='<p class="empty-hint" data-i18n="flow.no_samples">'+t('flow.no_samples')+'</p>'; return; } var html=s.map(function(x,i){ return '<div class="resitem '+(i===s.length-1&&j&&j.status==='running'?'current':'')+'"><span class="restime">'+x.t.toFixed(1)+'s</span><span class="reslabel">'+esc(x.label||x.node)+'</span><span class="resvram">'+fmtMb(x.vram_mb)+'</span><span class="resram">'+(x.ram_gb||0).toFixed(1)+'G</span></div>'; }).join(''); wrap.innerHTML=html; var chips=document.getElementById('nodechips'); if(!chips) return; if(!j||!j.node_label){ chips.innerHTML='<span class="empty-hint" data-i18n="flow.no_nodes">'+t('flow.no_nodes')+'</span>'; }else{ chips.innerHTML='<span class="nodechip">'+esc(j.node_label)+'</span>'; } }
-function renderJob(){ var panel=document.getElementById('job-panel'); if(!state.activeJob){ panel.hidden=true; return; } panel.hidden=false; var j=state.activeJob; document.getElementById('job-id').textContent='ID '+j.job_id.slice(0,10); var stEl=document.getElementById('job-status'); stEl.textContent=j.status.toUpperCase(); stEl.className='job-status '+j.status; var prog=document.getElementById('job-progress'); prog.innerHTML=''; var blocks=blocksTotal(); for(var b=1;b<=blocks;b++){ var d=document.createElement('div'); d.className=b<=j.step?'done':(b===j.step+1&&j.status==='running'?'current':''); prog.appendChild(d); } document.getElementById('job-elapsed').textContent=elapsedText(); document.getElementById('job-eta').textContent=etaText(); document.getElementById('job-finish').textContent=finishText(); var err=document.getElementById('job-error'); if(j.error){ err.textContent=j.error; err.hidden=false; }else{ err.hidden=true; } }
+function renderJob(){ var panel=document.getElementById('job-panel'); if(!state.activeJob){ panel.hidden=true; return; } panel.hidden=false; var j=state.activeJob; document.getElementById('job-id').textContent='ID '+j.job_id.slice(0,10); var stEl=document.getElementById('job-status'); stEl.textContent=j.status.toUpperCase(); stEl.className='job-status '+j.status; var prog=document.getElementById('job-progress'); prog.innerHTML=''; var blocks=blocksTotal(); for(var b=1;b<=blocks;b++){ var d=document.createElement('div'); d.className=b<=j.step?'done':(b===j.step+1&&j.status==='running'?'current':''); prog.appendChild(d); } document.getElementById('job-elapsed').textContent=elapsedText(); document.getElementById('job-eta').textContent=etaText(); document.getElementById('job-finish').textContent=finishText(); var pv=document.getElementById('preview-wrap'), pi=document.getElementById('preview-img'); if(pv&&pi){ if(state.previewEnabled&&state.previewImage){ pi.src=state.previewImage; pv.hidden=false; }else{ pv.hidden=true; } } var err=document.getElementById('job-error'); if(j.error){ err.textContent=j.error; err.hidden=false; }else{ err.hidden=true; } }
 function renderQueue(){ var cnt=state.queueJobs.length; document.getElementById('queue-count').textContent=cnt+' '+t('queue.count'); document.getElementById('queue-count-2').textContent=cnt+' '+t('queue.count'); var wrap=document.getElementById('queue-list'); if(!cnt){ wrap.innerHTML='<p class="empty-hint" data-i18n="queue.empty">'+t('queue.empty')+'</p>'; return; } var html=state.queueJobs.map(function(j){ return '<div class="queue-item"><span class="queue-pos">'+(j.status==='running'?'▶':(j.queue_position||'·'))+'</span><span class="queue-id">'+esc(j.job_id.slice(0,8))+' · '+esc(j.status)+'</span><span class="queue-progress">'+(j.progress_pct||0)+'%</span>'+((j.status==='queued'||j.status==='running')?'<button class="queue-cancel" type="button" data-id="'+esc(j.job_id)+'" aria-label="'+esc(t('queue.cancel'))+'">&times;</button>':'')+'</div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('.queue-cancel').forEach(function(b){ b.onclick=function(){ cancelJob(b.dataset.id); }; }); }
 function renderVideo(){ var vp=document.getElementById('video-player'); var db=document.getElementById('download-btn'); var url=(state.activeJob&&state.activeJob.output_url)||null; if(vp&&vp.classList) vp.classList.toggle('has-video',!!url); if(url){ db.href=url; db.hidden=false; var v=vp.querySelector('video'); if(!v||v.getAttribute('src')!==url){ vp.innerHTML='<video src="'+esc(url)+'" controls preload="metadata" playsinline class="w-full h-full object-contain"></video>'; } } else { if(!vp.querySelector('.video-empty')){ vp.innerHTML='<span class="video-empty" data-i18n="queue.no_video">'+t('queue.no_video')+'</span>'; } db.hidden=true; } }
 function renderHistory(){
@@ -2170,7 +2194,7 @@ async function importProjectFile(file){
 }
 function getHistoryCell(j,col){ switch(col){ case'id':return (j.job_id||'').slice(0,8); case'status':return j.status||''; case'date':return j.created_at||0; case'duration':return (j.overrides&&j.overrides.duration_sec)||0; case'model':return ((j.overrides&&j.overrides.model_profile)||'standard'); case'images':return (j.staged_images||[]).length; default:return ''; } }
 function engineAction(ep){ notify(t('toast.running')); api(ep,{method:'POST'}).then(async function(r){ if(!r.ok){ throw new Error(await h3ApiErr(r)); } return pollStatus(); }).then(function(){ notify(t('toast.ok')); }).catch(function(e){ notify(e.message,'error'); }); }
-function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ if(state.activeJob&&state.activeJob.job_id===m.job.job_id) state.activeJob=m.job; renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); if(state.tab==='history') loadHistory(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
+function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ if(state.activeJob&&state.activeJob.job_id===m.job.job_id) state.activeJob=m.job; renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); if(state.tab==='history') loadHistory(); }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
 function renderConsole(){ var box=document.getElementById('engine-console'); if(!box) return; box.innerHTML=state.logs.map(function(l){ return '<div>'+esc(l)+'</div>'; }).join(''); box.scrollTop=box.scrollHeight; }
 function updatePromptMeta(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var meta=document.getElementById('pe-meta'); if(meta) meta.textContent=t('prompt.counters').replace('{chars}',String(ta.value.length)).replace('{lines}',String(ta.value.split('\n').length)); }
 async function init(){
@@ -2221,7 +2245,8 @@ async function init(){
     safeOn('pe-expand','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var big=ta.style.minHeight==='420px'; ta.style.minHeight=big?'140px':'420px'; });
     safeOn('pe-format','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var v=ta.value||''; v=v.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(); ta.value=v; var el=document.getElementById('pe-status'); if(el) el.textContent=t('prompt.composed'); });
     safeOn('pe-fullscreen','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; ta.classList.toggle('pe-fullscreen'); });
-    safeOn('f-model','onchange',function(){ state.genForm.model_profile=this.value; var hint=document.getElementById('model-hint'); if(hint) hint.textContent=profileHint(); });
+    safeOn('f-model','onchange',function(){ state.genForm.model_profile=this.value; h3SyncModelCompat(); renderStepPanels(); });
+    safeOn('f-kj-preview','onchange',async function(){ var next=(this.value==='true'); state.previewEnabled=next; state.previewImage=null; await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{enabled:next,method:'taesd'}})}); h3SyncModelCompat(); if(next){ notify(t('toast.preview_restart')); await engineAction('/api/v1/engine/restart'); } });
     safeOn('f-mode','onchange',function(){
       state.genForm.quality_mode=this.value;
       if(this.value==='superdraft'){

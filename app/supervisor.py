@@ -170,6 +170,11 @@ class ComfyEngineSupervisor:
             elif backend == "comfykitchen":
                 cmd += ["--use-ck-attention"]
 
+        preview = getattr(self.cfg, "preview", None)
+        if preview is not None and getattr(preview, "enabled", False):
+            method = getattr(preview, "method", "taesd") or "taesd"
+            cmd += ["--preview-method", str(method)]
+
         creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         self.status = "starting"
         self.process = subprocess.Popen(
