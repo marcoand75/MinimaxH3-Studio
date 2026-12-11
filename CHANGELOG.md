@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 48: conferme su azioni distruttive e chiusura con lavori attivi (`app/ui/index.html`, `app/desktop.py`, `app/ui/static/i18n.json`) —
+  - Aggiunta conferma esplicita su annullamento lavoro in coda/esecuzione (`cancelJob`) e su eliminazione singolo job dallo storico (`deleteJob`).
+  - Aggiunta protezione chiusura (`beforeunload` in browser + `window.events.closing` con `MessageBoxW` in PyWebView) quando ci sono lavori `running` o `queued`.
+
 - Step 47: selezione/copia log motore e fix input `ModelPreviewOverrideKJ` (`app/ui/index.html`, `app/workflow_builder.py`) —
   - Resa selezionabile la console log in **Motore** (`user-select: text`) e aggiunto pulsante `📋 Copia log` (`#e-copy`).
   - Corretti i nomi degli input di `ModelPreviewOverrideKJ` in `app/workflow_builder.py` (`suppress_default_preview`, `max_resolution`, `preview_fps`, `preview_frames`, `jpeg_quality`).

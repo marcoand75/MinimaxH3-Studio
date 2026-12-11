@@ -978,6 +978,10 @@
     "interrupted": {
       "it": "interrotto",
       "en": "interrupted"
+    },
+    "confirm_cancel": {
+      "it": "Sei sicuro di voler annullare questo lavoro in coda/esecuzione?",
+      "en": "Are you sure you want to cancel this queued/running job?"
     }
   },
   "projects": {
@@ -1262,6 +1266,10 @@
     "delete": {
       "it": "Elimina job",
       "en": "Delete job"
+    },
+    "confirm_del_one": {
+      "it": "Eliminare definitivamente questo job dallo storico?",
+      "en": "Permanently delete this job from history?"
     },
     "download": {
       "it": "Scarica MP4",

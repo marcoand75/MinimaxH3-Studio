@@ -350,6 +350,27 @@ def main(argv: Optional[list] = None) -> int:
         except Exception:
             pass
 
+        def _on_closing():
+            try:
+                with urllib.request.urlopen(f"{base_url}/api/v1/queue", timeout=1.5) as resp:
+                    q = json.loads(resp.read().decode("utf-8")).get("queue") or []
+                active = [j for j in q if j.get("status") in ("running", "queued")]
+                if active and sys.platform == "win32":
+                    import ctypes
+                    res = ctypes.windll.user32.MessageBoxW(
+                        0,
+                        f"Ci sono {len(active)} lavori in coda o in esecuzione.\nVuoi chiudere comunque MiniMax H3 Studio?",
+                        "Conferma chiusura",
+                        0x04 | 0x30 | 0x100,
+                    )
+                    if res != 6:  # 6 = IDYES
+                        return False
+            except Exception:
+                pass
+            return True
+
+        window.events.closing += _on_closing
+
         storage_dir = Path(__file__).resolve().parent.parent / "data" / "webview_profile"
         storage_dir.mkdir(parents=True, exist_ok=True)
         start_kwargs = {
