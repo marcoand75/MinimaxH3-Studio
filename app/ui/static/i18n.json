@@ -524,6 +524,66 @@
     "presets_title": {
       "it": "Preset rapidi",
       "en": "Quick presets"
+    },
+    "mode_superdraft_short": {
+      "it": "SuperDraft (4)",
+      "en": "SuperDraft (4)"
+    },
+    "mp_superdraft": {
+      "it": "0.2 (SuperDraft)",
+      "en": "0.2 (SuperDraft)"
+    },
+    "vae": {
+      "it": "Video VAE",
+      "en": "Video VAE"
+    },
+    "vae_fp16": {
+      "it": "FP16 · 4.85 GB (Max qualità)",
+      "en": "FP16 · 4.85 GB (Max quality)"
+    },
+    "vae_int8": {
+      "it": "INT8 · 2.95 GB (-40% VRAM / Veloce)",
+      "en": "INT8 · 2.95 GB (-40% VRAM / Fast)"
+    },
+    "titles_section": {
+      "it": "Titolazioni a tempo (opzionale)",
+      "en": "Timed on-screen titles (optional)"
+    },
+    "titles_add": {
+      "it": "+ Aggiungi titolo",
+      "en": "+ Add title"
+    },
+    "titles_start": {
+      "it": "Da (s)",
+      "en": "From (s)"
+    },
+    "titles_end": {
+      "it": "A (s)",
+      "en": "To (s)"
+    },
+    "titles_text": {
+      "it": "Testo del titolo a schermo...",
+      "en": "On-screen title text..."
+    },
+    "titles_pos_lower": {
+      "it": "In basso",
+      "en": "Lower-third"
+    },
+    "titles_pos_center": {
+      "it": "Al centro",
+      "en": "Center"
+    },
+    "titles_pos_top": {
+      "it": "In alto",
+      "en": "Top"
+    },
+    "titles_none": {
+      "it": "Nessuna titolazione a tempo impostata.",
+      "en": "No timed titles set."
+    },
+    "superdraft_hint": {
+      "it": "SuperDraft: LoRA 4-step + 0.2 MP per prove ultra-rapide",
+      "en": "SuperDraft: 4-step LoRA + 0.2 MP for ultra-fast drafts"
     }
   },
   "images": {

@@ -1040,6 +1040,31 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
 .avatar-details > summary::-webkit-details-marker { display: none; }
 .avatar-details[open] > .avatar-box { margin-top: 10px; border: none; padding: 0; background: transparent; }
 
+/* ---------- Timed Titles (Step 4) ---------- */
+.titles-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; margin-bottom: 6px; }
+.titles-list { display: flex; flex-direction: column; gap: 6px; }
+.title-row {
+  display: grid;
+  grid-template-columns: 74px 74px 1fr 110px 28px;
+  gap: 6px;
+  align-items: center;
+}
+@media (max-width: 720px) {
+  .title-row { grid-template-columns: 1fr 1fr; }
+}
+.title-row input.fld, .title-row select.fld { height: 32px; min-height: 32px; font-size: 11px; padding: 0 8px; }
+.title-del {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-weight: 700;
+}
+.title-del:hover { color: var(--status-danger); border-color: var(--status-danger); }
+
 /* ---------- Step 6 job definition ---------- */
 .jobdef-card {
   margin-top: 10px;

@@ -169,5 +169,63 @@ const p16 = build(lib, {
 });
 check("16 T6 Reel integra avatar, prop, scena e dialogo <d>", p16.indexOf("showcasing <Picture 2>") >= 0 && p16.indexOf("Set inside <Picture 3>.") >= 0 && p16.indexOf("<d>Guarda questo prodotto dal vivo!</d>") >= 0);
 
+// 17. T6_avatar_reel_overlay con 2 slide/prop + scena: sequenziamento temporale di entrambi i prop
+const p17 = build(lib, {
+  tier: "T6_avatar_reel_overlay",
+  refImages: [{ data: "x" }, { data: "y" }, { data: "z" }, { data: "w" }],
+  pb: {
+    template: "avatar_reel", roles: ["character", "prop", "prop", "scene"],
+    preserve: { face: true, outfit: true, body: false },
+    sceneUse: "reference", camera: "static", lighting: "studio", music: "none",
+    style: "photoreal", action: "", speechText: "Ecco la prima e poi la seconda slide.",
+    avatarBg: "studio_neutral", avatarFraming: "medium_chest", avatarMode: "presenter",
+    textOverlay: "", extra: ""
+  }
+});
+check("17 T6 multi-prop sequenzia Picture 2 e Picture 3 con timestamp", p17.indexOf("showcasing <Picture 2>") >= 0 && p17.indexOf("highlight <Picture 3>") >= 0 && p17.indexOf("Set inside <Picture 4>.") >= 0);
+
+// 18. Titolazioni a tempo (titleTracks)
+const p18 = build(lib, {
+  tier: "T6_avatar_reel_overlay",
+  refImages: [{ data: "x" }, { data: "y" }],
+  pb: {
+    template: "avatar_reel", roles: ["character", "prop"],
+    preserve: { face: true, outfit: true, body: false },
+    sceneUse: "none", camera: "static", lighting: "studio", music: "none",
+    style: "photoreal", action: "", speechText: "",
+    avatarBg: "studio_neutral", avatarFraming: "medium_chest", avatarMode: "presenter",
+    titleTracks: [{ start: 1, end: 4, text: "TITOLO PROVA", pos: "lower-third" }],
+    textOverlay: "", extra: ""
+  }
+});
+check("18 titleTracks emette titolazione a tempo esatta", p18.indexOf('At 00:01.000 to 00:04.000, display crisp on-screen title text reading "TITOLO PROVA" at lower-third.') >= 0);
+
+// 19. T9_animated_slideshow (3 slide) e T10_tech_spec_promo (prop + scena + titolo)
+const p19a = build(lib, {
+  tier: "T9_animated_slideshow",
+  refImages: [{ data: "s1" }, { data: "s2" }, { data: "s3" }],
+  pb: {
+    template: "animated_slideshow", roles: ["prop", "prop", "prop"],
+    preserve: { face: false, outfit: false, body: false },
+    sceneUse: "none", camera: "push_in", lighting: "studio", music: "ambient",
+    style: "commercial_clean", action: "", speechText: "",
+    titleTracks: [{ start: 0, end: 2.5, text: "SLIDE 1", pos: "top-banner" }],
+    textOverlay: "", extra: ""
+  }
+});
+const p19b = build(lib, {
+  tier: "T10_tech_spec_promo",
+  refImages: [{ data: "p1" }, { data: "sc" }],
+  pb: {
+    template: "tech_spec_promo", roles: ["prop", "scene"],
+    preserve: { face: false, outfit: false, body: false },
+    sceneUse: "reference", camera: "orbit", lighting: "studio", music: "upbeat_electronic",
+    style: "commercial_clean", action: "", speechText: "",
+    titleTracks: [{ start: 1, end: 3.5, text: "4K 60FPS", pos: "lower-third" }],
+    textOverlay: "", extra: ""
+  }
+});
+check("19 T9 slideshow sequenzia 3 slide e T10 specs integra prop/scena/titolo", p19a.indexOf("<Picture 1>") >= 0 && p19a.indexOf("highlight <Picture 2>") >= 0 && p19a.indexOf("highlight <Picture 3>") >= 0 && p19b.indexOf("<Picture 1>") >= 0 && p19b.indexOf("<Picture 2>") >= 0 && p19b.indexOf('reading "4K 60FPS"') >= 0);
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

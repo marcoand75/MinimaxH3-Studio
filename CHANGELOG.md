@@ -6,6 +6,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto — 2026-12-11
+
+- Step 30: sequenziamento multi-slide (`prop`), titolazioni a tempo, tier `T9`/`T10`, modalità `SuperDraft` e selettore Video VAE `FP16`/`INT8` (`app/data/prompt_library.json`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `tests/test_compose_prompt.js`) —
+  - Fix multi-slide / multi-prop in `buildComposedPrompt()` e `h3ResolveIdx()`: rimosso il limite di 2 elementi per i `prop`, inserita la prima slide/oggetto in `[Shot 1]` e generate transizioni temporizzate esplicite (`At 00:05.000, the visual focus transitions cleanly to highlight <Picture i> clearly in frame.`) per tutte le slide successive.
+  - Titolazioni a tempo (`#titles-details` in Step 4): gestione dinamica di tracce titolo con inizio, fine (sec), testo e posizione (`lower-third`, `center-screen`, `top-banner`) tradotte nel prompt nel formato `At HH:MM.mmm to HH:MM.mmm, display crisp on-screen title text reading "..." at <pos>.`.
+  - Nuovi rami prompt e categoria `presentation_specs`: `T9_animated_slideshow` (Presentazione animata 2–6 slide) e `T10_tech_spec_promo` (Scheda Tecnica / Specs & Feature Promo con callout a tempo), con 2 nuovi preset dedicati.
+  - Modalità `SuperDraft (4)` (Turbo LoRA 4-step `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors` + risoluzione `0.2 MP`) e selettore Video VAE (`FP16` 4.85 GB vs `INT8` `minimax_h3_video_vae_int8_convrot.safetensors` 2.95 GB già disponibile in `M:\`).
+  - Test di regressione `17`, `18`, `19` aggiunti a `tests/test_compose_prompt.js` (34/34 PASS) e verifica E2E browser completa.
+
 ### Aggiunto — 2026-12-10
 
 - Step 29: macrocategorie collassabili, `T6_avatar_reel_overlay`, `T7_avatar_dialogue_duo`, `T8_product_showcase` e riassunto schematico a flusso (`app/data/prompt_library.json`, `app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `tests/test_compose_prompt.js`) —
