@@ -973,6 +973,14 @@
       "it": "Esporta .zip",
       "en": "Export .zip"
     },
+    "open_folder": {
+      "it": "Cartella",
+      "en": "Folder"
+    },
+    "folder_opened": {
+      "it": "Cartella progetti aperta in Esplora Risorse",
+      "en": "Projects folder opened in Explorer"
+    },
     "manager_title": {
       "it": "Progetti salvati",
       "en": "Saved projects"
@@ -1276,6 +1284,14 @@
     "export": {
       "it": "Esporta .zip",
       "en": "Export .zip"
+    },
+    "open_folder": {
+      "it": "Cartella",
+      "en": "Folder"
+    },
+    "folder_opened": {
+      "it": "Cartella progetti aperta in Esplora Risorse",
+      "en": "Projects folder opened in Explorer"
     },
     "manager_title": {
       "it": "Progetti salvati",

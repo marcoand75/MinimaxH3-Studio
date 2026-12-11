@@ -762,6 +762,21 @@ async def list_projects(_: None = Depends(verify_api_key)):
     return {"projects": project_store.list_projects()}
 
 
+@app.post("/api/v1/projects/open-folder")
+async def open_projects_folder(_: None = Depends(verify_api_key)):
+    target = project_store.root_dir.resolve()
+    target.mkdir(parents=True, exist_ok=True)
+    try:
+        if hasattr(os, "startfile"):
+            os.startfile(str(target))
+        else:
+            import subprocess
+            subprocess.Popen(["explorer", str(target)])
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Impossibile aprire la cartella: {e}")
+    return {"path": str(target)}
+
+
 @app.post("/api/v1/projects")
 async def save_project(payload: Dict[str, Any], _: None = Depends(verify_api_key)):
     try:

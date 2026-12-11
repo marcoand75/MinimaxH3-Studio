@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 38: pulsante *Apri cartella* nella barra Gestione Progetti (`app/main.py`, `app/ui/index.html`, `app/ui/static/i18n.json`) —
+  - Aggiunto endpoint `POST /api/v1/projects/open-folder` per aprire `data/projects` in Esplora Risorse su Windows (`os.startfile`).
+  - Aggiunto pulsante `📁 Cartella` (`#btn-proj-folder`) in `#proj-bar` con traduzioni IT/EN.
+
 - Step 37: audit completo traduzioni i18n (`app/ui/static/i18n.json`, `app/ui/index.html`) —
   - Ripristinate in `queue` le chiavi mancanti (`cancel`, `queued`, `running`, `completed`, `failed`, `cancelled`, `interrupted`) e rimosse le chiavi di `history` duplicate dentro `queue`.
   - Corretto `data-i18n="app.subtitle.it"` in `data-i18n="app.subtitle"` nell'header per il cambio lingua IT/EN.

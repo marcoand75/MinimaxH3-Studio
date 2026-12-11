@@ -216,6 +216,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <button type="button" class="btn btn-secondary btn-sm" id="btn-proj-save-as" data-i18n="projects.save_as">Salva come...</button>
 <button type="button" class="btn btn-secondary btn-sm" id="btn-proj-new" data-i18n="projects.new">Nuovo</button>
 <button type="button" class="btn btn-secondary btn-sm" id="btn-proj-import" data-i18n="projects.import">Importa .zip</button>
+<button type="button" class="btn btn-secondary btn-sm" id="btn-proj-folder" data-i18n-aria="projects.open_folder" aria-label="Cartella">📁 <span data-i18n="projects.open_folder">Cartella</span></button>
 <input type="file" id="proj-import-file" class="sr-file" accept=".zip"/>
 </div>
 </div>
@@ -2096,6 +2097,7 @@ async function init(){
     safeOn('btn-proj-save-as','onclick',function(){ saveCurrentProject('',true); });
     safeOn('btn-proj-new','onclick',resetStudioNew);
     safeOn('btn-proj-import','onclick',function(){ var inp=document.getElementById('proj-import-file'); if(inp) inp.click(); });
+    safeOn('btn-proj-folder','onclick',async function(){ var r=await api('/api/v1/projects/open-folder',{method:'POST'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } notify(t('projects.folder_opened')); });
     safeOn('proj-import-file','onchange',function(e){ if(e.target.files&&e.target.files[0]) importProjectFile(e.target.files[0]); e.target.value=''; });
     safeOn('proj-save-confirm','onclick',function(){ var inp=document.getElementById('proj-name-input'); var box=document.getElementById('proj-save-inline'); saveCurrentProject(inp?inp.value:'', box&&box.dataset.saveAs==='1'); });
     safeOn('proj-save-cancel','onclick',function(){ var box=document.getElementById('proj-save-inline'); if(box) box.hidden=true; });
