@@ -1290,6 +1290,54 @@
     "deleted_multi": {
       "it": "Job selezionati eliminati",
       "en": "Selected jobs deleted"
+    },
+    "details": {
+      "it": "Dettagli",
+      "en": "Details"
+    },
+    "close_details": {
+      "it": "Chiudi dettagli",
+      "en": "Close details"
+    },
+    "settings_title": {
+      "it": "Impostazioni generazione",
+      "en": "Generation settings"
+    },
+    "speech_title": {
+      "it": "Testo parlato (<d>)",
+      "en": "Spoken script (<d>)"
+    },
+    "overlay_title": {
+      "it": "Testi / Titolazioni a video",
+      "en": "On-screen texts / Titles"
+    },
+    "extract_frames": {
+      "it": "Estrai 3 frame (Inizio · Metà · Fine)",
+      "en": "Extract 3 frames (First · Mid · Last)"
+    },
+    "extracting_frames": {
+      "it": "Estrazione frame in corso...",
+      "en": "Extracting frames..."
+    },
+    "frame_first": {
+      "it": "1 · Inizio",
+      "en": "1 · First"
+    },
+    "frame_mid": {
+      "it": "2 · Metà",
+      "en": "2 · Middle"
+    },
+    "frame_last": {
+      "it": "3 · Fine",
+      "en": "3 · Last"
+    },
+    "zoom": {
+      "it": "Zoom",
+      "en": "Zoom"
+    },
+    "download_png": {
+      "it": "PNG",
+      "en": "PNG"
     }
   },
   "projects": {

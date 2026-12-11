@@ -627,6 +627,87 @@ async def get_job(job_id: str):
     return stored
 
 
+def _job_frames_dir(job_id: str) -> Path:
+    import re
+    safe_id = re.sub(r"[^a-zA-Z0-9_-]", "", job_id or "")
+    if not safe_id:
+        raise HTTPException(status_code=400, detail="ID job non valido")
+    return Path(config_store.data.paths.install_dir) / "data" / "frames" / safe_id
+
+
+def _list_job_frames(job_id: str) -> list[dict]:
+    fdir = _job_frames_dir(job_id)
+    out = []
+    for key in ("first", "mid", "last"):
+        if (fdir / f"{key}.png").is_file():
+            out.append({"key": key, "url": f"/api/v1/jobs/{job_id}/frames/{key}.png"})
+    return out
+
+
+@app.get("/api/v1/jobs/{job_id}/frames", dependencies=[Depends(verify_api_key)])
+async def get_job_frames(job_id: str):
+    return {"frames": _list_job_frames(job_id)}
+
+
+@app.post("/api/v1/jobs/{job_id}/extract-frames", dependencies=[Depends(verify_api_key)])
+async def extract_job_frames(job_id: str):
+    import subprocess
+    job = await job_store.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job non trovato")
+    existing = _list_job_frames(job_id)
+    if len(existing) == 3:
+        return {"frames": existing}
+    out_name = job.get("output_filename") or ""
+    if not out_name:
+        raise HTTPException(status_code=400, detail="Nessun file video associato al job")
+    video_path = Path(config_store.data.paths.output_dir) / out_name
+    if not video_path.is_file():
+        raise HTTPException(status_code=404, detail="File video non trovato su disco")
+
+    fdir = _job_frames_dir(job_id)
+    fdir.mkdir(parents=True, exist_ok=True)
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if not ffmpeg_bin:
+        raise HTTPException(status_code=500, detail="ffmpeg non trovato nel sistema")
+
+    dur = float((job.get("overrides") or {}).get("duration_sec") or 5.0)
+    ffprobe_bin = shutil.which("ffprobe")
+    if ffprobe_bin:
+        try:
+            pr = subprocess.run(
+                [ffprobe_bin, "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", str(video_path)],
+                capture_output=True, text=True, timeout=10
+            )
+            if pr.returncode == 0 and pr.stdout.strip():
+                dur = float(pr.stdout.strip())
+        except Exception:
+            pass
+
+    cmds = [
+        [ffmpeg_bin, "-y", "-i", str(video_path), "-vframes", "1", str(fdir / "first.png")],
+        [ffmpeg_bin, "-y", "-ss", f"{max(0.0, dur / 2.0):.3f}", "-i", str(video_path), "-vframes", "1", str(fdir / "mid.png")],
+        [ffmpeg_bin, "-y", "-sseof", "-0.1", "-i", str(video_path), "-vframes", "1", "-update", "1", str(fdir / "last.png")],
+    ]
+    for cmd in cmds:
+        subprocess.run(cmd, capture_output=True, timeout=30)
+
+    frames = _list_job_frames(job_id)
+    if not frames:
+        raise HTTPException(status_code=500, detail="Estrazione frame fallita")
+    return {"frames": frames}
+
+
+@app.get("/api/v1/jobs/{job_id}/frames/{frame_name}")
+async def serve_job_frame(job_id: str, frame_name: str):
+    if frame_name not in {"first.png", "mid.png", "last.png"}:
+        raise HTTPException(status_code=404, detail="Frame non valido")
+    target = _job_frames_dir(job_id) / frame_name
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="Frame non trovato")
+    return FileResponse(target, media_type="image/png")
+
+
 @app.delete("/api/v1/jobs/{job_id}", dependencies=[Depends(verify_api_key)])
 async def cancel_job(job_id: str):
     job = JOBS.get(job_id) or await job_store.get_job(job_id)
