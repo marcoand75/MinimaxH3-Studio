@@ -85,6 +85,7 @@ telemetry = HardwareTelemetry(config_store.data.engine.cuda_device_id)
 
 JOBS: Dict[str, dict] = {}
 JOB_QUEUE: asyncio.Queue = asyncio.Queue()
+CURRENT_EXEC_TASK: Optional[asyncio.Task] = None
 
 TERMINAL_JOB_STATES = {"completed", "failed", "cancelled"}
 
@@ -167,7 +168,14 @@ async def queue_worker():
                         }
                     )
 
-            history = await comfy_client.execute_prompt_and_wait(graph, progress_cb=on_progress)
+            global CURRENT_EXEC_TASK
+            CURRENT_EXEC_TASK = asyncio.create_task(
+                comfy_client.execute_prompt_and_wait(graph, progress_cb=on_progress)
+            )
+            try:
+                history = await CURRENT_EXEC_TASK
+            finally:
+                CURRENT_EXEC_TASK = None
             # Se l'utente ha annullato durante l'esecuzione, non estrarre output
             if job["status"] == "cancelled":
                 hub.broadcast_sync({"type": "job_update", "job": job})
@@ -212,9 +220,23 @@ async def queue_worker():
                 try:
                     async with httpx.AsyncClient(timeout=10.0) as client:
                         await client.post(job["webhook_url"], json=job)
-                except Exception as exc:
+                except asyncio.CancelledError:
+            if job["status"] == "cancelled":
+                job["error"] = None
+                hub.broadcast_sync({"type": "job_update", "job": job})
+                await job_store.update_job(job_id, {"status": "cancelled"})
+            else:
+                raise
+        except Exception as exc:
                     print(f"[WARN] webhook fallito: {exc}")
 
+        except asyncio.CancelledError:
+            if job["status"] == "cancelled":
+                job["error"] = None
+                hub.broadcast_sync({"type": "job_update", "job": job})
+                await job_store.update_job(job_id, {"status": "cancelled"})
+            else:
+                raise
         except Exception as exc:
             # Un annullamento esplicito non deve essere marcato come errore
             if job["status"] == "cancelled":
@@ -269,7 +291,14 @@ async def lifespan(app: FastAPI):
             try:
                 AssetLinker(config_store.data).sync_all_assets()
                 await supervisor.start()
-            except Exception as exc:
+            except asyncio.CancelledError:
+            if job["status"] == "cancelled":
+                job["error"] = None
+                hub.broadcast_sync({"type": "job_update", "job": job})
+                await job_store.update_job(job_id, {"status": "cancelled"})
+            else:
+                raise
+        except Exception as exc:
                 print(f"[WARN] Auto-start motore fallito: {exc}")
 
         asyncio.create_task(_boot_engine_bg())
@@ -729,10 +758,15 @@ async def cancel_job(job_id: str):
         hub.broadcast_sync({"type": "job_update", "job": job})
         return job
     if job["status"] == "running":
-        await comfy_client.interrupt_current_execution()
         job["status"] = "cancelled"
         await job_store.update_job(job_id, {"status": "cancelled"})
         hub.broadcast_sync({"type": "job_update", "job": job})
+        try:
+            await comfy_client.interrupt_current_execution()
+        except Exception:
+            pass
+        if CURRENT_EXEC_TASK is not None and not CURRENT_EXEC_TASK.done():
+            CURRENT_EXEC_TASK.cancel()
         return job
     JOBS.pop(job_id, None)
     await job_store.delete_job(job_id)

@@ -8,6 +8,9 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 53: fix sblocco coda dopo annullamento job `running` (`app/main.py`) —
+  - Tracciato `CURRENT_EXEC_TASK` in `queue_worker()` e cancellato esplicitamente in `cancel_job()` dopo `interrupt_current_execution()`, evitando che `queue_worker()` resti bloccato su `ws.recv()` impedendo l'avvio dei job successivi in coda.
+
 - Step 52: layout a 2 colonne per **Libreria** con filtro di ricerca in tempo reale (`app/ui/index.html`, `app/ui/static/design-system.css`) —
   - Colonna sinistra: form creazione/modifica risorsa (Avatar, Oggetto/Accessorio, Scena).
   - Colonna destra: barra di ricerca in tempo reale (`#lib-search`) per nome e descrizione con contatore (`#lib-count`) e griglia card.
