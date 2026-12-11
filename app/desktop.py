@@ -349,7 +349,7 @@ def main(argv: Optional[list] = None) -> int:
         except Exception:
             pass
 
-        storage_dir = ROOT_DIR / "data" / "webview_profile"
+        storage_dir = Path(__file__).resolve().parent.parent / "data" / "webview_profile"
         storage_dir.mkdir(parents=True, exist_ok=True)
         start_kwargs = {
             "private_mode": False,
