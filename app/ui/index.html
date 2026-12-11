@@ -246,12 +246,15 @@ function applySmartPreset(v){
   else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=(vram>=16)?0.98:0.4; state.genForm.scheduler='simple'; }
   else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; state.genForm.scheduler='simple'; }
   var fm=document.getElementById('f-model'); if(fm) fm.value=state.genForm.model_profile;
+  var fmd=document.getElementById('f-mode'); if(fmd) fmd.value=state.genForm.quality_mode;
+  document.querySelectorAll('#seg-mode .seg-option').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.mode===state.genForm.quality_mode?'true':'false'); });
   var fv=document.getElementById('f-vae'); if(fv) fv.value=state.genForm.video_vae_mode;
   var fst=document.getElementById('f-steps'); if(fst) fst.value=state.genForm.steps;
   var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
   var fsc=document.getElementById('f-scheduler'); if(fsc) fsc.value=state.genForm.scheduler;
   var sum=document.getElementById('smart-preset-summary');
   if(sum) sum.textContent='Auto ('+vram+' GB): '+state.genForm.model_profile+' · '+state.genForm.steps+' step · '+state.genForm.megapixels+' MP · VAE '+state.genForm.video_vae_mode.toUpperCase();
+  if(typeof renderStepPanels==='function') renderStepPanels();
   if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
 }
 safeOn('f-quality-preset','onchange',function(){ applySmartPreset(this.value); });
@@ -3034,12 +3037,15 @@ function applySmartPreset(v){
   else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=(vram>=16)?0.98:0.4; state.genForm.scheduler='simple'; }
   else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; state.genForm.scheduler='simple'; }
   var fm=document.getElementById('f-model'); if(fm) fm.value=state.genForm.model_profile;
+  var fmd=document.getElementById('f-mode'); if(fmd) fmd.value=state.genForm.quality_mode;
+  document.querySelectorAll('#seg-mode .seg-option').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.mode===state.genForm.quality_mode?'true':'false'); });
   var fv=document.getElementById('f-vae'); if(fv) fv.value=state.genForm.video_vae_mode;
   var fst=document.getElementById('f-steps'); if(fst) fst.value=state.genForm.steps;
   var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
   var fsc=document.getElementById('f-scheduler'); if(fsc) fsc.value=state.genForm.scheduler;
   var sum=document.getElementById('smart-preset-summary');
   if(sum) sum.textContent='Auto ('+vram+' GB): '+state.genForm.model_profile+' · '+state.genForm.steps+' step · '+state.genForm.megapixels+' MP · VAE '+state.genForm.video_vae_mode.toUpperCase();
+  if(typeof renderStepPanels==='function') renderStepPanels();
   if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
 }
 safeOn('f-quality-preset','onchange',function(){ applySmartPreset(this.value); });
