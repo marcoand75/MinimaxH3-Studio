@@ -8,6 +8,13 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-11
 
+- Step 40: anteprima live a sequenza di frame (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `app/asset_manager.py`, `app/supervisor.py`, `tests/test_preview_gallery.js`) —
+  - Galleria frame: ogni frame di anteprima ricevuto via WS viene accumulato (ultimi 1/4/8/16 step, selettore `#f-preview-seq`), con didascalia `Step N/M · LIVE`, miniature cliccabili per rivedere gli step precedenti e messaggio di attesa del primo frame.
+  - Metodo anteprima selezionabile (`#f-preview-method`): *Latent2RGB* (veloce) o *TAESD* (fedele, più pesante); il cambio salva la config e riavvia il motore se l'anteprima è attiva.
+  - Fix: `--preview-size` non veniva passato al motore (restava il default 512 invece di `preview.max_size`); ora il supervisor lo imposta.
+  - Fix: il decoder `taeh3.safetensors` (`vae_approx`) non era visibile al motore, quindi `taesd` ripiegava in silenzio su Latent2RGB; ora viene collegato dalla libreria `M:\` (hardlink/symlink, nessuna copia) in `models_registry/vae_approx`.
+  - Nuovo test `tests/test_preview_gallery.js` (10 PASS).
+
 - Step 39: gestione errori CUDA "sticky" e base per anteprima a sequenza (`app/main.py`, `app/config.py`, `app/supervisor.py`, `app/ui/static/i18n.json`) —
   - Se un job fallisce con `illegal memory access` / `Sticky error` (CUDA 700) il contesto CUDA del motore resta corrotto: ora il worker lo rileva, aggiunge un suggerimento operativo all'errore e riavvia automaticamente ComfyUI.
   - Anteprima live (lavoro parziale, UI sequenza non ancora implementata): `PreviewConfig` accetta `method` e `sequence_limit`, il supervisor usa `--preview-method` configurabile e l'evento WS `preview` include `step`/`total_steps`; aggiunte le chiavi i18n `params.preview_seq*` e `params.preview_method` (non ancora usate dalla UI).

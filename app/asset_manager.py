@@ -288,6 +288,14 @@ class AssetLinker:
                 self._link_asset(f"opt_{subdir}", subdir, cand, linked, direct)
                 already_linked.add((subdir, fname))
 
+        # Decoder TAESD per l'anteprima live (vae_approx): stessa libreria, nessuna copia
+        models_root = Path(assets.video_vae.path).parent.parent
+        taeh3 = models_root / "vae_approx" / "taeh3.safetensors"
+        if taeh3.is_file() and ("vae_approx", taeh3.name) not in already_linked:
+            valid, _ = validate_model_header(taeh3)
+            if valid:
+                self._link_asset("opt_vae_approx", "vae_approx", taeh3, linked, direct)
+
     def _write_extra_model_paths_yaml(
         self,
         linked: List[Tuple[str, str]],

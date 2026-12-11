@@ -394,8 +394,28 @@
       "en": "Last {n} steps"
     },
     "preview_method": {
-      "it": "Metodo preview",
+      "it": "Metodo anteprima",
       "en": "Preview method"
+    },
+    "preview_m_latent2rgb": {
+      "it": "Veloce (Latent2RGB)",
+      "en": "Fast (Latent2RGB)"
+    },
+    "preview_m_taesd": {
+      "it": "Fedele (TAESD · più pesante)",
+      "en": "Faithful (TAESD · heavier)"
+    },
+    "preview_wait": {
+      "it": "In attesa del primo frame…",
+      "en": "Waiting for first frame…"
+    },
+    "preview_frame": {
+      "it": "Step {s}/{t}",
+      "en": "Step {s}/{t}"
+    },
+    "preview_method_h": {
+      "it": "Il cambio metodo riavvia il motore",
+      "en": "Changing method restarts the engine"
     },
     "fmt_916": {
       "it": "9:16 Verticale",
