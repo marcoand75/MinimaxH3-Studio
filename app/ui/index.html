@@ -164,6 +164,61 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <link rel="stylesheet" href="/static/design-system.css" />
 <script>
 (function(){try{var t=localStorage.getItem('h3-theme')||'dark';document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('h3-lang')||'it';document.documentElement.setAttribute('lang',l);var fs=localStorage.getItem('h3-font-scale')||'1';document.documentElement.style.setProperty('--fs-scale',fs);}catch(e){}})();
+async function loadCatalogUI(){
+  try{
+    var r=await api('/api/v1/catalog'); if(!r.ok) return;
+    var cat=await r.json();
+    var vSel=document.getElementById('cfg-vram-override');
+    var rSel=document.getElementById('cfg-ram-override');
+    var nChk=document.getElementById('cfg-enable-nsfw');
+    if(vSel&&state.config) vSel.value=state.config.vram_override_gb?String(state.config.vram_override_gb):'';
+    if(rSel&&state.config) rSel.value=state.config.ram_override_gb?String(state.config.ram_override_gb):'';
+    if(nChk) nChk.checked=!!cat.enable_nsfw;
+    var tBox=document.getElementById('catalog-tiers');
+    if(tBox&&cat.tiers){
+      tBox.innerHTML=Object.keys(cat.tiers).map(function(tid){
+        var t=cat.tiers[tid];
+        var fl=t.models&&t.models.fl2va&&t.models.fl2va.installed;
+        var rf=t.models&&t.models.ref2va&&t.models.ref2va.installed;
+        var ok=fl&&rf;
+        return '<div class="card" style="padding:.6rem"><strong>'+t.label+'</strong><div class="hint">'+(ok?'Pronto su disco':'Mancano file')+'</div><button class="btn btn-sm" onclick="downloadCatalogTier(\''+tid+'\')">'+(ok?'Verifica / Aggiorna':'Scarica Bundle')+'</button></div>';
+      }).join('');
+    }
+    var cEnh=document.getElementById('catalog-enhancers');
+    if(cEnh&&cat.enhancer_loras){
+      cEnh.innerHTML=cat.enhancer_loras.map(function(e){
+        return '<div class="card" style="padding:.45rem;display:flex;justify-content:space-between;align-items:center;gap:.4rem"><span style="font-size:.82rem">'+e.ui_label+'</span>'+(e.installed?'<span class="badge">OK</span>':'<button class="btn btn-sm" onclick="downloadCatalogEnhancer(\''+e.id+'\')">Scarica</button>')+'</div>';
+      }).join('');
+    }
+    var wEnh=document.getElementById('enhancers-box');
+    if(wEnh&&cat.enhancer_loras){
+      var inst=cat.enhancer_loras.filter(function(e){return e.installed;});
+      if(!state.genForm.enabled_enhancers) state.genForm.enabled_enhancers=[];
+      wEnh.innerHTML=inst.length?'<label style="display:block;margin-bottom:.3rem">Miglioramenti Video (Enhancer)</label><div style="display:flex;flex-wrap:wrap;gap:.5rem">'+inst.map(function(e){
+        var chk=state.genForm.enabled_enhancers.indexOf(e.id)>=0?' checked':'';
+        return '<label style="display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;cursor:pointer"><input type="checkbox" class="enh-chk" value="'+e.id+'"'+chk+'/> '+e.ui_label+'</label>';
+      }).join('')+'</div>':'';
+      wEnh.querySelectorAll('.enh-chk').forEach(function(cb){
+        cb.onchange=function(){
+          var arr=[]; wEnh.querySelectorAll('.enh-chk:checked').forEach(function(x){arr.push(x.value);});
+          state.genForm.enabled_enhancers=arr;
+        };
+      });
+    }
+  }catch(_e){}
+}
+async function downloadCatalogTier(tid){
+  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({tier:tid})});
+  if(r.ok){ var d=await r.json(); notify(d.queued?('Download avviato: '+d.queued+' file'):'Tutti i file del bundle sono già presenti'); }
+}
+async function downloadCatalogEnhancer(eid){
+  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({enhancer_id:eid})});
+  if(r.ok){ var d=await r.json(); notify(d.queued?'Download LoRA avviato':'LoRA già presente'); }
+}
+safeOn('cfg-vram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+safeOn('cfg-ram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+safeOn('cfg-enable-nsfw','onchange',async function(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!this.checked})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+setTimeout(loadCatalogUI, 400);
 </script>
 </head>
 <body>
@@ -271,6 +326,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div><label for="f-scheduler">Scheduler</label><select id="f-scheduler" class="fld"><option value="simple">simple (Consigliato)</option><option value="beta">beta (Azione veloce)</option></select><span class="hint">Sampler: res_multistep</span></div>
 <div><label for="f-seed" data-i18n="params.seed">Seed</label><input id="f-seed" name="seed" type="number" class="fld" value="-1" inputmode="numeric"/><span class="hint" data-i18n="params.seed_h">-1 = casuale</span></div>
 <div><label for="f-kj-preview">Anteprima (KJ)</label><select id="f-kj-preview" class="fld"><option value="false">Disattiva (veloce)</option><option value="true">Attiva (TAESD)</option></select><span class="hint">Mini preview durante i passi</span></div>
+<div id="enhancers-box" style="grid-column:1/-1;margin-top:.5rem"></div>
 <div><label for="f-kj-frames">Fotogrammi preview</label><select id="f-kj-frames" class="fld"><option value="8">8 frame</option><option value="12">12 frame</option><option value="20" selected>20 frame</option></select><span class="hint">Usati se Anteprima (KJ) è attiva</span></div>
 </div>
 </div>
@@ -443,6 +499,16 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </div>
 </section>
 <section class="view" id="view-engine" hidden>
+<div class="card" id="catalog-panel" style="margin-bottom:1rem">
+  <h3 style="margin-top:0">Hardware, Bundle Modelli &amp; Enhancer</h3>
+  <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;margin-bottom:.75rem">
+    <label>VRAM GPU <select id="cfg-vram-override" class="fld" style="width:auto"><option value="">Auto</option><option value="6">6 GB</option><option value="8">8 GB</option><option value="16">16 GB</option><option value="24">24+ GB</option></select></label>
+    <label>RAM Sistema <select id="cfg-ram-override" class="fld" style="width:auto"><option value="">Auto</option><option value="16">16 GB</option><option value="32">32 GB</option><option value="64">64 GB</option></select></label>
+    <label style="display:inline-flex;align-items:center;gap:.35rem;cursor:pointer"><input type="checkbox" id="cfg-enable-nsfw"/> Abilita contenuti NSFW (18+)</label>
+  </div>
+  <div id="catalog-tiers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:.5rem;margin-bottom:.75rem"></div>
+  <div id="catalog-enhancers" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.4rem"></div>
+</div>
 <div class="app-card">
 <h3 class="step-name" data-i18n="engine.rules_title">Regole di generazione</h3>
 <p class="hint" data-i18n="engine.rules_desc">Regole fisse H3 (docs/RULES.md): Ref2VA pruned, text encoder su CPU, CFG 1.0, SageAttention, reserve-vram, resize reference.</p>
@@ -2840,6 +2906,61 @@ async function init(){
 if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
 })();
 /* H3-UI-BUILD: 2026-12-09b — canonical role ordering (<Picture 1>=Subject 1), inline extra detail in shot, quote sanitization */
+async function loadCatalogUI(){
+  try{
+    var r=await api('/api/v1/catalog'); if(!r.ok) return;
+    var cat=await r.json();
+    var vSel=document.getElementById('cfg-vram-override');
+    var rSel=document.getElementById('cfg-ram-override');
+    var nChk=document.getElementById('cfg-enable-nsfw');
+    if(vSel&&state.config) vSel.value=state.config.vram_override_gb?String(state.config.vram_override_gb):'';
+    if(rSel&&state.config) rSel.value=state.config.ram_override_gb?String(state.config.ram_override_gb):'';
+    if(nChk) nChk.checked=!!cat.enable_nsfw;
+    var tBox=document.getElementById('catalog-tiers');
+    if(tBox&&cat.tiers){
+      tBox.innerHTML=Object.keys(cat.tiers).map(function(tid){
+        var t=cat.tiers[tid];
+        var fl=t.models&&t.models.fl2va&&t.models.fl2va.installed;
+        var rf=t.models&&t.models.ref2va&&t.models.ref2va.installed;
+        var ok=fl&&rf;
+        return '<div class="card" style="padding:.6rem"><strong>'+t.label+'</strong><div class="hint">'+(ok?'Pronto su disco':'Mancano file')+'</div><button class="btn btn-sm" onclick="downloadCatalogTier(\''+tid+'\')">'+(ok?'Verifica / Aggiorna':'Scarica Bundle')+'</button></div>';
+      }).join('');
+    }
+    var cEnh=document.getElementById('catalog-enhancers');
+    if(cEnh&&cat.enhancer_loras){
+      cEnh.innerHTML=cat.enhancer_loras.map(function(e){
+        return '<div class="card" style="padding:.45rem;display:flex;justify-content:space-between;align-items:center;gap:.4rem"><span style="font-size:.82rem">'+e.ui_label+'</span>'+(e.installed?'<span class="badge">OK</span>':'<button class="btn btn-sm" onclick="downloadCatalogEnhancer(\''+e.id+'\')">Scarica</button>')+'</div>';
+      }).join('');
+    }
+    var wEnh=document.getElementById('enhancers-box');
+    if(wEnh&&cat.enhancer_loras){
+      var inst=cat.enhancer_loras.filter(function(e){return e.installed;});
+      if(!state.genForm.enabled_enhancers) state.genForm.enabled_enhancers=[];
+      wEnh.innerHTML=inst.length?'<label style="display:block;margin-bottom:.3rem">Miglioramenti Video (Enhancer)</label><div style="display:flex;flex-wrap:wrap;gap:.5rem">'+inst.map(function(e){
+        var chk=state.genForm.enabled_enhancers.indexOf(e.id)>=0?' checked':'';
+        return '<label style="display:inline-flex;align-items:center;gap:.3rem;font-size:.85rem;cursor:pointer"><input type="checkbox" class="enh-chk" value="'+e.id+'"'+chk+'/> '+e.ui_label+'</label>';
+      }).join('')+'</div>':'';
+      wEnh.querySelectorAll('.enh-chk').forEach(function(cb){
+        cb.onchange=function(){
+          var arr=[]; wEnh.querySelectorAll('.enh-chk:checked').forEach(function(x){arr.push(x.value);});
+          state.genForm.enabled_enhancers=arr;
+        };
+      });
+    }
+  }catch(_e){}
+}
+async function downloadCatalogTier(tid){
+  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({tier:tid})});
+  if(r.ok){ var d=await r.json(); notify(d.queued?('Download avviato: '+d.queued+' file'):'Tutti i file del bundle sono già presenti'); }
+}
+async function downloadCatalogEnhancer(eid){
+  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({enhancer_id:eid})});
+  if(r.ok){ var d=await r.json(); notify(d.queued?'Download LoRA avviato':'LoRA già presente'); }
+}
+safeOn('cfg-vram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+safeOn('cfg-ram-override','onchange',async function(){ var v=this.value?parseInt(this.value,10):null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+safeOn('cfg-enable-nsfw','onchange',async function(){ var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!this.checked})}); if(r.ok) state.config=await r.json(); loadCatalogUI(); });
+setTimeout(loadCatalogUI, 400);
 </script>
 </body>
 </html>

@@ -288,6 +288,9 @@ class AIConfig(BaseModel):
 class AppConfig(BaseModel):
     setup_completed: bool = False
     app_version: str = ""
+    vram_override_gb: Optional[int] = None
+    ram_override_gb: Optional[int] = None
+    enable_nsfw: bool = False
     paths: PathsConfig = Field(default_factory=PathsConfig)
     model_assets: ModelAssetsConfig = Field(default_factory=ModelAssetsConfig)
     model_profiles: Dict[str, ModelProfileSpec] = Field(

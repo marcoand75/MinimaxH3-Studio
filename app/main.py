@@ -1114,6 +1114,115 @@ async def system_hardware():
     return detect_hardware_profile()
 
 
+@app.get("/api/system/hardware", dependencies=[Depends(verify_api_key)])
+async def system_hardware_alias():
+    from app.hardware import detect_hardware_profile
+
+    info = detect_hardware_profile()
+    return {
+        "detected_vram_gb": info.get("vram_gb") or info.get("detected_vram_gb") or 8,
+        "detected_ram_gb": info.get("ram_gb") or info.get("detected_ram_gb") or 32,
+        "gpu_name": info.get("gpu_name") or "GPU",
+    }
+
+
+def _find_model_file(models_root: Path, subdirs: List[str], filename: str) -> bool:
+    for sd in subdirs:
+        base = models_root / sd
+        if not base.exists():
+            continue
+        if (base / filename).exists():
+            return True
+        for p in base.rglob(filename):
+            if p.is_file():
+                return True
+    return False
+
+
+@app.get("/api/v1/catalog", dependencies=[Depends(verify_api_key)])
+async def get_models_catalog():
+    cfg = state.config
+    cat_path = Path(__file__).resolve().parent / "models_catalog.json"
+    data = json.loads(cat_path.read_text(encoding="utf-8"))
+    models_root = Path(cfg.paths.models_root)
+    custom_nodes_dir = ROOT_DIR / "engine" / "ComfyUI" / "custom_nodes"
+
+    for tier_id, tier in data.get("tiers", {}).items():
+        for arch, spec in tier.get("models", {}).items():
+            spec["installed"] = _find_model_file(models_root, ["diffusion_models", "unet"], spec["filename"])
+        for te in tier.get("text_encoders", []):
+            te["installed"] = _find_model_file(models_root, ["text_encoders", "clip"], te["filename"])
+
+    for k, vae in data.get("shared_vae", {}).items():
+        vae["installed"] = _find_model_file(models_root, ["vae"], vae["filename"])
+
+    for t in data.get("turbo_loras", []):
+        t["installed"] = _find_model_file(models_root, ["loras"], t["filename"])
+
+    enhancers = []
+    for e in data.get("enhancer_loras", []):
+        if e.get("nsfw") and not cfg.enable_nsfw:
+            continue
+        item = dict(e)
+        item["installed"] = _find_model_file(models_root, ["loras"], e["filename"])
+        req_node = e.get("requires_node")
+        item["node_installed"] = (custom_nodes_dir / req_node).exists() if req_node else True
+        enhancers.append(item)
+    data["enhancer_loras"] = enhancers
+    data["enable_nsfw"] = bool(cfg.enable_nsfw)
+    return data
+
+
+@app.post("/api/v1/catalog/download", dependencies=[Depends(verify_api_key)])
+async def catalog_download(payload: Dict[str, Any], background_tasks: BackgroundTasks):
+    """Accoda il download atomico di un bundle tier o di una singola LoRA enhancer."""
+    cfg = state.config
+    cat_path = Path(__file__).resolve().parent / "models_catalog.json"
+    data = json.loads(cat_path.read_text(encoding="utf-8"))
+    models_root = Path(cfg.paths.models_root)
+
+    items: List[Dict[str, str]] = []
+    tier_id = payload.get("tier")
+    enhancer_id = payload.get("enhancer_id")
+
+    if tier_id and tier_id in data.get("tiers", {}):
+        tier = data["tiers"][tier_id]
+        for arch, spec in tier.get("models", {}).items():
+            if not _find_model_file(models_root, ["diffusion_models", "unet"], spec["filename"]):
+                items.append({"repo": spec["repo"], "filename": spec["filename"], "subfolder": spec.get("subfolder", ""), "dest_dir": str(models_root / "diffusion_models")})
+        tes = tier.get("text_encoders", [])
+        if tes:
+            te = tes[0]
+            if not _find_model_file(models_root, ["text_encoders", "clip"], te["filename"]):
+                items.append({"repo": te["repo"], "filename": te["filename"], "subfolder": te.get("subfolder", ""), "dest_dir": str(models_root / "text_encoders")})
+        for _, vae in data.get("shared_vae", {}).items():
+            if not _find_model_file(models_root, ["vae"], vae["filename"]):
+                items.append({"repo": vae["repo"], "filename": vae["filename"], "subfolder": vae.get("subfolder", ""), "dest_dir": str(models_root / "vae")})
+        for t in data.get("turbo_loras", []):
+            if t.get("steps") == 8 and not _find_model_file(models_root, ["loras"], t["filename"]):
+                items.append({"repo": t["repo"], "filename": t["filename"], "subfolder": "", "dest_dir": str(models_root / "loras")})
+
+    if enhancer_id:
+        for e in data.get("enhancer_loras", []):
+            if e["id"] == enhancer_id:
+                if e.get("nsfw") and not cfg.enable_nsfw:
+                    raise HTTPException(status_code=403, detail="NSFW disabilitato nelle impostazioni")
+                if not _find_model_file(models_root, ["loras"], e["filename"]):
+                    items.append({"repo": e["repo"], "filename": e["filename"], "subfolder": e.get("subfolder", ""), "dest_dir": str(models_root / "loras")})
+
+    def _run_downloads(dl_items: List[Dict[str, str]]):
+        from huggingface_hub import hf_hub_download
+        for it in dl_items:
+            dest = Path(it["dest_dir"])
+            dest.mkdir(parents=True, exist_ok=True)
+            hf_name = f"{it['subfolder']}/{it['filename']}" if it["subfolder"] else it["filename"]
+            hf_hub_download(repo_id=it["repo"], filename=hf_name, local_dir=str(dest))
+
+    if items:
+        background_tasks.add_task(_run_downloads, items)
+    return {"queued": len(items), "files": [i["filename"] for i in items]}
+
+
 @app.post("/api/v1/models/scan-folder", dependencies=[Depends(verify_api_key)])
 async def models_scan_folder(payload: Dict[str, Any]):
     from app.hardware import scan_models_folder

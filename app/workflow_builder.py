@@ -162,13 +162,41 @@ class H3WorkflowBuilder:
         wf["154"]["inputs"]["video_budget"] = float(opt["video_attention_budget"])
         wf["154"]["inputs"]["denser_early_late_steps"] = bool(opt["denser_early_late_steps"])
 
+        # 7a-bis. Catena LoRA Enhancer dal catalogo (con gating NSFW)
+        enabled_enhancers = overrides.get("enabled_enhancers") or []
+        last_model_ref = ["154", 0]
+        if enabled_enhancers:
+            cat_path = Path(__file__).resolve().parent / "models_catalog.json"
+            if cat_path.exists():
+                cat_data = json.loads(cat_path.read_text(encoding="utf-8"))
+                enh_map = {e["id"]: e for e in cat_data.get("enhancer_loras", [])}
+                for idx, eid in enumerate(enabled_enhancers):
+                    spec = enh_map.get(eid)
+                    if not spec:
+                        continue
+                    if spec.get("nsfw") and not config.enable_nsfw:
+                        continue
+                    nid = str(200 + idx)
+                    strength = float(spec.get("strength_turbo", 0.7) if use_turbo else spec.get("strength_full", 0.8))
+                    wf[nid] = {
+                        "class_type": "LoraLoaderModelOnly",
+                        "inputs": {
+                            "model": last_model_ref,
+                            "lora_name": spec["filename"],
+                            "strength_model": strength,
+                        },
+                    }
+                    last_model_ref = [nid, 0]
+                if "126" in wf and "inputs" in wf["126"]:
+                    wf["126"]["inputs"]["model"] = last_model_ref
+
         # 7b. Anteprima opzionale ModelPreviewOverrideKJ (come workflow originale)
         if bool(overrides.get("enable_kj_preview", False)):
             pframes = max(1, min(60, int(overrides.get("preview_frames") or 20)))
             wf["148"] = {
                 "class_type": "ModelPreviewOverrideKJ",
                 "inputs": {
-                    "model": ["154", 0],
+                    "model": last_model_ref,
                     "max_resolution": 480,
                     "jpeg_quality": 80,
                     "suppress_default_preview": True,
