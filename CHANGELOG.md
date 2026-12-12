@@ -8,6 +8,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-12
 
+- Step 65: riorganizzazione topbar in due gruppi (area lavoro `Studio | Progetti | Libreria | Storico` e area sistema unificata `Configurazione` con 5 sub-tab `hardware`/`engine`/`ai`/`paths`/`info` e alias retrocompatibili in `setTab` e `?mode=manage`), nuova vista dedicata `#view-projects` con ricerca live e gestione archivio, `#proj-bar` compatto nello Studio con allineamento di `#s6-new` a `resetStudioNew`, nota `#enhancer-prompt-note` allo Step 5, rimozione chiave duplicata in `app/ui/static/i18n.json` e fix switch `auto`/Turbo LoRA in `app/workflow_builder.py` (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `app/workflow_builder.py`).
 - Step 64: catalogo modelli/LoRA verificato su Hugging Face (`app/models_catalog.json` v2.1), redesign pagina Setup con selettori grandi VRAM/RAM/NSFW, Wizard Step 4 semplificato (`#step4-advanced-wrap` nascosto se non `Personalizzato`), supporto duale `Ref2VA`/`FL2VA`, `MiniMaxH3HeadGroupQKV` automatico per GGUF e `h3_audio_fix` per PyAV/AAC (`app/asset_manager.py`, `app/main.py`, `app/workflow_builder.py`, `app/ui/index.html`, `app/ui/static/design-system.css`).
 
 ### Aggiunto — 2026-12-11
@@ -74,6 +75,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto — 2026-12-12
 
+- Step 65: riorganizzazione topbar in due gruppi (area lavoro `Studio | Progetti | Libreria | Storico` e area sistema unificata `Configurazione` con 5 sub-tab `hardware`/`engine`/`ai`/`paths`/`info` e alias retrocompatibili in `setTab` e `?mode=manage`), nuova vista dedicata `#view-projects` con ricerca live e gestione archivio, `#proj-bar` compatto nello Studio con allineamento di `#s6-new` a `resetStudioNew`, nota `#enhancer-prompt-note` allo Step 5, rimozione chiave duplicata in `app/ui/static/i18n.json` e fix switch `auto`/Turbo LoRA in `app/workflow_builder.py` (`app/ui/index.html`, `app/ui/static/design-system.css`, `app/ui/static/i18n.json`, `app/workflow_builder.py`).
 - Step 64: catalogo modelli/LoRA verificato su Hugging Face (`app/models_catalog.json` v2.1), redesign pagina Setup con selettori grandi VRAM/RAM/NSFW, Wizard Step 4 semplificato (`#step4-advanced-wrap` nascosto se non `Personalizzato`), supporto duale `Ref2VA`/`FL2VA`, `MiniMaxH3HeadGroupQKV` automatico per GGUF e `h3_audio_fix` per PyAV/AAC (`app/asset_manager.py`, `app/main.py`, `app/workflow_builder.py`, `app/ui/index.html`, `app/ui/static/design-system.css`).
 
 ### Aggiunto — 2026-12-11

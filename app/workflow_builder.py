@@ -149,7 +149,7 @@ class H3WorkflowBuilder:
                 and spec.get("compatible_arch") == ["fl2va"]
                 for eid in req_enhancers
             )
-            if needs_fl2va or len(staged_image_filenames) == 0:
+            if needs_fl2va:
                 effective_arch = "fl2va"
             else:
                 effective_arch = "ref2va"
@@ -248,10 +248,12 @@ class H3WorkflowBuilder:
         turbo_candidates: List[str] = []
         if overrides.get("turbo_lora_path"):
             turbo_candidates.append(Path(str(overrides["turbo_lora_path"])).name)
+        if not qpreset and effective_arch == "ref2va":
+            turbo_candidates.append(Path(assets.turbo_lora.path).name)
         if turbo_spec.get("filename"):
             turbo_candidates.append(turbo_spec["filename"])
         turbo_candidates.extend(turbo_spec.get("alt_filenames") or [])
-        if effective_arch == "ref2va":
+        if effective_arch == "ref2va" and Path(assets.turbo_lora.path).name not in turbo_candidates:
             turbo_candidates.append(Path(assets.turbo_lora.path).name)
 
         turbo_hit = self._resolve_model_ref(["loras"], turbo_candidates)

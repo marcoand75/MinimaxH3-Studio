@@ -11,9 +11,21 @@
       "it": "Studio",
       "en": "Studio"
     },
+    "projects": {
+      "it": "Progetti",
+      "en": "Projects"
+    },
+    "library": {
+      "it": "Libreria",
+      "en": "Library"
+    },
     "history": {
       "it": "Storico",
       "en": "History"
+    },
+    "settings": {
+      "it": "Configurazione",
+      "en": "Settings"
     },
     "engine": {
       "it": "Motore",
@@ -984,83 +996,7 @@
       "en": "Are you sure you want to cancel this queued/running job?"
     }
   },
-  "projects": {
-    "bar_label": {
-      "it": "Progetto",
-      "en": "Project"
-    },
-    "unsaved": {
-      "it": "Nuovo progetto (non salvato)",
-      "en": "New project (unsaved)"
-    },
-    "save": {
-      "it": "Salva",
-      "en": "Save"
-    },
-    "save_as": {
-      "it": "Salva come...",
-      "en": "Save as..."
-    },
-    "new": {
-      "it": "Nuovo",
-      "en": "New"
-    },
-    "import": {
-      "it": "Importa .zip",
-      "en": "Import .zip"
-    },
-    "export": {
-      "it": "Esporta .zip",
-      "en": "Export .zip"
-    },
-    "open_folder": {
-      "it": "Cartella",
-      "en": "Folder"
-    },
-    "folder_opened": {
-      "it": "Cartella progetti aperta in Esplora Risorse",
-      "en": "Projects folder opened in Explorer"
-    },
-    "manager_title": {
-      "it": "Progetti salvati",
-      "en": "Saved projects"
-    },
-    "manager_hint": {
-      "it": "Ogni progetto salva immagini, risorse M3, titolazioni, tier e parametri.",
-      "en": "Each project bundles images, M3 assets, titles, tier and settings."
-    },
-    "empty": {
-      "it": "Nessun progetto salvato. Configura il lavoro e clicca Salva in alto.",
-      "en": "No saved projects yet. Configure your work and click Save above."
-    },
-    "open": {
-      "it": "Apri",
-      "en": "Open"
-    },
-    "delete": {
-      "it": "Elimina",
-      "en": "Delete"
-    },
-    "name_ph": {
-      "it": "Nome progetto (es. Reel Prodotto Estate)",
-      "en": "Project name (e.g. Summer Product Reel)"
-    },
-    "saved_ok": {
-      "it": "Progetto salvato con tutte le risorse",
-      "en": "Project saved with all assets"
-    },
-    "loaded_ok": {
-      "it": "Progetto caricato",
-      "en": "Project loaded"
-    },
-    "deleted_ok": {
-      "it": "Progetto eliminato",
-      "en": "Project deleted"
-    },
-    "confirm_delete": {
-      "it": "Eliminare il progetto selezionato e le sue risorse?",
-      "en": "Delete the selected project and its assets?"
-    },
+  "job_status": {
     "running": {
       "it": "in esecuzione",
       "en": "running"
@@ -1424,6 +1360,22 @@
     "confirm_delete": {
       "it": "Eliminare il progetto selezionato e le sue risorse?",
       "en": "Delete the selected project and its assets?"
+    },
+    "title": {
+      "it": "Archivio Progetti",
+      "en": "Projects Archive"
+    },
+    "desc": {
+      "it": "Ogni progetto salva immagini, risorse audio/video, titolazioni, template e parametri: aprilo nello Studio o esportalo in .zip.",
+      "en": "Each project stores images, audio/video refs, titles, template and settings: open it in Studio or export as .zip."
+    },
+    "archive_btn": {
+      "it": "Archivio",
+      "en": "Archive"
+    },
+    "search_ph": {
+      "it": "🔍 Cerca progetto per nome o template...",
+      "en": "🔍 Search project by name or template..."
     }
   },
   "engine": {
