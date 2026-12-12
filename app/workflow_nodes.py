@@ -54,19 +54,20 @@ _DYNAMIC_PREFIXES = ("90", "91")  # 90x = LoadImage, 91x = ResizeImageMaskNode
 
 
 def label_for(node_id: str, lang: str = "it") -> Dict[str, str]:
-    """Etichetta e fase per un node_id (supporta i nodi dinamici 90x/91x)."""
+    """Etichetta e fase per un node_id (supporta i nodi dinamici 90x/91x, 148 e 200+)."""
+    if node_id == "148":
+        return {"stage": "sampling", "label": "Anteprima live (TAESD)" if lang != "en" else "Live preview (TAESD)"}
     entry = NODE_LABELS.get(node_id)
     if entry:
         return {"stage": entry["stage"], "label": entry.get(lang) or entry["it"]}
+    if node_id.isdigit() and int(node_id) >= 200:
+        n = int(node_id) - 199
+        return {"stage": "loaders", "label": f"Enhancer LoRA #{n}"}
     for prefix, kind in (("90", "load"), ("91", "resize")):
         if node_id.startswith(prefix) and node_id != prefix:
             idx = node_id[len(prefix):] or "?"
             if kind == "load":
                 return {
-                    "stage": "conditioning",
-                    "it": f"Caricamento immagine riferimento #{idx}",
-                    "en": f"Loading reference image #{idx}",
-                }[lang if lang in ("it", "en") else "it"] if False else {
                     "stage": "conditioning",
                     "label": (f"Caricamento immagine riferimento #{idx}" if lang != "en"
                               else f"Loading reference image #{idx}"),

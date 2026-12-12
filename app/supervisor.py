@@ -72,6 +72,7 @@ class ComfyEngineSupervisor:
         self.started_at: Optional[float] = None
         self._job_handle = None
         self._log_task: Optional[asyncio.Task] = None
+        self._lifecycle_lock = asyncio.Lock()
         if sys.platform == "win32":
             self._init_win32_job_object()
 
@@ -119,8 +120,12 @@ class ComfyEngineSupervisor:
     # ------------------------------------------------------------------ API
 
     async def start(self) -> dict:
-        if self.process and self.process.poll() is None:
-            return {"status": self.status, "pid": self.process.pid}
+        from app.config import config_store
+
+        async with self._lifecycle_lock:
+            self.cfg = config_store.data
+            if self.process and self.process.poll() is None and self.status == "ready":
+                return {"status": "ready", "pid": self.process.pid}
 
         install_dir = Path(self.cfg.paths.install_dir)
         py_exe = install_dir / "runtime" / "venv" / "Scripts" / "python.exe"
@@ -225,13 +230,15 @@ class ComfyEngineSupervisor:
         raise TimeoutError("Timeout avvio motore Mini-ComfyUI")
 
     async def stop(self, force: bool = False) -> dict:
-        if not self.process or self.process.poll() is not None:
-            self.status = "stopped"
-            self.process = None
-            self.started_at = None
-            return {"status": "stopped"}
+        async with self._lifecycle_lock:
+            if not self.process or self.process.poll() is not None:
+                self.status = "stopped"
+                self.process = None
+                self.started_at = None
+                return {"status": "stopped"}
 
-        self.process.terminate()
+            self.status = "stopped"
+            self.process.terminate()
         try:
             await asyncio.to_thread(self.process.wait, 10)
         except subprocess.TimeoutExpired:

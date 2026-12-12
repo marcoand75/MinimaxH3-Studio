@@ -171,6 +171,12 @@ class UpdateManager:
                 return {"started": False, "message": "Aggiornamento già in corso", "state": self.progress.to_dict()}
 
             if not asset_url:
+                return {"started": False, "message": "Nessun URL di aggiornamento disponibile."}
+            from urllib.parse import urlparse
+            parsed = urlparse(asset_url)
+            allowed_hosts = {"github.com", "api.github.com", "objects.githubusercontent.com", "codeload.github.com"}
+            if parsed.scheme != "https" or parsed.hostname not in allowed_hosts:
+                return {"started": False, "message": "URL aggiornamento non consentito (solo GitHub release ufficiale)."}
                 info = await self.check_for_updates()
                 if not info.get("ok"):
                     return {"started": False, "message": info.get("error", "Errore verifica update")}
@@ -180,6 +186,12 @@ class UpdateManager:
                 target_version = info.get("latest_version", "")
 
             if not asset_url:
+                return {"started": False, "message": "Nessun URL di aggiornamento disponibile."}
+            from urllib.parse import urlparse
+            parsed = urlparse(asset_url)
+            allowed_hosts = {"github.com", "api.github.com", "objects.githubusercontent.com", "codeload.github.com"}
+            if parsed.scheme != "https" or parsed.hostname not in allowed_hosts:
+                return {"started": False, "message": "URL aggiornamento non consentito (solo GitHub release ufficiale)."}
                 return {"started": False, "message": "Nessun pacchetto scaricabile trovato nella release."}
 
             self.progress = UpdateProgress(
@@ -241,8 +253,13 @@ class UpdateManager:
                 pass
 
     def _extract_and_apply(self, zip_path: Path, extract_dir: Path, target_version: str) -> None:
+        base_extract = extract_dir.resolve()
         with zipfile.ZipFile(zip_path, "r") as zf:
-            zf.extractall(extract_dir)
+            for member in zf.infolist():
+                target = (base_extract / member.filename).resolve()
+                if not target.is_relative_to(base_extract):
+                    raise ValueError(f"Archivio ZIP non sicuro: {member.filename}")
+            zf.extractall(base_extract)
 
         # Se lo zip contiene una singola cartella radice (es. zipball GitHub o portable), entra in essa
         entries = list(extract_dir.iterdir())

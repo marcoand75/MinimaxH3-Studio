@@ -506,18 +506,18 @@ def run_setup(args: argparse.Namespace) -> int:
 
     # --- 7. motore Mini-ComfyUI (solo se assente) ---
     if not args.skip_engine:
-        engine_status = check_engine()
+        os.environ["MINIMAX_CONFIG"] = str(dest_config)
+        from app import config as _config_module
+
+        _config_module.config_store = store
+        import app.bootstrap_engine as _bootstrap
+
+        _bootstrap._store = lambda: store
+        engine_status = _bootstrap.check_engine()
         if all(engine_status.values()):
             _log("engine", "motore già installato e completo: nessuna azione")
         else:
             _log("engine", "provisioning motore (può richiedere diversi minuti: clone + PyTorch CUDA) ...")
-            os.environ["MINIMAX_CONFIG"] = str(dest_config)
-            from app import config as _config_module
-
-            _config_module.config_store = store
-            import app.bootstrap_engine as _bootstrap
-
-            _bootstrap._store = lambda: store
             _bootstrap.install_mini_comfy_engine(skip_torch=args.skip_torch)
             status = check_engine()
             if not all(status.values()):
