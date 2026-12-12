@@ -14,7 +14,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
@@ -1157,6 +1157,213 @@ def _find_catalog_file(models_root: Path, subdirs: List[str], spec: Dict[str, An
 CATALOG_DOWNLOADS: Dict[str, Dict[str, Any]] = {}
 
 
+def _scan_partial_downloads(cfg) -> List[Dict[str, Any]]:
+    """Cerca file parziali (.incomplete, .part, .tmp) in models_root e temp_download_dir."""
+    models_root = _resolve_models_root(cfg)
+    temp_dir = Path(cfg.paths.temp_download_dir)
+    roots: List[Tuple[str, Path]] = [("models", models_root)]
+    if temp_dir.resolve() != models_root.resolve():
+        roots.append(("temp", temp_dir))
+
+    now = time.time()
+    out: List[Dict[str, Any]] = []
+    seen: set[str] = set()
+    for kind, base in roots:
+        if not base.exists():
+            continue
+        for ext in ("*.incomplete", "*.part", "*.tmp"):
+            for p in base.rglob(ext):
+                if not p.is_file():
+                    continue
+                rpath = str(p.resolve())
+                if rpath in seen:
+                    continue
+                seen.add(rpath)
+                try:
+                    st = p.stat()
+                    age_sec = round(max(0.0, now - st.st_mtime), 1)
+                    rel = p.relative_to(base).as_posix()
+                    out.append({
+                        "scope": kind,
+                        "path": str(p),
+                        "rel_path": rel,
+                        "filename": p.name,
+                        "size_bytes": st.st_size,
+                        "size_mb": round(st.st_size / (1024 * 1024), 2),
+                        "mtime": st.st_mtime,
+                        "age_sec": age_sec,
+                        "active": age_sec < 30.0,
+                    })
+                except OSError:
+                    continue
+    out.sort(key=lambda x: x["mtime"], reverse=True)
+    return out
+
+
+def _verify_models_integrity(cfg) -> Dict[str, Any]:
+    """Verifica header e completezza payload di tutti i modelli H3 e slot configurati."""
+    models_root = _resolve_models_root(cfg)
+    cat_path = Path(__file__).resolve().parent / "models_catalog.json"
+    cat = json.loads(cat_path.read_text(encoding="utf-8"))
+
+    targets: List[Tuple[str, str, Path]] = []
+    # 1. Slot configurati in config.json
+    for slot in (
+        "unet_model",
+        "unet_model_fast",
+        "unet_model_ultra",
+        "unet_model_6gb",
+        "unet_model_8gb",
+        "unet_model_10gb",
+        "text_encoder",
+        "video_vae",
+        "audio_vae",
+        "turbo_lora",
+    ):
+        spec = getattr(cfg.model_assets, slot, None)
+        if spec and spec.path:
+            targets.append(("slot", slot, Path(spec.path)))
+
+    # 2. Tutti i file del catalogo effettivamente presenti su disco
+    def _collect(subdirs: List[str], label: str, spec: Dict[str, Any]):
+        names = [spec.get("filename"), spec.get("download_filename")] + list(spec.get("alt_filenames") or [])
+        for sd in subdirs:
+            base = models_root / sd
+            if not base.is_dir():
+                continue
+            for nm in names:
+                if not nm:
+                    continue
+                for p in base.rglob(nm):
+                    if p.is_file() and ".cache" not in p.parts:
+                        targets.append((sd, label, p))
+
+    for tk, td in (cat.get("tiers") or {}).items():
+        for arch, m in (td.get("models") or {}).items():
+            _collect(["diffusion_models", "unet"], f"{tk}/{arch}", m)
+        for te in (td.get("text_encoders") or []):
+            _collect(["text_encoders", "clip"], f"{tk}/te", te)
+    for vk, vae in (cat.get("shared_vae") or {}).items():
+        _collect(["vae"], f"vae/{vk}", vae)
+    for k, tl in (cat.get("turbo_loras") or {}).items():
+        _collect(["loras"], f"turbo/{k}", tl)
+    for e in (cat.get("enhancer_loras") or []):
+        _collect(["loras"], f"enhancer/{e['id']}", e)
+
+    taeh3_user = models_root / "vae_approx" / "taeh3.safetensors"
+    taeh3_reg = Path(cfg.paths.install_dir) / "engine" / "ComfyUI" / "models_registry" / "vae_approx" / "taeh3.safetensors"
+    for tp in (taeh3_user, taeh3_reg):
+        if tp.is_file():
+            targets.append(("vae_approx", "preview_taeh3", tp))
+
+    checked: Dict[str, Dict[str, Any]] = {}
+    for category, label, path in targets:
+        try:
+            key = str(path.resolve())
+        except OSError:
+            key = str(path)
+        if key in checked:
+            continue
+        exists = path.is_file()
+        valid, msg = validate_model_header(path) if exists else (False, "File non presente su disco")
+        try:
+            size_gb = round(path.stat().st_size / (1024**3), 2) if exists else None
+        except OSError:
+            size_gb = None
+        checked[key] = {
+            "category": category,
+            "label": label,
+            "filename": path.name,
+            "path": str(path),
+            "exists": exists,
+            "valid": valid,
+            "message": msg,
+            "size_gb": size_gb,
+        }
+
+    results = list(checked.values())
+    # Mostra eventuali file corrotti per primi, poi validi, infine slot configurati mancanti
+    results.sort(key=lambda r: (0 if (r["exists"] and not r["valid"]) else (1 if r["valid"] else 2), r["filename"].lower()))
+    partials = _scan_partial_downloads(cfg)
+    corrupted = [r for r in results if r["exists"] and not r["valid"]]
+    valid_list = [r for r in results if r["valid"]]
+    return {
+        "total": len(results),
+        "valid_count": len(valid_list),
+        "corrupted_count": len(corrupted),
+        "partial_count": len(partials),
+        "checked_at": time.time(),
+        "files": results,
+        "partial_files": partials,
+    }
+
+
+@app.get("/api/v1/system/tasks", dependencies=[Depends(verify_api_key)])
+async def system_background_tasks():
+    """Aggrega download catalogo, download slot, file parziali su disco e coda generazione."""
+    cfg = config_store.data
+    cat_list = list(CATALOG_DOWNLOADS.values())
+    cat_list.sort(key=lambda x: x.get("started_at") or 0, reverse=True)
+    slot_list = downloader.list_tasks()
+    partials = _scan_partial_downloads(cfg)
+    active_jobs = [
+        {
+            "job_id": j["job_id"],
+            "status": j.get("status"),
+            "step": j.get("step", 0),
+            "total_steps": j.get("total_steps", 0),
+            "progress": j.get("progress", 0.0),
+            "node_stage": j.get("node_stage"),
+            "model_profile": (j.get("overrides") or {}).get("model_profile"),
+            "created_at": j.get("created_at"),
+        }
+        for j in JOBS.values()
+        if j.get("status") in ("queued", "running")
+    ]
+    active_jobs.sort(key=lambda j: j.get("created_at") or 0)
+
+    active_dl = sum(1 for d in cat_list if d.get("status") in ("queued", "downloading"))
+    active_slot = sum(1 for d in slot_list if d.get("status") in ("queued", "downloading"))
+    active_partials = sum(1 for p in partials if p.get("active"))
+    return {
+        "catalog_downloads": cat_list,
+        "slot_downloads": slot_list,
+        "partial_files": partials,
+        "engine_jobs": active_jobs,
+        "active_count": active_dl + active_slot + active_partials + len(active_jobs),
+        "partial_count": len(partials),
+    }
+
+
+@app.delete("/api/v1/system/tasks/partial", dependencies=[Depends(verify_api_key)])
+async def delete_partial_download(path: str):
+    """Elimina un file parziale interrotto (.incomplete/.part/.tmp) dentro le cartelle modelli o temp."""
+    cfg = config_store.data
+    target = Path(path)
+    if target.suffix.lower() not in {".incomplete", ".part", ".tmp"}:
+        raise HTTPException(status_code=400, detail="Consentita solo la rimozione di file .incomplete, .part o .tmp")
+    allowed_roots = [
+        _resolve_models_root(cfg).resolve(),
+        Path(cfg.paths.temp_download_dir).resolve(),
+    ]
+    try:
+        resolved = target.resolve()
+    except OSError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    if not any(resolved.is_relative_to(r) for r in allowed_roots):
+        raise HTTPException(status_code=403, detail="Percorso fuori dalle cartelle modelli o download")
+    if not resolved.is_file():
+        raise HTTPException(status_code=404, detail="File parziale non trovato")
+    resolved.unlink()
+    return {"deleted": str(resolved)}
+
+
+@app.post("/api/v1/models/verify", dependencies=[Depends(verify_api_key)])
+async def verify_models_endpoint():
+    """Controlla integrità header e payload completo dei modelli su disco."""
+    return await asyncio.to_thread(_verify_models_integrity, config_store.data)
+
+
 @app.get("/api/system/hardware", dependencies=[Depends(verify_api_key)])
 async def system_hardware_alias():
     from app.hardware import detect_hardware_profile
@@ -1292,23 +1499,61 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
 
         for it in dl_items:
             key = it["key"]
-            CATALOG_DOWNLOADS[key] = {"status": "downloading", "filename": key, "error": None}
+            started = time.time()
+            CATALOG_DOWNLOADS[key] = {
+                "status": "downloading",
+                "filename": key,
+                "repo": it["repo"],
+                "dest_dir": it["dest_dir"],
+                "started_at": started,
+                "finished_at": None,
+                "error": None,
+            }
             try:
                 dest = Path(it["dest_dir"])
                 dest.mkdir(parents=True, exist_ok=True)
                 hf_name = f"{it['subfolder']}/{it['filename']}" if it["subfolder"] else it["filename"]
-                hf_hub_download(repo_id=it["repo"], filename=hf_name, local_dir=str(dest))
-                CATALOG_DOWNLOADS[key] = {"status": "completed", "filename": key, "error": None}
+                downloaded_path = Path(hf_hub_download(repo_id=it["repo"], filename=hf_name, local_dir=str(dest)))
+                valid, vmsg = validate_model_header(downloaded_path)
+                if not valid:
+                    raise ValueError(f"Verifica file post-download fallita: {vmsg}")
+                CATALOG_DOWNLOADS[key] = {
+                    "status": "completed",
+                    "filename": key,
+                    "repo": it["repo"],
+                    "dest_dir": it["dest_dir"],
+                    "started_at": started,
+                    "finished_at": time.time(),
+                    "detail": vmsg,
+                    "error": None,
+                }
             except Exception as exc:
-                CATALOG_DOWNLOADS[key] = {"status": "error", "filename": key, "error": str(exc)}
+                CATALOG_DOWNLOADS[key] = {
+                    "status": "error",
+                    "filename": key,
+                    "repo": it["repo"],
+                    "dest_dir": it["dest_dir"],
+                    "started_at": started,
+                    "finished_at": time.time(),
+                    "error": str(exc),
+                }
         try:
             AssetLinker(config_store.data).sync_all_assets()
         except Exception:
             pass
 
     if items:
+        now_q = time.time()
         for it in items:
-            CATALOG_DOWNLOADS[it["key"]] = {"status": "queued", "filename": it["key"], "error": None}
+            CATALOG_DOWNLOADS[it["key"]] = {
+                "status": "queued",
+                "filename": it["key"],
+                "repo": it["repo"],
+                "dest_dir": it["dest_dir"],
+                "started_at": now_q,
+                "finished_at": None,
+                "error": None,
+            }
         background_tasks.add_task(_run_downloads, items)
     return {"queued": len(items), "files": [i["filename"] for i in items]}
 

@@ -108,6 +108,10 @@
     "font_lg": {
       "it": "Testo grande",
       "en": "Large text"
+    },
+    "tasks": {
+      "it": "Download & Task",
+      "en": "Downloads & Tasks"
     }
   },
   "steps": {
@@ -1974,6 +1978,84 @@
     "avatar": {
       "it": "Avatar",
       "en": "Avatar"
+    }
+  },
+  "tasks": {
+    "open_btn": {
+      "it": "Task & Download",
+      "en": "Tasks & Downloads"
+    },
+    "verify_btn": {
+      "it": "Verifica Integrità File",
+      "en": "Verify File Integrity"
+    },
+    "modal_title": {
+      "it": "Background Task, Download & Integrità Modelli",
+      "en": "Background Tasks, Downloads & Model Integrity"
+    },
+    "dl_section": {
+      "it": "Download Modelli & File Parziali in Corso",
+      "en": "Model Downloads & Partial Files on Disk"
+    },
+    "dl_empty": {
+      "it": "Nessun download attivo o recente in questa sessione.",
+      "en": "No active or recent downloads in this session."
+    },
+    "partials_title": {
+      "it": "File parziali / cache temporanei su disco",
+      "en": "Partial / temporary cache files on disk"
+    },
+    "partials_none": {
+      "it": "Nessun file parziale (.incomplete / .part / .tmp) rilevato su disco.",
+      "en": "No partial files (.incomplete / .part / .tmp) detected on disk."
+    },
+    "partial_active": {
+      "it": "In scrittura ora",
+      "en": "Actively writing"
+    },
+    "partial_stale": {
+      "it": "Fermo / Interrotto",
+      "en": "Idle / Interrupted"
+    },
+    "partial_del": {
+      "it": "Rimuovi",
+      "en": "Remove"
+    },
+    "partial_confirm": {
+      "it": "Eliminare il file parziale selezionato? Se è in download ora potrebbe interrompersi.",
+      "en": "Delete the selected partial file? If it is currently downloading, this may interrupt it."
+    },
+    "jobs_section": {
+      "it": "Coda Elaborazione Motore",
+      "en": "Engine Processing Queue"
+    },
+    "jobs_empty": {
+      "it": "Nessun job di generazione in esecuzione o in coda.",
+      "en": "No generation jobs running or queued."
+    },
+    "verify_section": {
+      "it": "Verifica Integrità Modelli & LoRA",
+      "en": "Model & LoRA Integrity Check"
+    },
+    "verify_hint": {
+      "it": "Controlla intestazione binaria Safetensors/GGUF e completezza payload su disco.",
+      "en": "Checks Safetensors/GGUF binary headers and full payload size on disk."
+    },
+    "verify_running": {
+      "it": "Verifica file su disco in corso...",
+      "en": "Checking model files on disk..."
+    },
+    "verify_ok": {
+      "it": "Validi",
+      "en": "Valid"
+    },
+    "verify_bad": {
+      "it": "Corrotti / Troncati",
+      "en": "Corrupted / Truncated"
+    },
+    "verify_missing": {
+      "it": "Mancanti (slot)",
+      "en": "Missing (slots)"
     }
   }
 }

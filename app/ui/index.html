@@ -195,6 +195,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div class="vram" id="vram-value">VRAM —/— MB</div>
 <div class="ram" id="ram-value">RAM — GB</div>
 <button type="button" id="btn-console-open" class="btn-ghost-sm" title="Console motore (real-time)" aria-label="Console motore">&gt;_</button>
+<button type="button" id="btn-tasks-open" class="btn-ghost-sm tasks-open-btn" title="Task e Download in corso" aria-label="Task e Download">&#8681; <span data-i18n="tasks.open_btn">Task &amp; Download</span> <span class="tasks-badge" id="tasks-badge" hidden>0</span></button>
 </div>
 <span class="queue-count" id="queue-count" data-i18n-args="queue.count">0 in coda</span>
 <div class="font-scale-grp" id="font-scale-grp" role="group" data-i18n-aria="top.font_size" aria-label="Dimensione testo">
@@ -525,7 +526,11 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
         <h3 class="step-name" style="margin-top:0">📦 2 · Modelli Consigliati per la tua Selezione</h3>
         <p class="hint">Cartella libreria attiva: <code id="catalog-models-root">—</code> — i file già presenti sono riconosciuti automaticamente senza duplicazioni.</p>
       </div>
-      <span id="catalog-dl-status" class="hint"></span>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span id="catalog-dl-status" class="hint"></span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-open-tasks-setup" data-i18n="tasks.open_btn">Task &amp; Download</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-verify-models-setup" data-i18n="tasks.verify_btn">Verifica Integrità File</button>
+      </div>
     </div>
     <div id="catalog-tiers" class="bundle-grid"></div>
   </div>
@@ -681,6 +686,37 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div class="modal-body"><div class="engine-console" id="engine-console" style="max-height:65vh;overflow:auto;user-select:text;-webkit-user-select:text"></div></div>
 </div>
 </div>
+<div class="modal" id="tasks-modal" hidden>
+<div class="modal-card" role="dialog" aria-modal="true" style="max-width:860px;width:94vw">
+<div class="modal-header">
+  <h3 class="modal-title" data-i18n="tasks.modal_title">Background Task, Download &amp; Integrità Modelli</h3>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button id="btn-tasks-refresh" type="button" class="btn btn-secondary btn-sm" data-i18n="top.refresh">Aggiorna</button>
+    <button id="btn-tasks-verify" type="button" class="btn btn-primary btn-sm" data-i18n="tasks.verify_btn">Verifica Integrità File</button>
+    <button class="modal-close" id="tasks-close" type="button" aria-label="Chiudi">&times;</button>
+  </div>
+</div>
+<div class="modal-body">
+  <div class="tasks-section">
+    <div class="tasks-section-head"><span class="tasks-section-title" data-i18n="tasks.dl_section">Download Modelli &amp; File Parziali in Corso</span></div>
+    <div id="tasks-dl-list"></div>
+    <div class="tasks-section-head" style="margin-top:6px"><span class="hint" style="font-weight:700" data-i18n="tasks.partials_title">File parziali / cache temporanei su disco</span></div>
+    <div id="tasks-partial-list"></div>
+  </div>
+  <div class="tasks-section">
+    <div class="tasks-section-head"><span class="tasks-section-title" data-i18n="tasks.jobs_section">Coda Elaborazione Motore</span></div>
+    <div id="tasks-jobs-list"></div>
+  </div>
+  <div class="tasks-section">
+    <div class="tasks-section-head">
+      <span class="tasks-section-title" data-i18n="tasks.verify_section">Verifica Integrità Modelli &amp; LoRA</span>
+      <span class="hint" data-i18n="tasks.verify_hint">Controlla intestazione binaria Safetensors/GGUF e completezza payload su disco.</span>
+    </div>
+    <div id="tasks-verify-box"><span class="hint" data-i18n="tasks.verify_hint">Controlla intestazione binaria Safetensors/GGUF e completezza payload su disco.</span></div>
+  </div>
+</div>
+</div>
+</div>
 <div class="modal" id="picker-modal" hidden>
 <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="picker-title">
 <div class="modal-header"><h3 class="modal-title" id="picker-title" data-i18n="assets.picker_title">Seleziona file modello</h3><button class="modal-close" id="picker-close" type="button" data-i18n-aria="about.close" aria-label="Chiudi">&times;</button></div>
@@ -708,12 +744,12 @@ function fmtDate(ts){ if(!ts) return '—'; var d=new Date(ts*1000); return d.to
 function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(function(el){ var key=el.dataset.i18n; if(key){ el.textContent=t(key); } }); document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ var key=el.dataset.i18nPh; if(key){ el.placeholder=t(key); } }); document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ var key=el.dataset.i18nAria; if(key){ el.setAttribute('aria-label',t(key)); } }); }
 function setTheme(theme){ document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('h3-theme',theme); document.getElementById('btn-theme').textContent=theme==='dark'?'🌙':'☀️'; document.getElementById('btn-theme').dataset.i18nAria=theme==='dark'?'top.theme_dark':'top.theme_light'; var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim()); applyI18n(); if(typeof drawSpark==='function') drawSpark(); }
 function setFontScale(scale){ var s=String(scale||'1'); document.documentElement.style.setProperty('--fs-scale',s); localStorage.setItem('h3-font-scale',s); document.querySelectorAll('#font-scale-grp .font-scale-btn').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.scale===s?'true':'false'); }); }
-function setLang(lang){ LANG=lang; localStorage.setItem('h3-lang',lang); document.documentElement.setAttribute('lang',lang); var langBtn=document.getElementById('btn-lang'); if(langBtn) langBtn.textContent=lang==='it'?'EN':'IT'; applyI18n(); renderAvatarSelects(); renderHeader(); renderStatusBar(); renderFlow(); renderQueue(); renderStepper(); renderStepPanels(); renderHistory(); renderAssets(); renderSetup(); renderAbout(); renderEngine(); renderProjectBar(); renderProjects(); }
+function setLang(lang){ LANG=lang; localStorage.setItem('h3-lang',lang); document.documentElement.setAttribute('lang',lang); var langBtn=document.getElementById('btn-lang'); if(langBtn) langBtn.textContent=lang==='it'?'EN':'IT'; applyI18n(); renderAvatarSelects(); renderHeader(); renderStatusBar(); renderFlow(); renderQueue(); renderStepper(); renderStepPanels(); renderHistory(); renderAssets(); renderSetup(); renderAbout(); renderEngine(); renderProjectBar(); renderProjects(); if(typeof renderTasksModal==='function') renderTasksModal(); }
 var state={
 tab:'studio', step:1, maxStep:1,
 status:{engine_status:'stopped',queue_size:0,telemetry:{}},
 config:{paths:{},model_assets:{},network:{},defaults:{},app_version:'',model_profiles:{},preview:{},rules:{ref_resize:{}},vram_tiers:{}},
-assetStatus:{},assetInputs:{},downloads:{},logs:[],
+assetStatus:{},assetInputs:{},downloads:{},tasksData:null,verifyData:null,logs:[],
 refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],historySelected:{},historyPreviewId:null,historyFrames:{},projects:[],currentProject:null,libraryItems:[],libCat:'avatars',libForm:{id:null,name:'',description:'',images:[],primary_index:0,audio:null},now:0,historySort:{col:null,dir:'asc'},
 previewEnabled:false,previewImage:null,previewFrames:[],previewSel:null,previewJobId:null,
 browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[]},
@@ -2801,7 +2837,7 @@ async function deleteLibraryItem(cat, id){
 }
 function getHistoryCell(j,col){ switch(col){ case'id':return (j.job_id||'').slice(0,8); case'status':return j.status||''; case'date':return j.created_at||0; case'duration':return (j.overrides&&j.overrides.duration_sec)||0; case'model':return ((j.overrides&&j.overrides.model_profile)||'standard'); case'images':return (j.staged_images||[]).length; default:return ''; } }
 function engineAction(ep){ notify(t('toast.running')); api(ep,{method:'POST'}).then(async function(r){ if(!r.ok){ throw new Error(await h3ApiErr(r)); } return pollStatus(); }).then(function(){ notify(t('toast.ok')); }).catch(function(e){ notify(e.message,'error'); }); }
-function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ if(state.activeJob&&state.activeJob.job_id===m.job.job_id) state.activeJob=m.job; renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); if(state.tab==='history') loadHistory(); }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
+function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ if(state.activeJob&&state.activeJob.job_id===m.job.job_id) state.activeJob=m.job; renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); if(state.tab==='history') loadHistory(); }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); loadTasksUI(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
 function renderConsole(){ var box=document.getElementById('engine-console'); if(!box) return; box.innerHTML=state.logs.map(function(l){ return '<div>'+esc(l)+'</div>'; }).join(''); box.scrollTop=box.scrollHeight; }
 function updatePromptMeta(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var meta=document.getElementById('pe-meta'); if(meta) meta.textContent=t('prompt.counters').replace('{chars}',String(ta.value.length)).replace('{lines}',String(ta.value.split('\n').length)); }
 var _catalogTimer=null;
@@ -2831,7 +2867,114 @@ async function loadCatalogUI(){
     var anyDl=Object.keys(dlMap).some(function(k){ var st=dlMap[k]&&dlMap[k].status; return st==='queued'||st==='downloading'; });
     if(_catalogTimer){ clearTimeout(_catalogTimer); _catalogTimer=null; }
     if(anyDl){ _catalogTimer=setTimeout(loadCatalogUI,3000); }
+    loadTasksUI();
   }catch(e){ console.warn('[catalog]',e); }
+}
+var _tasksTimer=null;
+function renderTasksBadge(d){
+  var b=document.getElementById('tasks-badge'); if(!b) return;
+  var act=(d&&d.active_count)||0;
+  var part=(d&&d.partial_count)||0;
+  var cnt=act>0?act:part;
+  b.hidden=cnt<=0;
+  b.textContent=String(cnt);
+  b.classList.toggle('pulse',act>0);
+  b.classList.toggle('warn',act===0&&part>0);
+}
+function renderTasksModal(){
+  var d=state.tasksData;
+  renderTasksBadge(d);
+  var dlEl=document.getElementById('tasks-dl-list');
+  var partEl=document.getElementById('tasks-partial-list');
+  var jobsEl=document.getElementById('tasks-jobs-list');
+  if(!d){
+    if(dlEl) dlEl.innerHTML='<span class="hint">'+esc(t('tasks.dl_empty'))+'</span>';
+    if(partEl) partEl.innerHTML='<span class="hint">'+esc(t('tasks.partials_none'))+'</span>';
+    if(jobsEl) jobsEl.innerHTML='<span class="hint">'+esc(t('tasks.jobs_empty'))+'</span>';
+  } else {
+    if(dlEl){
+      var allDls=[];
+      (d.catalog_downloads||[]).forEach(function(x){
+        allDls.push({kind:'catalog',name:x.filename,sub:(x.repo?x.repo+' · ':'')+(x.dest_dir||''),status:x.status,detail:x.detail||x.error||''});
+      });
+      (d.slot_downloads||[]).forEach(function(x){
+        var pct=(x.bytes_total&&x.bytes_total>0)?Math.round((x.bytes_done||0)*100/x.bytes_total)+'%':'';
+        allDls.push({kind:'slot',name:x.label||x.task_id,sub:(x.target_path||'')+(pct?' · '+pct:''),status:x.status,detail:x.error||''});
+      });
+      dlEl.innerHTML=allDls.length?allDls.map(function(x){
+        var cls=(x.status==='completed')?'ok':(x.status==='error'?'miss':'info');
+        var stLbl=x.status==='downloading'?'⬇ Download in corso':(x.status==='queued'?'⏳ In coda':(x.status==='completed'?'✓ Completato':'⚠ Errore'));
+        return '<div class="tasks-row"><div class="tasks-row-main"><div class="tasks-row-title">'+esc(x.name)+'</div>'+(x.sub?'<div class="tasks-row-sub">'+esc(x.sub)+'</div>':'')+(x.detail?'<div class="tasks-row-sub">'+esc(x.detail)+'</div>':'')+'</div><div class="tasks-row-actions"><span class="pill-badge '+cls+'">'+esc(stLbl)+'</span></div></div>';
+      }).join(''):'<span class="hint">'+esc(t('tasks.dl_empty'))+'</span>';
+    }
+    if(partEl){
+      var parts=d.partial_files||[];
+      partEl.innerHTML=parts.length?parts.map(function(p){
+        var cls=p.active?'info':'warn';
+        var stLbl=p.active?t('tasks.partial_active'):t('tasks.partial_stale');
+        return '<div class="tasks-row"><div class="tasks-row-main"><div class="tasks-row-title">'+esc(p.filename)+' · '+fmtMb(p.size_mb)+'</div><div class="tasks-row-sub">'+esc(p.path)+' ('+Math.round(p.age_sec||0)+'s fa)</div></div><div class="tasks-row-actions"><span class="pill-badge '+cls+'">'+esc(stLbl)+'</span><button type="button" class="btn btn-danger btn-sm" data-part-del="'+esc(p.path)+'">'+esc(t('tasks.partial_del'))+'</button></div></div>';
+      }).join(''):'<span class="hint">'+esc(t('tasks.partials_none'))+'</span>';
+      partEl.querySelectorAll('[data-part-del]').forEach(function(b){ b.onclick=function(){ deletePartialFile(b.dataset.partDel); }; });
+    }
+    if(jobsEl){
+      var jobs=d.engine_jobs||[];
+      jobsEl.innerHTML=jobs.length?jobs.map(function(j){
+        var pct=Math.round((j.progress||0)*100);
+        return '<div class="tasks-row"><div class="tasks-row-main"><div class="tasks-row-title">Job '+esc(String(j.job_id||'').slice(0,8))+(j.model_profile?' · '+esc(j.model_profile):'')+'</div><div class="tasks-row-sub">Step '+esc(String(j.step||0))+' / '+esc(String(j.total_steps||'?'))+' · '+pct+'%</div></div><div class="tasks-row-actions"><span class="pill-badge '+(j.status==='running'?'info':'warn')+'">'+esc(j.status||'')+'</span></div></div>';
+      }).join(''):'<span class="hint">'+esc(t('tasks.jobs_empty'))+'</span>';
+    }
+  }
+  var vBox=document.getElementById('tasks-verify-box');
+  if(vBox && state.verifyData){
+    var vd=state.verifyData;
+    var okC=vd.valid_count||0, badC=vd.corrupted_count||0;
+    var missC=Math.max(0,(vd.total||0)-okC-badC);
+    var sumHtml='<div class="verify-summary-bar">'
+      +'<span class="pill-badge ok">✓ '+esc(t('tasks.verify_ok'))+': '+okC+'</span>'
+      +'<span class="pill-badge '+(badC?'miss':'ok')+'">'+(badC?'⚠ ':'✓ ')+esc(t('tasks.verify_bad'))+': '+badC+'</span>'
+      +(missC?'<span class="pill-badge warn">'+esc(t('tasks.verify_missing'))+': '+missC+'</span>':'')
+      +'</div>';
+    var rows=(vd.files||[]).map(function(f){
+      var cls=f.valid?'ok':(f.exists?'miss':'warn');
+      var badge=f.valid?'✓ OK':(f.exists?'⚠ Corrotto':'Mancante');
+      return '<div class="tasks-row"><div class="tasks-row-main"><div class="tasks-row-title">'+esc(f.filename)+(f.size_gb!=null?' ('+f.size_gb+' GB)':'')+'</div><div class="tasks-row-sub">'+esc(f.label)+' · '+esc(f.message)+'</div></div><div class="tasks-row-actions"><span class="pill-badge '+cls+'">'+badge+'</span></div></div>';
+    }).join('');
+    vBox.innerHTML=sumHtml+'<div class="verify-list">'+rows+'</div>';
+  }
+}
+async function loadTasksUI(){
+  try{
+    var r=await api('/api/v1/system/tasks'); if(!r.ok) return;
+    var d=await r.json();
+    state.tasksData=d;
+    renderTasksModal();
+    if(_tasksTimer){ clearTimeout(_tasksTimer); _tasksTimer=null; }
+    var modalOpen=!(document.getElementById('tasks-modal')||{hidden:true}).hidden;
+    if(modalOpen || (d.active_count||0)>0 || (d.partial_count||0)>0){
+      _tasksTimer=setTimeout(loadTasksUI,3000);
+    }
+  }catch(e){ console.warn('[tasks]',e); }
+}
+async function openTasksModal(autoVerify){
+  var m=document.getElementById('tasks-modal');
+  if(m) m.hidden=false;
+  await loadTasksUI();
+  if(autoVerify || !state.verifyData) await verifyModelsIntegrity();
+}
+async function verifyModelsIntegrity(){
+  var vBox=document.getElementById('tasks-verify-box');
+  if(vBox) vBox.innerHTML='<span class="hint">⏳ '+esc(t('tasks.verify_running'))+'</span>';
+  var r=await api('/api/v1/models/verify',{method:'POST'});
+  if(!r.ok){ if(vBox) vBox.innerHTML='<span class="hint">'+esc(await h3ApiErr(r))+'</span>'; return; }
+  state.verifyData=await r.json();
+  renderTasksModal();
+}
+async function deletePartialFile(path){
+  if(!confirm(t('tasks.partial_confirm'))) return;
+  var r=await api('/api/v1/system/tasks/partial?path='+encodeURIComponent(path),{method:'DELETE'});
+  if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+  notify('File parziale rimosso');
+  await loadTasksUI();
 }
 function renderSetupCatalog(cat){
   var hw=cat.hardware||{};
@@ -2989,12 +3132,12 @@ function renderStep4Enhancers(cat){
 
 async function downloadCatalogTier(tid){
   var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({tier:tid})});
-  if(r.ok){ var d=await r.json(); notify(d.queued?('Download avviato ('+d.queued+' file mancanti)...'):'Tutti i file del bundle sono già presenti su disco'); loadCatalogUI(); }
+  if(r.ok){ var d=await r.json(); notify(d.queued?('Download avviato ('+d.queued+' file mancanti)...'):'Tutti i file del bundle sono già presenti su disco'); loadCatalogUI(); loadTasksUI(); if(d.queued) openTasksModal(false); }
   else { notify(await h3ApiErr(r),'error'); }
 }
 async function downloadCatalogEnhancer(eid){
   var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({enhancer_id:eid})});
-  if(r.ok){ var d=await r.json(); notify(d.queued?'Download LoRA avviato...':'LoRA già presente su disco'); loadCatalogUI(); }
+  if(r.ok){ var d=await r.json(); notify(d.queued?'Download LoRA avviato...':'LoRA già presente su disco'); loadCatalogUI(); loadTasksUI(); if(d.queued) openTasksModal(false); }
   else { notify(await h3ApiErr(r),'error'); }
 }
 async function setVramOverride(val){
@@ -3061,8 +3204,10 @@ async function init(){
     if(busy){ ev.preventDefault(); ev.returnValue=''; }
   });
   var urlTheme=new URLSearchParams(location.search).get('theme'); if(urlTheme) setTheme(urlTheme);
-  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ var m=document.getElementById('picker-modal'); if(m&&!m.hidden){ m.hidden=true; } var pf=document.getElementById('f-prompt'); if(pf&&pf.classList.contains('pe-fullscreen')){ pf.classList.remove('pe-fullscreen'); pf.style.minHeight='140px'; } }});
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ ['picker-modal','console-modal','tasks-modal','frame-zoom-modal'].forEach(function(mid){ var el=document.getElementById(mid); if(el&&!el.hidden) el.hidden=true; }); var pf=document.getElementById('f-prompt'); if(pf&&pf.classList.contains('pe-fullscreen')){ pf.classList.remove('pe-fullscreen'); pf.style.minHeight='140px'; } }});
   var pickerModal=document.getElementById('picker-modal'); if(pickerModal){ pickerModal.addEventListener('click',function(ev){ if(ev.target===pickerModal) pickerModal.hidden=true; }); }
+  var consoleModal=document.getElementById('console-modal'); if(consoleModal){ consoleModal.addEventListener('click',function(ev){ if(ev.target===consoleModal) consoleModal.hidden=true; }); }
+  var tasksModal=document.getElementById('tasks-modal'); if(tasksModal){ tasksModal.addEventListener('click',function(ev){ if(ev.target===tasksModal) tasksModal.hidden=true; }); }
   var fzm=document.getElementById('frame-zoom-modal'); if(fzm){ fzm.addEventListener('click',function(ev){ if(ev.target===fzm) fzm.hidden=true; }); }
   safeOn('frame-zoom-close','onclick',function(){ var m=document.getElementById('frame-zoom-modal'); if(m) m.hidden=true; });
   var spark=document.getElementById('spark'); if(spark&&window.ResizeObserver){ new ResizeObserver(function(){ if(typeof drawSpark==='function') drawSpark(); }).observe(spark); }
@@ -3081,6 +3226,7 @@ async function init(){
   await loadHistory();
   await loadProjects();
   await loadLibrary();
+  await loadTasksUI();
   renderStepper();
   renderStepPanels();
   renderSummary();
@@ -3226,6 +3372,12 @@ async function init(){
     safeOn('btn-scan-apply','onclick',function(){ applyScannedModels(); });
     safeOn('btn-console-open','onclick',function(){ var m=document.getElementById('console-modal'); if(m) m.hidden=false; });
     safeOn('console-close','onclick',function(){ var m=document.getElementById('console-modal'); if(m) m.hidden=true; });
+    safeOn('btn-tasks-open','onclick',function(){ openTasksModal(false); });
+    safeOn('tasks-close','onclick',function(){ var m=document.getElementById('tasks-modal'); if(m) m.hidden=true; });
+    safeOn('btn-tasks-refresh','onclick',function(){ loadTasksUI(); });
+    safeOn('btn-tasks-verify','onclick',function(){ verifyModelsIntegrity(); });
+    safeOn('btn-open-tasks-setup','onclick',function(){ openTasksModal(false); });
+    safeOn('btn-verify-models-setup','onclick',function(){ openTasksModal(true); });
     safeOn('btn-lib-ai-vision','onclick',function(){ aiDescribeLibPhoto(this); });
     safeOn('btn-lib-ai-enhance','onclick',function(){ aiEnhanceField('lib-desc','description',this); });
     safeOn('e-start','onclick',function(){ engineAction('/api/v1/engine/start'); });

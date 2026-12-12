@@ -61,7 +61,7 @@ _MODEL_EXTENSIONS = {".safetensors", ".gguf", ".sft", ".pt", ".pth", ".ckpt"}
 
 
 def validate_model_header(file_path: Path) -> Tuple[bool, str]:
-    """Verifica rapida senza caricare il file in RAM: magic bytes + header."""
+    """Verifica rapida senza caricare il file in RAM: magic bytes, header e integrità offset."""
     if not file_path.exists() or not file_path.is_file():
         return False, "File non trovato su disco"
     size = file_path.stat().st_size
@@ -78,6 +78,11 @@ def validate_model_header(file_path: Path) -> Tuple[bool, str]:
                 version = struct.unpack("<I", f.read(4))[0]
                 if version not in (1, 2, 3):
                     return False, f"Versione GGUF non supportata: {version}"
+                if version in (2, 3) and size >= 24:
+                    tensor_count = struct.unpack("<Q", f.read(8))[0]
+                    if tensor_count == 0:
+                        return False, "File GGUF senza tensori (header vuoto o troncato)"
+                    return True, f"GGUF v{version} valido ({tensor_count} tensori, {size / (1024**3):.2f} GB)"
                 return True, f"GGUF v{version} valido ({size / (1024**3):.2f} GB)"
 
             elif suffix == ".safetensors":
@@ -92,6 +97,21 @@ def validate_model_header(file_path: Path) -> Tuple[bool, str]:
                 header_json = json.loads(f.read(header_len).decode("utf-8"))
                 if not isinstance(header_json, dict) or len(header_json) == 0:
                     return False, "Metadata tensori safetensors vuoti"
+                max_end = 0
+                for key, meta in header_json.items():
+                    if key == "__metadata__" or not isinstance(meta, dict):
+                        continue
+                    offs = meta.get("data_offsets")
+                    if isinstance(offs, list) and len(offs) == 2:
+                        end_off = int(offs[1])
+                        if end_off > max_end:
+                            max_end = end_off
+                expected_size = 8 + header_len + max_end
+                if size < expected_size:
+                    return (
+                        False,
+                        f"File safetensors troncato o incompleto ({size / (1024**3):.2f} / {expected_size / (1024**3):.2f} GB)",
+                    )
                 return True, f"Safetensors valido ({len(header_json)} tensori, {size / (1024**3):.2f} GB)"
 
             else:
