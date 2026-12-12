@@ -170,7 +170,39 @@ def install_mini_comfy_engine(
     if not vhs_dir.exists() and local_source:
         _copy_custom_node(local_source / "ComfyUI-VideoHelperSuite", vhs_dir, log=log)
 
+    # 5. Custom node interni gestiti dal repository (es. h3_audio_fix)
+    sync_bundled_custom_nodes(comfy_dir, log=log)
+
     print("[OK] Motore Mini-ComfyUI + h3-optimizations + ComfyUI-GGUF pronti.")
+
+
+def sync_bundled_custom_nodes(
+    comfy_dir: Path,
+    log: Optional[Callable[[str], None]] = None,
+) -> List[str]:
+    """Sincronizza i custom node tracciati in app/custom_nodes/ verso engine/ComfyUI/custom_nodes/."""
+    bundled_root = Path(__file__).resolve().parent / "custom_nodes"
+    if not bundled_root.is_dir():
+        return []
+    dst_custom_nodes = comfy_dir / "custom_nodes"
+    dst_custom_nodes.mkdir(parents=True, exist_ok=True)
+    synced: List[str] = []
+    for node_dir in sorted(p for p in bundled_root.iterdir() if p.is_dir()):
+        dst_node = dst_custom_nodes / node_dir.name
+        dst_node.mkdir(parents=True, exist_ok=True)
+        for src_file in node_dir.rglob("*"):
+            if not src_file.is_file() or "__pycache__" in src_file.parts:
+                continue
+            rel = src_file.relative_to(node_dir)
+            dst_file = dst_node / rel
+            dst_file.parent.mkdir(parents=True, exist_ok=True)
+            src_bytes = src_file.read_bytes()
+            if not dst_file.exists() or dst_file.read_bytes() != src_bytes:
+                shutil.copy2(src_file, dst_file)
+                synced.append(f"{node_dir.name}/{rel.as_posix()}")
+    if synced and log:
+        log(f"[SETUP] custom_nodes sincronizzati: {', '.join(synced)}")
+    return synced
 
 
 def check_engine(log: Optional[Callable[[str], None]] = None) -> dict:

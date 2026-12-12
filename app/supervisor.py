@@ -174,11 +174,21 @@ class ComfyEngineSupervisor:
         if preview is not None and getattr(preview, "enabled", False):
             cmd += ["--preview-method", "latent2rgb"]
 
+        import os
+        from app.bootstrap_engine import sync_bundled_custom_nodes
+
+        sync_bundled_custom_nodes(main_py.parent, log=self._log)
+
+        env = os.environ.copy()
+        env.setdefault("TORCH_COMPILE_DISABLE", "1")
+        env.setdefault("TORCHINDUCTOR_COMPILE_THREADS", "0")
+
         creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         self.status = "starting"
         self.process = subprocess.Popen(
             cmd,
             cwd=str(main_py.parent),
+            env=env,
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,

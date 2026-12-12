@@ -130,6 +130,7 @@ class EngineConfig(BaseModel):
             "--disable-auto-launch",
             "--disable-metadata",
             "--disable-comfy-compiler",
+            "--disable-cuda-graphs",
         ]
     )
     # Cartella custom_nodes locale da cui copiare i custom node se presenti (ADR-003)
@@ -157,7 +158,7 @@ class H3OptimizationsConfig(BaseModel):
     qkv_streaming_mode: str = "Auto"
     embedding_memory_mode: str = "Auto"
     kitchen_v_memory_mode: str = "Lower VRAM (slower)"
-    vbar_residency: str = "0 blocks"
+    vbar_residency: str = "2 blocks"
     video_attention_budget: float = 0.15
     denser_early_late_steps: bool = True
 

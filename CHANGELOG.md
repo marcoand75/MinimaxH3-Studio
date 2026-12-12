@@ -6,6 +6,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Risolto — 2026-12-12
+
+- Step 69: risolti i crash CUDA/VRAM (`Fatal Python error: Aborted`, errori warp `nvlddmkm`) e il conseguente fallimento su `SaveVideo` (`avcodec_send_frame() returned 22` con frame neri o corrotti `NaN`/`Inf`):
+  - riattivato DynamicVRAM AIMDO (`H3AIMDOResidencyLimiter`) rimuovendo i flag statici `--disable-dynamic-vram`, `--disable-async-offload`, `--disable-pinned-memory`, `--lowvram` (mantenendo `--disable-cuda-graphs`) e ripristinato il preset H3 del workflow originale in `app/config.py` (`vbar_residency="2 blocks"`, `qkv_streaming_mode="Auto"`, `kitchen_v_memory_mode="Lower VRAM (slower)"`, `chunk_rows=4096`, `video_attention_budget=0.15`, `denser_early_late_steps=True`);
+  - impostate di default in `ComfyEngineSupervisor.start()` (`app/supervisor.py`) le variabili ambiente `TORCH_COMPILE_DISABLE=1` e `TORCHINDUCTOR_COMPILE_THREADS=0` come nello script originale `run_nvidia_gpu.bat`, oltre alla sincronizzazione automatica dei custom node bundled tramite `sync_bundled_custom_nodes` (`app/bootstrap_engine.py`);
+  - tracciato il custom node `app/custom_nodes/h3_audio_fix/__init__.py` con chunking `av.AudioFifo` su `AudioStream.encode` e `[H3 Integrity Guard]` su `AudioStream.encode` / `VideoFromComponents.save_to` per rifiutare con errore esplicito i tensori non finiti (`NaN`/`±Inf`) prima della scrittura su disco;
+  - esteso il trigger di riavvio pulito del motore in `queue_worker` (`app/main.py`) agli errori `h3 integrity guard` e `avcodec_send_frame`, e aggiunti il selettore `#e-h3-qkv` (`QKV Streaming Mode`) e i nuovi default DynamicVRAM in `app/ui/index.html`;
+  - aggiunta la suite offline `tests/test_h3_audio_fix.py`.
+
 ### Aggiunto — 2026-12-12
 
 - Step 68: arricchiti i dettagli Storico Job (`renderHistoryDetailHtml` in `app/ui/index.html`): aggiunta card dedicata *Enhancement & LoRA attivi*, persistenza completa dei parametri effettivi eseguiti da ComfyUI (`_resolved` in `app/main.py` con UNet, Text Encoder, VAE, Turbo LoRA, Sampler/Scheduler, Architettura, Frame, VRAM Opt e LoRA applicate con relativo peso), salvataggio/ripristino di `camera`, `lighting`, `music`, `video_vae_mode` e `text_encoder_mode`, miniature cliccabili delle reference (`staged_images`), azione/note extra, prompt completo espandibile con copia rapida e durata esecuzione.

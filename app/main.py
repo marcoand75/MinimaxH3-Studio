@@ -276,18 +276,19 @@ async def queue_worker():
             else:
                 err_text = str(exc)
                 low = err_text.lower()
-                # Errori CUDA "sticky" (es. illegal memory access, codice 700): il contesto
-                # CUDA del motore resta corrotto, quindi va riavviato per i job successivi.
+                # Errori CUDA "sticky" o tensori non finiti/corrotti: il contesto
+                # GPU va riavviato prima di processare i job successivi.
                 cuda_sticky = (
                     "illegal memory access" in low
                     or "sticky error" in low
                     or "cuda_error_illegal_address" in low
+                    or "h3 integrity guard" in low
+                    or "avcodec_send_frame" in low
                 )
                 if cuda_sticky:
                     err_text += (
-                        "\n\n[H3 Studio] Errore CUDA irreversibile: il motore viene riavviato "
-                        "automaticamente. Riprova con VAE FP16, risoluzione 0.4 MP o attention "
-                        "'default' (Motore → Regole) per isolare la causa."
+                        "\n\n[H3 Studio] Errore CUDA o integrità tensori rilevato: il motore "
+                        "viene riavviato automaticamente per ripristinare uno stato VRAM pulito."
                     )
                 job["status"] = "failed"
                 job["error"] = err_text
