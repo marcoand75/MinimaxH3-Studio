@@ -353,8 +353,16 @@ def main(argv: Optional[list] = None) -> int:
         def _on_closing():
             reasons = []
             base_url = f"http://127.0.0.1:{port}"
+            headers = {}
             try:
-                r = httpx.get(f"{base_url}/api/v1/queue", timeout=0.8)
+                from app.config import config_store
+                ak = getattr(getattr(config_store.data, "network", None), "api_key", "") or ""
+                if ak:
+                    headers["X-API-Key"] = ak
+            except Exception:
+                pass
+            try:
+                r = httpx.get(f"{base_url}/api/v1/queue", headers=headers, timeout=0.8)
                 if r.status_code == 200:
                     q = r.json().get("queue") or []
                     active = [j for j in q if j.get("status") in ("running", "queued")]
@@ -363,7 +371,7 @@ def main(argv: Optional[list] = None) -> int:
             except Exception:
                 pass
             try:
-                r = httpx.get(f"{base_url}/api/v1/system/tasks", timeout=0.8)
+                r = httpx.get(f"{base_url}/api/v1/system/tasks", headers=headers, timeout=0.8)
                 if r.status_code == 200:
                     act_cnt = int(r.json().get("active_count") or 0)
                     if act_cnt > 0:

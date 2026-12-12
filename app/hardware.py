@@ -103,9 +103,12 @@ def _classify_model_file(filename: str) -> Optional[str]:
     low = filename.lower()
     if low.endswith(".gguf") or "nf4" in low or "taeh3" in low:
         return None
-    if "audio_vae" in low or ("audio" in low and "vae" in low):
+    is_h3 = ("minimax" in low or "h3" in low)
+    if not is_h3:
+        return None
+    if "audio" in low and "vae" in low:
         return "audio_vae"
-    if "minimax_h3_video_vae_fp16" in low:
+    if "minimax_h3_video_vae_fp16" in low or "minimax_h3_video_vae_int8_convrot" in low:
         return "video_vae"
     if "ref2v_turbo_8step" in low and "comfyui_bf16" in low:
         return "turbo_lora"
