@@ -353,7 +353,7 @@ def main(argv: Optional[list] = None) -> int:
         def _on_closing():
             reasons = []
             try:
-                with urllib.request.urlopen(f"{base_url}/api/v1/queue", timeout=1.5) as resp:
+                with urllib.request.urlopen(f"{base_url}/api/v1/queue", timeout=0.8) as resp:
                     q = json.loads(resp.read().decode("utf-8")).get("queue") or []
                 active = [j for j in q if j.get("status") in ("running", "queued")]
                 if active:
@@ -361,17 +361,11 @@ def main(argv: Optional[list] = None) -> int:
             except Exception:
                 pass
             try:
-                with urllib.request.urlopen(f"{base_url}/api/v1/system/tasks", timeout=1.5) as resp:
+                with urllib.request.urlopen(f"{base_url}/api/v1/system/tasks", timeout=0.8) as resp:
                     t = json.loads(resp.read().decode("utf-8"))
                 act_cnt = int(t.get("active_count") or 0)
                 if act_cnt > 0:
                     reasons.append(f"• {act_cnt} download o task in background in corso")
-            except Exception:
-                pass
-            try:
-                chk = window.evaluate_js("window.h3CheckBeforeClose ? window.h3CheckBeforeClose() : null")
-                if isinstance(chk, dict) and chk.get("dirty"):
-                    reasons.append("• Modifiche al progetto o allo Studio non salvate")
             except Exception:
                 pass
             if reasons and sys.platform == "win32":
