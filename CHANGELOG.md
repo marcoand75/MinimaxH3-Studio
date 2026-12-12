@@ -6,6 +6,14 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Modificato — 2026-12-12
+
+- Step 74: refactoring completo selezione modelli, LoRA, Text Encoder e ottimizzazioni VRAM per fascia (`6gb`/`8gb`/`16gb`):
+  - `app/config.py` e `config.json`: rinominato `fast` → `compact_w6a8`, rimossi `ultra` (NF4) e profili GGUF non supportati, aggiunto `fl2va_asset` per profilo, aggiunto slot `text_encoder_int4` (`minimaxH3INT4Convrot_qwen3vl32bInt4.safetensors`) e unificati i 3 tier VRAM (`6gb`, `8gb`, `16gb`).
+  - `app/models_catalog.json` (v2.2): aggiornato `valid_frames` (`73..362`), rimossi TE GGUF Unsloth e `Abiray Q4_K_M`, allineati i preset per fascia, aggiunta `priority` e corretti trigger/strength delle Enhancer LoRA (`r34l1sm`, `perfe8ct`, `DY`, `hmmotion`, `pussy`, rimosso trigger obsoleto su `HMBreastsV2`, `anatomy_detail` a `0.50/0.40`, `camera_crossview` disabilitata in attesa pipeline V2V).
+  - `app/workflow_builder.py` e `app/main.py`: unificato `effective_vram_gb`, selezione FL2VA legata al profilo, fail-safe 20 step se manca Turbo LoRA, ordinamento Enhancer per `priority`, override sampler/scheduler solo fuori da 4-step draft, `H3AIMDOResidencyLimiter` e `H3SparseAttention` per fascia/regime, `ImageScale` center-crop su FL2VA, `ref_image_size` (`match`/`max`) su Ref2VA, rispetto `text_encoder_mode`/`video_vae_mode` e tracciamento `warnings` in `_resolved`.
+  - `app/ui/index.html`: `applySmartPreset` su `standard`, `#f-te-mode` (`nvfp4` | `int4_convrot`), disabilitazione `camera_crossview` e retrocompatibilità `loadJob`.
+
 ### Aggiunto — 2026-12-12
 
 - Step 73: nuovo documento tecnico `docs/MODEL_SELECTION_TECH.md` per validazione esterna di modelli, Text Encoder, VAE, Turbo LoRA, enhancer LoRA, preset per fascia VRAM e costruzione del grafo ComfyUI (`app/workflow_builder.py`, `app/models_catalog.json`, `config.json`), con inventario dei file installati e 13 discrepanze/punti aperti (D1–D13) individuati leggendo il codice.

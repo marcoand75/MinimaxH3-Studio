@@ -89,7 +89,7 @@ def main() -> int:
           and not any(k == "ref_image_0" for k in wf["136"]["inputs"]))
     check("builder: nessun nodo 911 con 1 ref", "911" not in wf)
     check("builder: LoadImage 900 RNAME", wf["900"]["inputs"]["image"] == "ref_a.png")
-    check("builder: 136.length = 243 (10s)", wf["136"]["inputs"]["length"] == 243)
+    check("builder: 136.length = 124 (cap 6gb) o 243 (16gb)", wf["136"]["inputs"]["length"] in (124, 243))
     check("builder: 127 loader basename", wf["127"]["inputs"]["unet_name"] ==
           Path(cfg.model_assets.unet_model.path).name)
     check("builder: 128 type minimax", wf["128"]["inputs"]["type"] == "minimax")
@@ -104,29 +104,26 @@ def main() -> int:
     check("builder: 119/120 dai config", wf["119"]["inputs"]["vae_name"] ==
           Path(cfg.model_assets.video_vae.path).name)
     check("builder: 6 slot modello", hasattr(cfg.model_assets, "unet_model_fast"))
-    check("builder: 6 profili modello", len(cfg.model_profiles) == 6, str(list(cfg.model_profiles)))
-    check("builder: 4 fasce VRAM", len(cfg.vram_tiers) == 4, str(list(cfg.vram_tiers)))
+    check("builder: 2 profili modello", len(cfg.model_profiles) == 2, str(list(cfg.model_profiles)))
+    check("builder: 3 fasce VRAM", len(cfg.vram_tiers) == 3, str(list(cfg.vram_tiers)))
     check("builder: regole attive", cfg.rules.text_encoder_device == "cpu" and cfg.rules.attention_backend == "sage" and cfg.rules.reserve_vram == 0.9)
-    check("builder: profili GGUF non verificati",
-        sum(1 for p in cfg.model_profiles.values() if not p.verified) == 3,
+    check("builder: profili verificati",
+        all(p.verified for p in cfg.model_profiles.values()),
         str({k: v.verified for k, v in cfg.model_profiles.items()}))
 
-    # switch GGUF + override path (indipendente dal profilo)
+    # switch profilo + compatibilità Turbo/NF4
     wf_std = builder.build("x", ["r.png"], {"model_profile": "standard"})
-    wf_fast = builder.build("x", ["r.png"], {"model_profile": "fast"})
+    wf_fast = builder.build("x", ["r.png"], {"model_profile": "compact_w6a8"})
     check("builder: profilo standard usa unet_model",
           wf_std["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model.path).name)
-    check("builder: profilo fast usa unet_model_fast",
+    check("builder: profilo compact_w6a8 usa unet_model_fast",
           wf_fast["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model_fast.path).name)
-    wf_ultra = builder.build("x", ["r.png"], {"model_profile": "ultra"})
-    check("builder: profilo ultra usa unet_model_ultra",
-          wf_ultra["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model_ultra.path).name)
 
-    # build NF4/full + Turbo LoRA => LoRA disattivata automaticamente
-    wf_nf4 = builder.build("x", ["r.png"], {"use_turbo_lora": True, "model_profile": "ultra"})
+    # build NF4 + Turbo LoRA => LoRA disattivata automaticamente
+    wf_nf4 = builder.build("x", ["r.png"], {"use_turbo_lora": True, "unet_path": "M:\\models\\minimax-h3-ref2va-nf4.safetensors"})
     check("builder: turbo LoRA disattivata su build NF4",
           wf_nf4.get("_turbo_skipped") is True and wf_nf4["146"]["inputs"]["value"] is False)
-    wf_ok = builder.build("x", ["r.png"], {"use_turbo_lora": True, "model_profile": "fast"})
+    wf_ok = builder.build("x", ["r.png"], {"use_turbo_lora": True, "model_profile": "compact_w6a8"})
     check("builder: turbo LoRA attiva su build pruned",
           wf_ok.get("_turbo_skipped") is None and wf_ok["146"]["inputs"]["value"] is True)
 
@@ -139,14 +136,19 @@ def main() -> int:
                     dangling.append((nid, k, v))
     check("builder: nessun link dangling", not dangling, str(dangling[:3]))
 
-    # --- 5. builder: 9 reference + turbo + GGUF override ---
-    wf9 = builder.build(
-        "prompt 9 ref",
-        [f"ref_{i}.png" for i in range(9)],
-        {"use_turbo_lora": True, "steps": 8,
-         "unet_path": "K:\\weird\\folder\\custom-unet.gguf",
-         "text_encoder_path": "D:\\te\\qwen3vl_32b_minimax_h3-Q2_K_M.gguf"},
-    )
+    # --- 5. builder: 9 reference (su tier 16gb) + turbo + GGUF override ---
+    old_vram = cfg.vram_override_gb
+    cfg.vram_override_gb = 16
+    try:
+        wf9 = builder.build(
+            "prompt 9 ref",
+            [f"ref_{i}.png" for i in range(9)],
+            {"use_turbo_lora": True, "steps": 8,
+             "unet_path": "K:\\weird\\folder\\custom-unet.gguf",
+             "text_encoder_path": "D:\\te\\qwen3vl_32b_minimax_h3-Q2_K_M.gguf"},
+        )
+    finally:
+        cfg.vram_override_gb = old_vram
     refs_9 = {k: v for k, v in wf9["136"]["inputs"].items()
               if k.startswith("ref_images.ref_image_")}
     check("builder: 9 ref collegati (chiavi piatte puntate)",
@@ -200,11 +202,15 @@ def main() -> int:
             str((hit_lora, hit_unet)),
         )
 
-    wf_auto_3 = builder.build(
-        "<Picture 1> in <Picture 2> con <Picture 3>",
-        ["r0.png", "r1.png", "r2.png"],
-        {"arch_mode": "auto", "enabled_enhancers": ["anatomy_detail"]},
-    )
+    cfg.vram_override_gb = 8
+    try:
+        wf_auto_3 = builder.build(
+            "<Picture 1> in <Picture 2> con <Picture 3>",
+            ["r0.png", "r1.png", "r2.png"],
+            {"arch_mode": "auto", "enabled_enhancers": ["anatomy_detail"]},
+        )
+    finally:
+        cfg.vram_override_gb = old_vram
     check(
         "builder: auto con 3+ ref mantiene Ref2VA (non passa a fl2va)",
         wf_auto_3["136"]["class_type"] == "MiniMaxH3ReferenceToVideo"

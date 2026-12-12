@@ -125,6 +125,7 @@ async def queue_worker():
             builder = H3WorkflowBuilder(base_tpl, config_store.data)
             graph = builder.build(job["prompt"], job["staged_images"], job["overrides"])
             turbo_skipped = bool(graph.pop("_turbo_skipped", False))
+            wf_warnings = list(graph.pop("_warnings", []) or [])
             enh_applied = [
                 {
                     "lora": graph[nid]["inputs"]["lora_name"],
@@ -158,10 +159,13 @@ async def queue_worker():
                 "kj_preview": "148" in graph,
                 "preview_frames": graph.get("148", {}).get("inputs", {}).get("preview_frames") if "148" in graph else 0,
                 "enhancer_loras": enh_applied,
+                "warnings": wf_warnings,
                 "final_prompt": graph.get("138", {}).get("inputs", {}).get("value"),
             }
             await job_store.update_job(job_id, {"overrides": job["overrides"]})
-            if turbo_skipped:
+            if wf_warnings:
+                job["note"] = " | ".join(wf_warnings)
+            elif turbo_skipped:
                 job["note"] = (
                     "Turbo LoRA disattivata: il modello selezionato usa una build "
                     "diversa (NF4/full) e le LoRA dist non sono compatibili."

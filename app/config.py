@@ -92,6 +92,12 @@ class ModelAssetsConfig(BaseModel):
             source_url=f"{DEFAULT_MODEL_SOURCE}/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
         )
     )
+    text_encoder_int4: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "text_encoders" / "minimaxH3INT4Convrot_qwen3vl32bInt4.safetensors"),
+            source_url="",
+        )
+    )
     video_vae: ModelAssetSpec = Field(
         default_factory=lambda: ModelAssetSpec(
             path=str(BASE_DIR / "models" / "vae" / "minimax_h3_video_vae_fp16.safetensors"),
@@ -183,6 +189,7 @@ class ModelProfileSpec(BaseModel):
     """Profilo modello selezionabile nella UI (slot + VRAM consigliata)."""
 
     slot: str
+    fl2va_asset: str = ""
     label: str = ""
     vram: str = ""
     note: str = ""
@@ -296,9 +303,20 @@ class AppConfig(BaseModel):
     model_assets: ModelAssetsConfig = Field(default_factory=ModelAssetsConfig)
     model_profiles: Dict[str, ModelProfileSpec] = Field(
         default_factory=lambda: {
-            "standard": ModelProfileSpec(slot="unet_model", label="Standard · int8 (19,5 GB)", vram="12 GB+", note="Qualità massima"),
-            "fast": ModelProfileSpec(slot="unet_model_fast", label="Fast · w6a8 (14,9 GB)", vram="8 GB", note="Consigliato 8 GB"),
-            "ultra": ModelProfileSpec(slot="unet_model_ultra", label="Ultra · NF4 (16,0 GB)", vram="6 GB · offload", note="Offload accettabile"),
+            "standard": ModelProfileSpec(
+                slot="unet_model",
+                fl2va_asset="minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+                label="Standard · INT8 ConvRot (19,5 GB)",
+                vram="6–24+ GB",
+                note="Consigliato · più veloce e preciso su tutte le fasce",
+            ),
+            "compact_w6a8": ModelProfileSpec(
+                slot="unet_model_fast",
+                fl2va_asset="minimax_h3_fl2va_pruned_w6a8.safetensors",
+                label="Compact · W6A8 (14,9 GB)",
+                vram="6–8 GB",
+                note="Risparmio VRAM (più lento di Standard)",
+            ),
         }
     )
     preview: PreviewConfig = Field(default_factory=PreviewConfig)
@@ -306,10 +324,9 @@ class AppConfig(BaseModel):
     ai: AIConfig = Field(default_factory=AIConfig)
     vram_tiers: Dict[str, VramTierSpec] = Field(
         default_factory=lambda: {
-            "6gb": VramTierSpec(label="6 GB", profile="6gb", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="768x432", megapixels=0.33, max_refs=2, max_frames=97, max_duration=4.0),
-            "8gb": VramTierSpec(label="8 GB", profile="8gb", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="864x480", megapixels=0.4, max_refs=3, max_frames=158, max_duration=6.5),
-            "10gb": VramTierSpec(label="10 GB", profile="10gb", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="1280x720", megapixels=0.98, max_refs=5, max_frames=192, max_duration=8.0),
-            "12gb": VramTierSpec(label="12 GB", profile="10gb", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="1344x768", megapixels=0.98, max_refs=5, max_frames=192, max_duration=8.0),
+            "6gb": VramTierSpec(label="6 GB", profile="standard", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="768x432", megapixels=0.35, max_refs=2, max_frames=124, max_duration=5.17),
+            "8gb": VramTierSpec(label="8 GB", profile="standard", video_vae="minimax_h3_video_vae_int8_convrot.safetensors", resolution="864x480", megapixels=0.5, max_refs=4, max_frames=192, max_duration=8.0),
+            "16gb": VramTierSpec(label="16+ GB", profile="standard", video_vae="minimax_h3_video_vae_fp16.safetensors", resolution="1344x768", megapixels=1.0, max_refs=9, max_frames=362, max_duration=15.08),
         }
     )
     network: NetworkConfig = Field(default_factory=NetworkConfig)
