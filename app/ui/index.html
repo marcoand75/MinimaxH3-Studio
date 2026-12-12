@@ -1339,7 +1339,7 @@ async function submitGeneration(){
         duration_sec:state.genForm.duration_sec,
         aspect_ratio:state.genForm.aspect_ratio,
         megapixels:state.genForm.megapixels,
-        seed:state.genForm.seed,
+        seed:qp?-1:state.genForm.seed,
         model_profile:state.genForm.model_profile,
         tier:state.tier,
         modifiers:h3ModifierPayload(state.modifiers),
@@ -1557,6 +1557,7 @@ function syncFreeFields(){
   var fsteps=document.getElementById('f-steps'); if(fsteps&&document.activeElement!==fsteps) fsteps.value=state.genForm.steps;
   var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
   var fvae=document.getElementById('f-vae'); if(fvae) fvae.value=state.genForm.video_vae_mode||'int8';
+  var fmod=document.getElementById('f-model'); if(fmod&&state.genForm.model_profile) fmod.value=state.genForm.model_profile;
   var fsch=document.getElementById('f-scheduler'); if(fsch) fsch.value=state.genForm.scheduler||'simple';
   var fte=document.getElementById('f-te-mode'); if(fte) fte.value=state.genForm.text_encoder_mode||'nvfp4';
   var frs=document.getElementById('f-ref-size'); if(frs) frs.value=state.genForm.ref_image_size||'';
