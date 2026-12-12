@@ -6,6 +6,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Risolto — 2026-12-12
+
+- Step 77: applicati i fix dell'audit tecnico su `app/workflow_builder.py` (B2–B15 e hardening):
+  - centralizzata la risoluzione `video_vae_mode`/`video_vae_path` al Passo 3 (`int8` default su `6gb`/`8gb` e su `16gb` draft/balanced, `fp16` su `16gb` hq/cinema), eliminando l'override precoce del Passo 0 e castando `vram = float(vram)`;
+  - attivato `VAEDecodeTiled` su `6gb`/`8gb` indipendentemente da `qpreset` e su `16gb` con `target_frames > 243`;
+  - regex word-boundary (`\b...\b`) per `trigger_word` (es. `DY`) e `HMPenis` (`front`/`back`/`side`);
+  - priorità `turbo_spec` su `assets.turbo_lora` in Custom 4-step, fallback sicuro a `20` step (`res_multistep/simple`) se NF4 disattiva la Turbo LoRA, e rimozione nodi `145/146/141` se nessuna Turbo LoRA è su disco;
+  - `arch_mode="auto"` con 0 immagini ora instrada su `fl2va` (`MiniMaxH3ImageToVideo`), `ImageScale` (`lanczos`, `crop="center"`) su max 2 frame, pulizia chiavi `ref_images.*` residue, hard-cap a `362` frame, verifica `taeh3.safetensors` per `ModelPreviewOverrideKJ`, e rispetto esplicito di `overrides.h3_optimizations`.
+
 ### Modificato — 2026-12-12
 
 - Step 74: refactoring completo selezione modelli, LoRA, Text Encoder e ottimizzazioni VRAM per fascia (`6gb`/`8gb`/`16gb`):

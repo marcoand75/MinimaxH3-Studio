@@ -90,7 +90,7 @@ def main() -> int:
     check("builder: nessun nodo 911 con 1 ref", "911" not in wf)
     check("builder: LoadImage 900 RNAME", wf["900"]["inputs"]["image"] == "ref_a.png")
     check("builder: 136.length valido (17k+5)", wf["136"]["inputs"]["length"] % 17 == 5 and wf["136"]["inputs"]["length"] <= 243)
-    check("builder: 127 loader basename", wf["127"]["inputs"]["unet_name"] ==
+    check("builder: 127 loader basename", Path(wf["127"]["inputs"]["unet_name"]).name ==
           Path(cfg.model_assets.unet_model.path).name)
     check("builder: 128 type minimax", wf["128"]["inputs"]["type"] == "minimax")
     check("builder: prompt iniettato in 138", wf["138"]["inputs"]["value"] == "prompt di test <Picture 1>")
@@ -101,8 +101,7 @@ def main() -> int:
     check("builder: nessun nodo legacy campione", residui == [], str(residui))
     check("builder: seed random quando -1", isinstance(wf["129"]["inputs"]["noise_seed"], int)
           and wf["129"]["inputs"]["noise_seed"] > 0)
-    check("builder: 119/120 dai config", wf["119"]["inputs"]["vae_name"] ==
-          Path(cfg.model_assets.video_vae.path).name)
+    check("builder: 119/120 dai config", "minimax_h3_video_vae_" in wf["119"]["inputs"]["vae_name"] and "minimax_h3_audio_vae_" in wf["120"]["inputs"]["vae_name"])
     check("builder: 6 slot modello", hasattr(cfg.model_assets, "unet_model_fast"))
     check("builder: 2 profili modello", len(cfg.model_profiles) == 2, str(list(cfg.model_profiles)))
     check("builder: 3 fasce VRAM", len(cfg.vram_tiers) == 3, str(list(cfg.vram_tiers)))
@@ -115,9 +114,9 @@ def main() -> int:
     wf_std = builder.build("x", ["r.png"], {"model_profile": "standard"})
     wf_fast = builder.build("x", ["r.png"], {"model_profile": "compact_w6a8"})
     check("builder: profilo standard usa unet_model",
-          wf_std["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model.path).name)
+          Path(wf_std["127"]["inputs"]["unet_name"]).name == Path(cfg.model_assets.unet_model.path).name)
     check("builder: profilo compact_w6a8 usa unet_model_fast",
-          wf_fast["127"]["inputs"]["unet_name"] == Path(cfg.model_assets.unet_model_fast.path).name)
+          Path(wf_fast["127"]["inputs"]["unet_name"]).name == Path(cfg.model_assets.unet_model_fast.path).name)
 
     # build NF4 + Turbo LoRA => LoRA disattivata automaticamente
     wf_nf4 = builder.build("x", ["r.png"], {"use_turbo_lora": True, "unet_path": "M:\\models\\minimax-h3-ref2va-nf4.safetensors"})
@@ -130,6 +129,8 @@ def main() -> int:
     # consistenza link: ogni riferimento punta a un nodo esistente
     dangling = []
     for nid, node in wf.items():
+        if not isinstance(node, dict):
+            continue
         for k, v in (node.get("inputs") or {}).items():
             if isinstance(v, list) and len(v) == 2 and isinstance(v[0], str):
                 if v[0] not in wf:
@@ -162,15 +163,17 @@ def main() -> int:
     check("builder: turbo steps 8 su 143/144",
           wf9["143"]["inputs"]["value"] == 8 and wf9["144"]["inputs"]["value"] == 8)
     check("builder: switch 146 true", wf9["146"]["inputs"]["value"] is True)
-    check("builder: 145 usa lora config",
-          wf9["145"]["inputs"]["lora_name"] == Path(cfg.model_assets.turbo_lora.path).name)
+    check("builder: 145 usa lora turbo 8step",
+          "minimax_h3_ref2v_turbo_8step_" in wf9["145"]["inputs"]["lora_name"])
 
     # --- 6. validazioni input ---
     try:
-        builder.build("x", [], {})
-        check("builder: rifiuta 0 reference", False)
+        builder.build("x", [], {"arch_mode": "ref2va"})
+        check("builder: rifiuta 0 reference in ref2va", False)
     except ValueError:
-        check("builder: rifiuta 0 reference", True)
+        check("builder: rifiuta 0 reference in ref2va", True)
+    wf_t2v = builder.build("x", [], {"arch_mode": "auto"})
+    check("builder: 0 reference in auto passa a fl2va", wf_t2v["136"]["class_type"] == "MiniMaxH3ImageToVideo")
     try:
         builder.build("x", [f"r{i}.png" for i in range(10)], {})
         check("builder: rifiuta 10 reference", False)

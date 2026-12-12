@@ -20,6 +20,7 @@ ComfyUI valido e privo di incompatibilità:
 import copy
 import json
 import random
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -61,6 +62,16 @@ class H3WorkflowBuilder:
         for name in candidates:
             if not name:
                 continue
+            cand_p = Path(name)
+            if cand_p.is_absolute() and cand_p.is_file():
+                for sd in subdirs:
+                    base = m_root / sd
+                    try:
+                        return cand_p, str(cand_p.relative_to(base))
+                    except ValueError:
+                        pass
+                return cand_p, cand_p.name
+            leaf = cand_p.name
             for sd in subdirs:
                 reg_file = reg_dir / sd / name
                 if reg_file.exists():
@@ -72,7 +83,7 @@ class H3WorkflowBuilder:
                 direct = base / name
                 if direct.is_file():
                     return direct, str(Path(name))
-                for p in base.rglob(name):
+                for p in base.rglob(leaf):
                     if p.is_file():
                         # ComfyUI su Windows indica i percorsi relativi con separatore OS ('\\'),
                         # mai '/' POSIX, altrimenti la validazione lista nodi fallisce.
@@ -103,7 +114,8 @@ class H3WorkflowBuilder:
                 vram = (detect_hardware() or {}).get("vram_gb") or 8
             except Exception:
                 vram = 8
-        tier_key = "6gb" if float(vram) <= 6.5 else ("8gb" if float(vram) <= 11.5 else "16gb")
+        vram = float(vram)
+        tier_key = "6gb" if vram <= 6.5 else ("8gb" if vram <= 11.5 else "16gb")
         tier_spec = cat_data.get("tiers", {}).get(tier_key, {})
         warnings: List[str] = []
 
@@ -118,7 +130,6 @@ class H3WorkflowBuilder:
                 overrides["steps"] = 28 if qpreset == "cinema" else int(p_spec["steps"])
                 turbo_tag = p_spec.get("use_turbo")
                 overrides["use_turbo_lora"] = bool(turbo_tag)
-                overrides["cfg"] = float(cat_data.get("global_rules", {}).get("cfg", 1.0))
                 if p_spec.get("megapixels"):
                     overrides["megapixels"] = float(p_spec["megapixels"])
                 if turbo_tag == "4step":
@@ -132,15 +143,8 @@ class H3WorkflowBuilder:
                 else:
                     overrides["sampler_name"] = p_spec.get("sampler", "res_multistep")
                     overrides["scheduler"] = p_spec.get("scheduler", "simple")
-            if "video_vae_path" not in overrides:
-                if vram <= 8.5:
-                    vae_hit = self._resolve_model_ref(["vae"], ["minimax_h3_video_vae_int8_convrot.safetensors"])
-                    if vae_hit:
-                        overrides["video_vae_path"] = str(vae_hit[0])
-                else:
-                    vae_hit = self._resolve_model_ref(["vae"], ["minimax_h3_video_vae_fp16.safetensors"])
-                    if vae_hit:
-                        overrides["video_vae_path"] = str(vae_hit[0])
+            if qpreset == "cinema" and tier_key == "6gb":
+                warnings.append("Preset 'cinema' (28 step) su tier 6 GB: tempi di generazione molto elevati.")
 
         # 0-bis. Determinazione architettura effettiva: "ref2va" vs "fl2va"
         arch_mode = str(overrides.get("arch_mode") or "auto").strip().lower()
@@ -151,15 +155,16 @@ class H3WorkflowBuilder:
         if arch_mode in ("fl2va", "ref2va"):
             effective_arch = arch_mode
         else:
-            # Auto: solo con <= 2 immagini e una LoRA ammessa esclusiva fl2va switcha a fl2va;
+            # Auto: con 0 immagini o (<= 2 immagini e almeno una LoRA ammessa esclusiva fl2va) usa fl2va;
             # con >= 3 immagini resta ref2va per non perdere le reference aggiuntive.
             needs_fl2va = len(staged_image_filenames) <= 2 and any(
                 (spec := enh_map.get(eid))
+                and spec.get("enabled", True) is not False
                 and not (spec.get("nsfw") and not nsfw_enabled)
                 and spec.get("compatible_arch") == ["fl2va"]
                 for eid in req_enhancers
             )
-            if needs_fl2va:
+            if len(staged_image_filenames) == 0 or needs_fl2va:
                 effective_arch = "fl2va"
             else:
                 effective_arch = "ref2va"
@@ -168,11 +173,12 @@ class H3WorkflowBuilder:
             raise ValueError("Modalità Avatar / Multi-Riferimento richiede da 1 a 9 immagini.")
 
         # 1. Risoluzione UNet coerente con effective_arch (fix D3: legato al profilo)
-        profile = str(overrides.get("model_profile", "standard")).lower()
-        if profile == "fast":
-            profile = "compact_w6a8"
+        raw_profile = str(overrides.get("model_profile", "standard")).lower()
+        profile = "compact_w6a8" if raw_profile == "fast" else raw_profile
         profiles = getattr(self.cfg, "model_profiles", {}) or {}
         if profile not in profiles:
+            if raw_profile not in ("standard", "fast"):
+                warnings.append(f"Profilo modello '{raw_profile}' deprecato/sconosciuto: usato 'standard'.")
             profile = "standard"
         prof_spec = profiles.get(profile)
         slot_name = prof_spec.slot if prof_spec else "unet_model"
@@ -200,10 +206,9 @@ class H3WorkflowBuilder:
                 warnings.append("Nessun modello FL2VA su disco: mantenuta architettura Ref2VA.")
                 effective_arch = "ref2va"
 
-        if not unet_path.exists():
-            hit = self._resolve_model_ref(["diffusion_models", "unet"], [unet_path.name])
-            if hit:
-                unet_path, unet_comfy_name = hit
+        hit = self._resolve_model_ref(["diffusion_models", "unet"], [str(unet_path), unet_path.name])
+        if hit:
+            unet_path, unet_comfy_name = hit
 
         build_family = unet_path.name.lower()
         incompatible_turbo = "nf4" in build_family
@@ -217,11 +222,15 @@ class H3WorkflowBuilder:
 
         # 2. Text Encoder Loader (Qwen3-VL su CPU/RAM) — fix D5: rispetta text_encoder_mode
         te_mode = str(overrides.get("text_encoder_mode") or "nvfp4").strip().lower()
-        default_te_path = (
-            getattr(getattr(assets, "text_encoder_int4", None), "path", None)
-            if te_mode == "int4_convrot"
-            else assets.text_encoder.path
-        ) or assets.text_encoder.path
+        int4_path = getattr(getattr(assets, "text_encoder_int4", None), "path", None)
+        if te_mode == "int4_convrot":
+            if int4_path and Path(int4_path).exists():
+                default_te_path = int4_path
+            else:
+                default_te_path = assets.text_encoder.path
+                warnings.append("Text Encoder INT4 ConvRot non trovato su disco: fallback su NVFP4.")
+        else:
+            default_te_path = assets.text_encoder.path
         clip_path = Path(overrides.get("text_encoder_path") or default_te_path)
         te_device = overrides.get("text_encoder_device") or getattr(
             getattr(self.cfg, "rules", None), "text_encoder_device", "cpu"
@@ -231,6 +240,8 @@ class H3WorkflowBuilder:
         if clip_hit:
             clip_path, clip_comfy_name = clip_hit
         if clip_path.suffix.lower() == ".gguf":
+            if any(x in clip_path.name.lower() for x in ("minimax_h3-q2_k_m", "minimax_h3-q4_k_m")):
+                warnings.append(f"Text Encoder GGUF '{clip_path.name}' noto come incompatibile con llama.cpp in ComfyUI.")
             wf["128"]["class_type"] = "CLIPLoaderGGUF"
             wf["128"]["inputs"] = {"clip_name": clip_comfy_name, "type": "minimax"}
         else:
@@ -241,27 +252,35 @@ class H3WorkflowBuilder:
                 "device": te_device,
             }
 
-        # 3. Video & Audio VAE — fix D5: rispetta video_vae_mode
+        # 3. Video & Audio VAE — fix B2/D5: centralizzato su video_vae_path -> video_vae_mode -> tier auto
         v_vae_mode = str(overrides.get("video_vae_mode") or "").strip().lower()
-        default_v_vae = assets.video_vae.path
-        if not overrides.get("video_vae_path") and v_vae_mode == "int8":
-            default_v_vae = "minimax_h3_video_vae_int8_convrot.safetensors"
-        elif not overrides.get("video_vae_path") and v_vae_mode == "fp16":
-            default_v_vae = "minimax_h3_video_vae_fp16.safetensors"
-        v_vae_path = Path(overrides.get("video_vae_path") or default_v_vae)
+        if overrides.get("video_vae_path"):
+            v_vae_path = Path(str(overrides["video_vae_path"]))
+        elif v_vae_mode == "int8":
+            v_vae_path = Path("minimax_h3_video_vae_int8_convrot.safetensors")
+        elif v_vae_mode == "fp16":
+            v_vae_path = Path("minimax_h3_video_vae_fp16.safetensors")
+        else:
+            auto_vae = "minimax_h3_video_vae_fp16.safetensors" if (tier_key == "16gb" and qpreset in ("hq", "cinema")) else "minimax_h3_video_vae_int8_convrot.safetensors"
+            v_vae_path = Path(auto_vae)
         a_vae_path = Path(overrides.get("audio_vae_path") or assets.audio_vae.path)
-        v_hit = self._resolve_model_ref(["vae"], [v_vae_path.name])
+        v_hit = self._resolve_model_ref(["vae"], [v_vae_path.name, Path(assets.video_vae.path).name])
         a_hit = self._resolve_model_ref(["vae"], [a_vae_path.name])
         wf["119"]["inputs"]["vae_name"] = v_hit[1] if v_hit else v_vae_path.name
         wf["120"]["inputs"]["vae_name"] = a_hit[1] if a_hit else a_vae_path.name
 
         # 4. Turbo LoRA (coerente con architettura fl2va vs ref2va e 4/8 step) & Steps
         use_turbo = bool(overrides.get("use_turbo_lora", defaults.use_turbo_lora))
+        steps = int(overrides.get("steps") or (defaults.steps_turbo if use_turbo else defaults.steps_full))
         if use_turbo and incompatible_turbo:
             use_turbo = False
             turbo_skipped = True
+            if steps < 15:
+                steps = int(defaults.steps_full)
+                overrides["sampler_name"] = "res_multistep"
+                overrides["scheduler"] = "simple"
+            warnings.append("Turbo LoRA disattivata su build NF4: impostati 20 step (res_multistep/simple).")
 
-        steps = int(overrides.get("steps") or (defaults.steps_turbo if use_turbo else defaults.steps_full))
         if turbo_steps_hint is None:
             turbo_steps_hint = 4 if steps <= 5 else 8
 
@@ -269,8 +288,6 @@ class H3WorkflowBuilder:
         turbo_candidates: List[str] = []
         if overrides.get("turbo_lora_path"):
             turbo_candidates.append(Path(str(overrides["turbo_lora_path"])).name)
-        if not qpreset and effective_arch == "ref2va":
-            turbo_candidates.append(Path(assets.turbo_lora.path).name)
         if turbo_spec.get("filename"):
             turbo_candidates.append(turbo_spec["filename"])
         turbo_candidates.extend(turbo_spec.get("alt_filenames") or [])
@@ -286,11 +303,20 @@ class H3WorkflowBuilder:
             overrides["sampler_name"] = "res_multistep"
             overrides["scheduler"] = "simple"
             warnings.append("Turbo LoRA non trovata su disco: eseguito fallback sicuro a 20 step (res_multistep/simple).")
-        wf["146"]["inputs"]["value"] = bool(use_turbo and turbo_hit)
-        wf["145"]["inputs"]["lora_name"] = turbo_hit[1] if turbo_hit else Path(assets.turbo_lora.path).name
-        wf["145"]["inputs"]["strength_model"] = float(
-            overrides.get("lora_strength", defaults.lora_strength)
-        )
+
+        if turbo_hit:
+            wf["146"]["inputs"]["value"] = bool(use_turbo)
+            wf["145"]["inputs"]["lora_name"] = turbo_hit[1]
+            wf["145"]["inputs"]["strength_model"] = float(
+                overrides.get("lora_strength", defaults.lora_strength)
+            )
+            model_after_loras = ["141", 0]
+        else:
+            # Fix B10: evita validazione su nodo 145 se nessuna Turbo LoRA esiste su disco
+            wf.pop("145", None)
+            wf.pop("146", None)
+            wf.pop("141", None)
+            model_after_loras = ["127", 0]
         wf["143"]["inputs"]["value"] = steps
         wf["144"]["inputs"]["value"] = steps
 
@@ -305,11 +331,7 @@ class H3WorkflowBuilder:
         wf["129"]["inputs"]["noise_seed"] = seed
 
         # 6. Catena LoRA Enhancer dal catalogo (gating NSFW + architettura + conflitti)
-        #    Importante: collegate SUBITO DOPO 141 (Base/Turbo Switch) e PRIMA delle
-        #    ottimizzazioni memoria/attention (152).
-        model_after_loras = ["141", 0]
         custom_nodes_dir = self._custom_nodes_dir()
-        nsfw_enabled = bool(getattr(self.cfg, "enable_nsfw", False))
 
         valid_specs: List[Tuple[Dict[str, Any], str]] = []
         blocked_ids: set[str] = set()
@@ -348,6 +370,10 @@ class H3WorkflowBuilder:
         prompt_text = prompt
         if valid_specs:
             active_ids = {s["id"] for s, _ in valid_specs}
+            if len(valid_specs) > 3 or (use_turbo and len(valid_specs) > 2):
+                warnings.append(f"Attive {len(valid_specs)} Enhancer LoRA contemporanee: possibile degrado qualità con Turbo.")
+            if "avatar_realism" in active_ids:
+                warnings.append("LoRA 'avatar_realism' attiva: evitare il trigger 'r34l1sm' nei dialoghi parlati.")
             both_motion = ("physics_motion" in active_ids) and ("better_motion" in active_ids)
             trigger_only_word: Optional[str] = None
 
@@ -371,9 +397,9 @@ class H3WorkflowBuilder:
                     trigger_only_word = spec["trigger_word"]
                 elif spec.get("trigger_word"):
                     tw = spec["trigger_word"]
-                    if tw.lower() not in prompt_text.lower():
+                    if not re.search(rf"\b{re.escape(tw)}\b", prompt_text or "", re.IGNORECASE):
                         prompt_text = f"{tw}, {prompt_text}" if prompt_text else tw
-                    if tw == "HMPenis" and not any(k in prompt_text.lower() for k in ("front", "back", "side")):
+                    if tw == "HMPenis" and not re.search(r"\b(front|back|side)\b", prompt_text or "", re.IGNORECASE):
                         prompt_text = f"{prompt_text}, front view"
 
                 if spec.get("prompt_append"):
@@ -400,59 +426,63 @@ class H3WorkflowBuilder:
         duration_sec = float(overrides.get("duration_sec", defaults.duration_sec))
         vram_tiers_cfg = getattr(self.cfg, "vram_tiers", {}) or {}
         tier_limits = vram_tiers_cfg.get(tier_key)
-        max_frames = int(overrides.get("max_frames") or (getattr(tier_limits, "max_frames", 0) if tier_limits else 0) or 0)
-        if max_frames > 0:
-            while compute_h3_frame_length(duration_sec, defaults.fps) > max_frames and duration_sec > 1.0:
-                duration_sec = round(duration_sec - 0.5, 2)
+        raw_max_frames = int(overrides.get("max_frames") or (getattr(tier_limits, "max_frames", 0) if tier_limits else 0) or 0)
+        max_frames = min(raw_max_frames, 362) if raw_max_frames > 0 else 362
+        orig_dur = duration_sec
+        while compute_h3_frame_length(duration_sec, defaults.fps) > max_frames and duration_sec > 0.5:
+            duration_sec = round(duration_sec - 0.5, 2)
+        if duration_sec < orig_dur:
+            warnings.append(f"Durata ridotta da {orig_dur}s a {duration_sec}s per limite max {max_frames} frame ({tier_key}).")
         target_frames = compute_h3_frame_length(duration_sec, defaults.fps)
         wf["132"]["inputs"]["value"] = duration_sec
         wf["138"]["inputs"]["value"] = prompt_text
 
-        # 8. Ottimizzazioni VRAM H3 (matrice §5.2): H3MemoryOptimization + AIMDO + SparseAttention
+        # 8. Ottimizzazioni VRAM H3 (matrice §5.2, rispettando overrides espliciti B11)
+        user_h3_opt = overrides.get("h3_optimizations") or {}
         opt = defaults.h3_optimizations.model_dump()
-        opt.update(overrides.get("h3_optimizations") or {})
+        opt.update(user_h3_opt)
         tier_chunk_rows = 2048 if tier_key == "6gb" else 4096
         if use_turbo or tier_key == "16gb":
-            kitchen_mode = "Standard"
-        elif tier_key == "6gb":
-            kitchen_mode = "Lower VRAM (slower)"
-        elif tier_key == "8gb" and target_frames > 158:
-            kitchen_mode = "Lower VRAM (slower)"
+            tier_kitchen = "Standard"
+        elif tier_key == "6gb" or (tier_key == "8gb" and target_frames > 158):
+            tier_kitchen = "Lower VRAM (slower)"
         else:
-            kitchen_mode = "Standard"
+            tier_kitchen = "Standard"
 
         wf["152"]["inputs"].update(
             {
                 "model": model_after_loras,
                 "fused_qkv": opt["fused_qkv"],
                 "mlp_memory": opt["mlp_memory"],
-                "chunk_rows": int(overrides.get("chunk_rows") or tier_chunk_rows),
+                "chunk_rows": int(overrides.get("chunk_rows") or user_h3_opt.get("chunk_rows") or tier_chunk_rows),
                 "precision_mode": opt["precision_mode"],
                 "qkv_streaming_mode": opt["qkv_streaming_mode"],
-                "kitchen_v_memory_mode": kitchen_mode,
+                "kitchen_v_memory_mode": user_h3_opt.get("kitchen_v_memory_mode") or tier_kitchen,
             }
         )
         last_model_ref = ["152", 0]
 
-        if tier_key == "16gb":
+        if tier_key == "16gb" and "vbar_residency" not in user_h3_opt:
             wf.pop("153", None)
         else:
             if tier_key == "6gb":
-                residency = "1 block" if target_frames > 124 else "2 blocks"
+                tier_residency = "1 block" if target_frames > 124 else "2 blocks"
+            elif tier_key == "8gb":
+                tier_residency = "2 blocks" if target_frames > 158 else "stock"
             else:
-                residency = "2 blocks" if target_frames > 158 else "stock"
+                tier_residency = "stock"
             wf["153"]["inputs"]["model"] = last_model_ref
-            wf["153"]["inputs"]["residency"] = residency
+            wf["153"]["inputs"]["residency"] = user_h3_opt.get("vbar_residency") or tier_residency
             last_model_ref = ["153", 0]
 
         sparse_off = (use_turbo and steps <= 4) or qpreset == "cinema" or steps >= 28
-        if sparse_off:
+        if sparse_off and "video_attention_budget" not in user_h3_opt:
             wf.pop("154", None)
         else:
-            budget = 0.35 if use_turbo else (0.25 if tier_key == "6gb" else 0.20)
+            tier_budget = 0.35 if use_turbo else (0.25 if tier_key == "6gb" else 0.20)
             wf["154"]["inputs"]["model"] = last_model_ref
-            wf["154"]["inputs"]["video_budget"] = float(budget)
-            wf["154"]["inputs"]["denser_early_late_steps"] = True
+            wf["154"]["inputs"]["video_budget"] = float(user_h3_opt.get("video_attention_budget") or tier_budget)
+            wf["154"]["inputs"]["denser_early_late_steps"] = bool(user_h3_opt.get("denser_early_late_steps", True))
             last_model_ref = ["154", 0]
 
         if "126" in wf and "inputs" in wf["126"]:
@@ -460,22 +490,25 @@ class H3WorkflowBuilder:
 
         # 8b. Anteprima opzionale ModelPreviewOverrideKJ (se abilitata e taeh3 presente)
         if bool(overrides.get("enable_kj_preview", False)):
-            pframes = max(1, min(60, int(overrides.get("preview_frames") or 20)))
-            wf["148"] = {
-                "class_type": "ModelPreviewOverrideKJ",
-                "inputs": {
-                    "model": last_model_ref,
-                    "max_resolution": 480,
-                    "jpeg_quality": 80,
-                    "suppress_default_preview": True,
-                    "preview_frames": pframes,
-                    "preview_fps": 2,
-                    "taesd": "taeh3.safetensors",
-                    "custom_taesd": "",
-                },
-            }
-            if "126" in wf and "inputs" in wf["126"]:
-                wf["126"]["inputs"]["model"] = ["148", 0]
+            if not self._resolve_model_ref(["vae_approx"], ["taeh3.safetensors"]):
+                warnings.append("Anteprima KJ disabilitata: 'taeh3.safetensors' non trovato in vae_approx.")
+            else:
+                pframes = max(1, min(60, int(overrides.get("preview_frames") or 20)))
+                wf["148"] = {
+                    "class_type": "ModelPreviewOverrideKJ",
+                    "inputs": {
+                        "model": last_model_ref,
+                        "max_resolution": 480,
+                        "jpeg_quality": 80,
+                        "suppress_default_preview": True,
+                        "preview_frames": pframes,
+                        "preview_fps": 2,
+                        "taesd": "taeh3.safetensors",
+                        "custom_taesd": "",
+                    },
+                }
+                if "126" in wf and "inputs" in wf["126"]:
+                    wf["126"]["inputs"]["model"] = ["148", 0]
 
         # 9. Condizionamento visivo (nodo 136): Ref2VA vs FL2VA
         resize_mp = float(overrides.get("ref_resize_mp", tier_spec.get("max_ref_megapixels", 1.0)))
@@ -484,7 +517,11 @@ class H3WorkflowBuilder:
         if rr is not None and getattr(rr, "enabled", False):
             resize_mp = min(resize_mp, float(getattr(rr, "max_megapixels", 1.0)))
 
-        for idx, filename in enumerate(staged_image_filenames):
+        refs_to_load = staged_image_filenames[:2] if effective_arch == "fl2va" else staged_image_filenames
+        if effective_arch == "fl2va" and len(staged_image_filenames) > 2:
+            warnings.append("Modalità FL2VA supporta max 2 immagini (first/last frame): le altre sono state ignorate.")
+
+        for idx, filename in enumerate(refs_to_load):
             load_id = f"90{idx}"
             resize_id = f"91{idx}"
             wf[load_id] = {
@@ -502,12 +539,12 @@ class H3WorkflowBuilder:
             }
 
         if effective_arch == "fl2va":
-            for idx in range(min(2, len(staged_image_filenames))):
+            for idx in range(len(refs_to_load)):
                 wf[f"91{idx}"] = {
                     "class_type": "ImageScale",
                     "inputs": {
                         "image": [f"90{idx}", 0],
-                        "upscale_method": "area",
+                        "upscale_method": "lanczos",
                         "width": ["115", 0],
                         "height": ["115", 1],
                         "crop": "center",
@@ -521,9 +558,9 @@ class H3WorkflowBuilder:
                 "height": ["115", 1],
                 "length": target_frames,
             }
-            if len(staged_image_filenames) >= 1:
+            if len(refs_to_load) >= 1:
                 fl2_inputs["first_frame"] = ["910", 0]
-            if len(staged_image_filenames) >= 2:
+            if len(refs_to_load) >= 2:
                 fl2_inputs["last_frame"] = ["911", 0]
             wf["136"] = {
                 "class_type": "MiniMaxH3ImageToVideo",
@@ -537,6 +574,8 @@ class H3WorkflowBuilder:
                     f"(ne hai caricate {len(staged_image_filenames)})"
                 )
             wf["136"]["inputs"].pop("ref_images", None)
+            for old_k in [k for k in wf["136"]["inputs"] if k.startswith("ref_images.")]:
+                wf["136"]["inputs"].pop(old_k, None)
             wf["136"]["inputs"]["length"] = target_frames
             default_ref_size = "match" if (use_turbo and steps <= 4) else "max"
             wf["136"]["inputs"]["ref_image_size"] = overrides.get(
@@ -544,13 +583,16 @@ class H3WorkflowBuilder:
             )
             ref_inputs = {
                 f"ref_images.ref_image_{idx}": [f"91{idx}", 0]
-                for idx in range(len(staged_image_filenames))
+                for idx in range(len(refs_to_load))
             }
             wf["136"]["inputs"].update(ref_inputs)
 
-        # VAEDecodeTiled automatico su tier 6GB/8GB se richiesto
-        if bool(tier_spec.get("vae_tiled", False)) and qpreset in ("draft", "balanced", "hq"):
-            tile_size = int(tier_spec.get("vae_tile_size", 512))
+        # VAEDecodeTiled automatico su tier 6GB/8GB o su 16GB > 243 frame (fix B3)
+        use_tiled = overrides.get("vae_tiled")
+        if use_tiled is None:
+            use_tiled = bool(tier_spec.get("vae_tiled", False)) or (tier_key == "16gb" and target_frames > 243)
+        if bool(use_tiled):
+            tile_size = int(tier_spec.get("vae_tile_size", 512) if tier_key != "16gb" else 512)
             overlap = int(tier_spec.get("vae_overlap", 64))
             wf["122"] = {
                 "class_type": "VAEDecodeTiled",
