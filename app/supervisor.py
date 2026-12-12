@@ -127,107 +127,107 @@ class ComfyEngineSupervisor:
             if self.process and self.process.poll() is None and self.status == "ready":
                 return {"status": "ready", "pid": self.process.pid}
 
-        install_dir = Path(self.cfg.paths.install_dir)
-        py_exe = install_dir / "runtime" / "venv" / "Scripts" / "python.exe"
-        main_py = install_dir / "engine" / "ComfyUI" / "main.py"
+            install_dir = Path(self.cfg.paths.install_dir)
+            py_exe = install_dir / "runtime" / "venv" / "Scripts" / "python.exe"
+            main_py = install_dir / "engine" / "ComfyUI" / "main.py"
 
-        if not py_exe.exists():
-            self.status = "error"
-            raise FileNotFoundError(
-                f"Runtime Python non trovato in {py_exe}. Eseguire start.bat."
-            )
-        if not main_py.exists():
-            self.status = "error"
-            raise FileNotFoundError(f"Motore Mini-ComfyUI non trovato in {main_py}")
+            if not py_exe.exists():
+                self.status = "error"
+                raise FileNotFoundError(
+                    f"Runtime Python non trovato in {py_exe}. Eseguire start.bat."
+                )
+            if not main_py.exists():
+                self.status = "error"
+                raise FileNotFoundError(f"Motore Mini-ComfyUI non trovato in {main_py}")
 
-        cmd = [
-            str(py_exe),
-            "-s",
-            str(main_py),
-            "--listen",
-            self.cfg.network.comfy_internal_host,
-            "--port",
-            str(self.cfg.network.comfy_internal_port),
-            "--output-directory",
-            self.cfg.paths.output_dir,
-            "--input-directory",
-            self.cfg.paths.input_staging_dir,
-            "--cuda-device",
-            str(self.cfg.engine.cuda_device_id),
-            *self.cfg.engine.extra_cli_args,
-        ]
+            cmd = [
+                str(py_exe),
+                "-s",
+                str(main_py),
+                "--listen",
+                self.cfg.network.comfy_internal_host,
+                "--port",
+                str(self.cfg.network.comfy_internal_port),
+                "--output-directory",
+                self.cfg.paths.output_dir,
+                "--input-directory",
+                self.cfg.paths.input_staging_dir,
+                "--cuda-device",
+                str(self.cfg.engine.cuda_device_id),
+                *self.cfg.engine.extra_cli_args,
+            ]
 
-        # Regole motore: reserve-vram e backend attention (docs/RULES.md)
-        rules = getattr(self.cfg, "rules", None)
-        if rules is not None:
-            reserve = float(getattr(rules, "reserve_vram", 0.0) or 0.0)
-            if reserve > 0:
-                cmd += ["--reserve-vram", f"{reserve:.2f}"]
-            backend = str(getattr(rules, "attention_backend", "default") or "default").lower()
-            if backend == "sage":
-                if self._module_available(py_exe, "sageattention"):
-                    cmd += ["--use-sage-attention"]
-                else:
-                    self._log(
-                        "[supervisor] SageAttention richiesto ma non installato: "
-                        "il motore userà l'attention di default"
-                    )
-            elif backend == "comfykitchen":
-                cmd += ["--use-ck-attention"]
+            # Regole motore: reserve-vram e backend attention (docs/RULES.md)
+            rules = getattr(self.cfg, "rules", None)
+            if rules is not None:
+                reserve = float(getattr(rules, "reserve_vram", 0.0) or 0.0)
+                if reserve > 0:
+                    cmd += ["--reserve-vram", f"{reserve:.2f}"]
+                backend = str(getattr(rules, "attention_backend", "default") or "default").lower()
+                if backend == "sage":
+                    if self._module_available(py_exe, "sageattention"):
+                        cmd += ["--use-sage-attention"]
+                    else:
+                        self._log(
+                            "[supervisor] SageAttention richiesto ma non installato: "
+                            "il motore userà l'attention di default"
+                        )
+                elif backend == "comfykitchen":
+                    cmd += ["--use-ck-attention"]
 
-        preview = getattr(self.cfg, "preview", None)
-        if preview is not None and getattr(preview, "enabled", False):
-            cmd += ["--preview-method", "latent2rgb"]
+            preview = getattr(self.cfg, "preview", None)
+            if preview is not None and getattr(preview, "enabled", False):
+                cmd += ["--preview-method", "latent2rgb"]
 
-        import os
-        from app.bootstrap_engine import sync_bundled_custom_nodes
+            import os
+            from app.bootstrap_engine import sync_bundled_custom_nodes
 
-        sync_bundled_custom_nodes(main_py.parent, log=self._log)
+            sync_bundled_custom_nodes(main_py.parent, log=self._log)
 
-        env = os.environ.copy()
-        env.setdefault("TORCH_COMPILE_DISABLE", "1")
-        env.setdefault("TORCHINDUCTOR_COMPILE_THREADS", "0")
+            env = os.environ.copy()
+            env.setdefault("TORCH_COMPILE_DISABLE", "1")
+            env.setdefault("TORCHINDUCTOR_COMPILE_THREADS", "0")
 
-        creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
-        self.status = "starting"
-        self.process = subprocess.Popen(
-            cmd,
-            cwd=str(main_py.parent),
-            env=env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            bufsize=1,
-            creationflags=creation_flags,
-        )
-
-        if sys.platform == "win32" and self._job_handle:
-            ctypes.windll.kernel32.AssignProcessToJobObject(
-                self._job_handle, int(self.process._handle)
+            creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+            self.status = "starting"
+            self.process = subprocess.Popen(
+                cmd,
+                cwd=str(main_py.parent),
+                env=env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+                creationflags=creation_flags,
             )
 
-        self.started_at = time.time()
-        self._log_task = asyncio.create_task(self._stream_stdout())
+            if sys.platform == "win32" and self._job_handle:
+                ctypes.windll.kernel32.AssignProcessToJobObject(
+                    self._job_handle, int(self.process._handle)
+                )
 
-        # Attesa readiness HTTP (fino a 60s)
-        deadline = time.monotonic() + self.READINESS_TIMEOUT_SEC
-        async with httpx.AsyncClient(timeout=2.0) as client:
-            while time.monotonic() < deadline:
-                if self.process.poll() is not None:
-                    self.status = "error"
-                    raise RuntimeError(
-                        f"Motore terminato prematuramente (exit={self.process.returncode})"
-                    )
-                try:
-                    r = await client.get(f"{self.base_url}/system_stats")
-                    if r.status_code == 200:
-                        self.status = "ready"
-                        return {"status": "ready", "pid": self.process.pid}
-                except Exception:
-                    await asyncio.sleep(0.5)
+            self.started_at = time.time()
+            self._log_task = asyncio.create_task(self._stream_stdout())
 
-        self.status = "error"
-        raise TimeoutError("Timeout avvio motore Mini-ComfyUI")
+            # Attesa readiness HTTP (fino a 60s)
+            deadline = time.monotonic() + self.READINESS_TIMEOUT_SEC
+            async with httpx.AsyncClient(timeout=2.0) as client:
+                while time.monotonic() < deadline:
+                    if self.process.poll() is not None:
+                        self.status = "error"
+                        raise RuntimeError(
+                            f"Motore terminato prematuramente (exit={self.process.returncode})"
+                        )
+                    try:
+                        r = await client.get(f"{self.base_url}/system_stats")
+                        if r.status_code == 200:
+                            self.status = "ready"
+                            return {"status": "ready", "pid": self.process.pid}
+                    except Exception:
+                        await asyncio.sleep(0.5)
+
+            self.status = "error"
+            raise TimeoutError("Timeout avvio motore Mini-ComfyUI")
 
     async def stop(self, force: bool = False) -> dict:
         async with self._lifecycle_lock:
@@ -237,18 +237,18 @@ class ComfyEngineSupervisor:
                 self.started_at = None
                 return {"status": "stopped"}
 
-            self.status = "stopped"
-            self.process.terminate()
-        try:
-            await asyncio.to_thread(self.process.wait, 10)
-        except subprocess.TimeoutExpired:
-            self.process.kill()
-            await asyncio.to_thread(self.process.wait, 5)
+                self.status = "stopped"
+                self.process.terminate()
+            try:
+                await asyncio.to_thread(self.process.wait, 10)
+            except subprocess.TimeoutExpired:
+                self.process.kill()
+                await asyncio.to_thread(self.process.wait, 5)
 
-        self.process = None
-        self.status = "stopped"
-        self.started_at = None
-        return {"status": "stopped"}
+            self.process = None
+            self.status = "stopped"
+            self.started_at = None
+            return {"status": "stopped"}
 
     async def restart(self) -> dict:
         await self.stop()

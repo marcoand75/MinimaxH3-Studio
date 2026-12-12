@@ -47,12 +47,15 @@ from app.bootstrap_engine import check_engine, install_mini_comfy_engine
 from app.config import AppConfig, BASE_DIR, ConfigStore, ModelAssetsConfig
 
 # Nomi dei 5 file modello attesi (basename)
+CORE_SLOTS = {"unet_model", "text_encoder", "video_vae", "audio_vae", "turbo_lora"}
 SLOT_FILENAMES = {
     "unet_model": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+    "unet_model_fast": "minimax_h3_ref2va_pruned_w6a8.safetensors",
     "text_encoder": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+    "text_encoder_int4": "minimaxH3INT4Convrot_qwen3vl32bInt4.safetensors",
     "video_vae": "minimax_h3_video_vae_fp16.safetensors",
     "audio_vae": "minimax_h3_audio_vae_fp32.safetensors",
-    "turbo_lora": "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+    "turbo_lora": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
 }
 
 # File/cartelle utente mai toccati dall'aggiornamento
@@ -497,7 +500,7 @@ def run_setup(args: argparse.Namespace) -> int:
     # --- 6. asset modello (validazione + link + extra_model_paths) ---
     if not args.skip_assets:
         asset_results = sync_assets(install_dir)
-        if asset_results and all(r["valid"] for r in asset_results.values()):
+        if asset_results and all(asset_results.get(s, {}).get("valid") for s in CORE_SLOTS):
             if not store.data.setup_completed:
                 store.patch({"setup_completed": True})
                 _log("config", "setup_completed = true (tutti i file modello rilevati)")

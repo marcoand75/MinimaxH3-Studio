@@ -166,17 +166,13 @@ class UpdateManager:
 
     async def start_update(self, asset_url: Optional[str] = None, target_version: str = "") -> Dict[str, Any]:
         """Avvia il download e l'applicazione dell'aggiornamento in background."""
+        from urllib.parse import urlparse
+
         async with self._lock:
             if self._task and not self._task.done():
                 return {"started": False, "message": "Aggiornamento già in corso", "state": self.progress.to_dict()}
 
             if not asset_url:
-                return {"started": False, "message": "Nessun URL di aggiornamento disponibile."}
-            from urllib.parse import urlparse
-            parsed = urlparse(asset_url)
-            allowed_hosts = {"github.com", "api.github.com", "objects.githubusercontent.com", "codeload.github.com"}
-            if parsed.scheme != "https" or parsed.hostname not in allowed_hosts:
-                return {"started": False, "message": "URL aggiornamento non consentito (solo GitHub release ufficiale)."}
                 info = await self.check_for_updates()
                 if not info.get("ok"):
                     return {"started": False, "message": info.get("error", "Errore verifica update")}
@@ -186,13 +182,22 @@ class UpdateManager:
                 target_version = info.get("latest_version", "")
 
             if not asset_url:
-                return {"started": False, "message": "Nessun URL di aggiornamento disponibile."}
-            from urllib.parse import urlparse
-            parsed = urlparse(asset_url)
-            allowed_hosts = {"github.com", "api.github.com", "objects.githubusercontent.com", "codeload.github.com"}
-            if parsed.scheme != "https" or parsed.hostname not in allowed_hosts:
-                return {"started": False, "message": "URL aggiornamento non consentito (solo GitHub release ufficiale)."}
                 return {"started": False, "message": "Nessun pacchetto scaricabile trovato nella release."}
+
+            parsed = urlparse(asset_url)
+            repo_lc = self.repo.lower()
+            path_lc = (parsed.path or "").lower()
+            host_lc = (parsed.hostname or "").lower()
+            valid_url = parsed.scheme == "https" and (
+                (host_lc in {"github.com", "codeload.github.com"} and path_lc.startswith(f"/{repo_lc}/"))
+                or (host_lc == "api.github.com" and path_lc.startswith(f"/repos/{repo_lc}/"))
+                or host_lc == "objects.githubusercontent.com"
+            )
+            if not valid_url:
+                return {
+                    "started": False,
+                    "message": f"URL aggiornamento non consentito (ammesso solo il repository ufficiale {self.repo}).",
+                }
 
             self.progress = UpdateProgress(
                 status="downloading",
