@@ -1437,6 +1437,25 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
 }
 .hist-title-item { font-size: calc(11.5px * var(--fs-scale, 1)); padding: 4px 0; border-bottom: 1px dashed var(--border-subtle); }
 .hist-title-item:last-child { border-bottom: none; }
+.hist-enh-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.hist-enh-badge {
+  display: inline-flex; flex-direction: column; gap: 1px; padding: 5px 9px;
+  border-radius: var(--radius-sm); border: 1px solid var(--accent-primary);
+  background: var(--accent-soft, rgba(16, 185, 129, 0.12)); font-size: 11px;
+}
+.hist-enh-badge-name { font-weight: 800; color: var(--text-primary); }
+.hist-enh-badge-sub { font-size: 9.5px; color: var(--text-secondary); font-family: monospace; word-break: break-all; }
+.hist-ref-strip { display: flex; flex-wrap: wrap; gap: 6px; }
+.hist-ref-thumb {
+  width: 68px; height: 68px; object-fit: cover; border-radius: var(--radius-sm);
+  border: 1px solid var(--border-default); cursor: zoom-in; background: var(--bg-canvas);
+}
+.hist-prompt-details summary { cursor: pointer; font-weight: 800; font-size: 11.5px; color: var(--text-primary); text-transform: uppercase; letter-spacing: .03em; }
+.hist-prompt-pre {
+  margin: 8px 0 0; max-height: 220px; overflow: auto; user-select: text; -webkit-user-select: text;
+  font-size: 11px; line-height: 1.4; white-space: pre-wrap; word-break: break-word;
+  background: var(--bg-canvas); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); padding: 8px;
+}
 .frame-extract-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
 .frame-thumb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
 .frame-thumb-card {

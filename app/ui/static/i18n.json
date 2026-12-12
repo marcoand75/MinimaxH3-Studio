@@ -1286,6 +1286,26 @@
     "download_png": {
       "it": "PNG",
       "en": "PNG"
+    },
+    "enhancers_title": {
+      "it": "Enhancement & LoRA attivi",
+      "en": "Active Enhancements & LoRAs"
+    },
+    "enhancers_none": {
+      "it": "Nessun enhancement extra selezionato",
+      "en": "No extra enhancements selected"
+    },
+    "refs_title": {
+      "it": "Immagini di riferimento usate",
+      "en": "Reference images used"
+    },
+    "direction_title": {
+      "it": "Azione & Note extra",
+      "en": "Action & Extra notes"
+    },
+    "prompt_title": {
+      "it": "Prompt inviato al motore",
+      "en": "Prompt sent to engine"
     }
   },
   "projects": {

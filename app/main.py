@@ -124,12 +124,49 @@ async def queue_worker():
             base_tpl = json.loads(TEMPLATE_PATH.read_text(encoding="utf-8"))
             builder = H3WorkflowBuilder(base_tpl, config_store.data)
             graph = builder.build(job["prompt"], job["staged_images"], job["overrides"])
-            if graph.pop("_turbo_skipped", False):
+            turbo_skipped = bool(graph.pop("_turbo_skipped", False))
+            enh_applied = [
+                {
+                    "lora": graph[nid]["inputs"]["lora_name"],
+                    "strength": graph[nid]["inputs"].get("strength_model"),
+                }
+                for nid in sorted(
+                    (k for k in graph.keys() if k.isdigit() and int(k) >= 200),
+                    key=int,
+                )
+                if graph[nid].get("class_type") == "LoraLoaderModelOnly"
+            ]
+            turbo_on = bool(graph.get("146", {}).get("inputs", {}).get("value", False))
+            job["overrides"] = dict(job.get("overrides") or {})
+            job["overrides"]["_resolved"] = {
+                "arch": "fl2va" if graph.get("136", {}).get("class_type") == "MiniMaxH3ImageToVideo" else "ref2va",
+                "unet_name": graph.get("127", {}).get("inputs", {}).get("unet_name"),
+                "unet_loader": graph.get("127", {}).get("class_type"),
+                "clip_name": graph.get("128", {}).get("inputs", {}).get("clip_name"),
+                "video_vae": graph.get("119", {}).get("inputs", {}).get("vae_name"),
+                "turbo_active": turbo_on,
+                "turbo_lora": graph.get("145", {}).get("inputs", {}).get("lora_name") if turbo_on else None,
+                "turbo_strength": graph.get("145", {}).get("inputs", {}).get("strength_model") if turbo_on else None,
+                "steps": graph.get("143", {}).get("inputs", {}).get("value"),
+                "sampler": graph.get("123", {}).get("inputs", {}).get("sampler_name"),
+                "scheduler": graph.get("124", {}).get("inputs", {}).get("scheduler"),
+                "aspect_ratio": graph.get("115", {}).get("inputs", {}).get("aspect_ratio"),
+                "megapixels": graph.get("115", {}).get("inputs", {}).get("megapixels"),
+                "frames": graph.get("136", {}).get("inputs", {}).get("length"),
+                "vram_opt": graph.get("152", {}).get("class_type"),
+                "vae_tiled": graph.get("122", {}).get("class_type") == "VAEDecodeTiled",
+                "kj_preview": "148" in graph,
+                "preview_frames": graph.get("148", {}).get("inputs", {}).get("preview_frames") if "148" in graph else 0,
+                "enhancer_loras": enh_applied,
+                "final_prompt": graph.get("138", {}).get("inputs", {}).get("value"),
+            }
+            await job_store.update_job(job_id, {"overrides": job["overrides"]})
+            if turbo_skipped:
                 job["note"] = (
                     "Turbo LoRA disattivata: il modello selezionato usa una build "
                     "diversa (NF4/full) e le LoRA dist non sono compatibili."
                 )
-                hub.broadcast_sync({"type": "job_update", "job": job})
+            hub.broadcast_sync({"type": "job_update", "job": job})
 
             def on_progress(p: dict):
                 job.update(p)
