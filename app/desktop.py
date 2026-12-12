@@ -351,22 +351,40 @@ def main(argv: Optional[list] = None) -> int:
             pass
 
         def _on_closing():
+            reasons = []
             try:
                 with urllib.request.urlopen(f"{base_url}/api/v1/queue", timeout=1.5) as resp:
                     q = json.loads(resp.read().decode("utf-8")).get("queue") or []
                 active = [j for j in q if j.get("status") in ("running", "queued")]
-                if active and sys.platform == "win32":
-                    import ctypes
-                    res = ctypes.windll.user32.MessageBoxW(
-                        0,
-                        f"Ci sono {len(active)} lavori in coda o in esecuzione.\nVuoi chiudere comunque MiniMax H3 Studio?",
-                        "Conferma chiusura",
-                        0x04 | 0x30 | 0x100,
-                    )
-                    if res != 6:  # 6 = IDYES
-                        return False
+                if active:
+                    reasons.append(f"• {len(active)} lavori in coda o in esecuzione")
             except Exception:
                 pass
+            try:
+                with urllib.request.urlopen(f"{base_url}/api/v1/system/tasks", timeout=1.5) as resp:
+                    t = json.loads(resp.read().decode("utf-8"))
+                act_cnt = int(t.get("active_count") or 0)
+                if act_cnt > 0:
+                    reasons.append(f"• {act_cnt} download o task in background in corso")
+            except Exception:
+                pass
+            try:
+                chk = window.evaluate_js("window.h3CheckBeforeClose ? window.h3CheckBeforeClose() : null")
+                if isinstance(chk, dict) and chk.get("dirty"):
+                    reasons.append("• Modifiche al progetto o allo Studio non salvate")
+            except Exception:
+                pass
+            if reasons and sys.platform == "win32":
+                import ctypes
+                msg = "Attenzione prima di chiudere MiniMax H3 Studio:\n\n" + "\n".join(reasons) + "\n\nVuoi chiudere comunque? Eventuali modifiche non salvate o elaborazioni in corso andranno perse."
+                res = ctypes.windll.user32.MessageBoxW(
+                    0,
+                    msg,
+                    "Conferma chiusura",
+                    0x04 | 0x30 | 0x100,
+                )
+                if res != 6:  # 6 = IDYES
+                    return False
             return True
 
         window.events.closing += _on_closing

@@ -787,7 +787,7 @@ tab:'studio', step:1, maxStep:1,
 status:{engine_status:'stopped',queue_size:0,telemetry:{}},
 config:{paths:{},model_assets:{},network:{},defaults:{},app_version:'',model_profiles:{},preview:{},rules:{ref_resize:{}},vram_tiers:{}},
 assetStatus:{},assetInputs:{},downloads:{},tasksData:null,verifyData:null,logs:[],
-refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],historySelected:{},historyPreviewId:null,historyFrames:{},projects:[],currentProject:null,libraryItems:[],libCat:'avatars',libForm:{id:null,name:'',description:'',images:[],primary_index:0,audio:null},now:0,historySort:{col:null,dir:'asc'},
+refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],historySelected:{},historyPreviewId:null,projectDirty:false,historyFrames:{},projects:[],currentProject:null,libraryItems:[],libCat:'avatars',libForm:{id:null,name:'',description:'',images:[],primary_index:0,audio:null},now:0,historySort:{col:null,dir:'asc'},
 previewEnabled:false,previewImage:null,previewFrames:[],previewSel:null,previewJobId:null,
 browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[]},
 promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],avatarLayoutOptions:[],
@@ -2759,7 +2759,7 @@ function renderProjects(){
   });
 }
 function resetStudioNew(){
-  state.currentProject=null;
+  state.currentProject=null; state.projectDirty=false;
   state.step=1; state.maxStep=1; state.tier=null; state.extraSlots=0; state.promptEdited=false;
   state.modifiers={m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}};
   state.refImages=[];
@@ -2819,6 +2819,7 @@ async function saveCurrentProject(nameOverride, saveAsNew){
   if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
   var d=await r.json();
   state.currentProject=d.project;
+  state.projectDirty=false;
   if(d.project&&d.project.assets){
     d.project.assets.forEach(function(a,i){ if(state.refImages[i]) state.refImages[i].rel_path=a.rel_path; });
   }
@@ -2834,6 +2835,7 @@ async function openProject(pid){
   if(!p) return;
   var st=p.studio||{};
   state.currentProject={id:p.id,name:p.name};
+  state.projectDirty=false;
   state.tier=st.tier||p.tier||null;
   state.openCats=st.openCats||{};
   state.pb=Object.assign({template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},st.pb||{});
@@ -3339,11 +3341,28 @@ function applySmartPreset(v){
   setAdvDisabled(true);
 }
 
+window.h3CheckBeforeClose=function(){
+  var reasons=[];
+  var qBusy=(state.queueJobs||[]).filter(function(j){ return j.status==='running'||j.status==='queued'; }).length;
+  if(!qBusy && state.activeJob && (state.activeJob.status==='running'||state.activeJob.status==='queued')) qBusy=1;
+  if(qBusy>0) reasons.push(qBusy+' '+t('queue.count')+' in coda o in esecuzione');
+  var dlBusy=Object.keys(state.downloads||{}).some(function(k){ var d=state.downloads[k]; return d&&(d.status==='downloading'||d.status==='queued'); });
+  var tb=document.getElementById('tasks-badge');
+  if(dlBusy || (tb&&!tb.hidden&&parseInt(tb.textContent||'0',10)>0)) reasons.push('Download o task in background in corso');
+  if(state.projectDirty) reasons.push('Modifiche al progetto o allo Studio non salvate');
+  return {dirty:!!state.projectDirty, reasons:reasons};
+};
+
 async function init(){
   window.addEventListener('beforeunload',function(ev){
-    var busy=(state.queueJobs||[]).some(function(j){ return j.status==='running'||j.status==='queued'; })||(state.activeJob&&(state.activeJob.status==='running'||state.activeJob.status==='queued'));
-    if(busy){ ev.preventDefault(); ev.returnValue=''; }
+    var chk=window.h3CheckBeforeClose();
+    if(chk&&chk.reasons&&chk.reasons.length){ ev.preventDefault(); ev.returnValue=''; }
   });
+  var studioView=document.getElementById('view-studio');
+  if(studioView){
+    studioView.addEventListener('input',function(){ state.projectDirty=true; });
+    studioView.addEventListener('change',function(){ state.projectDirty=true; });
+  }
   var urlTheme=new URLSearchParams(location.search).get('theme'); if(urlTheme) setTheme(urlTheme);
   document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ ['picker-modal','console-modal','tasks-modal','frame-zoom-modal'].forEach(function(mid){ var el=document.getElementById(mid); if(el&&!el.hidden) el.hidden=true; }); var pf=document.getElementById('f-prompt'); if(pf&&pf.classList.contains('pe-fullscreen')){ pf.classList.remove('pe-fullscreen'); pf.style.minHeight='140px'; } }});
   var pickerModal=document.getElementById('picker-modal'); if(pickerModal){ pickerModal.addEventListener('click',function(ev){ if(ev.target===pickerModal) pickerModal.hidden=true; }); }

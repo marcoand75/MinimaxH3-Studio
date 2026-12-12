@@ -8,6 +8,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Modificato — 2026-12-12
 
+- Step 72: estesi i controlli di conferma alla chiusura (`_on_closing` in `app/desktop.py` e `h3CheckBeforeClose` / `beforeunload` in `app/ui/index.html`) per verificare lavori in coda/esecuzione (`/api/v1/queue`), download o task in background (`/api/v1/system/tasks`) e modifiche non salvate nello Studio/progetto (`state.projectDirty`).
 - Step 71: sincronizzato il pannello `Workflow in esecuzione` (`state.activeJob`) con la coda lavori (`/api/v1/queue` e WebSocket `job_update` in `app/ui/index.html`): aggiunta `syncActiveJobFromQueue()` in `loadQueue()` e aggiornamento automatico al job `running` in `connectWS()`, così lo stato di generazione resta visibile e aggiornato anche su più lavori in coda, esecuzioni successive o ricaricamento pagina.
 - Step 70: riallineato lo stile grafico del tab `Percorsi, Slot & Rete` (`#set-pane-paths` in `app/ui/index.html`) allo stile di `Hardware, Modelli & LoRA` con card numerate, header con azioni `.btn-sm` a destra, griglia `.big-selector-box` per directory/rete e griglia a schede leggibili per `.assets-list` e `.setup-list`.
 
