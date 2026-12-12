@@ -265,8 +265,9 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select><span class="hint">Decoder dei fotogrammi video: INT8 dimezza l'uso VRAM su GPU 6–8 GB</span></div>
 <div><label for="f-te-mode">Text Encoder (Qwen3-VL)</label><select id="f-te-mode" class="fld"><option value="nvfp4">Qwen3-VL NVFP4 (14.6 GB RAM)</option><option value="int4_convrot">Qwen3-VL INT4 ConvRot (13.9 GB RAM)</option></select><span class="hint">Modello di comprensione testo/immagini eseguito in RAM di sistema</span></div>
 <div><label for="f-steps" data-i18n="params.steps">Steps di Denoise</label><input id="f-steps" name="steps" type="number" class="fld" min="1" max="100" value="20" inputmode="numeric"/><span class="hint">Numero di passaggi: 4–8 con Turbo LoRA, 20–28 senza Turbo LoRA</span></div>
-<div><label for="f-mp" data-i18n="params.mp">Megapixel Output</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2">0.2 · Test (~512×288)</option><option value="0.3">0.3 · Veloce (~640×360)</option><option value="0.4">0.4 · Consigliato (~864×480)</option><option value="0.6">0.6 · Alta (~960×544)</option><option value="0.98">0.98 · Max HD (~1280×720)</option></select><span class="hint">Area pixel totale: valori alti aumentano dettaglio ma richiedono più VRAM/tempo</span></div>
+<div><label for="f-mp" data-i18n="params.mp">Megapixel Output</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2">0.2 · Test (~512×288)</option><option value="0.25">0.25 · Draft 6GB (~640×384)</option><option value="0.3">0.3 · Veloce (~640×360)</option><option value="0.35">0.35 · Balanced 6GB (~768×448)</option><option value="0.4">0.4 · Consigliato (~864×480)</option><option value="0.5">0.5 · Balanced 8GB (~960×512)</option><option value="0.6">0.6 · Alta (~960×544)</option><option value="0.65">0.65 · HQ 8GB (~1056×608)</option><option value="0.7">0.7 · Balanced 16GB (~1120×640)</option><option value="0.98">0.98 · HD (~1280×720)</option><option value="1">1.0 · Nativo (~1344×736)</option><option value="1.04">1.04 · Nativo 16:9 (1344×768)</option></select><span class="hint">Area pixel totale: valori alti aumentano dettaglio ma richiedono più VRAM/tempo</span></div>
 <div><label for="f-scheduler">Scheduler</label><select id="f-scheduler" class="fld"><option value="simple">simple (Consigliato)</option><option value="beta">beta (Azione veloce)</option></select><span class="hint">Curva dei sigma (Sampler: res_multistep / euler su Turbo 4-step e NSFW)</span></div>
+<div><label for="f-ref-size">Dimensione Reference (Ref2VA)</label><select id="f-ref-size" class="fld"><option value="">Auto (match su 4-step, max sugli altri)</option><option value="max">max (Max fedeltà volto)</option><option value="match">match (Più veloce)</option></select><span class="hint">Risoluzione interna usata dal nodo Ref2VA per i riferimenti</span></div>
 <div><label for="f-seed" data-i18n="params.seed">Seed</label><input id="f-seed" name="seed" type="number" class="fld" value="-1" inputmode="numeric"/><span class="hint" data-i18n="params.seed_h">Seme casuale (-1 = nuovo ogni volta; valore fisso = riproducibile)</span></div>
 <div><label for="f-kj-preview">Anteprima Live (TAESD)</label><select id="f-kj-preview" class="fld"><option value="false">Disattiva (veloce)</option><option value="true">Attiva (TAESD)</option></select><span class="hint">Mostra fotogrammi intermedi durante il sampling (richiede più VRAM su 8 GB)</span></div>
 <div><label for="f-kj-frames">Fotogrammi Preview</label><select id="f-kj-frames" class="fld"><option value="8">8 frame</option><option value="12">12 frame</option><option value="20" selected>20 frame</option></select><span class="hint">Numero di fotogrammi campionati per la mini preview live</span></div>
@@ -841,7 +842,7 @@ function h3NormalizeProfile(p){
 }
 function usableProfiles(){ var profs=state.config.model_profiles||{}; var out=[]; for(var id of ['standard','compact_w6a8']){ var p=profs[id]; if(!p) continue; var info=state.assetStatus[p.slot]; if(info&&info.valid){ out.push({id:id,label:p.label||id,vram:p.vram||'',note:p.note||''}); } } if(!out.length) out.push({id:'standard',label:'Standard · INT8 ConvRot (19,5 GB)',vram:'6–24+ GB',note:''}); return out; }
 function profileHint(){ var p=usableProfiles().find(function(x){return x.id===state.genForm.model_profile;})||usableProfiles()[0]; return (p.note||'')+(p.vram?' · '+t('params.profile_vram')+' '+p.vram:''); }
-function turboWarning(){ var p=usableProfiles().find(function(x){return x.id===state.genForm.model_profile;}); if(!p||state.genForm.use_turbo_lora!=='true') return ''; var slot=state.config.model_profiles?state.config.model_profiles[state.genForm.model_profile]?.slot:null; var path=slot&&state.assetStatus[slot]?state.assetStatus[slot].path:''; return /nf4|bf16/i.test(path); }
+function turboWarning(){ var p=usableProfiles().find(function(x){return x.id===state.genForm.model_profile;}); if(!p||state.genForm.use_turbo_lora!=='true') return ''; var slot=state.config.model_profiles?state.config.model_profiles[state.genForm.model_profile]?.slot:null; var path=slot&&state.assetStatus[slot]?state.assetStatus[slot].path:''; return /nf4/i.test(path); }
 function allowedRoles(){ var tmpl=state.templates.find(function(t){return t.id===state.pb.template;}); var ids=tmpl?tmpl.roles:['character','scene']; var lib=state.promptLibrary||{}; return ids.map(function(id){ return {id:id,label:(lib.roles&&lib.roles[id]&&lib.roles[id].label)||t('roles.'+id)||id}; }); }
 function roleLabel(i){ var id=state.pb.roles[i]||(i===0?'character':'scene'); var lib=state.promptLibrary||{}; return (lib.roles&&lib.roles[id]&&lib.roles[id].label)||t('roles.'+id)||id; }
 
@@ -1114,7 +1115,7 @@ function buildComposedPrompt(lib,params){
   for(var i=0;i<n;i++){
     var rId=ordered[i].roleId;
     var role=rolesLib[rId]||{definition:rId};
-    var libDesc=(ordered[i].ref&&ordered[i].ref.libDesc)?(' — '+h3Norm(ordered[i].ref.libDesc)):'';
+    var libDesc=(ordered[i].img&&ordered[i].img.libDesc)?(' — '+h3Norm(ordered[i].img.libDesc)):'';
     out.push('* image_'+(i+1)+': <Picture '+(i+1)+'> '+h3Norm(role.definition)+libDesc+'.');
   }
 
@@ -1331,8 +1332,9 @@ async function submitGeneration(){
         preview_frames:parseInt((document.getElementById('f-kj-frames')||{}).value,10)||20,
         steps:state.genForm.steps,
         scheduler:(document.getElementById('f-scheduler')||{}).value||'simple',
-        video_vae_mode:state.genForm.video_vae_mode||'fp16',
+        video_vae_mode:qp?'':(state.genForm.video_vae_mode||'int8'),
         text_encoder_mode:(document.getElementById('f-te-mode')||{}).value||'nvfp4',
+        ref_image_size:(document.getElementById('f-ref-size')||{}).value||'',
         duration_sec:state.genForm.duration_sec,
         aspect_ratio:state.genForm.aspect_ratio,
         megapixels:state.genForm.megapixels,
@@ -1358,9 +1360,6 @@ async function submitGeneration(){
     };
     if(!qp && state.genForm.quality_mode==='superdraft'){
       payload.overrides.turbo_lora_path='minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors';
-    }
-    if(!qp && state.genForm.video_vae_mode==='int8'){
-      payload.overrides.video_vae_path='minimax_h3_video_vae_int8_convrot.safetensors';
     }
     var r=await api('/api/v1/generate',{method:'POST',body:JSON.stringify(payload)});
     var jr=await r.json();
@@ -1584,7 +1583,7 @@ function syncFreeFields(){
   if(avNote) avNote.textContent=reqDlg?t('params.avatar_native_note'):'';
   var avBox=document.getElementById('avatar-box');
   if(avBox) avBox.classList.toggle('is-disabled',!avActive);
-  [fal,fam,faf,fs].forEach(function(el){ if(el) el.disabled=!avActive; });
+  [fal,fam,faf].forEach(function(el){ if(el) el.disabled=!avActive; });
   var avWarn=document.getElementById('avatar-missing-warn');
   if(avWarn) avWarn.hidden=!(avActive && !hasCharImg);
   var abh=document.getElementById('avatar-bg-hint');
@@ -2366,10 +2365,15 @@ async function detectHardware(btn){
 async function applyHardwareRecommendation(){
   if(!_hwProfile||!_hwProfile.recommendation) return;
   var rec=_hwProfile.recommendation;
-  state.genForm.model_profile=rec.unet_profile||'fast';
-  state.genForm.video_vae=rec.video_vae||'int8';
-  await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({engine:{low_vram_mode:!!rec.low_vram_mode}})});
-  notify('Profilo hardware consigliato applicato ('+state.genForm.model_profile+' / '+state.genForm.video_vae+')','success');
+  state.genForm.model_profile=h3NormalizeProfile(rec.unet_profile);
+  state.genForm.video_vae_mode=(rec.video_vae==='fp16')?'fp16':'int8';
+  var baseArgs=['--disable-auto-launch','--disable-metadata','--disable-comfy-compiler','--disable-cuda-graphs'];
+  var lowArgs=['--disable-dynamic-vram','--disable-async-offload','--disable-pinned-memory','--lowvram'];
+  var extraCli=rec.low_vram_mode?baseArgs.concat(lowArgs):baseArgs;
+  var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({engine:{extra_cli_args:extraCli}})});
+  if(r.ok) state.config=await r.json();
+  renderStepPanels();
+  notify('Profilo hardware consigliato applicato ('+state.genForm.model_profile+' / '+state.genForm.video_vae_mode+')','success');
 }
 async function scanModelsFolder(btn){
   var inp=document.getElementById('scan-folder-path'), resEl=document.getElementById('scan-results'), applyBtn=document.getElementById('btn-scan-apply');
@@ -2763,7 +2767,7 @@ function resetStudioNew(){
   state.modifiers={m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}};
   state.refImages=[];
   state.genForm=Object.assign({},state.genForm,{prompt:'',quality_preset:'balanced',arch_mode:'auto',enabled_enhancers:[],use_turbo_lora:'true',quality_mode:'turbo',video_vae_mode:'int8',steps:8,duration_sec:10.0,aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1});
-  state.pb={template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''};
+  state.pb={template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''};
   ['f-prompt','f-action','f-speech','f-text','f-extra'].forEach(function(fid){ var el=document.getElementById(fid); if(el) el.value=''; });
   state.activeJob=null; state.previewImage=null; state.previewFrames=[]; state.previewSel=null;
   setTab('studio');
@@ -3317,14 +3321,24 @@ function applySmartPreset(v){
     return;
   }
   var vram=(state.catalog&&state.catalog.effective_vram_gb)||(state.config&&state.config.vram_override_gb)||8;
+  var tierKey=(state.catalog&&state.catalog.active_tier)||(vram<=6.5?'6gb':(vram<=11.5?'8gb':'16gb'));
+  var catPresets=(state.catalog&&state.catalog.tiers&&state.catalog.tiers[tierKey]&&state.catalog.tiers[tierKey].presets)||{};
+  var pSpec=catPresets[v]||(v==='cinema'?catPresets.hq:catPresets.balanced)||null;
   var profs=usableProfiles();
   var hasStd=profs.some(function(p){return p.id==='standard';});
   state.genForm.model_profile=hasStd?'standard':(profs[0]?profs[0].id:'standard');
-  state.genForm.video_vae_mode=(vram<=11.5)?'int8':'fp16';
+  state.genForm.video_vae_mode=(vram>11.5&&(v==='hq'||v==='cinema'))?'fp16':'int8';
   var desc='';
-  if(v==='draft'){ state.genForm.quality_mode='superdraft'; state.genForm.use_turbo_lora='true'; state.genForm.steps=4; state.genForm.megapixels=(vram>=16)?0.3:0.2; state.genForm.scheduler='simple'; desc='Bozza ultra-veloce in 4 passaggi con risoluzione leggera.'; }
-  else if(v==='balanced'){ state.genForm.quality_mode='turbo'; state.genForm.use_turbo_lora='true'; state.genForm.steps=8; state.genForm.megapixels=(vram>=16)?0.6:0.4; state.genForm.scheduler='beta'; desc='Equilibrio ottimale: 8 passaggi accelerati e nitidezza elevata.'; }
-  else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=(vram>=16)?0.98:0.4; state.genForm.scheduler='simple'; desc='Qualità alta a 20 passaggi senza accelerazione Turbo.'; }
+  if(pSpec){
+    state.genForm.steps=(v==='cinema')?28:Number(pSpec.steps||8);
+    state.genForm.use_turbo_lora=pSpec.use_turbo?'true':'false';
+    state.genForm.quality_mode=(pSpec.use_turbo==='4step')?'superdraft':(pSpec.use_turbo==='8step'?'turbo':'full');
+    state.genForm.megapixels=Number(pSpec.megapixels||0.4);
+    state.genForm.scheduler=pSpec.scheduler||'simple';
+    desc=(v==='draft')?'Bozza ultra-veloce in 4 passaggi con risoluzione leggera.':((v==='balanced')?'Equilibrio ottimale: 8 passaggi accelerati e nitidezza elevata.':((v==='hq')?'Qualità alta a 20 passaggi senza accelerazione Turbo.':'Massima qualità a 28 passaggi (tempi più lunghi).'));
+  }else if(v==='draft'){ state.genForm.quality_mode='superdraft'; state.genForm.use_turbo_lora='true'; state.genForm.steps=4; state.genForm.megapixels=(vram>=16)?0.4:((vram>6.5)?0.3:0.25); state.genForm.scheduler='simple'; desc='Bozza ultra-veloce in 4 passaggi con risoluzione leggera.'; }
+  else if(v==='balanced'){ state.genForm.quality_mode='turbo'; state.genForm.use_turbo_lora='true'; state.genForm.steps=8; state.genForm.megapixels=(vram>=16)?0.7:((vram>6.5)?0.5:0.35); state.genForm.scheduler='beta'; desc='Equilibrio ottimale: 8 passaggi accelerati e nitidezza elevata.'; }
+  else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=(vram>=16)?1.0:((vram>6.5)?0.65:0.4); state.genForm.scheduler='simple'; desc='Qualità alta a 20 passaggi senza accelerazione Turbo.'; }
   else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; state.genForm.scheduler='simple'; desc='Resa Cinema 720p+ a 28 passaggi (ideale con 16+ GB VRAM).'; }
   var fm=document.getElementById('f-model'); if(fm) fm.value=state.genForm.model_profile;
   var fmd=document.getElementById('f-mode'); if(fmd) fmd.value=state.genForm.quality_mode;
@@ -3447,7 +3461,10 @@ async function init(){
       state.promptEdited=false;
       renderTitleTracks();
     });
-    safeOn('f-seed','onchange',function(){ state.genForm.seed=parseInt(this.value,10)||-1; });
+    safeOn('f-scheduler','onchange',function(){ state.genForm.scheduler=this.value||'simple'; });
+    safeOn('f-te-mode','onchange',function(){ state.genForm.text_encoder_mode=this.value||'nvfp4'; });
+    safeOn('f-ref-size','onchange',function(){ state.genForm.ref_image_size=this.value||''; });
+    safeOn('f-seed','onchange',function(){ var n=parseInt(this.value,10); state.genForm.seed=isNaN(n)?-1:n; });
     safeOn('f-images','onchange',function(e){ var files=Array.from(e.target.files).slice(0,9-state.refImages.length); files.forEach(function(file){ var fname=file.name; var r=new FileReader(); r.onload=function(ev){ state.refImages.push({preview:ev.target.result,data:ev.target.result,name:fname}); updateRolesForTemplate(); renderRefGrid(); renderStepPanels(); }; r.readAsDataURL(file); }); e.target.value=''; });
     safeOn('f-prompt','oninput',function(){ state.genForm.prompt=this.value; state.promptEdited=true; renderStepPanels(); });
     safeOn('s1-next','onclick',function(){ if(state.step<6&&state.tier){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
