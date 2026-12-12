@@ -333,7 +333,12 @@ class H3WorkflowBuilder:
         wf["144"]["inputs"]["value"] = steps
 
         # 5. Sampler (123), Scheduler (124), CFG (126) & Seed (129)
-        wf["123"]["inputs"]["sampler_name"] = overrides.get("sampler_name") or defaults.sampler_name
+        default_sampler = (
+            turbo_spec.get("sampler", "euler")
+            if (use_turbo and turbo_steps_hint == 4)
+            else defaults.sampler_name
+        )
+        wf["123"]["inputs"]["sampler_name"] = overrides.get("sampler_name") or default_sampler
         wf["124"]["inputs"]["scheduler"] = overrides.get("scheduler") or defaults.scheduler
         wf["124"]["inputs"]["denoise"] = float(overrides.get("denoise", defaults.denoise))
 
