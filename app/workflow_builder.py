@@ -64,17 +64,19 @@ class H3WorkflowBuilder:
             for sd in subdirs:
                 reg_file = reg_dir / sd / name
                 if reg_file.exists():
-                    return reg_file, name
+                    return reg_file, str(Path(name))
             for sd in subdirs:
                 base = m_root / sd
                 if not base.is_dir():
                     continue
                 direct = base / name
                 if direct.is_file():
-                    return direct, name
+                    return direct, str(Path(name))
                 for p in base.rglob(name):
                     if p.is_file():
-                        return p, p.relative_to(base).as_posix()
+                        # ComfyUI su Windows indica i percorsi relativi con separatore OS ('\\'),
+                        # mai '/' POSIX, altrimenti la validazione lista nodi fallisce.
+                        return p, str(p.relative_to(base))
         return None
 
     def _load_catalog(self) -> Dict[str, Any]:
@@ -142,8 +144,9 @@ class H3WorkflowBuilder:
         if arch_mode in ("fl2va", "ref2va"):
             effective_arch = arch_mode
         else:
-            # Auto: solo se una LoRA effettivamente ammessa è solo fl2va, switcha a fl2va
-            needs_fl2va = any(
+            # Auto: solo con <= 2 immagini e una LoRA ammessa esclusiva fl2va switcha a fl2va;
+            # con >= 3 immagini resta ref2va per non perdere le reference aggiuntive.
+            needs_fl2va = len(staged_image_filenames) <= 2 and any(
                 (spec := enh_map.get(eid))
                 and not (spec.get("nsfw") and not nsfw_enabled)
                 and spec.get("compatible_arch") == ["fl2va"]

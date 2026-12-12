@@ -1637,7 +1637,7 @@ function renderStepPanels(){
   if((state.step===4||state.step===5||state.step===6) && !state.promptEdited && state.refImages.some(Boolean)){
     try{ state.genForm.prompt=buildComposedPrompt(state.promptLibrary||{},state); }catch(_){}
   }
-  if(state.step===4){ renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); renderTitleTracks(); renderPresets(); syncFreeFields(); }
+  if(state.step===4){ renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); renderTitleTracks(); renderPresets(); syncFreeFields(); if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); }
   if(state.step===5) renderReview();
   if(state.step===6) renderJobDefinition();
   safeDis('s1-next',state.step>=6||!state.tier);
@@ -2958,6 +2958,7 @@ function renderStep4Enhancers(cat){
       (sp.incompatible_with||[]).forEach(function(inc){ blocked[inc]='Incompatibile con '+sp.ui_label; });
     });
     var lockedArch=(archMode==='fl2va'||archMode==='ref2va')?archMode:null;
+    if(!lockedArch && state.refImages && state.refImages.filter(Boolean).length>=3) lockedArch='ref2va';
     if(!lockedArch){
       for(var i=0;i<checkedIds.length;i++){
         var sp=byId[checkedIds[i]];

@@ -14,6 +14,7 @@ Verifica:
 
 import copy
 import json
+import os
 import re
 import sys
 import tempfile
@@ -173,6 +174,44 @@ def main() -> int:
         check("builder: rifiuta 10 reference", False)
     except ValueError:
         check("builder: rifiuta 10 reference", True)
+
+    # --- 7. percorsi relativi ComfyUI con os.sep (Windows backslash) e auto multi-ref ---
+    with tempfile.TemporaryDirectory() as tmpdir:
+        troot = Path(tmpdir)
+        sub_lora = troot / "loras" / "sub-pack"
+        sub_lora.mkdir(parents=True)
+        (sub_lora / "sample_enh.safetensors").write_bytes(b"ok")
+        sub_unet = troot / "diffusion_models" / "MINIMAX-H3"
+        sub_unet.mkdir(parents=True)
+        (sub_unet / "sample_fl2va.safetensors").write_bytes(b"ok")
+        cfg_tmp = copy.deepcopy(cfg)
+        cfg_tmp.model_assets.video_vae.path = str(troot / "vae" / "v.safetensors")
+        b_tmp = H3WorkflowBuilder(template, cfg_tmp)
+        b_tmp._comfy_registry_dir = lambda: troot / "_empty_reg"
+        b_tmp._models_root = lambda: troot
+        hit_lora = b_tmp._resolve_model_ref(["loras"], ["sample_enh.safetensors"])
+        hit_unet = b_tmp._resolve_model_ref(["diffusion_models"], ["sample_fl2va.safetensors"])
+        check(
+            "builder: _resolve_model_ref usa os.sep per ComfyUI",
+            hit_lora is not None
+            and hit_lora[1] == f"sub-pack{os.sep}sample_enh.safetensors"
+            and hit_unet is not None
+            and hit_unet[1] == f"MINIMAX-H3{os.sep}sample_fl2va.safetensors",
+            str((hit_lora, hit_unet)),
+        )
+
+    wf_auto_3 = builder.build(
+        "<Picture 1> in <Picture 2> con <Picture 3>",
+        ["r0.png", "r1.png", "r2.png"],
+        {"arch_mode": "auto", "enabled_enhancers": ["anatomy_detail"]},
+    )
+    check(
+        "builder: auto con 3+ ref mantiene Ref2VA (non passa a fl2va)",
+        wf_auto_3["136"]["class_type"] == "MiniMaxH3ReferenceToVideo"
+        and all("polyhedron" not in (n.get("inputs", {}).get("lora_name", "").lower())
+                for n in wf_auto_3.values() if isinstance(n, dict)),
+        wf_auto_3["136"]["class_type"],
+    )
 
     print()
     if FAILURES:
