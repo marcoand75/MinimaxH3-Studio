@@ -113,8 +113,8 @@ class H3WorkflowBuilder:
         vram = getattr(self.cfg, "vram_override_gb", None) or overrides.get("effective_vram_gb")
         if not vram:
             try:
-                from app.hardware import detect_hardware
-                vram = (detect_hardware() or {}).get("vram_gb") or 8
+                from app.hardware import detect_hardware_profile
+                vram = (detect_hardware_profile() or {}).get("vram_gb") or 8
             except Exception:
                 vram = 8
         vram = float(vram)
@@ -484,7 +484,7 @@ class H3WorkflowBuilder:
             wf.pop("153", None)
         else:
             if tier_key == "6gb":
-                tier_residency = "1 block" if target_frames > 124 else "2 blocks"
+                tier_residency = "0 blocks" if target_frames > 124 else "2 blocks"
             elif tier_key == "8gb":
                 tier_residency = "2 blocks" if target_frames > 158 else "stock"
             else:

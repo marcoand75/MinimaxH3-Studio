@@ -123,7 +123,17 @@ async def queue_worker():
             AssetLinker(config_store.data).sync_all_assets()
             base_tpl = json.loads(TEMPLATE_PATH.read_text(encoding="utf-8"))
             builder = H3WorkflowBuilder(base_tpl, config_store.data)
-            graph = builder.build(job["prompt"], job["staged_images"], job["overrides"])
+            from app.hardware import detect_hardware_profile
+            hw_now = detect_hardware_profile()
+            det_vram = (hw_now or {}).get("vram_gb") or 8
+            eff_vram = (
+                config_store.data.vram_override_gb
+                if config_store.data.vram_override_gb is not None
+                else det_vram
+            )
+            build_overrides = dict(job.get("overrides") or {})
+            build_overrides["effective_vram_gb"] = eff_vram
+            graph = builder.build(job["prompt"], job["staged_images"], build_overrides)
             turbo_skipped = bool(graph.pop("_turbo_skipped", False))
             wf_warnings = list(graph.pop("_warnings", []) or [])
             enh_applied = [
@@ -155,6 +165,9 @@ async def queue_worker():
                 "megapixels": graph.get("115", {}).get("inputs", {}).get("megapixels"),
                 "frames": graph.get("136", {}).get("inputs", {}).get("length"),
                 "vram_opt": graph.get("152", {}).get("class_type"),
+                "residency": graph.get("153", {}).get("inputs", {}).get("residency") if "153" in graph else "none",
+                "sparse_budget": graph.get("154", {}).get("inputs", {}).get("video_budget") if "154" in graph else None,
+                "kitchen_mode": graph.get("152", {}).get("inputs", {}).get("kitchen_v_memory_mode"),
                 "vae_tiled": graph.get("122", {}).get("class_type") == "VAEDecodeTiled",
                 "kj_preview": "148" in graph,
                 "preview_frames": graph.get("148", {}).get("inputs", {}).get("preview_frames") if "148" in graph else 0,
@@ -220,7 +233,7 @@ async def queue_worker():
             # Se l'utente ha annullato durante l'esecuzione, non estrarre output
             if job["status"] == "cancelled":
                 hub.broadcast_sync({"type": "job_update", "job": job})
-                return
+                continue
             outputs = history.get("outputs", {}).get("149", {})
             # Il core ComfyUI restituisce i video in 'images' (con animated=true)
             # nelle versioni recenti, in 'videos'/'gifs' nelle precedenti.
@@ -531,26 +544,39 @@ async def list_model_assets():
     return AssetLinker(config_store.data).sync_all_assets()
 
 
+VALID_ASSET_SLOTS = {
+    "unet_model",
+    "unet_model_fast",
+    "unet_model_ultra",
+    "unet_model_6gb",
+    "unet_model_8gb",
+    "unet_model_10gb",
+    "text_encoder",
+    "text_encoder_int4",
+    "video_vae",
+    "audio_vae",
+    "turbo_lora",
+}
+
+
 @app.put("/api/v1/models/assets", dependencies=[Depends(verify_api_key)])
-async def update_single_model_asset(req: AssetUpdateRequest):
-    if req.slot not in {
-        "unet_model",
-        "unet_model_fast",
-        "unet_model_ultra",
-        "unet_model_6gb",
-        "unet_model_8gb",
-        "unet_model_10gb",
-        "text_encoder",
-        "video_vae",
-        "audio_vae",
-        "turbo_lora",
-    }:
-        raise HTTPException(status_code=400, detail=f"Slot non valido: {req.slot}")
-    p = Path(req.path)
-    valid, msg = validate_model_header(p)
-    if not valid:
-        raise HTTPException(status_code=400, detail=f"File non valido: {msg}")
-    config_store.patch({"model_assets": {req.slot: {"path": str(p)}}})
+async def update_single_model_asset(payload: Dict[str, Any]):
+    if "slot" in payload and "path" in payload:
+        updates = {str(payload["slot"]): str(payload["path"])}
+    else:
+        updates = {str(k): str(v) for k, v in payload.items() if v}
+    if not updates:
+        raise HTTPException(status_code=400, detail="Nessuno slot specificato")
+    patch_assets: Dict[str, Dict[str, str]] = {}
+    for slot, raw_path in updates.items():
+        if slot not in VALID_ASSET_SLOTS:
+            raise HTTPException(status_code=400, detail=f"Slot non valido: {slot}")
+        p = Path(raw_path)
+        valid, msg = validate_model_header(p)
+        if not valid:
+            raise HTTPException(status_code=400, detail=f"File non valido per '{slot}': {msg}")
+        patch_assets[slot] = {"path": str(p)}
+    config_store.patch({"model_assets": patch_assets})
     return AssetLinker(config_store.data).sync_all_assets()
 
 
@@ -625,6 +651,18 @@ async def generate_video_sync(
         form = await request.form()
         payload = json.loads(form.get("payload", "{}"))
         req = GenerateRequest(**{k: v for k, v in payload.items() if k != "ref_images"})
+        staged_extra = []
+        for key, value in form.multi_items():
+            if key.startswith("ref_images") and hasattr(value, "read"):
+                raw = await value.read()
+                staged_extra.append(
+                    RefImageInput(
+                        base64=base64.b64encode(raw).decode("ascii"),
+                        filename=getattr(value, "filename", "ref.png") or "ref.png",
+                    )
+                )
+        if staged_extra:
+            req = req.model_copy(update={"ref_images": staged_extra})
     else:
         body = await request.json()
         req = GenerateRequest(**body)
@@ -644,7 +682,8 @@ async def generate_video_sync(
 
     wants_video = accept and "video/mp4" in accept
     output_dir = Path(config_store.data.paths.output_dir)
-    video_path = output_dir / final_job["output_filename"]
+    subfolder = final_job.get("output_subfolder") or ""
+    video_path = (output_dir / subfolder / final_job["output_filename"]) if subfolder else (output_dir / final_job["output_filename"])
     if wants_video and video_path.exists():
         return FileResponse(video_path, media_type="video/mp4", filename=video_path.name)
     return final_job
