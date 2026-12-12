@@ -568,7 +568,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
       <div><label for="e-cfg" data-i18n="engine.cfg">CFG (fisso)</label><input id="e-cfg" name="cfg" type="text" class="fld" value="1.0" disabled style="opacity:.6"/></div>
       <div style="grid-column:1/-1"><label for="e-lowvram">Gestione VRAM (DynamicVRAM AIMDO)</label><select id="e-lowvram" class="fld"><option value="false">DynamicVRAM AIMDO attivo (Consigliato · veloce e compatibile anche ≤ 8 GB VRAM)</option><option value="true">Modalità legacy --lowvram (disattiva DynamicVRAM, async-offload e pinned-memory)</option></select><span class="hint">DynamicVRAM AIMDO attiva H3AIMDOResidencyLimiter e riduce drasticamente i picchi VRAM/tempi. Usa la modalità legacy solo in caso di instabilità specifica.</span></div>
     </div>
-    <h4 class="step4-group-title" style="margin-top:14px">Ottimizzazioni VRAM (H3-Optimizations)</h4>
+    <h4 class="step4-group-title" style="margin-top:14px">Ottimizzazioni VRAM (H3-Optimizations) <span class="hint" style="font-weight:400">· gestite automaticamente per fascia VRAM in base al profilo/regime</span></h4>
     <div class="step4-grid">
       <div><label for="e-h3-vbar">AIMDO Residency</label><select id="e-h3-vbar" class="fld"><option value="2 blocks">2 blocks (Bilanciato · workflow originale)</option><option value="0 blocks">0 blocks (Minima VRAM · swap continuo)</option><option value="stock">stock (Default ComfyUI)</option></select><span class="hint">Quanti blocchi restano residenti in VRAM con DynamicVRAM attivo.</span></div>
       <div><label for="e-h3-qkv">QKV Streaming Mode</label><select id="e-h3-qkv" class="fld"><option value="Auto">Auto (Consigliato · riduce picco VRAM)</option><option value="Off">Off (Disattivato)</option></select><span class="hint">Streaming dei chunk Q/K/V verso il carrier INT8: con Off aumenta fortemente l'uso VRAM.</span></div>
@@ -1358,9 +1358,6 @@ async function submitGeneration(){
         extra_notes:state.pb.extra
       }
     };
-    if(!qp && state.genForm.quality_mode==='superdraft'){
-      payload.overrides.turbo_lora_path='minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors';
-    }
     var r=await api('/api/v1/generate',{method:'POST',body:JSON.stringify(payload)});
     var jr=await r.json();
     if(!r.ok){ notify(jr.detail||jr.message||'Errore avvio generazione','error'); return; }
@@ -1385,7 +1382,12 @@ async function h3ApiErr(r){ try{ var d=await r.json(); return (d&&d.detail&&d.de
 async function cancelJob(id){ if(!confirm(t('queue.confirm_cancel'))) return; var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } if(state.activeJob&&state.activeJob.job_id===id) state.activeJob=Object.assign({},state.activeJob,{status:'cancelled'}); notify(t('toast.cancelled')); await loadQueue(); await loadHistory(); }
 async function deleteJob(id){ if(!confirm(t('history.confirm_del_one'))) return; var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } await loadHistory(); await loadQueue(); }
 async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; } state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; setTab('studio'); state.step=6; state.maxStep=6; renderStepper(); renderStepPanels(); notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
-async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=h3NormalizeProfile(o.model_profile); if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.camera) state.pb.camera=o.camera; if(o.lighting) state.pb.lighting=o.lighting; if(o.music) state.pb.music=o.music; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_mode==='int8'||(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0)) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; var fsch=document.getElementById('f-scheduler'); if(fsch&&o.scheduler) fsch.value=o.scheduler; var fte=document.getElementById('f-te-mode'); if(fte){ if(o.text_encoder_mode&&o.text_encoder_mode!=='gguf') fte.value=o.text_encoder_mode; else fte.value='nvfp4'; } if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.quality_preset=(o.quality_preset!==undefined)?o.quality_preset:''; state.genForm.arch_mode=o.arch_mode||'auto'; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=4; state.maxStep=5; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); loadCatalogUI(); }
+async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=h3NormalizeProfile(o.model_profile); if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.camera) state.pb.camera=o.camera; if(o.lighting) state.pb.lighting=o.lighting; if(o.music) state.pb.music=o.music; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_mode==='int8'||(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0)) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; state.genForm.scheduler=o.scheduler||'simple';
+state.genForm.text_encoder_mode=(o.text_encoder_mode&&o.text_encoder_mode!=='gguf')?o.text_encoder_mode:'nvfp4';
+state.genForm.ref_image_size=o.ref_image_size||'';
+var fsch=document.getElementById('f-scheduler'); if(fsch) fsch.value=state.genForm.scheduler;
+var fte=document.getElementById('f-te-mode'); if(fte) fte.value=state.genForm.text_encoder_mode;
+var frs=document.getElementById('f-ref-size'); if(frs) frs.value=state.genForm.ref_image_size; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.quality_preset=(o.quality_preset!==undefined)?o.quality_preset:''; state.genForm.arch_mode=o.arch_mode||'auto'; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=4; state.maxStep=5; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); loadCatalogUI(); }
 async function saveRules(){
   var h3o={
     vbar_residency:(document.getElementById('e-h3-vbar')||{}).value||'2 blocks',
@@ -2579,13 +2581,13 @@ function renderHistoryDetailHtml(j){
   var profObj=state.config&&state.config.model_profiles&&state.config.model_profiles[profId];
   var profLbl=(profObj&&profObj.label)?profObj.label.split('·')[0].trim()+' ('+profId+')':profId;
   var unetShown=res.unet_name?String(res.unet_name).split(/[\\/]/).pop():profLbl;
-  var clipShown=res.clip_name?String(res.clip_name).split(/[\\/]/).pop():(o.text_encoder_path?String(o.text_encoder_path).split(/[\\/]/).pop():(o.text_encoder_mode==='gguf'?'Qwen3-VL GGUF':'Qwen3-VL NVFP4'));
+  var teModeLbl=(o.text_encoder_mode==='int4_convrot')?'Qwen3-VL INT4 ConvRot':(o.text_encoder_mode==='gguf'?'Qwen3-VL GGUF':'Qwen3-VL NVFP4');
+  var clipShown=res.clip_name?String(res.clip_name).split(/[\\/]/).pop():(o.text_encoder_path?String(o.text_encoder_path).split(/[\\/]/).pop():teModeLbl);
   var turboOn=(res.turbo_active!==undefined)?res.turbo_active:!!o.use_turbo_lora;
   var turboFile=res.turbo_lora||o.turbo_lora_path||'';
   var loraLbl=!turboOn?(LANG==='it'?'Nessuna':'None'):(String(turboFile).indexOf('4step')>=0?'Turbo 4-step':'Turbo 8-step')+(turboFile?' · '+String(turboFile).split(/[\\/]/).pop():'');
   var vaeFile=res.video_vae||o.video_vae_path||'';
-  var vaeIsInt8=(vaeFile&&String(vaeFile).indexOf('int8')>=0)||o.video_vae_mode==='int8';
-  var vae=vaeIsInt8?'INT8 (2.95 GB)':'FP16 (4.85 GB)';
+  var vae=(!vaeFile&&!o.video_vae_mode)?'Auto (tier)':(((vaeFile&&String(vaeFile).indexOf('int8')>=0)||o.video_vae_mode==='int8')?'INT8 (2.95 GB)':'FP16 (4.85 GB)');
   var stepsVal=res.steps||o.steps||20;
   var samplerTxt=(res.sampler||'res_multistep')+' / '+(res.scheduler||o.scheduler||'simple');
   var mpVal=res.megapixels||o.megapixels||'0.4';
@@ -3002,6 +3004,7 @@ async function loadCatalogUI(){
     state.catalog=cat;
     renderSetupCatalog(cat);
     renderStep4Enhancers(cat);
+    if(state.genForm&&state.genForm.quality_preset) applySmartPreset(state.genForm.quality_preset);
     var dlMap=cat.active_downloads||{};
     var anyDl=Object.keys(dlMap).some(function(k){ var st=dlMap[k]&&dlMap[k].status; return st==='queued'||st==='downloading'; });
     if(_catalogTimer){ clearTimeout(_catalogTimer); _catalogTimer=null; }
@@ -3436,13 +3439,16 @@ async function init(){
         state.genForm.use_turbo_lora='true';
         state.genForm.steps=4;
         state.genForm.megapixels=0.2;
+        state.genForm.scheduler='simple';
       }else if(this.value==='turbo'){
         state.genForm.use_turbo_lora='true';
         state.genForm.steps=8;
         if(state.genForm.megapixels===0.2) state.genForm.megapixels=0.4;
+        state.genForm.scheduler='beta';
       }else{
         state.genForm.use_turbo_lora='false';
         state.genForm.steps=20;
+        state.genForm.scheduler='simple';
         if(state.genForm.megapixels===0.2) state.genForm.megapixels=0.4;
       }
       renderStepPanels();
