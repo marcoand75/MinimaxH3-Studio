@@ -66,6 +66,8 @@ def validate_model_header(file_path: Path) -> Tuple[bool, str]:
         return False, f"File troppo piccolo ({size} bytes), probabilmente troncato"
 
     suffix = file_path.suffix.lower()
+    if suffix in {".part", ".tmp", ".incomplete"}:
+        suffix = Path(file_path.stem).suffix.lower()
     try:
         with open(file_path, "rb") as f:
             if suffix == ".gguf":

@@ -58,28 +58,28 @@ def detect_hardware_profile() -> Dict[str, Any]:
     vram = gpu["vram_gb"]
     if vram <= 0:
         tier = "cpu_or_unknown"
-        rec_unet = "ultra"
+        rec_unet = "standard"
         rec_vae = "int8"
-        low_vram = True
-        summary = "GPU CUDA non rilevata: usa profilo Ultra (Q4_K_M) + Video VAE INT8."
-    elif vram <= 8.5:
-        tier = "low_vram"
-        rec_unet = "fast"
-        rec_vae = "int8"
-        low_vram = True
-        summary = f"GPU {vram} GB (≤ 8 GB): consigliato Fast w6a8 o Ultra Q4_K_M + Video VAE INT8 + Turbo 8-step + Lower VRAM."
-    elif vram <= 16.5:
-        tier = "mid_vram"
-        rec_unet = "fast"
-        rec_vae = "fp16"
         low_vram = False
-        summary = f"GPU {vram} GB (12–16 GB): consigliato Fast w6a8 + Video VAE FP16 + Turbo 8-step."
+        summary = "GPU CUDA non rilevata: verificare driver/PyTorch CUDA."
+    elif vram <= 6.5:
+        tier = "6gb"
+        rec_unet = "standard"
+        rec_vae = "int8"
+        low_vram = False
+        summary = f"GPU {vram} GB (tier 6 GB): Standard INT8 ConvRot + DynamicVRAM + VAE INT8 Tiled + Turbo 8-step."
+    elif vram <= 11.5:
+        tier = "8gb"
+        rec_unet = "standard"
+        rec_vae = "int8"
+        low_vram = False
+        summary = f"GPU {vram} GB (tier 8 GB): Standard INT8 ConvRot + DynamicVRAM + VAE INT8 Tiled + Turbo 8-step."
     else:
-        tier = "high_vram"
+        tier = "16gb"
         rec_unet = "standard"
         rec_vae = "fp16"
         low_vram = False
-        summary = f"GPU {vram} GB (≥ 24 GB): puoi usare Standard Q8_0 o BF16 con Video VAE FP16."
+        summary = f"GPU {vram} GB (tier 16+ GB): Standard INT8 ConvRot + VAE INT8/FP16 fino a 1344x768."
 
     return {
         "gpu_name": gpu["gpu_name"],
@@ -99,20 +99,24 @@ def detect_hardware_profile() -> Dict[str, Any]:
 
 
 def _classify_model_file(filename: str) -> Optional[str]:
-    """Classifica un file modello (.safetensors / .gguf) nello slot MiniMax H3."""
+    """Classifica un file modello (.safetensors) nello slot MiniMax H3."""
     low = filename.lower()
-    if "taeh3" in low:
-        return "taeh3"
+    if low.endswith(".gguf") or "nf4" in low or "taeh3" in low:
+        return None
     if "audio_vae" in low or ("audio" in low and "vae" in low):
         return "audio_vae"
-    if "video_vae" in low or ("video" in low and "vae" in low):
+    if "minimax_h3_video_vae_fp16" in low:
         return "video_vae"
-    if "lora" in low or "turbo" in low:
-        return "lora"
-    if "qwen" in low or "text_encoder" in low or "clip" in low:
+    if "ref2v_turbo_8step" in low and "comfyui_bf16" in low:
+        return "turbo_lora"
+    if "qwen3vl" in low and "nvfp4" in low:
         return "text_encoder"
-    if "minimax" in low or "h3" in low or "unet" in low or low.endswith(".gguf"):
-        return "unet"
+    if "qwen3vl" in low and "int4" in low:
+        return "text_encoder_int4"
+    if "ref2va" in low and "int8_convrot" in low:
+        return "unet_model"
+    if "ref2va" in low and "w6a8" in low:
+        return "unet_model_fast"
     return None
 
 

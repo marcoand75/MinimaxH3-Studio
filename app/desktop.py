@@ -352,20 +352,22 @@ def main(argv: Optional[list] = None) -> int:
 
         def _on_closing():
             reasons = []
+            base_url = f"http://127.0.0.1:{port}"
             try:
-                with urllib.request.urlopen(f"{base_url}/api/v1/queue", timeout=0.8) as resp:
-                    q = json.loads(resp.read().decode("utf-8")).get("queue") or []
-                active = [j for j in q if j.get("status") in ("running", "queued")]
-                if active:
-                    reasons.append(f"• {len(active)} lavori in coda o in esecuzione")
+                r = httpx.get(f"{base_url}/api/v1/queue", timeout=0.8)
+                if r.status_code == 200:
+                    q = r.json().get("queue") or []
+                    active = [j for j in q if j.get("status") in ("running", "queued")]
+                    if active:
+                        reasons.append(f"• {len(active)} lavori in coda o in esecuzione")
             except Exception:
                 pass
             try:
-                with urllib.request.urlopen(f"{base_url}/api/v1/system/tasks", timeout=0.8) as resp:
-                    t = json.loads(resp.read().decode("utf-8"))
-                act_cnt = int(t.get("active_count") or 0)
-                if act_cnt > 0:
-                    reasons.append(f"• {act_cnt} download o task in background in corso")
+                r = httpx.get(f"{base_url}/api/v1/system/tasks", timeout=0.8)
+                if r.status_code == 200:
+                    act_cnt = int(r.json().get("active_count") or 0)
+                    if act_cnt > 0:
+                        reasons.append(f"• {act_cnt} download o task in background in corso")
             except Exception:
                 pass
             if reasons and sys.platform == "win32":
