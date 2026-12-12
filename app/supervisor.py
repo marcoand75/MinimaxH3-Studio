@@ -231,22 +231,22 @@ class ComfyEngineSupervisor:
 
     async def stop(self, force: bool = False) -> dict:
         async with self._lifecycle_lock:
-            if not self.process or self.process.poll() is not None:
+            proc = self.process
+            if not proc or proc.poll() is not None:
                 self.status = "stopped"
                 self.process = None
                 self.started_at = None
                 return {"status": "stopped"}
 
-                self.status = "stopped"
-                self.process.terminate()
+            self.status = "stopped"
+            proc.terminate()
             try:
-                await asyncio.to_thread(self.process.wait, 10)
+                await asyncio.to_thread(proc.wait, 10)
             except subprocess.TimeoutExpired:
-                self.process.kill()
-                await asyncio.to_thread(self.process.wait, 5)
+                proc.kill()
+                await asyncio.to_thread(proc.wait, 5)
 
             self.process = None
-            self.status = "stopped"
             self.started_at = None
             return {"status": "stopped"}
 
