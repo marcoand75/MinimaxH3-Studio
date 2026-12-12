@@ -2897,9 +2897,12 @@ function renderTasksModal(){
       (d.catalog_downloads||[]).forEach(function(x){
         allDls.push({kind:'catalog',name:x.filename,sub:(x.repo?x.repo+' · ':'')+(x.dest_dir||''),status:x.status,detail:x.detail||x.error||''});
       });
-      (d.slot_downloads||[]).forEach(function(x){
+      var rawSlots=d.slot_downloads;
+      var slotArr=Array.isArray(rawSlots)?rawSlots:(rawSlots&&typeof rawSlots==='object'?Object.values(rawSlots):[]);
+      slotArr.forEach(function(x){
+        if(!x||typeof x!=='object') return;
         var pct=(x.bytes_total&&x.bytes_total>0)?Math.round((x.bytes_done||0)*100/x.bytes_total)+'%':'';
-        allDls.push({kind:'slot',name:x.label||x.task_id,sub:(x.target_path||'')+(pct?' · '+pct:''),status:x.status,detail:x.error||''});
+        allDls.push({kind:'slot',name:x.label||x.task_id||'download',sub:(x.target_path||'')+(pct?' · '+pct:''),status:x.status,detail:x.error||''});
       });
       dlEl.innerHTML=allDls.length?allDls.map(function(x){
         var cls=(x.status==='completed')?'ok':(x.status==='error'?'miss':'info');
@@ -2912,7 +2915,8 @@ function renderTasksModal(){
       partEl.innerHTML=parts.length?parts.map(function(p){
         var cls=p.active?'info':'warn';
         var stLbl=p.active?t('tasks.partial_active'):t('tasks.partial_stale');
-        return '<div class="tasks-row"><div class="tasks-row-main"><div class="tasks-row-title">'+esc(p.filename)+' · '+fmtMb(p.size_mb)+'</div><div class="tasks-row-sub">'+esc(p.path)+' ('+Math.round(p.age_sec||0)+'s fa)</div></div><div class="tasks-row-actions"><span class="pill-badge '+cls+'">'+esc(stLbl)+'</span><button type="button" class="btn btn-danger btn-sm" data-part-del="'+esc(p.path)+'">'+esc(t('tasks.partial_del'))+'</button></div></div>';
+        var szStr=(p.size_mb>=1024)?((p.size_mb/1024).toFixed(2)+' GB'):fmtMb(p.size_mb);
+        return '<div class="tasks-row"><div class="tasks-row-main"><div class="tasks-row-title">'+esc(p.rel_path||p.filename)+' · '+szStr+'</div><div class="tasks-row-sub">'+esc(p.path)+' ('+Math.round(p.age_sec||0)+'s fa)</div></div><div class="tasks-row-actions"><span class="pill-badge '+cls+'">'+esc(stLbl)+'</span><button type="button" class="btn btn-danger btn-sm" data-part-del="'+esc(p.path)+'">'+esc(t('tasks.partial_del'))+'</button></div></div>';
       }).join(''):'<span class="hint">'+esc(t('tasks.partials_none'))+'</span>';
       partEl.querySelectorAll('[data-part-del]').forEach(function(b){ b.onclick=function(){ deletePartialFile(b.dataset.partDel); }; });
     }
@@ -2958,16 +2962,21 @@ async function loadTasksUI(){
 async function openTasksModal(autoVerify){
   var m=document.getElementById('tasks-modal');
   if(m) m.hidden=false;
+  renderTasksModal();
   await loadTasksUI();
   if(autoVerify || !state.verifyData) await verifyModelsIntegrity();
 }
 async function verifyModelsIntegrity(){
   var vBox=document.getElementById('tasks-verify-box');
   if(vBox) vBox.innerHTML='<span class="hint">⏳ '+esc(t('tasks.verify_running'))+'</span>';
-  var r=await api('/api/v1/models/verify',{method:'POST'});
-  if(!r.ok){ if(vBox) vBox.innerHTML='<span class="hint">'+esc(await h3ApiErr(r))+'</span>'; return; }
-  state.verifyData=await r.json();
-  renderTasksModal();
+  try{
+    var r=await api('/api/v1/models/verify',{method:'POST'});
+    if(!r.ok){ if(vBox) vBox.innerHTML='<span class="hint">'+esc(await h3ApiErr(r))+'</span>'; return; }
+    state.verifyData=await r.json();
+    renderTasksModal();
+  }catch(e){
+    if(vBox) vBox.innerHTML='<span class="hint">⚠ '+esc((e&&e.message)||String(e))+'</span>';
+  }
 }
 async function deletePartialFile(path){
   if(!confirm(t('tasks.partial_confirm'))) return;

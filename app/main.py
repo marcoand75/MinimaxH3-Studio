@@ -1304,7 +1304,8 @@ async def system_background_tasks():
     cfg = config_store.data
     cat_list = list(CATALOG_DOWNLOADS.values())
     cat_list.sort(key=lambda x: x.get("started_at") or 0, reverse=True)
-    slot_list = downloader.list_tasks()
+    slot_raw = downloader.list_tasks()
+    slot_list = list(slot_raw.values()) if isinstance(slot_raw, dict) else list(slot_raw or [])
     partials = _scan_partial_downloads(cfg)
     active_jobs = [
         {
