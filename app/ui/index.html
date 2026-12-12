@@ -3054,7 +3054,7 @@ function renderTasksModal(){
       var slotArr=Array.isArray(rawSlots)?rawSlots:(rawSlots&&typeof rawSlots==='object'?Object.values(rawSlots):[]);
       slotArr.forEach(function(x){
         if(!x||typeof x!=='object') return;
-        var pct=(x.bytes_total&&x.bytes_total>0)?Math.round((x.bytes_done||0)*100/x.bytes_total)+'%':'';
+        var pct=(x.progress_pct!=null&&!isNaN(Number(x.progress_pct)))?Math.round(Number(x.progress_pct))+'%':((x.total_bytes&&x.total_bytes>0)?Math.round((x.downloaded_bytes||0)*100/x.total_bytes)+'%':'');
         allDls.push({kind:'slot',name:x.label||x.task_id||'download',sub:(x.target_path||'')+(pct?' · '+pct:''),status:x.status,detail:x.error||''});
       });
       dlEl.innerHTML=allDls.length?allDls.map(function(x){
