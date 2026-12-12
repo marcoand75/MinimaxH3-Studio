@@ -6,6 +6,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto — 2026-12-12
+
+- Step 73: nuovo documento tecnico `docs/MODEL_SELECTION_TECH.md` per validazione esterna di modelli, Text Encoder, VAE, Turbo LoRA, enhancer LoRA, preset per fascia VRAM e costruzione del grafo ComfyUI (`app/workflow_builder.py`, `app/models_catalog.json`, `config.json`), con inventario dei file installati e 13 discrepanze/punti aperti (D1–D13) individuati leggendo il codice.
+
 ### Modificato — 2026-12-12
 
 - Step 72: estesi i controlli di conferma alla chiusura (`_on_closing` in `app/desktop.py` e `h3CheckBeforeClose` / `beforeunload` in `app/ui/index.html`) per verificare lavori in coda/esecuzione (`/api/v1/queue`), download o task in background (`/api/v1/system/tasks`) e modifiche non salvate nello Studio/progetto (`state.projectDirty`).
