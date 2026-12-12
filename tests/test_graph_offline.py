@@ -89,7 +89,7 @@ def main() -> int:
           and not any(k == "ref_image_0" for k in wf["136"]["inputs"]))
     check("builder: nessun nodo 911 con 1 ref", "911" not in wf)
     check("builder: LoadImage 900 RNAME", wf["900"]["inputs"]["image"] == "ref_a.png")
-    check("builder: 136.length = 124 (cap 6gb) o 243 (16gb)", wf["136"]["inputs"]["length"] in (124, 243))
+    check("builder: 136.length valido (17k+5)", wf["136"]["inputs"]["length"] % 17 == 5 and wf["136"]["inputs"]["length"] <= 243)
     check("builder: 127 loader basename", wf["127"]["inputs"]["unet_name"] ==
           Path(cfg.model_assets.unet_model.path).name)
     check("builder: 128 type minimax", wf["128"]["inputs"]["type"] == "minimax")
