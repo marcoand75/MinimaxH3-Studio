@@ -6,8 +6,8 @@ ComfyUI valido e privo di incompatibilità:
   oppure parametri manuali se "Personalizzato";
 - Switch architettura reale ``ref2va`` (``MiniMaxH3ReferenceToVideo``) vs ``fl2va``
   (``MiniMaxH3ImageToVideo``) con matching automatico UNet e Turbo LoRA (4/8 step);
-- Loader UNet/CLIP automatico Safetensors vs GGUF (``UNETLoader``/``UnetLoaderGGUF``,
-  ``CLIPLoader``/``CLIPLoaderGGUF``) e percorso relativo nella libreria utente;
+- Loader UNet/CLIP: ``UNETLoader`` (safetensors) e ``CLIPLoader`` / ``CLIPLoaderGGUF``
+  con percorso relativo nella libreria utente;
 - Catena ``LoraLoaderModelOnly`` per gli Enhancer applicata PRIMA delle
   ottimizzazioni VRAM, con gating NSFW, filtro architettura/nodo, risoluzione
   conflitti, trigger word, prompt append e override sampler/scheduler sui nodi 123/124;
@@ -198,7 +198,7 @@ class H3WorkflowBuilder:
                 fl2_candidates.append(std_spec.fl2va_asset)
             hit = self._resolve_model_ref(["diffusion_models", "unet"], fl2_candidates)
             if hit:
-                if prof_spec and getattr(prof_spec, "fl2va_asset", "") and hit[0].name != prof_spec.fl2va_asset:
+                if prof_spec and getattr(prof_spec, "fl2va_asset", "") and hit[0].name != Path(prof_spec.fl2va_asset).name:
                     warnings.append(f"FL2VA non presente per profilo '{profile}': fallback esplicito su '{hit[0].name}'.")
                 unet_path, unet_comfy_name = hit
             elif arch_mode == "fl2va" or len(staged_image_filenames) == 0:
@@ -274,7 +274,7 @@ class H3WorkflowBuilder:
             auto_vae = "minimax_h3_video_vae_fp16.safetensors" if (tier_key == "16gb" and qpreset in ("hq", "cinema")) else "minimax_h3_video_vae_int8_convrot.safetensors"
             v_vae_path = Path(auto_vae)
         a_vae_path = Path(overrides.get("audio_vae_path") or assets.audio_vae.path)
-        v_hit = self._resolve_model_ref(["vae"], [v_vae_path.name, Path(assets.video_vae.path).name])
+        v_hit = self._resolve_model_ref(["vae"], [str(v_vae_path), v_vae_path.name, Path(assets.video_vae.path).name])
         a_hit = self._resolve_model_ref(["vae"], [a_vae_path.name])
         wf["119"]["inputs"]["vae_name"] = v_hit[1] if v_hit else v_vae_path.name
         wf["120"]["inputs"]["vae_name"] = a_hit[1] if a_hit else a_vae_path.name
@@ -333,8 +333,8 @@ class H3WorkflowBuilder:
         wf["144"]["inputs"]["value"] = steps
 
         # 5. Sampler (123), Scheduler (124), CFG (126) & Seed (129)
-        wf["123"]["inputs"]["sampler_name"] = overrides.get("sampler_name", defaults.sampler_name)
-        wf["124"]["inputs"]["scheduler"] = overrides.get("scheduler", defaults.scheduler)
+        wf["123"]["inputs"]["sampler_name"] = overrides.get("sampler_name") or defaults.sampler_name
+        wf["124"]["inputs"]["scheduler"] = overrides.get("scheduler") or defaults.scheduler
         wf["124"]["inputs"]["denoise"] = float(overrides.get("denoise", defaults.denoise))
 
         seed = int(overrides.get("seed", -1))
@@ -383,7 +383,8 @@ class H3WorkflowBuilder:
         if valid_specs:
             active_ids = {s["id"] for s, _ in valid_specs}
             if len(valid_specs) > 3 or (use_turbo and len(valid_specs) > 2):
-                warnings.append(f"Attive {len(valid_specs)} Enhancer LoRA contemporanee: possibile degrado qualità con Turbo.")
+                suffix = " con Turbo" if use_turbo else ""
+                warnings.append(f"Attive {len(valid_specs)} Enhancer LoRA contemporanee: possibile degrado qualità{suffix}.")
             if "avatar_realism" in active_ids:
                 warnings.append("LoRA 'avatar_realism' attiva (trigger 'r34l1sm' iniettato): in scene con dialogo H3 può pronunciarlo ad alta voce.")
             both_motion = ("physics_motion" in active_ids) and ("better_motion" in active_ids)
@@ -430,9 +431,7 @@ class H3WorkflowBuilder:
                 prompt_text = trigger_only_word
 
         # 7. Risoluzione, Durata & Prompt (nodo 138)
-        wf["115"]["inputs"]["aspect_ratio"] = overrides.get(
-            "aspect_ratio", defaults.aspect_ratio
-        )
+        wf["115"]["inputs"]["aspect_ratio"] = overrides.get("aspect_ratio") or defaults.aspect_ratio
         wf["115"]["inputs"]["megapixels"] = float(overrides.get("megapixels", defaults.megapixels))
 
         duration_sec = float(overrides.get("duration_sec", defaults.duration_sec))
@@ -475,7 +474,8 @@ class H3WorkflowBuilder:
         )
         last_model_ref = ["152", 0]
 
-        if tier_key == "16gb" and "vbar_residency" not in user_h3_opt:
+        u_res = user_h3_opt.get("vbar_residency")
+        if tier_key == "16gb" and not u_res:
             wf.pop("153", None)
         else:
             if tier_key == "6gb":
@@ -485,16 +485,17 @@ class H3WorkflowBuilder:
             else:
                 tier_residency = "stock"
             wf["153"]["inputs"]["model"] = last_model_ref
-            wf["153"]["inputs"]["residency"] = user_h3_opt.get("vbar_residency") or tier_residency
+            wf["153"]["inputs"]["residency"] = u_res or tier_residency
             last_model_ref = ["153", 0]
 
+        u_bud = user_h3_opt.get("video_attention_budget")
         sparse_off = (use_turbo and steps <= 4) or qpreset == "cinema" or steps >= 28
-        if sparse_off and "video_attention_budget" not in user_h3_opt:
+        if sparse_off and u_bud is None:
             wf.pop("154", None)
         else:
             tier_budget = 0.35 if use_turbo else (0.25 if tier_key == "6gb" else 0.20)
             wf["154"]["inputs"]["model"] = last_model_ref
-            wf["154"]["inputs"]["video_budget"] = float(user_h3_opt.get("video_attention_budget") or tier_budget)
+            wf["154"]["inputs"]["video_budget"] = float(u_bud if u_bud is not None else tier_budget)
             wf["154"]["inputs"]["denser_early_late_steps"] = bool(user_h3_opt.get("denser_early_late_steps", True))
             last_model_ref = ["154", 0]
 
@@ -503,7 +504,8 @@ class H3WorkflowBuilder:
 
         # 8b. Anteprima opzionale ModelPreviewOverrideKJ (se abilitata e taeh3 presente)
         if bool(overrides.get("enable_kj_preview", False)):
-            if not self._resolve_model_ref(["vae_approx"], ["taeh3.safetensors"]):
+            tae_hit = self._resolve_model_ref(["vae_approx"], ["taeh3.safetensors"])
+            if not tae_hit:
                 warnings.append("Anteprima KJ disabilitata: 'taeh3.safetensors' non trovato in vae_approx.")
             else:
                 pframes = max(1, min(60, int(overrides.get("preview_frames") or 20)))
@@ -516,7 +518,7 @@ class H3WorkflowBuilder:
                         "suppress_default_preview": True,
                         "preview_frames": pframes,
                         "preview_fps": 2,
-                        "taesd": "taeh3.safetensors",
+                        "taesd": tae_hit[1],
                         "custom_taesd": "",
                     },
                 }
@@ -596,9 +598,7 @@ class H3WorkflowBuilder:
                 wf["136"]["inputs"].pop(old_k, None)
             wf["136"]["inputs"]["length"] = target_frames
             default_ref_size = "match" if (use_turbo and steps <= 4) else "max"
-            wf["136"]["inputs"]["ref_image_size"] = overrides.get(
-                "ref_image_size", default_ref_size
-            )
+            wf["136"]["inputs"]["ref_image_size"] = overrides.get("ref_image_size") or default_ref_size
             ref_inputs = {
                 f"ref_images.ref_image_{idx}": [f"91{idx}", 0]
                 for idx in range(len(refs_to_load))
