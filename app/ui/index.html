@@ -105,26 +105,22 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 .history-actions{display:flex;gap:.25rem}
 .history-empty{text-align:center;padding:1rem;color:var(--app-text-muted);font-style:italic;font-size:.625rem}
 .engine-console{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem;height:26rem;overflow:auto;font-family:ui-monospace,monospace;font-size:.5625rem;color:var(--app-text);white-space:pre-wrap;user-select:text;-webkit-user-select:text;cursor:text}
-.assets-list{display:flex;flex-direction:column;gap:.5rem}
-.asset-slot{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem}
-.asset-slot-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:.375rem}
-.asset-slot-name{font-weight:700;text-transform:uppercase;font-size:.5625rem;font-family:monospace;color:var(--app-primary)}
-.asset-slot-status{font-size:.5rem;font-family:monospace;padding:.125rem .25rem;border-radius:.125rem;border:1px solid}
+.assets-list,.setup-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px;margin-top:10px}
+.asset-slot,.setup-slot{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.asset-slot-header,.setup-slot-header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.asset-slot-name,.setup-slot-name{font-weight:700;font-family:monospace;font-size:.75rem;color:var(--app-text)}
+.asset-slot-status{font-size:.6875rem;font-family:monospace;padding:2px 7px;border-radius:999px;border:1px solid var(--app-border);white-space:nowrap}
 .asset-slot-status.ok{background:var(--app-success-soft);border-color:var(--app-success);color:var(--app-success)}
 .asset-slot-status.bad{background:var(--app-danger-soft);border-color:var(--app-danger);color:var(--app-danger)}
-.asset-slot-meta{font-size:.5rem;font-family:monospace;color:var(--app-text-muted);text-transform:uppercase}
-.asset-slot-row{display:flex;gap:.375rem}
-.asset-slot-row input.fld{flex:1}
-.setup-list{display:flex;flex-direction:column;gap:.5rem}
-.setup-slot{background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem}
-.setup-slot-header{display:flex;align-items:center;justify-content:space-between;gap:.5rem;margin-bottom:.375rem}
-.setup-slot-info{display:flex;align-items:center;gap:.375rem;min-width:0;flex:1}
-.setup-slot-icon{font-size:.75rem}
-.setup-slot-name{font-weight:700;font-family:monospace;font-size:.625rem;color:var(--app-text)}
-.setup-slot-path{font-size:.5rem;font-family:monospace;color:var(--app-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.setup-slot .dl-bar{height:4px;background:var(--app-surface);border-radius:2px;overflow:hidden;margin-top:.25rem}
+.asset-slot-meta{font-size:.6875rem;font-family:monospace;color:var(--app-text-muted);text-transform:uppercase}
+.asset-slot-row{display:flex;gap:6px;align-items:center}
+.asset-slot-row input.fld{flex:1;min-width:0}
+.setup-slot-info{display:flex;align-items:center;gap:6px;min-width:0;flex:1}
+.setup-slot-icon{font-size:.875rem}
+.setup-slot-path{font-size:.6875rem;font-family:monospace;color:var(--app-text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.setup-slot .dl-bar{height:5px;background:var(--app-surface);border-radius:3px;overflow:hidden;margin-top:2px}
 .setup-slot .dl-fill{height:100%;background:var(--app-success);transition:width .3s}
-.setup-slot .dl-meta{display:flex;justify-content:space-between;font-size:.5rem;font-family:monospace;color:var(--app-text-muted);margin-top:.125rem}
+.setup-slot .dl-meta{display:flex;justify-content:space-between;font-size:.6875rem;font-family:monospace;color:var(--app-text-muted);margin-top:2px}
 .setup-actions{display:flex;justify-content:flex-end;gap:.375rem;margin-top:.5rem}
 .about-body{font-size:.625rem;line-height:1.7;color:var(--app-text-muted)}
 .about-body h3{font-size:.75rem;font-weight:700;color:var(--app-primary);margin:1rem 0 .5rem}
@@ -616,38 +612,78 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 
 <div class="settings-pane" id="set-pane-paths" hidden>
   <div class="app-card" style="margin-bottom:16px">
-    <h3 class="step-name" style="margin-top:0">🔎 Scanner Cartella Modelli Locale</h3>
-    <p class="hint">Mappa automaticamente modelli da <code>./models</code> o da un'installazione ComfyUI esistente senza copiare file su disco.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3 class="step-name" style="margin-top:0">📂 1 · Scanner Cartella Modelli Locale</h3>
+        <p class="hint">Mappa automaticamente modelli da <code>./models</code> o da un'installazione ComfyUI esistente senza copiare file su disco.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button type="button" id="btn-scan-portable" class="btn btn-secondary btn-sm">📁 Usa ./models</button>
+        <button type="button" id="btn-scan-run" class="btn btn-primary btn-sm">🔎 Scansiona cartella</button>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <input id="scan-folder-path" type="text" class="fld" style="width:100%" placeholder="es. M:\ComfyUI_windows_portable\ComfyUI\models"/>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
       <button type="button" id="btn-hw-apply" class="btn btn-primary btn-sm" hidden>✨ Applica profilo consigliato ai parametri motore</button>
       <span id="hw-summary" class="hint"></span>
     </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-      <input id="scan-folder-path" type="text" class="fld" style="flex:1;min-width:220px" placeholder="es. M:\ComfyUI_windows_portable\ComfyUI\models"/>
-      <button type="button" id="btn-scan-portable" class="btn btn-secondary btn-sm">📁 Usa ./models</button>
-      <button type="button" id="btn-scan-run" class="btn btn-primary btn-sm">🔎 Scansiona cartella</button>
-    </div>
-    <div id="scan-results" class="hint" style="margin-top:8px"></div>
+    <div id="scan-results" class="hint" style="margin-top:6px"></div>
     <div style="margin-top:8px"><button type="button" id="btn-scan-apply" class="btn btn-success btn-sm" hidden>✅ Mappa modelli trovati in config</button></div>
   </div>
+
   <div class="app-card" style="margin-bottom:16px">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem"><div><h3 class="step-name" data-i18n="assets.title">File modello per-slot</h3><p class="hint" data-i18n="assets.desc">Percorso assoluto. I .gguf commutano i loader. I modelli sono opzionali: ne basta uno valido.</p></div><button id="btn-assets-refresh" class="btn btn-secondary" style="font-size:.5625rem" data-i18n="assets.check">Verifica integrità</button></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3 class="step-name" style="margin-top:0" data-i18n="assets.title">🧩 2 · File modello per-slot</h3>
+        <p class="hint" data-i18n="assets.desc">Percorso assoluto. I .gguf commutano i loader. I modelli sono opzionali: ne basta uno valido.</p>
+      </div>
+      <button id="btn-assets-refresh" class="btn btn-secondary btn-sm" data-i18n="assets.check">Verifica integrità</button>
+    </div>
     <div class="assets-list" id="assets-list"></div>
   </div>
+
   <div class="app-card" style="margin-bottom:16px">
-    <h3 class="step-name" data-i18n="assets.dirs_title">Directory di sistema &amp; rete</h3>
-    <div class="grid3">
-      <div><label for="a-temp" data-i18n="assets.temp">Download temporanei</label><input id="a-temp" name="temp_download_dir" type="text" class="fld"/></div>
-      <div><label for="a-out" data-i18n="assets.out">Output video</label><input id="a-out" name="output_dir" type="text" class="fld"/></div>
-      <div><label for="a-port" data-i18n="assets.port">Porta server</label><input id="a-port" name="port" type="number" class="fld" inputmode="numeric"/></div>
-      <div><label for="a-apikey" data-i18n="assets.apikey">API Key</label><input id="a-apikey" name="api_key" type="text" class="fld" autocomplete="off" placeholder="vuota = LAN libera"/></div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+      <div>
+        <h3 class="step-name" style="margin-top:0" data-i18n="assets.dirs_title">🌐 3 · Directory di sistema &amp; rete</h3>
+        <p class="hint">Percorsi di lavoro per download/output e impostazioni di rete del server locale.</p>
+      </div>
+      <button id="btn-save-system" class="btn btn-success btn-sm" data-i18n="assets.save_all">Salva configurazione</button>
     </div>
-    <button id="btn-save-system" class="btn btn-success w-full" style="margin-top:.5rem" data-i18n="assets.save_all">Salva configurazione</button>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px">
+      <div class="big-selector-box">
+        <label for="a-temp" data-i18n="assets.temp">Download temporanei</label>
+        <input id="a-temp" name="temp_download_dir" type="text" class="fld"/>
+      </div>
+      <div class="big-selector-box">
+        <label for="a-out" data-i18n="assets.out">Output video</label>
+        <input id="a-out" name="output_dir" type="text" class="fld"/>
+      </div>
+      <div class="big-selector-box">
+        <label for="a-port" data-i18n="assets.port">Porta server</label>
+        <input id="a-port" name="port" type="number" class="fld" inputmode="numeric"/>
+      </div>
+      <div class="big-selector-box">
+        <label for="a-apikey" data-i18n="assets.apikey">API Key</label>
+        <input id="a-apikey" name="api_key" type="text" class="fld" autocomplete="off" placeholder="vuota = LAN libera"/>
+      </div>
+    </div>
   </div>
+
   <div class="app-card setup-card">
-    <h3 class="step-name setup-title" data-i18n="setup.title">Slot Core &amp; Download Diretto</h3>
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+      <div>
+        <h3 class="step-name setup-title" style="margin-top:0" data-i18n="setup.title">⬇️ 4 · Slot Core &amp; Download Diretto</h3>
+        <p class="hint">Scarica direttamente i pesi core mancanti e completa la configurazione iniziale.</p>
+      </div>
+      <div class="setup-actions" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id="btn-download-all" class="btn btn-primary btn-sm" data-i18n="setup.download_all">Scarica tutti i mancanti</button>
+        <button id="btn-complete-setup" class="btn btn-success btn-sm" data-i18n="setup.complete">Completa &amp; avvia motore</button>
+      </div>
+    </div>
     <div class="setup-list" id="setup-list"></div>
-    <div class="setup-actions" style="margin-top:10px"><button id="btn-download-all" class="btn btn-primary" data-i18n="setup.download_all">Scarica tutti i mancanti</button><button id="btn-complete-setup" class="btn btn-success" data-i18n="setup.complete">Completa &amp; avvia motore</button></div>
   </div>
 </div>
 

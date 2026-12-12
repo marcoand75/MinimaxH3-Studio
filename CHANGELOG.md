@@ -6,6 +6,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Modificato — 2026-12-12
+
+- Step 70: riallineato lo stile grafico del tab `Percorsi, Slot & Rete` (`#set-pane-paths` in `app/ui/index.html`) allo stile di `Hardware, Modelli & LoRA` con card numerate, header con azioni `.btn-sm` a destra, griglia `.big-selector-box` per directory/rete e griglia a schede leggibili per `.assets-list` e `.setup-list`.
+
 ### Risolto — 2026-12-12
 
 - Step 69: risolti i crash CUDA/VRAM (`Fatal Python error: Aborted`, errori warp `nvlddmkm`) e il conseguente fallimento su `SaveVideo` (`avcodec_send_frame() returned 22` con frame neri o corrotti `NaN`/`Inf`):
