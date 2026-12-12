@@ -11,9 +11,9 @@ ComfyUI valido e privo di incompatibilità:
 - Catena ``LoraLoaderModelOnly`` per gli Enhancer applicata PRIMA delle
   ottimizzazioni VRAM, con gating NSFW, filtro architettura/nodo, risoluzione
   conflitti, trigger word, prompt append e override sampler/scheduler sui nodi 123/124;
-- Ottimizzazioni VRAM: ``MiniMaxH3HeadGroupQKV`` automatico su GGUF (evita crash
-  ``comfy_kitchen`` su Windows) oppure ``H3MemoryOptimization`` + ``H3AIMDOResidencyLimiter``
-  + ``H3SparseAttention`` su checkpoint INT8/W6A8;
+- Ottimizzazioni VRAM: ``H3MemoryOptimization`` + ``H3AIMDOResidencyLimiter`` (omesso su
+  ``16gb``) + ``H3SparseAttention`` (OFF su 4-step e ``cinema``) su checkpoint INT8/W6A8;
+  i modelli UNet ``.gguf`` sono bloccati finché non si migra a ``molbal/ComfyUI-GGUF``;
 - Da 1 a 9 reference image per Ref2VA oppure 0/1/2 fotogrammi guida per FL2VA.
 """
 
@@ -64,12 +64,15 @@ class H3WorkflowBuilder:
                 continue
             cand_p = Path(name)
             if cand_p.is_absolute() and cand_p.is_file():
-                for sd in subdirs:
-                    base = m_root / sd
-                    try:
-                        return cand_p, str(cand_p.relative_to(base))
-                    except ValueError:
-                        pass
+                resolved_cand = cand_p.resolve()
+                for root in (reg_dir, m_root):
+                    for sd in subdirs:
+                        base = root / sd
+                        if base.is_dir():
+                            try:
+                                return cand_p, str(resolved_cand.relative_to(base.resolve()))
+                            except ValueError:
+                                pass
                 return cand_p, cand_p.name
             leaf = cand_p.name
             for sd in subdirs:
@@ -198,9 +201,9 @@ class H3WorkflowBuilder:
                 if prof_spec and getattr(prof_spec, "fl2va_asset", "") and hit[0].name != prof_spec.fl2va_asset:
                     warnings.append(f"FL2VA non presente per profilo '{profile}': fallback esplicito su '{hit[0].name}'.")
                 unet_path, unet_comfy_name = hit
-            elif arch_mode == "fl2va":
+            elif arch_mode == "fl2va" or len(staged_image_filenames) == 0:
                 raise ValueError(
-                    "Nessun modello FL2VA trovato su disco per il profilo selezionato."
+                    "Nessun modello FL2VA trovato su disco (richiesto per modalità FL2VA o Text-to-Video con 0 immagini)."
                 )
             else:
                 warnings.append("Nessun modello FL2VA su disco: mantenuta architettura Ref2VA.")
@@ -214,18 +217,25 @@ class H3WorkflowBuilder:
         incompatible_turbo = "nf4" in build_family
         turbo_skipped = False
         if unet_path.suffix.lower() == ".gguf":
-            wf["127"]["class_type"] = "UnetLoaderGGUF"
-            wf["127"]["inputs"] = {"unet_name": unet_comfy_name}
+            raise ValueError(
+                f"Modello UNet GGUF '{unet_path.name}' non supportato con city96/ComfyUI-GGUF: "
+                "usare un checkpoint safetensors (pruned_int8_convrot / w6a8) oppure migrare a molbal/ComfyUI-GGUF."
+            )
         else:
             wf["127"]["class_type"] = "UNETLoader"
             wf["127"]["inputs"] = {"unet_name": unet_comfy_name, "weight_dtype": "default"}
 
-        # 2. Text Encoder Loader (Qwen3-VL su CPU/RAM) — fix D5: rispetta text_encoder_mode
+        # 2. Text Encoder Loader (Qwen3-VL su CPU/RAM) — fix D5/M2: rispetta text_encoder_mode
         te_mode = str(overrides.get("text_encoder_mode") or "nvfp4").strip().lower()
         int4_path = getattr(getattr(assets, "text_encoder_int4", None), "path", None)
         if te_mode == "int4_convrot":
-            if int4_path and Path(int4_path).exists():
-                default_te_path = int4_path
+            int4_hit = (
+                self._resolve_model_ref(["text_encoders", "clip"], [str(int4_path), Path(int4_path).name])
+                if int4_path
+                else None
+            )
+            if int4_hit:
+                default_te_path = str(int4_hit[0])
             else:
                 default_te_path = assets.text_encoder.path
                 warnings.append("Text Encoder INT4 ConvRot non trovato su disco: fallback su NVFP4.")
@@ -236,7 +246,7 @@ class H3WorkflowBuilder:
             getattr(self.cfg, "rules", None), "text_encoder_device", "cpu"
         )
         clip_comfy_name = clip_path.name
-        clip_hit = self._resolve_model_ref(["text_encoders", "clip"], [clip_path.name])
+        clip_hit = self._resolve_model_ref(["text_encoders", "clip"], [str(clip_path), clip_path.name])
         if clip_hit:
             clip_path, clip_comfy_name = clip_hit
         if clip_path.suffix.lower() == ".gguf":
@@ -279,7 +289,9 @@ class H3WorkflowBuilder:
                 steps = int(defaults.steps_full)
                 overrides["sampler_name"] = "res_multistep"
                 overrides["scheduler"] = "simple"
-            warnings.append("Turbo LoRA disattivata su build NF4: impostati 20 step (res_multistep/simple).")
+                warnings.append(f"Turbo LoRA disattivata su build NF4: impostati {steps} step (res_multistep/simple).")
+            else:
+                warnings.append("Turbo LoRA disattivata su build NF4.")
 
         if turbo_steps_hint is None:
             turbo_steps_hint = 4 if steps <= 5 else 8
@@ -302,7 +314,7 @@ class H3WorkflowBuilder:
             steps = int(defaults.steps_full)
             overrides["sampler_name"] = "res_multistep"
             overrides["scheduler"] = "simple"
-            warnings.append("Turbo LoRA non trovata su disco: eseguito fallback sicuro a 20 step (res_multistep/simple).")
+            warnings.append(f"Turbo LoRA non trovata su disco: eseguito fallback sicuro a {steps} step (res_multistep/simple).")
 
         if turbo_hit:
             wf["146"]["inputs"]["value"] = bool(use_turbo)
@@ -312,9 +324,9 @@ class H3WorkflowBuilder:
             )
             model_after_loras = ["141", 0]
         else:
-            # Fix B10: evita validazione su nodo 145 se nessuna Turbo LoRA esiste su disco
+            # Fix R1: mantenere nodo 146=False per non lasciare link pendente su nodo 142
+            wf["146"]["inputs"]["value"] = False
             wf.pop("145", None)
-            wf.pop("146", None)
             wf.pop("141", None)
             model_after_loras = ["127", 0]
         wf["143"]["inputs"]["value"] = steps
@@ -367,13 +379,13 @@ class H3WorkflowBuilder:
 
         valid_specs.sort(key=lambda item: int(item[0].get("priority", 50)))
 
-        prompt_text = prompt
+        prompt_text = str(prompt or "")
         if valid_specs:
             active_ids = {s["id"] for s, _ in valid_specs}
             if len(valid_specs) > 3 or (use_turbo and len(valid_specs) > 2):
                 warnings.append(f"Attive {len(valid_specs)} Enhancer LoRA contemporanee: possibile degrado qualità con Turbo.")
             if "avatar_realism" in active_ids:
-                warnings.append("LoRA 'avatar_realism' attiva: evitare il trigger 'r34l1sm' nei dialoghi parlati.")
+                warnings.append("LoRA 'avatar_realism' attiva (trigger 'r34l1sm' iniettato): in scene con dialogo H3 può pronunciarlo ad alta voce.")
             both_motion = ("physics_motion" in active_ids) and ("better_motion" in active_ids)
             trigger_only_word: Optional[str] = None
 
@@ -437,8 +449,9 @@ class H3WorkflowBuilder:
         wf["132"]["inputs"]["value"] = duration_sec
         wf["138"]["inputs"]["value"] = prompt_text
 
-        # 8. Ottimizzazioni VRAM H3 (matrice §5.2, rispettando overrides espliciti B11)
-        user_h3_opt = overrides.get("h3_optimizations") or {}
+        # 8. Ottimizzazioni VRAM H3 (matrice §5.2, rispettando overrides espliciti B11/M1)
+        manual_h3 = bool(overrides.get("h3_optimizations_manual", False)) or (qpreset == "")
+        user_h3_opt = (overrides.get("h3_optimizations") or {}) if manual_h3 else {}
         opt = defaults.h3_optimizations.model_dump()
         opt.update(user_h3_opt)
         tier_chunk_rows = 2048 if tier_key == "6gb" else 4096
@@ -517,6 +530,10 @@ class H3WorkflowBuilder:
         if rr is not None and getattr(rr, "enabled", False):
             resize_mp = min(resize_mp, float(getattr(rr, "max_megapixels", 1.0)))
 
+        for i in range(9):
+            wf.pop(f"90{i}", None)
+            wf.pop(f"91{i}", None)
+
         refs_to_load = staged_image_filenames[:2] if effective_arch == "fl2va" else staged_image_filenames
         if effective_arch == "fl2va" and len(staged_image_filenames) > 2:
             warnings.append("Modalità FL2VA supporta max 2 immagini (first/last frame): le altre sono state ignorate.")
@@ -528,28 +545,29 @@ class H3WorkflowBuilder:
                 "class_type": "LoadImage",
                 "inputs": {"image": filename, "upload": "image"},
             }
-            wf[resize_id] = {
-                "class_type": "ResizeImageMaskNode",
-                "inputs": {
-                    "input": [load_id, 0],
-                    "resize_type": "scale total pixels",
-                    "resize_type.megapixels": resize_mp,
-                    "scale_method": "area",
-                },
-            }
-
-        if effective_arch == "fl2va":
-            for idx in range(len(refs_to_load)):
-                wf[f"91{idx}"] = {
+            if effective_arch == "fl2va":
+                wf[resize_id] = {
                     "class_type": "ImageScale",
                     "inputs": {
-                        "image": [f"90{idx}", 0],
+                        "image": [load_id, 0],
                         "upscale_method": "lanczos",
                         "width": ["115", 0],
                         "height": ["115", 1],
                         "crop": "center",
                     },
                 }
+            else:
+                wf[resize_id] = {
+                    "class_type": "ResizeImageMaskNode",
+                    "inputs": {
+                        "input": [load_id, 0],
+                        "resize_type": "scale total pixels",
+                        "resize_type.megapixels": resize_mp,
+                        "scale_method": "area",
+                    },
+                }
+
+        if effective_arch == "fl2va":
             fl2_inputs: Dict[str, Any] = {
                 "clip": ["128", 0],
                 "vae": ["119", 0],

@@ -137,7 +137,7 @@ def main() -> int:
                     dangling.append((nid, k, v))
     check("builder: nessun link dangling", not dangling, str(dangling[:3]))
 
-    # --- 5. builder: 9 reference (su tier 16gb) + turbo + GGUF override ---
+    # --- 5. builder: 9 reference (su tier 16gb) + turbo + GGUF CLIP override ---
     old_vram = cfg.vram_override_gb
     cfg.vram_override_gb = 16
     try:
@@ -145,7 +145,6 @@ def main() -> int:
             "prompt 9 ref",
             [f"ref_{i}.png" for i in range(9)],
             {"use_turbo_lora": True, "steps": 8,
-             "unet_path": "K:\\weird\\folder\\custom-unet.gguf",
              "text_encoder_path": "D:\\te\\qwen3vl_32b_minimax_h3-Q2_K_M.gguf"},
         )
     finally:
@@ -155,8 +154,11 @@ def main() -> int:
     check("builder: 9 ref collegati (chiavi piatte puntate)",
           sorted(refs_9) == [f"ref_images.ref_image_{i}" for i in range(9)]
           and all(isinstance(v, list) and len(v) == 2 for v in refs_9.values()))
-    check("builder: switch GGUF UNet", wf9["127"]["class_type"] == "UnetLoaderGGUF"
-          and wf9["127"]["inputs"]["unet_name"] == "custom-unet.gguf")
+    try:
+        builder.build("x", ["r.png"], {"unet_path": "K:\\weird\\folder\\custom-unet.gguf"})
+        check("builder: blocca UNet GGUF", False)
+    except ValueError:
+        check("builder: blocca UNet GGUF", True)
     check("builder: switch GGUF CLIP", wf9["128"]["class_type"] == "CLIPLoaderGGUF"
           and wf9["128"]["inputs"]["clip_name"] == "qwen3vl_32b_minimax_h3-Q2_K_M.gguf"
           and wf9["128"]["inputs"]["type"] == "minimax")
