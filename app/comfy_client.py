@@ -109,7 +109,7 @@ class ComfyAPIClient:
             return {"status": "interrupted"}
 
     async def preload_models(
-        self, unet_name: str, clip_name: str, video_vae: str, audio_vae: str
+        self, unet_name: str, clip_name: str, video_vae: str, audio_vae: str, te_device: str = "cpu"
     ) -> dict:
         """Esegue un micro-grafo con i soli loader per pre-caricare i pesi in memoria."""
         is_unet_gguf = unet_name.lower().endswith(".gguf")
@@ -126,7 +126,7 @@ class ComfyAPIClient:
                 "class_type": "CLIPLoaderGGUF" if is_clip_gguf else "CLIPLoader",
                 "inputs": {"clip_name": clip_name, "type": "minimax"}
                 if is_clip_gguf
-                else {"clip_name": clip_name, "type": "minimax", "device": "default"},
+                else {"clip_name": clip_name, "type": "minimax", "device": te_device},
             },
             "3": {"class_type": "VAELoader", "inputs": {"vae_name": video_vae}},
             "4": {"class_type": "VAELoader", "inputs": {"vae_name": audio_vae}},
@@ -155,7 +155,8 @@ class ComfyAPIClient:
                     f"{self.http_base}/prompt",
                     json={"prompt": prompt_graph, "client_id": client_id},
                 )
-                res.raise_for_status()
+                if res.status_code >= 400:
+                    raise RuntimeError(f"ComfyUI /prompt HTTP {res.status_code}: {res.text[:1500]}")
                 prompt_id = res.json()["prompt_id"]
 
             while True:

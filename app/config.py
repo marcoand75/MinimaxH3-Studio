@@ -393,7 +393,11 @@ class ConfigStore:
             cfg.defaults.steps_full = 20
             changed = True
         h3o = cfg.defaults.h3_optimizations
-        if h3o.video_attention_budget == 0.15 or h3o.vbar_residency == "2 blocks":
+        if (
+            h3o.video_attention_budget == 0.15
+            and h3o.vbar_residency == "2 blocks"
+            and h3o.kitchen_v_memory_mode == "Lower VRAM (slower)"
+        ):
             h3o.kitchen_v_memory_mode = "Standard"
             h3o.vbar_residency = "stock"
             h3o.video_attention_budget = 0.35

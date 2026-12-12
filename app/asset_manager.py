@@ -30,11 +30,8 @@ logger = logging.getLogger(__name__)
 SLOT_TO_COMFY_SUBDIR = {
     "unet_model": "diffusion_models",
     "unet_model_fast": "diffusion_models",
-    "unet_model_ultra": "diffusion_models",
-    "unet_model_6gb": "diffusion_models",
-    "unet_model_8gb": "diffusion_models",
-    "unet_model_10gb": "diffusion_models",
     "text_encoder": "text_encoders",
+    "text_encoder_int4": "text_encoders",
     "video_vae": "vae",
     "audio_vae": "vae",
     "turbo_lora": "loras",
@@ -55,7 +52,7 @@ def verified_profiles(cfg) -> List[str]:
     """Profili con file presente e verificati (GGUF con metadati corretti)."""
     return [p for p in usable_profiles(cfg) if getattr(cfg.model_profiles[p], "verified", True)]
 
-REGISTRY_CATEGORIES = ("diffusion_models", "text_encoders", "vae", "loras", "embeddings")
+REGISTRY_CATEGORIES = ("diffusion_models", "text_encoders", "vae", "vae_approx", "loras", "embeddings")
 
 _MODEL_EXTENSIONS = {".safetensors", ".gguf", ".sft", ".pt", ".pth", ".ckpt"}
 
@@ -221,7 +218,7 @@ class AssetLinker:
         """Crea (o aggiorna) il link di staging src -> dst."""
         if dst.is_symlink() or dst.exists():
             try:
-                if dst.resolve() == src.resolve():
+                if os.path.samefile(src, dst):
                     return
             except OSError:
                 pass
@@ -286,13 +283,14 @@ class AssetLinker:
                 "minimax_h3_video_vae_fp16.safetensors",
             )),
             ("loras", assets.turbo_lora.path, (
-                "minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors",
-                "minimax_h3_turbo_4step_ema_ckpt850.safetensors",
-                "minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+                "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
+                "minimax_h3_ref2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors",
+                "minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors",
+                "minimax_h3_fl2v_turbo_4step_v1.3_768p_comfyui_bf16.safetensors",
             )),
             ("text_encoders", assets.text_encoder.path, (
-                "qwen3vl_32b_minimax_h3-Q2_K_M.gguf",
                 "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+                "minimaxH3INT4Convrot_qwen3vl32bInt4.safetensors",
             )),
         ]
         already_linked = set(linked)

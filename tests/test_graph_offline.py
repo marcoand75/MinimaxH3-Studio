@@ -50,9 +50,8 @@ def main() -> int:
     # --- 2. asset linker sui file reali ---
     linker = AssetLinker(cfg)
     results = linker.sync_all_assets()
-    check("assets: 10 slot verificati", len(results) == 10, str(list(results)))
-    check("assets: profilo 10gb non scaricato (config-only)",
-        "unet_model_10gb" in results and results["unet_model_10gb"]["valid"] is False)
+    check("assets: 7 slot verificati", len(results) == 7, str(list(results)))
+    check("assets: text_encoder_int4 presente", "text_encoder_int4" in results and results["text_encoder_int4"]["valid"] is True)
     for slot, info in results.items():
         if slot == "unet_model_10gb":
             continue  # profilo 12 GB: presente in config ma non scaricato
