@@ -1473,7 +1473,24 @@ function blocksTotal(){ if(!state.activeJob) return 0; return Math.max(1,Math.mi
 function elapsedText(){ var j=state.activeJob; if(!j||!j.started_at) return '—'; var s=Math.max(0,Math.floor(state.now-j.started_at)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
 function etaText(){ var j=state.activeJob; if(!j||!j.started_at||!j.step) return '—'; var done=j.step,total=j.total_steps||done; if(j.status==='completed') return '00:00'; var per=(state.now-j.started_at)/done; var s=Math.max(0,Math.round(per*(total-done))); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
 function finishText(){ var j=state.activeJob; if(!j||!j.started_at||!j.step) return '—'; var done=j.step,total=j.total_steps||done; if(j.status==='completed') return new Date((j.finished_at||state.now)*1000).toLocaleTimeString(LANG==='it'?'it-IT':'en-US'); var per=(state.now-j.started_at)/done; return new Date((state.now+per*(total-done))*1000).toLocaleTimeString(LANG==='it'?'it-IT':'en-US'); }
-async function loadQueue(){ try{ var r=await api('/api/v1/queue'); if(!r.ok) return; var d=await r.json(); state.queueJobs=d.queue||[]; renderQueue(); renderVideo(); }catch(_){} }
+function syncActiveJobFromQueue(){
+  var q=state.queueJobs||[];
+  var running=q.find(function(x){ return x.status==='running'; });
+  if(running){
+    if(!state.activeJob||state.activeJob.job_id!==running.job_id){
+      state.previewImage=null;
+    }
+    state.activeJob=running;
+    return;
+  }
+  var queued=q.find(function(x){ return x.status==='queued'; });
+  if(queued){
+    if(!state.activeJob||(state.activeJob.status!=='completed'&&state.activeJob.status!=='failed'&&state.activeJob.status!=='cancelled')){
+      state.activeJob=queued;
+    }
+  }
+}
+async function loadQueue(){ try{ var r=await api('/api/v1/queue'); if(!r.ok) return; var d=await r.json(); state.queueJobs=d.queue||[]; syncActiveJobFromQueue(); renderQueue(); renderJob(); renderFlow(); renderSummary(); renderVideo(); renderHeader(); renderStatusBar(); }catch(_){} }
 async function loadHistory(){ try{ var r=await api('/api/v1/jobs?limit=50'); if(!r.ok) return; var d=await r.json(); state.historyJobs=d.jobs||[]; renderHistory(); }catch(_){} }
 function stages(){ return [{id:'loaders',name:t('flow.stage_loaders')},{id:'conditioning',name:t('flow.stage_conditioning')},{id:'sampling',name:t('flow.stage_sampling')},{id:'decode',name:t('flow.stage_decode')},{id:'output',name:t('flow.stage_output')}]; }
 function stageClass(stageId){ var j=state.activeJob; if(!j) return 'pending'; var cur=j.node_stage; var order=stages().map(function(s){return s.id;}); var ci=cur?order.indexOf(cur):-1; var si=order.indexOf(stageId); if(j.status==='completed') return 'done'; if(ci<0) return si===0?'pending':'pending'; if(si<ci) return 'done'; if(si===ci) return 'current'; return 'pending'; }
@@ -2952,7 +2969,7 @@ async function deleteLibraryItem(cat, id){
 }
 function getHistoryCell(j,col){ switch(col){ case'id':return (j.job_id||'').slice(0,8); case'status':return j.status||''; case'date':return j.created_at||0; case'duration':return (j.overrides&&j.overrides.duration_sec)||0; case'model':return ((j.overrides&&j.overrides.model_profile)||'standard'); case'images':return (j.staged_images||[]).length; default:return ''; } }
 function engineAction(ep){ notify(t('toast.running')); api(ep,{method:'POST'}).then(async function(r){ if(!r.ok){ throw new Error(await h3ApiErr(r)); } return pollStatus(); }).then(function(){ notify(t('toast.ok')); }).catch(function(e){ notify(e.message,'error'); }); }
-function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ if(state.activeJob&&state.activeJob.job_id===m.job.job_id) state.activeJob=m.job; renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); if(state.tab==='history') loadHistory(); }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); loadTasksUI(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
+function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ var j=m.job; if(j){ if(j.status==='running'){ if(!state.activeJob||state.activeJob.job_id!==j.job_id) state.previewImage=null; state.activeJob=j; }else if(!state.activeJob||state.activeJob.job_id===j.job_id){ state.activeJob=j; } var qi=(state.queueJobs||[]).findIndex(function(x){ return x.job_id===j.job_id; }); if(qi>=0){ if(j.status==='running'||j.status==='queued') state.queueJobs[qi]=j; else loadQueue(); }else if(j.status==='running'||j.status==='queued'){ loadQueue(); } } renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); renderHeader(); renderStatusBar(); if(state.tab==='history') loadHistory(); }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); loadTasksUI(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
 function renderConsole(){ var box=document.getElementById('engine-console'); if(!box) return; box.innerHTML=state.logs.map(function(l){ return '<div>'+esc(l)+'</div>'; }).join(''); box.scrollTop=box.scrollHeight; }
 function updatePromptMeta(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var meta=document.getElementById('pe-meta'); if(meta) meta.textContent=t('prompt.counters').replace('{chars}',String(ta.value.length)).replace('{lines}',String(ta.value.split('\n').length)); }
 var _catalogTimer=null;
