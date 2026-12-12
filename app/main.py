@@ -870,10 +870,11 @@ async def rerun_job(job_id: str):
             status_code=410,
             detail={"message": "Immagini di riferimento non più disponibili", "missing": missing},
         )
+    clean_overrides = {k: v for k, v in (job.get("overrides") or {}).items() if k != "_resolved"}
     new_job = await _create_job(
         job.get("prompt", ""),
         staged,
-        job.get("overrides") or {},
+        clean_overrides,
         job.get("webhook_url"),
     )
     await JOB_QUEUE.put(new_job["job_id"])
@@ -1392,7 +1393,7 @@ async def system_background_tasks():
             "status": j.get("status"),
             "step": j.get("step", 0),
             "total_steps": j.get("total_steps", 0),
-            "progress": j.get("progress", 0.0),
+            "progress": round(float(j.get("progress_pct") or 0.0) / 100.0, 4),
             "node_stage": j.get("node_stage"),
             "model_profile": (j.get("overrides") or {}).get("model_profile"),
             "created_at": j.get("created_at"),
@@ -1569,6 +1570,11 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
     if enhancer_id:
         for e in data.get("enhancer_loras", []):
             if e["id"] == enhancer_id:
+                if e.get("enabled", True) is False:
+                    raise HTTPException(
+                        status_code=400,
+                        detail=f"LoRA '{enhancer_id}' disabilitata ({e.get('requires_pipeline', 'non supportata')})",
+                    )
                 if e.get("nsfw") and not cfg.enable_nsfw:
                     raise HTTPException(status_code=403, detail="NSFW disabilitato nelle impostazioni")
                 if not _find_catalog_file(models_root, ["loras"], e)["installed"]:

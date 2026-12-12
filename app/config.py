@@ -389,6 +389,15 @@ class ConfigStore:
         if "16gb" not in cfg.vram_tiers or "12gb" in cfg.vram_tiers:
             cfg.vram_tiers = AppConfig().vram_tiers
             changed = True
+        if cfg.defaults.steps_full == 40:
+            cfg.defaults.steps_full = 20
+            changed = True
+        h3o = cfg.defaults.h3_optimizations
+        if h3o.video_attention_budget == 0.15 or h3o.vbar_residency == "2 blocks":
+            h3o.kitchen_v_memory_mode = "Standard"
+            h3o.vbar_residency = "stock"
+            h3o.video_attention_budget = 0.35
+            changed = True
         if changed:
             self.save(cfg)
         return cfg
