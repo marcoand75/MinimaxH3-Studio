@@ -146,8 +146,8 @@ class H3WorkflowBuilder:
                 else:
                     overrides["sampler_name"] = p_spec.get("sampler", "res_multistep")
                     overrides["scheduler"] = p_spec.get("scheduler", "simple")
-            if qpreset == "cinema" and tier_key == "6gb":
-                warnings.append("Preset 'cinema' (28 step) su tier 6 GB: tempi di generazione molto elevati.")
+            if qpreset == "cinema" and tier_key in ("6gb", "8gb"):
+                warnings.append(f"Preset 'cinema' (28 step) su tier {tier_key}: tempi di generazione molto elevati.")
 
         # 0-bis. Determinazione architettura effettiva: "ref2va" vs "fl2va"
         arch_mode = str(overrides.get("arch_mode") or "auto").strip().lower()

@@ -3336,6 +3336,10 @@ function applySmartPreset(v){
   }
   var vram=(state.catalog&&state.catalog.effective_vram_gb)||(state.config&&state.config.vram_override_gb)||8;
   var tierKey=(state.catalog&&state.catalog.active_tier)||(vram<=6.5?'6gb':(vram<=11.5?'8gb':'16gb'));
+  var fqpEl=document.getElementById('f-quality-preset');
+  var cinOpt=fqpEl&&fqpEl.querySelector('option[value="cinema"]');
+  if(cinOpt){ var allowCinema=(tierKey==='16gb'); cinOpt.disabled=!allowCinema; cinOpt.hidden=!allowCinema; }
+  if(v==='cinema'&&tierKey!=='16gb'){ v='hq'; state.genForm.quality_preset='hq'; if(fqpEl) fqpEl.value='hq'; }
   var catPresets=(state.catalog&&state.catalog.tiers&&state.catalog.tiers[tierKey]&&state.catalog.tiers[tierKey].presets)||{};
   var pSpec=catPresets[v]||(v==='cinema'?catPresets.hq:catPresets.balanced)||null;
   var profs=usableProfiles();
