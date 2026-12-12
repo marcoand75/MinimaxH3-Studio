@@ -163,16 +163,16 @@ class H3OptimizationsConfig(BaseModel):
     precision_mode: str = "Auto"
     qkv_streaming_mode: str = "Auto"
     embedding_memory_mode: str = "Auto"
-    kitchen_v_memory_mode: str = "Lower VRAM (slower)"
-    vbar_residency: str = "2 blocks"
-    video_attention_budget: float = 0.15
+    kitchen_v_memory_mode: str = "Standard"
+    vbar_residency: str = "stock"
+    video_attention_budget: float = 0.35
     denser_early_late_steps: bool = True
 
 
 class DefaultsConfig(BaseModel):
     use_turbo_lora: bool = False
     lora_strength: float = 1.0
-    steps_full: int = 40
+    steps_full: int = 20
     steps_turbo: int = 8
     sampler_name: str = "res_multistep"
     scheduler: str = "simple"
@@ -370,6 +370,27 @@ class ConfigStore:
         cfg = AppConfig.model_validate(raw)
         if self.path.parent == BASE_DIR:
             cfg = self._self_heal(cfg)
+        changed = False
+        if "fast" in cfg.model_profiles and "compact_w6a8" not in cfg.model_profiles:
+            cfg.model_profiles["compact_w6a8"] = cfg.model_profiles.pop("fast")
+            changed = True
+        for legacy_p in ("ultra", "6gb", "8gb", "10gb"):
+            if legacy_p in cfg.model_profiles:
+                cfg.model_profiles.pop(legacy_p, None)
+                changed = True
+        std_p = cfg.model_profiles.get("standard")
+        if std_p and not std_p.fl2va_asset:
+            std_p.fl2va_asset = "minimax_h3_fl2va_pruned_int8_convrot.safetensors"
+            changed = True
+        cmp_p = cfg.model_profiles.get("compact_w6a8")
+        if cmp_p and not cmp_p.fl2va_asset:
+            cmp_p.fl2va_asset = "minimax_h3_fl2va_pruned_w6a8.safetensors"
+            changed = True
+        if "16gb" not in cfg.vram_tiers or "12gb" in cfg.vram_tiers:
+            cfg.vram_tiers = AppConfig().vram_tiers
+            changed = True
+        if changed:
+            self.save(cfg)
         return cfg
 
     def _self_heal(self, cfg: AppConfig) -> AppConfig:

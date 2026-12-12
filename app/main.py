@@ -656,10 +656,7 @@ async def generate_video_sync(
             if key.startswith("ref_images") and hasattr(value, "read"):
                 raw = await value.read()
                 staged_extra.append(
-                    RefImageInput(
-                        base64=base64.b64encode(raw).decode("ascii"),
-                        filename=getattr(value, "filename", "ref.png") or "ref.png",
-                    )
+                    RefImageInput(data=base64.b64encode(raw).decode("ascii"))
                 )
         if staged_extra:
             req = req.model_copy(update={"ref_images": staged_extra})
@@ -1297,6 +1294,7 @@ def _verify_models_integrity(cfg) -> Dict[str, Any]:
         "unet_model_8gb",
         "unet_model_10gb",
         "text_encoder",
+        "text_encoder_int4",
         "video_vae",
         "audio_vae",
         "turbo_lora",
@@ -1560,7 +1558,7 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
         if tes and not any(_find_catalog_file(models_root, ["text_encoders", "clip"], te)["installed"] for te in tes):
             te = tes[0]
             _enqueue(te.get("repo", ""), te.get("download_filename") or te["filename"], te.get("subfolder", ""), models_root / "text_encoders")
-        for vk in ("video", "audio"):
+        for vk in ("video_int8", "video", "audio"):
             vae = (data.get("shared_vae") or {}).get(vk)
             if vae and not _find_catalog_file(models_root, ["vae"], vae)["installed"]:
                 _enqueue(vae.get("repo", ""), vae["filename"], vae.get("subfolder", ""), models_root / "vae")
