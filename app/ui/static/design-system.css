@@ -698,6 +698,19 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
   color: var(--text-primary);
 }
 .row-2 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+#set-pane-engine .grid3,
+#set-pane-engine .step4-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  #set-pane-engine .grid3,
+  #set-pane-engine .step4-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .pe-meta { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); white-space: nowrap; }
 .output-card .preview-wrap { border-top: 1px solid var(--border-subtle); padding-top: 8px; margin-top: auto; }
 .preview-img { max-width: 100%; height: auto; display: block; border-radius: var(--radius-sm); background: #000; }

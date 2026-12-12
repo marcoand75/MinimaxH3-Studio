@@ -1468,8 +1468,8 @@
       "en": "Rule notes"
     },
     "rules_notes_txt": {
-      "it": "Ref2VA pruned · Qwen3-VL-32B su CPU · CFG 1.0 · SageAttention (no ComfyKitchen su int8_convrot) · reserve-vram 0.9 · resize reference ≤ 1 MP/1024 px · limiti per fascia (6 GB: 2 ref/97 frame · 8 GB: 3 ref/158 frame · 10 GB: 5 ref/192 frame).",
-      "en": "Ref2VA pruned · Qwen3-VL-32B on CPU · CFG 1.0 · SageAttention (no ComfyKitchen on int8_convrot) · reserve-vram 0.9 · reference resize ≤ 1 MP/1024 px · tier limits (6 GB: 2 ref/97 frames · 8 GB: 3 ref/158 frames · 10 GB: 5 ref/192 frames)."
+      "it": "Ref2VA/FL2VA pruned · Qwen3-VL-32B su CPU · CFG 1.0 · SageAttention (no ComfyKitchen su int8_convrot) · reserve-vram 0.9 · limiti per fascia (6 GB: 2 ref/124 frame · 8 GB: 4 ref/192 frame · 16+ GB: 9 ref/362 frame).",
+      "en": "Ref2VA/FL2VA pruned · Qwen3-VL-32B on CPU · CFG 1.0 · SageAttention (no ComfyKitchen on int8_convrot) · reserve-vram 0.9 · tier limits (6 GB: 2 ref/124 frames · 8 GB: 4 ref/192 frames · 16+ GB: 9 ref/362 frames)."
     },
     "save": {
       "it": "Salva regole e riavvia motore",
