@@ -705,6 +705,7 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
   gap: 12px;
   align-items: start;
 }
+#e-resize { min-height: var(--control-h); }
 @media (max-width: 900px) {
   #set-pane-engine .grid3,
   #set-pane-engine .step4-grid {
