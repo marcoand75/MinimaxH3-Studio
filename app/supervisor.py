@@ -227,6 +227,18 @@ class ComfyEngineSupervisor:
                         await asyncio.sleep(0.5)
 
             self.status = "error"
+            if self.process is not None:
+                try:
+                    self.process.terminate()
+                    await asyncio.to_thread(self.process.wait, 5)
+                except Exception:
+                    try:
+                        self.process.kill()
+                        await asyncio.to_thread(self.process.wait, 3)
+                    except Exception:
+                        pass
+                self.process = None
+                self.started_at = None
             raise TimeoutError("Timeout avvio motore Mini-ComfyUI")
 
     async def stop(self, force: bool = False) -> dict:

@@ -176,7 +176,7 @@ class H3WorkflowBuilder:
             raise ValueError("Modalità Avatar / Multi-Riferimento richiede da 1 a 9 immagini.")
 
         # 1. Risoluzione UNet coerente con effective_arch (fix D3: legato al profilo)
-        raw_profile = str(overrides.get("model_profile", "standard")).lower()
+        raw_profile = str(overrides.get("model_profile") or "standard").lower()
         profile = "compact_w6a8" if raw_profile == "fast" else raw_profile
         profiles = getattr(self.cfg, "model_profiles", {}) or {}
         if profile not in profiles:
@@ -455,7 +455,11 @@ class H3WorkflowBuilder:
 
         # 8. Ottimizzazioni VRAM H3 (matrice §5.2, rispettando overrides espliciti B11/M1)
         manual_h3 = bool(overrides.get("h3_optimizations_manual", False)) or (qpreset == "")
-        user_h3_opt = (overrides.get("h3_optimizations") or {}) if manual_h3 else {}
+        user_h3_opt = (
+            {k: v for k, v in (overrides.get("h3_optimizations") or {}).items() if v not in (None, "")}
+            if manual_h3
+            else {}
+        )
         opt = defaults.h3_optimizations.model_dump()
         opt.update(user_h3_opt)
         tier_chunk_rows = 2048 if tier_key == "6gb" else 4096
@@ -523,8 +527,7 @@ class H3WorkflowBuilder:
                         "suppress_default_preview": True,
                         "preview_frames": pframes,
                         "preview_fps": 2,
-                        "taesd": tae_hit[1],
-                        "custom_taesd": "",
+                        "tiny_vae": tae_hit[1],
                     },
                 }
                 if "126" in wf and "inputs" in wf["126"]:

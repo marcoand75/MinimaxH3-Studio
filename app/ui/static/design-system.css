@@ -1655,6 +1655,11 @@ body:not(.aimode-on) .ai-only { display: none !important; }
 .working-bar::after { content: ""; position: absolute; inset: 0; width: 38%; border-radius: 999px; background: linear-gradient(90deg, transparent, var(--accent-primary, #3b82f6), transparent); animation: h3-slide 1.2s ease-in-out infinite; }
 @keyframes h3-slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(300%); } }
 #job-error, .error-msg { user-select: text; -webkit-user-select: text; cursor: text; }
+.history-preview-row, .history-preview-row * {
+  user-select: text !important;
+  -webkit-user-select: text !important;
+}
+.history-preview-row button, .history-preview-row a { cursor: pointer; }
 .res-meters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; }
 .res-meter { background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm, 6px); padding: 4px 6px; }
 .res-meter-head { display: flex; justify-content: space-between; font-size: 10px; font-family: var(--font-mono, monospace); color: var(--text-muted); margin-bottom: 3px; }

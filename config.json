@@ -1,6 +1,9 @@
 {
   "setup_completed": true,
   "app_version": "1.0.0",
+  "vram_override_gb": null,
+  "ram_override_gb": null,
+  "enable_nsfw": true,
   "paths": {
     "install_dir": "E:\\PWA\\MinimaxH3-Studio",
     "default_models_dir": "E:\\PWA\\MinimaxH3-Studio\\models",
@@ -51,6 +54,12 @@
       "sha256": "",
       "format": "auto"
     },
+    "text_encoder_int4": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\minimaxH3INT4Convrot_qwen3vl32bInt4.safetensors",
+      "source_url": "",
+      "sha256": "",
+      "format": "auto"
+    },
     "video_vae": {
       "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\\minimax_h3_video_vae_fp16.safetensors",
       "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
@@ -74,105 +83,90 @@
   "model_profiles": {
     "standard": {
       "slot": "unet_model",
-      "label": "Standard · int8 (19,5 GB)",
-      "vram": "12 GB+",
-      "note": "Qualità massima",
+      "fl2va_asset": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "label": "Standard · INT8 ConvRot (19,5 GB)",
+      "vram": "6–24+ GB",
+      "note": "Consigliato · più veloce e preciso su tutte le fasce",
       "verified": true
     },
-    "fast": {
+    "compact_w6a8": {
       "slot": "unet_model_fast",
-      "label": "Fast · w6a8 (14,9 GB)",
-      "vram": "8 GB",
-      "note": "Consigliato 8 GB",
+      "fl2va_asset": "minimax_h3_fl2va_pruned_w6a8.safetensors",
+      "label": "Compact · W6A8 (14,9 GB)",
+      "vram": "6–8 GB",
+      "note": "Risparmio VRAM (più lento di Standard)",
       "verified": true
-    },
-    "ultra": {
-      "slot": "unet_model_ultra",
-      "label": "Ultra · NF4 (16,0 GB)",
-      "vram": "6 GB · offload",
-      "note": "Offload accettabile",
-      "verified": true
-    },
-    "6gb": {
-      "slot": "unet_model_6gb",
-      "label": "6 GB · Q2_K GGUF (6,2 GB)",
-      "vram": "6 GB",
-      "note": "Max 2 ref · 97 frame · 0,33 MP · GGUF non verificato (metadati arch mancanti)",
-      "verified": false
-    },
-    "8gb": {
-      "slot": "unet_model_8gb",
-      "label": "8 GB · Q3_K GGUF (8,1 GB)",
-      "vram": "8 GB",
-      "note": "Max 3 ref · 158 frame · 0,4 MP · GGUF non verificato (metadati arch mancanti)",
-      "verified": false
-    },
-    "10gb": {
-      "slot": "unet_model_10gb",
-      "label": "10 GB · Q4_K GGUF (10,6 GB)",
-      "vram": "10 GB",
-      "note": "Max 5 ref · 192 frame · 0,98 MP · GGUF non verificato (metadati arch mancanti)",
-      "verified": false
     }
   },
   "preview": {
-    "enabled": true,
-    "max_size": 300,
-    "method": "taesd",
+    "enabled": false,
+    "max_size": 480,
+    "method": "latent2rgb",
     "sequence_limit": 8
   },
   "rules": {
     "ref2va_only": true,
-    "text_encoder_device": "default",
+    "text_encoder_device": "cpu",
     "cfg": 1.0,
     "attention_backend": "default",
-    "reserve_vram": 0.2,
+    "reserve_vram": 0.9,
     "ref_resize": {
       "enabled": true,
       "max_long_side": 1024,
-      "max_megapixels": 0.8
+      "max_megapixels": 0.7
+    }
+  },
+  "ai": {
+    "aimode": false,
+    "active_provider_id": "prov_mxja1iv3",
+    "providers": [
+      {
+        "id": "prov_mxja1iv3",
+        "name": "NVIDIA",
+        "base_url": "https://integrate.api.nvidia.com/v1",
+        "api_key": "",
+        "chat_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "vision_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "timeout_sec": 60.0
+      }
+    ],
+    "prompts": {
+      "vision_describe": "You are a visual director for MiniMax H3 video generation. Describe the image concisely in English (subject appearance, clothing, pose, key props, environment, lighting, colors). Return only the description.",
+      "enhance_text": "You are a prompt enhancer for MiniMax H3. Improve clarity, cinematic detail, and natural flow. If the field is spoken dialogue, keep the user's language and preserve any <chuckle>, <sighs>, <inhale>, <exhale>, <emm>, <whisper> tags. Return only the improved text without quotes or explanations.",
+      "compose_ref2va": "You are an expert MiniMax H3 Ref2VA prompt director. Given the JSON specification and reference descriptions, output a complete English prompt with the exact 6 sections in order:\nsubject_definitions:\nsummary:\nretention_analysis:\ndetailed_description:\noverall_soundscape:\nnon_diegetic_music:\nUse <Picture N> tags exactly as assigned, keep spoken dialogue inside <d>...</d>, and follow all timing/title/layout instructions.",
+      "mermaid_flow": "Generate a clean Mermaid flowchart LR (no markdown fences, no HTML tags, quote node labels with parentheses) summarizing the video generation pipeline: inputs (<Picture N>), timing/shots/titles, audio/dialogue, and output settings."
     }
   },
   "vram_tiers": {
     "6gb": {
       "label": "6 GB",
-      "profile": "6gb",
+      "profile": "standard",
       "video_vae": "minimax_h3_video_vae_int8_convrot.safetensors",
       "resolution": "768x432",
-      "megapixels": 0.33,
+      "megapixels": 0.35,
       "max_refs": 2,
-      "max_frames": 97,
-      "max_duration": 4.0
+      "max_frames": 362,
+      "max_duration": 15.00
     },
     "8gb": {
       "label": "8 GB",
-      "profile": "8gb",
+      "profile": "standard",
       "video_vae": "minimax_h3_video_vae_int8_convrot.safetensors",
       "resolution": "864x480",
-      "megapixels": 0.4,
-      "max_refs": 3,
-      "max_frames": 158,
-      "max_duration": 6.5
+      "megapixels": 0.5,
+      "max_refs": 4,
+      "max_frames": 362,
+      "max_duration": 15.00
     },
-    "10gb": {
-      "label": "10 GB",
-      "profile": "10gb",
-      "video_vae": "minimax_h3_video_vae_int8_convrot.safetensors",
-      "resolution": "1280x720",
-      "megapixels": 0.98,
-      "max_refs": 5,
-      "max_frames": 192,
-      "max_duration": 8.0
-    },
-    "12gb": {
-      "label": "12 GB",
-      "profile": "12gb",
-      "video_vae": "minimax_h3_video_vae_int8_convrot.safetensors",
+    "16gb": {
+      "label": "16+ GB",
+      "profile": "standard",
+      "video_vae": "minimax_h3_video_vae_fp16.safetensors",
       "resolution": "1344x768",
-      "megapixels": 0.98,
-      "max_refs": 5,
-      "max_frames": 192,
-      "max_duration": 8.0
+      "megapixels": 1.0,
+      "max_refs": 9,
+      "max_frames": 362,
+      "max_duration": 15.00
     }
   },
   "network": {
@@ -190,11 +184,7 @@
       "--disable-auto-launch",
       "--disable-metadata",
       "--disable-comfy-compiler",
-      "--disable-dynamic-vram",
-      "--disable-async-offload",
-      "--disable-pinned-memory",
-      "--disable-cuda-graphs",
-      "--lowvram"
+      "--disable-cuda-graphs"
     ],
     "local_custom_nodes_source": "M:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes"
   },
@@ -202,16 +192,16 @@
     "mode": "auto"
   },
   "defaults": {
-    "use_turbo_lora": false,
+    "use_turbo_lora": true,
     "lora_strength": 1.0,
     "steps_full": 20,
     "steps_turbo": 8,
     "sampler_name": "res_multistep",
     "scheduler": "simple",
     "denoise": 1.0,
-    "aspect_ratio": "9:16 (Portrait Widescreen)",
+    "aspect_ratio": "16:9 (Widescreen)",
     "megapixels": 0.4,
-    "duration_sec": 10.0,
+    "duration_sec": 5.0,
     "fps": 24,
     "ref_image_size": "max",
     "h3_optimizations": {
@@ -222,9 +212,9 @@
       "precision_mode": "Auto",
       "qkv_streaming_mode": "Auto",
       "embedding_memory_mode": "Auto",
-      "kitchen_v_memory_mode": "Lower VRAM (slower)",
-      "vbar_residency": "0 blocks",
-      "video_attention_budget": 0.15,
+      "kitchen_v_memory_mode": "Standard",
+      "vbar_residency": "stock",
+      "video_attention_budget": 0.35,
       "denser_early_late_steps": true
     }
   }

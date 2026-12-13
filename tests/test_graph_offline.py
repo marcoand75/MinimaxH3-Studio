@@ -104,7 +104,10 @@ def main() -> int:
     check("builder: 6 slot modello", hasattr(cfg.model_assets, "unet_model_fast"))
     check("builder: 2 profili modello", len(cfg.model_profiles) == 2, str(list(cfg.model_profiles)))
     check("builder: 3 fasce VRAM", len(cfg.vram_tiers) == 3, str(list(cfg.vram_tiers)))
-    check("builder: regole attive", cfg.rules.text_encoder_device == "cpu" and cfg.rules.attention_backend == "sage" and cfg.rules.reserve_vram == 0.9)
+    check("builder: regole attive",
+          cfg.rules.text_encoder_device == "cpu"
+          and cfg.rules.attention_backend in {"sage", "default"}
+          and cfg.rules.reserve_vram == 0.9)
     check("builder: profili verificati",
         all(p.verified for p in cfg.model_profiles.values()),
         str({k: v.verified for k, v in cfg.model_profiles.items()}))

@@ -8,8 +8,9 @@ al riavvio del server.
 
 import json
 import time
+from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, AsyncIterator, Dict, List, Optional
 
 import aiosqlite
 
@@ -56,10 +57,16 @@ class JobStore:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._initialized = False
 
+    @asynccontextmanager
+    async def _connect(self) -> AsyncIterator[aiosqlite.Connection]:
+        async with aiosqlite.connect(self.db_path, timeout=15.0) as db:
+            await db.execute("PRAGMA busy_timeout=5000")
+            yield db
+
     async def initialize(self):
         if self._initialized:
             return
-        async with aiosqlite.connect(self.db_path) as db:
+        async with self._connect() as db:
             await db.executescript(_SCHEMA)
             await db.commit()
             await db.execute("PRAGMA journal_mode=WAL")
@@ -70,7 +77,7 @@ class JobStore:
     async def create_job(self, job: Dict[str, Any]) -> None:
         await self.initialize()
         now = time.time()
-        async with aiosqlite.connect(self.db_path) as db:
+        async with self._connect() as db:
             await db.execute(
                 """INSERT OR REPLACE INTO jobs
                    (job_id, status, prompt, staged_images, overrides, webhook_url,
@@ -123,7 +130,7 @@ class JobStore:
         fields.append("updated_at = ?")
         values.append(time.time())
         values.append(job_id)
-        async with aiosqlite.connect(self.db_path) as db:
+        async with self._connect() as db:
             await db.execute(
                 f"UPDATE jobs SET {', '.join(fields)} WHERE job_id = ?", values
             )
@@ -131,7 +138,7 @@ class JobStore:
 
     async def get_job(self, job_id: str) -> Optional[Dict[str, Any]]:
         await self.initialize()
-        async with aiosqlite.connect(self.db_path) as db:
+        async with self._connect() as db:
             db.row_factory = aiosqlite.Row
             async with db.execute("SELECT * FROM jobs WHERE job_id = ?", (job_id,)) as cur:
                 row = await cur.fetchone()
@@ -143,7 +150,7 @@ class JobStore:
         await self.initialize()
         where = "WHERE status = ?" if status else ""
         params: List[Any] = [status] if status else []
-        async with aiosqlite.connect(self.db_path) as db:
+        async with self._connect() as db:
             db.row_factory = aiosqlite.Row
             async with db.execute(
                 f"SELECT COUNT(*) AS n FROM jobs {where}", params
@@ -163,7 +170,7 @@ class JobStore:
 
     async def delete_job(self, job_id: str) -> bool:
         await self.initialize()
-        async with aiosqlite.connect(self.db_path) as db:
+        async with self._connect() as db:
             cur = await db.execute("DELETE FROM jobs WHERE job_id = ?", (job_id,))
             await db.commit()
             return cur.rowcount > 0
@@ -171,7 +178,7 @@ class JobStore:
     async def mark_stale_running(self) -> int:
         """Segna come 'interrupted' i job rimasti queued/running dopo un riavvio."""
         await self.initialize()
-        async with aiosqlite.connect(self.db_path) as db:
+        async with self._connect() as db:
             cur = await db.execute(
                 "UPDATE jobs SET status = 'interrupted', updated_at = ? "
                 "WHERE status IN ('queued', 'running')",
@@ -184,7 +191,7 @@ class JobStore:
 
     async def upsert_download(self, task: Dict[str, Any]) -> None:
         await self.initialize()
-        async with aiosqlite.connect(self.db_path) as db:
+        async with self._connect() as db:
             await db.execute(
                 """INSERT OR REPLACE INTO download_tasks
                    (task_id, slot, url, target_path, status, progress_pct,

@@ -157,7 +157,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 .summary-value.vram{color:var(--app-spark-vram)}
 .summary-value.ram{color:var(--app-spark-ram)}
 </style>
-<link rel="stylesheet" href="/static/design-system.css?v=2.2" />
+<link rel="stylesheet" href="/static/design-system.css?v=2.4" />
 <script>
 (function(){try{var t=localStorage.getItem('h3-theme')||'dark';document.documentElement.setAttribute('data-theme',t);var l=localStorage.getItem('h3-lang')||'it';document.documentElement.setAttribute('lang',l);var fs=localStorage.getItem('h3-font-scale')||'1';document.documentElement.style.setProperty('--fs-scale',fs);}catch(e){}})();
 </script>
@@ -553,7 +553,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
       <button id="e-stop" class="btn btn-danger" data-i18n="engine.stop">Stop (Free 100%)</button>
       <button id="e-restart" class="btn" style="background:var(--app-warning);color:var(--text-on-accent)" data-i18n="engine.restart">Restart</button>
       <button id="e-unload" class="btn btn-primary" data-i18n="engine.unload">Unload Models</button>
-      <button id="e-preload" class="btn btn-secondary" data-i18n="engine.preload">Preload</button>
+      <button id="e-preload" class="btn btn-secondary" data-i18n="engine.preload" style="display:none" title="Preload disabilitato">Preload</button>
     </div>
   </div>
   <div class="app-card">
@@ -1694,7 +1694,7 @@ function renderReview(){
   document.getElementById('rv-duration').textContent=state.genForm.duration_sec+' s';
   var fmt={ '9:16 (Portrait Widescreen)':t('params.fmt_916'), '16:9 (Widescreen)':t('params.fmt_169'), '1:1 (Square)':t('params.fmt_11') };
   document.getElementById('rv-format').textContent=fmt[state.genForm.aspect_ratio]||state.genForm.aspect_ratio;
-  var rvAction=document.getElementById('rv-action'); if(rvAction) rvAction.textContent=state.pb.action||'—';
+  var rvAction=document.getElementById('rv-action'); if(rvAction){ var act=state.pb.action||''; rvAction.textContent=act?(act.length>100?act.slice(0,100)+'…':act):'—'; rvAction.title=act; }
   var rvSpeech=document.getElementById('rv-speech'); if(rvSpeech) rvSpeech.textContent=h3SanitizeDialogue(state.pb.speechText)||'—';
   var rvAvatar=document.getElementById('rv-avatar'); if(rvAvatar) rvAvatar.textContent=h3AvatarSummary();
   var ordered=h3OrderedRefs(state.refImages,state.pb.roles||{});

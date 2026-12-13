@@ -6,6 +6,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Risolto — 2026-12-13
+
+- Step 100: consolidato l'hardening del runtime MiniMax H3 prima del prossimo avvio operativo:
+  - centralizzate le connessioni SQLite con `busy_timeout` e timeout esplicito, aggiungendo checkpoint di annullamento del job che ne preservano lo stato persistito;
+  - verificati nel smoke test anche i nodi `MiniMaxH3ImageToVideo` e `VAEDecodeTiled`, ripuliti gli slot modello legacy e disabilitato il preload non supportato dal protocollo `/prompt`;
+  - terminato il processo del motore anche in caso di timeout di avvio, impedendo processi ComfyUI orfani;
+  - reso robusti il profilo modello e gli override H3 vuoti nel workflow builder, allineato `ModelPreviewOverrideKJ` all'input `tiny_vae` dello schema KJNodes reale e aggiornata la selezione testuale/troncamento nello Storico;
+  - allineata `config.json` ai profili, ai tier VRAM e agli slot correnti, mantenendo le credenziali locali fuori dal commit.
+
 ### Risolto — 2026-12-12
 
 - Step 77: applicati i fix dell'audit tecnico su `app/workflow_builder.py` (B2–B15 e hardening):

@@ -13,6 +13,8 @@ import websockets
 # Nodi minimi che il motore deve esporre per il workflow ref2va
 REQUIRED_NODES = (
     "MiniMaxH3ReferenceToVideo",
+    "MiniMaxH3ImageToVideo",
+    "VAEDecodeTiled",
     "H3MemoryOptimization",
     "H3AIMDOResidencyLimiter",
     "H3SparseAttention",

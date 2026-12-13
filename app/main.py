@@ -119,6 +119,9 @@ async def queue_worker():
 
             if supervisor.status != "ready":
                 await supervisor.start()
+            if job["status"] == "cancelled":
+                await job_store.update_job(job_id, {"status": "cancelled"})
+                continue
 
             AssetLinker(config_store.data).sync_all_assets()
             base_tpl = json.loads(TEMPLATE_PATH.read_text(encoding="utf-8"))
@@ -222,6 +225,9 @@ async def queue_worker():
                         }
                     )
 
+            if job["status"] == "cancelled":
+                await job_store.update_job(job_id, {"status": "cancelled"})
+                continue
             global CURRENT_EXEC_TASK
             CURRENT_EXEC_TASK = asyncio.create_task(
                 comfy_client.execute_prompt_and_wait(graph, progress_cb=on_progress)
@@ -526,15 +532,10 @@ async def models_unload():
 
 @app.post("/api/v1/models/preload", dependencies=[Depends(verify_api_key)])
 async def models_preload():
-    linker = AssetLinker(config_store.data)
-    linker.sync_all_assets()
-    names = linker.loader_names()
-    return await comfy_client.preload_models(
-        names["unet_model"],
-        names["text_encoder"],
-        names["video_vae"],
-        names["audio_vae"],
-    )
+    return {
+        "status": "unsupported",
+        "detail": "Preload disabilitato: ComfyUI /prompt richiede un nodo output valido.",
+    }
 
 
 # --------------------------------------------------- endpoint: asset modello
@@ -547,10 +548,6 @@ async def list_model_assets():
 VALID_ASSET_SLOTS = {
     "unet_model",
     "unet_model_fast",
-    "unet_model_ultra",
-    "unet_model_6gb",
-    "unet_model_8gb",
-    "unet_model_10gb",
     "text_encoder",
     "text_encoder_int4",
     "video_vae",
@@ -1290,10 +1287,6 @@ def _verify_models_integrity(cfg) -> Dict[str, Any]:
     for slot in (
         "unet_model",
         "unet_model_fast",
-        "unet_model_ultra",
-        "unet_model_6gb",
-        "unet_model_8gb",
-        "unet_model_10gb",
         "text_encoder",
         "text_encoder_int4",
         "video_vae",
