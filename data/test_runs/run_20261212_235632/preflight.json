@@ -1,0 +1,149 @@
+{
+  "timestamp": "2026-12-13T03:08:46.722169",
+  "nvidia_smi": {
+    "error": "invalid literal for int() with base 10: '52.44'"
+  },
+  "compute_apps": [
+    {
+      "pid": "25792",
+      "name": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\TextInputHost.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "10164",
+      "name": "C:\\Program Files\\WindowsApps\\Microsoft.WindowsTerminal_1.25.3131.0_x64__8wekyb3d8bbwe\\WindowsTerminal.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "9568",
+      "name": "C:\\Users\\marco\\AppData\\Local\\PowerToys\\WinUI3Apps\\PowerToys.QuickAccess.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "33488",
+      "name": "C:\\Program Files\\WindowsApps\\Microsoft.SurfaceWirelessDisplayAdapter_4.232.137.0_x64__8wekyb3d8bbwe\\Desktop\\WDADesktopService.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "36344",
+      "name": "C:\\Program Files\\Intel\\Intel Graphics Software\\IntelGraphicsSoftware.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "33312",
+      "name": "C:\\Program Files\\NVIDIA Corporation\\NVIDIA app\\CEF\\NVIDIA Overlay.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "14388",
+      "name": "C:\\Windows\\explorer.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "28624",
+      "name": "C:\\Users\\marco\\AppData\\Local\\PowerToys\\PowerToys.FancyZones.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "16472",
+      "name": "C:\\Windows\\SystemApps\\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\\StartMenuExperienceHost.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "15752",
+      "name": "C:\\Windows\\SystemApps\\MicrosoftWindows.Client.CBS_cw5n1h2txyewy\\SearchHost.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "38820",
+      "name": "C:\\Windows\\SystemApps\\ShellExperienceHost_cw5n1h2txyewy\\ShellExperienceHost.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "18676",
+      "name": "C:\\Program Files\\Notepad++\\notepad++.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "30460",
+      "name": "C:\\Program Files\\WindowsApps\\Microsoft.ScreenSketch_11.2609.15.0_x64__8wekyb3d8bbwe\\SnippingTool\\SnippingTool.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "4260",
+      "name": "C:\\Users\\marco\\AppData\\Local\\Programs\\antigravity\\Antigravity.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "29680",
+      "name": "C:\\Users\\marco\\AppData\\Local\\Programs\\antigravity\\Antigravity.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "33640",
+      "name": "C:\\Program Files\\Locktime Software\\NetLimiter\\NLClientApp.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "17192",
+      "name": "C:\\Program Files\\NVIDIA Corporation\\NVIDIA app\\CEF\\NVIDIA Overlay.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "25812",
+      "name": "C:\\Windows\\System32\\ShellHost.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "27200",
+      "name": "C:\\Windows\\SystemApps\\Microsoft.LockApp_cw5n1h2txyewy\\LockApp.exe",
+      "used_mb": "[N/A]"
+    },
+    {
+      "pid": "39324",
+      "name": "C:\\Users\\marco\\AppData\\Roaming\\uv\\python\\cpython-3.13.13-windows-x86_64-none\\python.exe",
+      "used_mb": "[N/A]"
+    }
+  ],
+  "engine_status": {
+    "engine_status": "ready",
+    "pid": 39316,
+    "uptime_sec": 179.7,
+    "setup_completed": true,
+    "queue_size": 0,
+    "telemetry": {
+      "cpu_pct": 0.6,
+      "disk_mbps": 0.1,
+      "ram_total_gb": 63.7,
+      "ram_used_gb": 16.8,
+      "ram_pct": 26.4,
+      "gpu": {
+        "available": true,
+        "name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+        "vram_total_mb": 8188,
+        "vram_used_mb": 893,
+        "vram_free_mb": 7295,
+        "gpu_util_pct": 0,
+        "gpu_temp_c": 55
+      }
+    }
+  },
+  "hardware": {
+    "gpu_name": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "vram_gb": 8.0,
+    "cuda_available": true,
+    "ram_gb": 63.7,
+    "disk_free_gb": 20.0,
+    "portable_models_dir": "E:\\PWA\\MinimaxH3-Studio\\models",
+    "recommendation": {
+      "tier": "8gb",
+      "unet_profile": "standard",
+      "video_vae": "int8",
+      "low_vram_mode": false,
+      "summary": "GPU 8.0 GB (tier 8 GB): Standard INT8 ConvRot + DynamicVRAM + VAE INT8 Tiled + Turbo 8-step."
+    }
+  },
+  "sageattention": "NOT_INSTALLED",
+  "taeh3_exists": true,
+  "w6a8_exists": true
+}

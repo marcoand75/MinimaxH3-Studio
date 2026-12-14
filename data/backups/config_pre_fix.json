@@ -1,0 +1,221 @@
+{
+  "setup_completed": true,
+  "app_version": "1.0.0",
+  "vram_override_gb": 8,
+  "ram_override_gb": null,
+  "enable_nsfw": true,
+  "paths": {
+    "install_dir": "E:\\PWA\\MinimaxH3-Studio",
+    "default_models_dir": "E:\\PWA\\MinimaxH3-Studio\\models",
+    "temp_download_dir": "E:\\PWA\\MinimaxH3-Studio\\temp_downloads",
+    "output_dir": "E:\\PWA\\MinimaxH3-Studio\\outputs",
+    "input_staging_dir": "E:\\PWA\\MinimaxH3-Studio\\data\\inputs"
+  },
+  "model_assets": {
+    "unet_model": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_int8_convrot.safetensors",
+      "sha256": "",
+      "format": "auto"
+    },
+    "unet_model_fast": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned_w6a8.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/diffusion_models/minimax_h3_ref2va_pruned_w6a8.safetensors",
+      "sha256": "",
+      "format": "auto"
+    },
+    "unet_model_ultra": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax-h3-ref2va-nf4.safetensors",
+      "source_url": "https://huggingface.co/Kijai/MiniMax-H3-experimental/resolve/main/minimax-h3-ref2va-nf4.safetensors",
+      "sha256": "",
+      "format": "auto"
+    },
+    "unet_model_6gb": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned-Q2_K.gguf",
+      "source_url": "https://huggingface.co/unsloth/MiniMax-H3-GGUF/resolve/main/minimax_h3_ref2va_pruned-Q2_K.gguf",
+      "sha256": "",
+      "format": "auto"
+    },
+    "unet_model_8gb": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned-Q3_K.gguf",
+      "source_url": "https://huggingface.co/unsloth/MiniMax-H3-GGUF/resolve/main/minimax_h3_ref2va_pruned-Q3_K.gguf",
+      "sha256": "",
+      "format": "auto"
+    },
+    "unet_model_10gb": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\diffusion_models\\MINIMAX-H3\\minimax_h3_ref2va_pruned-Q4_K.gguf",
+      "source_url": "https://huggingface.co/unsloth/MiniMax-H3-GGUF/resolve/main/minimax_h3_ref2va_pruned-Q4_K.gguf",
+      "sha256": "",
+      "format": "auto"
+    },
+    "text_encoder": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/text_encoders/qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "sha256": "",
+      "format": "auto"
+    },
+    "text_encoder_int4": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\text_encoders\\minimaxH3INT4Convrot_qwen3vl32bInt4.safetensors",
+      "source_url": "",
+      "sha256": "",
+      "format": "auto"
+    },
+    "video_vae": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\\minimax_h3_video_vae_fp16.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_video_vae_fp16.safetensors",
+      "sha256": "",
+      "format": "auto"
+    },
+    "audio_vae": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\vae\\minimax_h3_audio_vae_fp32.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/vae/minimax_h3_audio_vae_fp32.safetensors",
+      "sha256": "",
+      "format": "auto"
+    },
+    "turbo_lora": {
+      "path": "M:\\ComfyUI_windows_portable\\ComfyUI\\models\\loras\\minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+      "source_url": "https://huggingface.co/Comfy-Org/MiniMax-H3/resolve/main/loras/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
+      "sha256": "",
+      "format": "auto"
+    },
+    "extra_models_catalog": []
+  },
+  "model_profiles": {
+    "standard": {
+      "slot": "unet_model",
+      "fl2va_asset": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "label": "Standard · INT8 ConvRot (19,5 GB)",
+      "vram": "6–24+ GB",
+      "note": "Consigliato · più veloce e preciso su tutte le fasce",
+      "verified": true
+    },
+    "compact_w6a8": {
+      "slot": "unet_model_fast",
+      "fl2va_asset": "minimax_h3_fl2va_pruned_w6a8.safetensors",
+      "label": "Compact · W6A8 (14,9 GB)",
+      "vram": "6–8 GB",
+      "note": "Risparmio VRAM (più lento di Standard)",
+      "verified": true
+    }
+  },
+  "preview": {
+    "enabled": false,
+    "max_size": 480,
+    "method": "latent2rgb",
+    "sequence_limit": 8
+  },
+  "rules": {
+    "ref2va_only": true,
+    "text_encoder_device": "cpu",
+    "cfg": 1.0,
+    "attention_backend": "sage",
+    "reserve_vram": 0.9,
+    "ref_resize": {
+      "enabled": true,
+      "max_long_side": 1024,
+      "max_megapixels": 0.7
+    }
+  },
+  "ai": {
+    "aimode": false,
+    "active_provider_id": "prov_mxja1iv3",
+    "providers": [
+      {
+        "id": "prov_mxja1iv3",
+        "name": "NVIDIA",
+        "base_url": "https://integrate.api.nvidia.com/v1",
+        "api_key": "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",
+        "chat_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "vision_model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+        "timeout_sec": 60.0
+      }
+    ],
+    "prompts": {
+      "vision_describe": "You are a visual director for MiniMax H3 video generation. Describe the image concisely in English (subject appearance, clothing, pose, key props, environment, lighting, colors). Return only the description.",
+      "enhance_text": "You are a prompt enhancer for MiniMax H3. Improve clarity, cinematic detail, and natural flow. If the field is spoken dialogue, keep the user's language and preserve any <chuckle>, <sighs>, <inhale>, <exhale>, <emm>, <whisper> tags. Return only the improved text without quotes or explanations.",
+      "compose_ref2va": "You are an expert MiniMax H3 Ref2VA prompt director. Given the JSON specification and reference descriptions, output a complete English prompt with the exact 6 sections in order:\nsubject_definitions:\nsummary:\nretention_analysis:\ndetailed_description:\noverall_soundscape:\nnon_diegetic_music:\nUse <Picture N> tags exactly as assigned, keep spoken dialogue inside <d>...</d>, and follow all timing/title/layout instructions.",
+      "mermaid_flow": "Generate a clean Mermaid flowchart LR (no markdown fences, no HTML tags, quote node labels with parentheses) summarizing the video generation pipeline: inputs (<Picture N>), timing/shots/titles, audio/dialogue, and output settings."
+    }
+  },
+  "vram_tiers": {
+    "6gb": {
+      "label": "6 GB",
+      "profile": "standard",
+      "video_vae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "resolution": "768x432",
+      "megapixels": 0.35,
+      "max_refs": 2,
+      "max_frames": 124,
+      "max_duration": 5.17
+    },
+    "8gb": {
+      "label": "8 GB",
+      "profile": "standard",
+      "video_vae": "minimax_h3_video_vae_int8_convrot.safetensors",
+      "resolution": "864x480",
+      "megapixels": 0.5,
+      "max_refs": 4,
+      "max_frames": 192,
+      "max_duration": 8.0
+    },
+    "16gb": {
+      "label": "16+ GB",
+      "profile": "standard",
+      "video_vae": "minimax_h3_video_vae_fp16.safetensors",
+      "resolution": "1344x768",
+      "megapixels": 1.0,
+      "max_refs": 9,
+      "max_frames": 362,
+      "max_duration": 15.08
+    }
+  },
+  "network": {
+    "host": "0.0.0.0",
+    "port": 8000,
+    "api_key": "",
+    "comfy_internal_host": "127.0.0.1",
+    "comfy_internal_port": 8188
+  },
+  "engine": {
+    "auto_start_on_boot": true,
+    "idle_unload_timeout_sec": 0,
+    "cuda_device_id": 0,
+    "extra_cli_args": [
+      "--disable-auto-launch",
+      "--disable-metadata",
+      "--disable-comfy-compiler",
+      "--disable-cuda-graphs"
+    ],
+    "local_custom_nodes_source": "M:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes"
+  },
+  "linking": {
+    "mode": "auto"
+  },
+  "defaults": {
+    "use_turbo_lora": true,
+    "lora_strength": 1.0,
+    "steps_full": 20,
+    "steps_turbo": 8,
+    "sampler_name": "res_multistep",
+    "scheduler": "simple",
+    "denoise": 1.0,
+    "aspect_ratio": "16:9 (Widescreen)",
+    "megapixels": 0.4,
+    "duration_sec": 5.0,
+    "fps": 24,
+    "ref_image_size": "max",
+    "h3_optimizations": {
+      "fused_qkv": "auto",
+      "mlp_memory": "auto",
+      "chunk_rows": 4096,
+      "preserve_precision": true,
+      "precision_mode": "Auto",
+      "qkv_streaming_mode": "Auto",
+      "embedding_memory_mode": "Auto",
+      "kitchen_v_memory_mode": "Standard",
+      "vbar_residency": "stock",
+      "video_attention_budget": 0.35,
+      "denser_early_late_steps": true
+    }
+  }
+}

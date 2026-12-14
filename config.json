@@ -113,7 +113,7 @@
     "ref_resize": {
       "enabled": true,
       "max_long_side": 1024,
-      "max_megapixels": 0.7
+      "max_megapixels": 0.8
     }
   },
   "ai": {
@@ -146,7 +146,7 @@
       "megapixels": 0.35,
       "max_refs": 2,
       "max_frames": 362,
-      "max_duration": 15.00
+      "max_duration": 15.0
     },
     "8gb": {
       "label": "8 GB",
@@ -156,7 +156,7 @@
       "megapixels": 0.5,
       "max_refs": 4,
       "max_frames": 362,
-      "max_duration": 15.00
+      "max_duration": 15.0
     },
     "16gb": {
       "label": "16+ GB",
@@ -166,7 +166,7 @@
       "megapixels": 1.0,
       "max_refs": 9,
       "max_frames": 362,
-      "max_duration": 15.00
+      "max_duration": 15.0
     }
   },
   "network": {
@@ -214,7 +214,7 @@
       "embedding_memory_mode": "Auto",
       "kitchen_v_memory_mode": "Standard",
       "vbar_residency": "stock",
-      "video_attention_budget": 0.35,
+      "video_attention_budget": 0.2,
       "denser_early_late_steps": true
     }
   }

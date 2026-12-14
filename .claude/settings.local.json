@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(node tests/test_compose_prompt.js)",
+      "Bash(node tests/test_video_player.js)"
+    ]
+  }
+}
