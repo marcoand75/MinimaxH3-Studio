@@ -29,9 +29,9 @@
 .tab-btn.active{color:var(--accent-primary)}
 .main{flex:1;padding:1rem;max-width:var(--max-w);margin:0 auto;width:100%;display:grid;gap:1rem;box-sizing:border-box}
 .grid-2{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:1rem}
-/* colonna di monitoraggio sticky (docs/UI §4) */
-.grid-2>div:last-child{position:sticky;top:16px;align-self:start}
-@media (max-width:1024px){.grid-2{grid-template-columns:1fr}.grid-2>div:last-child{position:static}}
+/* colonna di monitoraggio sticky (docs/UI §4): il pannello monitor è un <aside> */
+.grid-2>aside:last-child{position:sticky;top:16px;align-self:start}
+@media (max-width:1024px){.grid-2{grid-template-columns:1fr}.grid-2>aside:last-child{position:static}}
 .view[hidden]{display:none}
 label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom:.25rem;font-weight:600;text-transform:uppercase;letter-spacing:.02em}
 .hint{font-size:.6875rem;color:var(--app-text-muted);margin-top:.125rem}
@@ -254,6 +254,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div><label for="f-arch-mode">Comportamento Motore</label><select id="f-arch-mode" class="fld"><option value="auto">Automatico (Consigliato)</option><option value="ref2va">Avatar &amp; Multi-Riferimento (Ref2VA)</option><option value="fl2va">Immagine Singola / Solo Testo (FL2VA)</option></select><span class="hint" id="arch-mode-hint">Sceglie automaticamente il motore giusto per foto, testo e LoRA scelte.</span></div>
 <div><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld" step="0.5" min="1" max="15" value="10" inputmode="decimal"/><span class="hint" data-i18n="params.duration_h">Lunghezza del video generato (1–15 secondi)</span></div>
 <div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)" data-i18n="params.fmt_916_short">9:16</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)" data-i18n="params.fmt_169_short">16:9</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)" data-i18n="params.fmt_11_short">1:1</button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
+<div id="enhancers-warning" class="hint warn-note" data-i18n="params.enhancers_warning" style="grid-column:1/-1;margin-top:.35rem;display:none"></div>
 <div id="enhancers-box" style="grid-column:1/-1;margin-top:.35rem"></div>
 </div>
 <div id="step4-advanced-wrap" hidden style="margin-top:.85rem;border-top:1px dashed var(--app-border);padding-top:.75rem">
@@ -274,6 +275,11 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </div>
 </div>
 </div>
+<div class="step-nav"><button id="s4-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s4-next" class="btn btn-primary" data-i18n="steps.4.next_style" disabled>Avanti → Stile</button></div>
+</div>
+<div id="step5" class="step-panel" hidden>
+<h3 class="step-name" data-i18n="steps.5.name">5 · Stile</h3>
+<p class="hint" data-i18n="steps.5.desc">Regia, avatar, titoli, preset e prompt composto.</p>
 <div class="step4-group">
 <h4 class="step4-group-title">Regia &amp; Stile</h4>
 <div class="step4-grid">
@@ -305,12 +311,12 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div class="titles-list" id="titles-list"></div>
 </details>
 <details class="advanced-panel step4-full"><summary><span class="queue-title" data-i18n="params.presets_title">Preset rapidi</span></summary><div id="presets" class="chiprow" style="margin-top:8px"></div></details>
-<div class="step4-full"><label for="f-prompt" data-i18n="params.prompt_preview">Prompt composto</label><div class="prompt-editor"><div class="pe-toolbar"><span class="pe-title" data-i18n="prompt.editor_title">prompt_template.h3</span><button id="btn-compose" class="btn-ghost-sm" type="button" data-i18n="params.recompose">Rigenera</button><button id="pe-ai-compose" class="ai-btn ai-only" type="button">🤖 Componi con AI</button><button id="pe-format" class="btn-ghost-sm" type="button" data-i18n="prompt.format">Formatta</button><button id="pe-copy" class="btn-ghost-sm" type="button" data-i18n="prompt.copy">Copia</button><button id="pe-validate" class="btn-ghost-sm" type="button" data-i18n="prompt.validate">Valida</button><button id="pe-expand" class="btn-ghost-sm" type="button" data-i18n="prompt.expand">Espandi</button><button id="pe-fullscreen" class="btn-ghost-sm" type="button" data-i18n="prompt.fullscreen">Schermo intero</button></div><textarea id="f-prompt" name="prompt" class="pe-area" rows="6"></textarea><div class="pe-footer"><span class="pe-status" id="pe-status" style="padding:0"></span><span class="pe-meta" id="pe-meta">0 · 0</span></div></div></div>
+<div class="step4-full"><label for="f-prompt" data-i18n="params.prompt_preview">Prompt composto</label><p class="hint" data-i18n="params.prompt_auto_note">Il prompt viene generato automaticamente da template e impostazioni, ma puoi modificarlo liberamente.</p><div class="prompt-editor"><div class="pe-toolbar"><span class="pe-title" data-i18n="prompt.editor_title">prompt_template.h3</span><button id="btn-compose" class="btn-ghost-sm" type="button" data-i18n="params.recompose">Rigenera</button><button id="pe-ai-compose" class="ai-btn ai-only" type="button">🤖 Componi con AI</button><button id="pe-format" class="btn-ghost-sm" type="button" data-i18n="prompt.format">Formatta</button><button id="pe-copy" class="btn-ghost-sm" type="button" data-i18n="prompt.copy">Copia</button><button id="pe-validate" class="btn-ghost-sm" type="button" data-i18n="prompt.validate">Valida</button><button id="pe-expand" class="btn-ghost-sm" type="button" data-i18n="prompt.expand">Espandi</button><button id="pe-fullscreen" class="btn-ghost-sm" type="button" data-i18n="prompt.fullscreen">Schermo intero</button></div><textarea id="f-prompt" name="prompt" class="pe-area" rows="6"></textarea><div class="pe-footer"><span class="pe-status" id="pe-status" style="padding:0"></span><span class="pe-meta" id="pe-meta">0 · 0</span></div></div></div>
 </div>
-<div class="step-nav"><button id="s4-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s4-next" class="btn btn-primary" data-i18n="steps.4.next_review" disabled>Avanti → Review</button></div>
+<div class="step-nav"><button id="s5-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s5-next" class="btn btn-primary" data-i18n="steps.5.next_review" disabled>Avanti → Review</button></div>
 </div>
-<div id="step5" class="step-panel" hidden>
-<h3 class="step-name" data-i18n="review.title">5 · Review e conferma</h3>
+<div id="step6" class="step-panel" hidden>
+<h3 class="step-name" data-i18n="steps.6.name">6 · Review e conferma</h3>
 <div class="flow-summary" id="rv-flow">
 <div class="flow-node">
 <div class="flow-node-head"><span class="flow-node-step">1</span><span data-i18n="review.flow_input">Input &amp; Tier</span></div>
@@ -351,17 +357,17 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div id="enhancer-prompt-note" class="hint" hidden style="margin:.25rem 0;padding:8px 10px;border-radius:6px;background:var(--accent-soft,rgba(16,185,129,.12));border:1px solid var(--accent-primary)"></div>
 <pre class="consolidated" id="rv-prompt" style="margin-top:.25rem"></pre>
 <div class="ai-mermaid-box ai-only" id="rv-mermaid-box" hidden><div class="ai-mermaid-code" id="rv-mermaid-code"></div></div>
-<div class="step-nav"><button id="s5-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s5-next" class="btn btn-primary" data-i18n="steps.5.next_generate" disabled>Avanti → Genera</button></div>
+<div class="step-nav"><button id="s6-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s6-next" class="btn btn-primary" data-i18n="steps.6.next_generate" disabled>Avanti → Genera</button></div>
 </div>
-<div id="step6" class="step-panel" hidden>
-<h3 class="step-name" data-i18n="gen.title">6 · Generazione</h3>
+<div id="step7" class="step-panel" hidden>
+<h3 class="step-name" data-i18n="steps.7.name">7 · Generazione</h3>
 <div class="generation-callout">
 <strong data-i18n="gen.ready_title">Generazione pronta</strong>
 <p class="hint" data-i18n="gen.cta_hint">Premi per avviare il job. L'avanzamento si monitora nel pannello a destra.</p>
 </div>
-<div id="s6-jobdef" class="jobdef-card"></div>
+<div id="s7-jobdef" class="jobdef-card"></div>
 <button id="btn-generate" class="btn btn-cta w-full" type="button" data-i18n="gen.start">Genera Video + Audio Stereo</button>
-<div class="step-nav"><button id="s6-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s6-new" class="btn btn-secondary" data-i18n="gen.new">↺ Nuovo job</button></div>
+<div class="step-nav"><button id="s7-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s7-new" class="btn btn-secondary" data-i18n="gen.new">↺ Nuovo job</button></div>
 <p class="hint" style="margin-top:.5rem" data-i18n="gen.note">Coda FIFO: un job alla volta. Annulla dal pannello a destra o dallo Storico.</p>
 </div>
 </div>
@@ -431,7 +437,7 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <section class="view" id="view-history" hidden>
 <div class="app-card">
 <div class="history-toolbar"><div><h3 class="step-name" data-i18n="history.title">Storico job</h3><p class="hint" data-i18n="history.desc">Ricarica un job nello Studio o rieseguilo.</p></div><div class="history-toolbar-actions"><button id="btn-history-del-sel" class="btn btn-danger btn-sm" type="button" hidden data-i18n="history.delete_selected">Elimina selezionati</button><button id="btn-history-refresh" class="btn btn-secondary" style="font-size:.5625rem" data-i18n="top.refresh">↻ Aggiorna</button></div></div>
-<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col" class="hist-chk-col"><input type="checkbox" id="history-select-all" aria-label="Seleziona tutto"/></th><th scope="col" data-sort="id" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_id">ID</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="status" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_status">Stato</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="date" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_created">Creazione</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="finished" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_finished">Fine</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="project" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_project">Progetto</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="duration" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_dur">Durata</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="model" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_model">Modello</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="images" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_imgs">Immagini</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-i18n="history.col_actions">Azioni</th></tr></thead><tbody id="history-tbody"></tbody></table></div>
+<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col" class="hist-chk-col"><input type="checkbox" id="history-select-all" aria-label="Seleziona tutto"/></th><th scope="col" data-sort="id" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_id">ID</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="status" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_status">Stato</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="date" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_created">Creazione</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="finished" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_finished">Fine</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="project" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_project">Progetto</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="video_duration" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_video_dur">Durata video</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="total_time" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.total_time">Tempo elaborazione</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="model" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_model">Modello</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="images" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_imgs">Immagini</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-i18n="history.col_actions">Azioni</th></tr></thead><tbody id="history-tbody"></tbody></table></div>
 <p class="history-empty" id="history-empty" data-i18n="history.empty">Nessun job nello storico.</p>
 </div>
 </section>
@@ -1375,8 +1381,8 @@ async function submitGeneration(){
     notify(t('toast.queued')+': '+jr.job_id.slice(0,8));
     await loadQueue();
     await loadHistory();
-    state.step=6;
-    state.maxStep=6;
+    state.step=7;
+    state.maxStep=7;
     renderStepper();
     renderStepPanels();
   }catch(e){
@@ -1389,13 +1395,13 @@ async function submitGeneration(){
 async function h3ApiErr(r){ try{ var d=await r.json(); return (d&&d.detail&&d.detail.message)||d.detail||d.message||('HTTP '+r.status); }catch(_){ return 'HTTP '+r.status; } }
 async function cancelJob(id,confirmKey){ if(!confirm(t(confirmKey||'queue.confirm_cancel'))) return; var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } if(state.activeJob&&state.activeJob.job_id===id) state.activeJob=Object.assign({},state.activeJob,{status:'cancelled'}); notify(t('toast.cancelled')); await loadQueue(); await loadHistory(); }
 async function deleteJob(id,confirmKey){ if(!confirm(t(confirmKey||'history.confirm_delete_task'))) return; var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } await loadHistory(); await loadQueue(); }
-async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; } state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; setTab('studio'); state.step=6; state.maxStep=6; renderStepper(); renderStepPanels(); notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
+async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; }     state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; setTab('studio'); state.step=7; state.maxStep=7; renderStepper(); renderStepPanels(); notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
 async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=h3NormalizeProfile(o.model_profile); if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.camera) state.pb.camera=o.camera; if(o.lighting) state.pb.lighting=o.lighting; if(o.music) state.pb.music=o.music; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_mode==='int8'||(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0)) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; state.genForm.scheduler=o.scheduler||'simple';
 state.genForm.text_encoder_mode=(o.text_encoder_mode&&o.text_encoder_mode!=='gguf')?o.text_encoder_mode:'nvfp4';
 state.genForm.ref_image_size=o.ref_image_size||'';
 var fsch=document.getElementById('f-scheduler'); if(fsch) fsch.value=state.genForm.scheduler;
 var fte=document.getElementById('f-te-mode'); if(fte) fte.value=state.genForm.text_encoder_mode;
-var frs=document.getElementById('f-ref-size'); if(frs) frs.value=state.genForm.ref_image_size; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.quality_preset=(o.quality_preset!==undefined)?o.quality_preset:''; state.genForm.arch_mode=o.arch_mode||'auto'; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=4; state.maxStep=5; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); loadCatalogUI(); }
+var frs=document.getElementById('f-ref-size'); if(frs) frs.value=state.genForm.ref_image_size; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.quality_preset=(o.quality_preset!==undefined)?o.quality_preset:''; state.genForm.arch_mode=o.arch_mode||'auto'; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=5; state.maxStep=6; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); loadCatalogUI(); }
 async function saveRules(){
   var h3o={
     vbar_residency:(document.getElementById('e-h3-vbar')||{}).value||'2 blocks',
@@ -1509,7 +1515,7 @@ async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.
 document.body.classList.toggle('aimode-on',!!(state.config.ai&&state.config.ai.aimode)); if(!state.config.setup_completed) setTab('settings','hardware'); fillModelSelect(); renderEngineForm(); renderAssetsForm(); renderSetup(); } }
 async function loadPromptLibrary(){ try{ var r=await api('/api/v1/prompt-library'); if(!r.ok) return; var lib=await r.json(); state.promptLibrary=lib; state.templates=lib.templates||[]; state.presets=lib.presets||[]; state.cameraOptions=Object.keys(lib.cameras||{}).map(function(id){return {id:id,label:lib.cameras[id].label};}); state.lightingOptions=Object.keys(lib.lightings||{}).map(function(id){return {id:id,label:lib.lightings[id].label};}); state.musicOptions=Object.keys(lib.musics||{}).map(function(id){return {id:id,label:lib.musics[id].label};}); var stylesSrc=(lib.styles&&Object.keys(lib.styles).length)?lib.styles:H3_DEFAULT_STYLES; state.styleOptions=Object.keys(stylesSrc).map(function(id){return {id:id,label:stylesSrc[id].label};}); var av=(lib.avatar_settings&&Object.keys(lib.avatar_settings).length)?lib.avatar_settings:H3_DEFAULT_AVATAR_SETTINGS; if(lib.tiers&&!lib.tiers.T5_talking_avatar) lib.tiers.T5_talking_avatar=H3_DEFAULT_T5_TIER; if(lib.templates&&!lib.templates.some(function(x){return x.id==='talking_avatar';})) lib.templates.push({id:'talking_avatar',name:'Avatar parlante (Lip-Sync)',desc:'Foto singolo soggetto che parla in camera con script sincronizzato',roles:['character'],summary:'Talking avatar performance of {character} delivering spoken dialogue directly with natural lip-sync and facial expression.',retention:'{character} is fully preserved in facial identity, hair, and attire.',shots:'{style}, {shot} frames {character}. {movement} {action}'}); var mapAv=function(obj){ return Object.keys(obj||{}).map(function(id){ var lbl=obj[id].label; return {id:id,label:(lbl&&typeof lbl==='object')?(lbl[LANG]||lbl.it||id):(lbl||id)}; }); }; state.avatarBgOptions=mapAv(av.backgrounds); state.avatarFramingOptions=mapAv(av.framings); state.avatarModeOptions=mapAv(av.modes); if(lib.compose&&lib.compose.identity_flags){ state.identityFlags=['face','outfit','body'].filter(function(id){return lib.compose.identity_flags[id];}).map(function(id){return {id:id,label:lib.compose.identity_flags[id].label};}); } if(lib.compose&&lib.compose.scene_usage){ state.sceneUsageOptions=Object.keys(lib.compose.scene_usage).map(function(id){return {id:id,label:lib.compose.scene_usage[id].label};}); } if(!state.genForm.prompt){ state.genForm.prompt='subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1>.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: N/A'; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; } renderStepPanels(); renderTemplates(); renderPresets(); renderIdentity(); renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); }catch(e){ console.error('loadPromptLibrary',e); } }
 function fillModelSelect(){ var sel=document.getElementById('f-model'); if(!sel) return; var cur=sel.value; var profs=usableProfiles(); var html=profs.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.label)+(p.vram?' · VRAM '+p.vram:'')+'</option>'; }).join(''); sel.innerHTML=html; if(profs.find(function(p){return p.id===cur;})) sel.value=cur; document.getElementById('model-hint').textContent=profileHint(); }
-function renderStepper(){ var bar=document.getElementById('stepper'); if(!bar) return; bar.innerHTML=''; var steps=[{id:1,name:t('steps.1.name'),desc:t('steps.1.desc')},{id:2,name:t('steps.2.name'),desc:t('steps.2.desc')},{id:3,name:t('steps.3.name'),desc:t('steps.3.desc')},{id:4,name:t('steps.4.name'),desc:t('steps.4.desc')},{id:5,name:t('steps.5.name'),desc:t('steps.5.desc')},{id:6,name:t('steps.6.name'),desc:t('steps.6.desc')}]; for(var i=0;i<steps.length;i++){ var s=steps[i]; var done=s.id<state.step; var cur=s.id===state.step; var dis=s.id>state.maxStep; var wrap=document.createElement('div'); wrap.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:.125rem;min-width:0'; var btn=document.createElement('button'); btn.type='button'; btn.disabled=dis; btn.onclick=(function(id){return function(){ if(id<=state.maxStep){ state.step=id; renderStepper(); renderStepPanels(); } };})(s.id); if(cur) btn.setAttribute('aria-current','step'); else btn.removeAttribute('aria-current'); var dot=document.createElement('span'); dot.className='step-dot'; dot.dataset.state=done?'done':(cur?'current':'pending'); dot.textContent=done?'✓':s.id; btn.appendChild(dot); var label=document.createElement('div'); label.className='step-label'; var name=document.createElement('span'); name.className='step-name'; name.textContent=s.name; var desc=document.createElement('span'); desc.className='step-desc'; desc.textContent=s.desc; label.appendChild(name); label.appendChild(desc); btn.appendChild(label); wrap.appendChild(btn); if(i<steps.length-1){ var line=document.createElement('div'); line.className='stepline '+(done?'done':''); line.style.flex='1'; wrap.appendChild(line); } bar.appendChild(wrap); } }
+function renderStepper(){ var bar=document.getElementById('stepper'); if(!bar) return; bar.innerHTML=''; var steps=[{id:1,name:t('steps.1.name'),desc:t('steps.1.desc')},{id:2,name:t('steps.2.name'),desc:t('steps.2.desc')},{id:3,name:t('steps.3.name'),desc:t('steps.3.desc')},{id:4,name:t('steps.4.name'),desc:t('steps.4.desc')},{id:5,name:t('steps.5.name'),desc:t('steps.5.desc')},{id:6,name:t('steps.6.name'),desc:t('steps.6.desc')},{id:7,name:t('steps.7.name'),desc:t('steps.7.desc')}]; for(var i=0;i<steps.length;i++){ var s=steps[i]; var done=s.id<state.step; var cur=s.id===state.step; var dis=s.id>state.maxStep; var wrap=document.createElement('div'); wrap.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:.125rem;min-width:0'; var btn=document.createElement('button'); btn.type='button'; btn.disabled=dis; btn.onclick=(function(id){return function(){ if(id<=state.maxStep){ state.step=id; renderStepper(); renderStepPanels(); } };})(s.id); if(cur) btn.setAttribute('aria-current','step'); else btn.removeAttribute('aria-current'); var dot=document.createElement('span'); dot.className='step-dot'; dot.dataset.state=done?'done':(cur?'current':'pending'); dot.textContent=done?'✓':s.id; btn.appendChild(dot); var label=document.createElement('div'); label.className='step-label'; var name=document.createElement('span'); name.className='step-name'; name.textContent=s.name; var desc=document.createElement('span'); desc.className='step-desc'; desc.textContent=s.desc; label.appendChild(name); label.appendChild(desc); btn.appendChild(label); wrap.appendChild(btn); if(i<steps.length-1){ var line=document.createElement('div'); line.className='stepline '+(done?'done':''); line.style.flex='1'; wrap.appendChild(line); } bar.appendChild(wrap); } }
 function renderStyleSelect(){
   if(!state.styleOptions.length&&!state.promptLibrary) return;
   state.pb.style=fillSelect('f-style',state.styleOptions,state.pb.style);
@@ -1660,7 +1666,7 @@ function h3AvatarSummary(){
   return parts.length?parts.join(' · '):'—';
 }
 function renderJobDefinition(){
-  var wrap=document.getElementById('s6-jobdef'); if(!wrap) return;
+  var wrap=document.getElementById('s7-jobdef'); if(!wrap) return;
   var tierDef=h3TierDef(state.promptLibrary,state.tier);
   var refCount=state.refImages.filter(Boolean).length;
   var maxPic=(tierDef&&tierDef.constraints&&tierDef.constraints.max_pictures)||0;
@@ -1741,25 +1747,28 @@ function h3SyncModelCompat(){
   var fkjf=document.getElementById('f-kj-frames'); if(fkjf){ fkjf.disabled=!state.previewEnabled; var lim=(state.config&&state.config.preview&&state.config.preview.sequence_limit)||20; if(['8','12','20'].indexOf(String(lim))>=0) fkjf.value=String(lim); }
 }
 function renderStepPanels(){
-  var ids=['step1','step2','step3','step4','step5','step6'];
+  var ids=['step1','step2','step3','step4','step5','step6','step7'];
   for(var i=0;i<ids.length;i++){ document.getElementById(ids[i]).hidden=state.step!==i+1; }
-  if((state.step===4||state.step===5||state.step===6) && !state.promptEdited && state.refImages.some(Boolean)){
+  if((state.step===4||state.step===5||state.step===6||state.step===7) && !state.promptEdited && state.refImages.some(Boolean)){
     try{ state.genForm.prompt=buildComposedPrompt(state.promptLibrary||{},state); }catch(_){}
   }
-  if(state.step===4){ renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); renderTitleTracks(); renderPresets(); syncFreeFields(); if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); }
-  if(state.step===5) renderReview();
-  if(state.step===6) renderJobDefinition();
-  safeDis('s1-next',state.step>=6||!state.tier);
+  if(state.step===5){ renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); renderTitleTracks(); renderPresets(); }
+  if(state.step===4||state.step===5){ syncFreeFields(); if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); }
+  if(state.step===6) renderReview();
+  if(state.step===7) renderJobDefinition();
+  safeDis('s1-next',state.step>=7||!state.tier);
   safeDis('s2-next',!mediaSlotsComplete());
   safeDis('s3-next',false);
-  safeDis('s4-next',!h3DialogueReady());
+  safeDis('s4-next',false);
   safeDis('s5-next',!h3DialogueReady());
+  safeDis('s6-next',!h3DialogueReady());
   safeDis('s1-prev',state.step<=1);
   safeDis('s2-prev',state.step<=1);
   safeDis('s3-prev',state.step<=1);
   safeDis('s4-prev',state.step<=1);
   safeDis('s5-prev',state.step<=1);
   safeDis('s6-prev',state.step<=1);
+  safeDis('s7-prev',state.step<=1);
   var hasRefs=state.refImages.some(Boolean);
   var allowNoImg=(state.genForm.arch_mode==='fl2va');
   var genDis=state.submitting||!state.tier||(!hasRefs&&!allowNoImg)||!h3DialogueReady();
@@ -2486,7 +2495,8 @@ function renderSummary(){ var s=jobSamples(); var vramNow=s.length?fmtMb(s[s.len
 function renderFlow(){ var bar=document.getElementById('flowbar'); if(!bar) return; var wb=document.getElementById('flow-working-bar'); if(wb) wb.hidden=!(state.activeJob&&(state.activeJob.status==='running'||state.activeJob.status==='queued')); var stgs=stages(); bar.innerHTML=stgs.map(function(s){ var cls=stageClass(s.id); return '<div><div class="flowfill" data-state="'+cls+'"></div><span class="flowname">'+esc(s.name)+'</span></div>'; }).join(''); var s=jobSamples(); var j=state.activeJob; if(!j){ document.getElementById('active-label').textContent=t('flow.waiting'); document.getElementById('active-dot').className='active-dot idle'; document.getElementById('active-res').textContent=''; }else{ var sn=stgs.find(function(x){return x.id===j.node_stage;}); document.getElementById('active-label').textContent=(sn?sn.name:j.node_stage||'')+(j.node_label?' · '+j.node_label:''); var dot=document.getElementById('active-dot'); if(j.status==='running') dot.className='active-dot running'; else if(j.status==='queued') dot.className='active-dot idle'; else if(j.status==='completed') dot.className='active-dot'; else if(j.status==='failed') dot.className='active-dot'; dot.style.background=j.status==='running'?'var(--app-primary)':(j.status==='completed'?'var(--app-success)':(j.status==='failed'?'var(--app-danger)':'var(--app-surface-3)')); var ls=j.last_sample; document.getElementById('active-res').textContent=ls?('VRAM '+fmtMb(ls.vram_mb)+' · RAM '+((ls.ram_gb||0).toFixed(1))+' GB'):''; } var wrap=document.getElementById('reslist'); if(!wrap) return; if(!s.length){ wrap.innerHTML='<p class="empty-hint" data-i18n="flow.no_samples">'+t('flow.no_samples')+'</p>'; return; } var html=s.map(function(x,i){ return '<div class="resitem '+(i===s.length-1&&j&&j.status==='running'?'current':'')+'"><span class="restime">'+x.t.toFixed(1)+'s</span><span class="reslabel">'+esc(x.label||x.node)+'</span><span class="resvram">'+fmtMb(x.vram_mb)+'</span><span class="resram">'+(x.ram_gb||0).toFixed(1)+'G</span></div>'; }).join(''); wrap.innerHTML=html; var chips=document.getElementById('nodechips'); if(!chips) return; if(!j||!j.node_label){ chips.innerHTML='<span class="empty-hint" data-i18n="flow.no_nodes">'+t('flow.no_nodes')+'</span>'; }else{ chips.innerHTML='<span class="nodechip">'+esc(j.node_label)+'</span>'; } }
 function renderJob(){ var panel=document.getElementById('job-panel'); if(!state.activeJob){ panel.hidden=true; return; } panel.hidden=false; var j=state.activeJob; document.getElementById('job-id').textContent='ID '+j.job_id.slice(0,10); var stEl=document.getElementById('job-status'); stEl.textContent=j.status.toUpperCase(); stEl.className='job-status '+j.status; var prog=document.getElementById('job-progress'); prog.innerHTML=''; var blocks=blocksTotal(); for(var b=1;b<=blocks;b++){ var d=document.createElement('div'); d.className=b<=j.step?'done':(b===j.step+1&&j.status==='running'?'current':''); prog.appendChild(d); } document.getElementById('job-elapsed').textContent=elapsedText(); document.getElementById('job-eta').textContent=etaText(); document.getElementById('job-finish').textContent=finishText(); var pv=document.getElementById('preview-wrap'), pi=document.getElementById('preview-img'); if(pv&&pi){ if(state.previewImage){ pi.src=state.previewImage; pv.hidden=false; }else{ pv.hidden=true; } } var err=document.getElementById('job-error'); if(j.error){ err.textContent=j.error; err.hidden=false; }else{ err.hidden=true; } }
 function renderQueue(){ var cnt=state.queueJobs.length; document.getElementById('queue-count').textContent=cnt+' '+t('queue.count'); document.getElementById('queue-count-2').textContent=cnt+' '+t('queue.count'); var wrap=document.getElementById('queue-list'); if(!cnt){ wrap.innerHTML='<p class="empty-hint" data-i18n="queue.empty">'+t('queue.empty')+'</p>'; return; } var html=state.queueJobs.map(function(j){ return '<div class="queue-item"><span class="queue-pos">'+(j.status==='running'?'▶':(j.queue_position||'·'))+'</span><span class="queue-id">'+esc(j.job_id.slice(0,8))+' · '+esc(j.status)+'</span><span class="queue-progress">'+(j.progress_pct||0)+'%</span>'+((j.status==='queued'||j.status==='running')?'<button class="queue-cancel" type="button" data-id="'+esc(j.job_id)+'" aria-label="'+esc(t('queue.cancel'))+'">&times;</button>':'')+'</div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('.queue-cancel').forEach(function(b){ b.onclick=function(){ cancelJob(b.dataset.id); }; }); }
-function renderVideo(){ var vp=document.getElementById('video-player'); var db=document.getElementById('download-btn'); var url=(state.activeJob&&state.activeJob.output_url)||null; if(vp&&vp.classList) vp.classList.toggle('has-video',!!url); if(url){ db.href=url; db.hidden=false; var v=vp.querySelector('video'); if(!v||v.getAttribute('src')!==url){ vp.innerHTML='<video src="'+esc(url)+'" controls preload="metadata" playsinline class="w-full h-full object-contain"></video>'; } } else { if(!vp.querySelector('.video-empty')){ vp.innerHTML='<span class="video-empty" data-i18n="queue.no_video">'+t('queue.no_video')+'</span>'; } db.hidden=true; } }
+function renderVideo(){ var vp=document.getElementById('video-player'); var db=document.getElementById('download-btn'); var url=(state.activeJob&&state.activeJob.output_url)||null; if(vp&&vp.classList) vp.classList.toggle('has-video',!!url); if(url){ db.href=url; db.hidden=false; var v=vp.querySelector('video'); if(!v||v.getAttribute('src')!==url){ vp.innerHTML='<div class="video-inner"><video src="'+esc(url)+'" controls muted preload="metadata" playsinline class="w-full h-full object-contain"></video><button type="button" class="video-mute-btn" aria-label="'+esc(t('queue.mute_toggle'))+'" title="'+esc(t('queue.mute_toggle'))+'">🔇</button></div>'; var mb=vp.querySelector('.video-mute-btn'); if(mb) mb.onclick=function(){ toggleVideoMute(mb); }; } } else { if(!vp.querySelector('.video-empty')){ vp.innerHTML='<span class="video-empty" data-i18n="queue.no_video">'+t('queue.no_video')+'</span>'; } db.hidden=true; } }
+function toggleVideoMute(btn){ var wrap=btn.closest?btn.closest('.video-inner'):null; var v=wrap?wrap.querySelector('video'):null; if(!v) return; v.muted=!v.muted; btn.textContent=v.muted?'🔇':'🔊'; var lbl=v.muted?t('queue.mute_on'):t('queue.mute_off'); btn.setAttribute('aria-label',lbl); btn.setAttribute('title',lbl); }
 function renderHistory(){
   var tbody=document.getElementById('history-tbody');
   var empty=document.getElementById('history-empty');
@@ -2529,10 +2539,14 @@ function renderHistory(){
     var checked=state.historySelected[j.job_id]?' checked':'';
     var action=historyActionForStatus(st);
     var actionLabel=t(action.labelKey);
-    var actionBtn='<button class="btn btn-danger" type="button" title="'+esc(actionLabel)+'" aria-label="'+esc(actionLabel)+'" data-act="'+action.type+'" data-id="'+esc(j.job_id)+'">'+(action.type==='cancel'?'⊗':'×')+'</button>';
-    var row='<tr data-job-row="'+esc(j.job_id)+'"><td class="hist-chk-col"><input type="checkbox" class="hist-chk" data-id="'+esc(j.job_id)+'"'+checked+'/></td><td class="font-mono text-slate-300">'+esc(j.job_id.slice(0,8))+'</td><td><span class="status-pill '+pill+'">'+esc(stLabel)+'</span></td><td class="font-mono text-slate-400">'+esc(formatHistoryDateTime(j.created_at,LANG))+'</td><td class="font-mono text-slate-400">'+esc(formatHistoryDateTime(j.finished_at,LANG))+'</td><td class="font-mono text-slate-400">'+esc(historyProjectLabel(j))+'</td><td class="font-mono text-slate-400 num">'+esc((j.overrides&&j.overrides.duration_sec?j.overrides.duration_sec+' s':'—'))+'</td><td class="font-mono text-slate-400">'+esc((j.overrides&&j.overrides.model_profile)||'standard')+'</td><td class="font-mono text-slate-400 num">'+esc((j.staged_images||[]).length)+'</td><td class="history-actions">'+pvBtn+dlBtn+'<button class="btn btn-primary" type="button" aria-label="'+esc(t('history.reload'))+'" data-act="load" data-id="'+esc(j.job_id)+'" data-i18n="history.reload">Ricarica</button><button class="btn btn-success" type="button" aria-label="'+esc(t('history.rerun'))+'" data-act="rerun" data-id="'+esc(j.job_id)+'" data-i18n="history.rerun">Esegui</button>'+actionBtn+'</td></tr>';
+    var actionBtn='<button class="btn btn-danger" type="button" title="'+esc(actionLabel)+'" aria-label="'+esc(actionLabel)+'" data-act="'+action.type+'" data-id="'+esc(j.job_id)+'">'+(action.type==='cancel'?'⊗':'<svg class="hist-del-icon" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><path d="M3 6h2v14h14V6h2V4h-4V2H7v2H3zM9 18V6h6v12H9z" fill="currentColor"/></svg>')+'</button>';
+    var o=j.overrides||{};
+    var vidDur=o.duration_sec!=null?String(o.duration_sec)+' s':'—';
+    var ttSec=(j.finished_at&&j.started_at)?Math.max(0,Math.round(j.finished_at-j.started_at)):null;
+    var ttTxt=ttSec!=null?Math.floor(ttSec/60)+'m '+String(ttSec%60).padStart(2,'0')+'s':'—';
+    var row='<tr data-job-row="'+esc(j.job_id)+'"><td class="hist-chk-col"><input type="checkbox" class="hist-chk" data-id="'+esc(j.job_id)+'"'+checked+'/></td><td class="font-mono text-slate-300">'+esc(j.job_id.slice(0,8))+'</td><td><span class="status-pill '+pill+'">'+esc(stLabel)+'</span></td><td class="font-mono text-slate-400">'+esc(formatHistoryDateTime(j.created_at,LANG))+'</td><td class="font-mono text-slate-400">'+esc(formatHistoryDateTime(j.finished_at,LANG))+'</td><td class="font-mono text-slate-400">'+esc(historyProjectLabel(j))+'</td><td class="font-mono text-slate-400 num">'+esc(vidDur)+'</td><td class="font-mono text-slate-400 num">'+esc(ttTxt)+'</td><td class="font-mono text-slate-400">'+esc((j.overrides&&j.overrides.model_profile)||'standard')+'</td><td class="font-mono text-slate-400 num">'+esc((j.staged_images||[]).length)+'</td><td class="history-actions">'+pvBtn+dlBtn+'<button class="btn btn-primary" type="button" aria-label="'+esc(t('history.reload'))+'" data-act="load" data-id="'+esc(j.job_id)+'" data-i18n="history.reload">Ricarica</button><button class="btn btn-success" type="button" aria-label="'+esc(t('history.rerun'))+'" data-act="rerun" data-id="'+esc(j.job_id)+'" data-i18n="history.rerun">Esegui</button>'+actionBtn+'</td></tr>';
     if(isPrev){
-      row+='<tr class="history-preview-row"><td colspan="10">'+renderHistoryDetailHtml(j)+'</td></tr>';
+      row+='<tr class="history-preview-row"><td colspan="11">'+renderHistoryDetailHtml(j)+'</td></tr>';
     }
     return row;
   }).join('');
@@ -2576,7 +2590,6 @@ function renderHistory(){
       if(currentAction.type==='cancel') cancelJob(id,currentAction.confirmKey);
       else deleteJob(id,currentAction.confirmKey);
     };
-    else b.onclick=function(){ deleteJob(id,'history.confirm_delete_task'); };
   });
   ths.forEach(function(th){ th.onclick=function(){ var col=th.dataset.sort; if(state.historySort.col===col){ state.historySort.dir=state.historySort.dir==='asc'?'desc':'asc'; }else{ state.historySort.col=col; state.historySort.dir='asc'; } renderHistory(); }; });
   updateMultiBtn();
@@ -2620,7 +2633,6 @@ function renderHistoryDetailHtml(j){
   var m3v=((mods.m3&&mods.m3.video_refs)||[]).length, m3a=((mods.m3&&mods.m3.audio_refs)||[]).length;
   var elapTxt='';
   if(j.finished_at&&j.started_at){ var ds=Math.max(1,Math.round(j.finished_at-j.started_at)); elapTxt=Math.floor(ds/60)+'m '+String(ds%60).padStart(2,'0')+'s'; }
-  else if(j.updated_at&&j.created_at&&j.status!=='queued'&&j.status!=='running'){ var ds2=Math.max(1,Math.round(j.updated_at-j.created_at)); elapTxt='~'+Math.floor(ds2/60)+'m '+String(ds2%60).padStart(2,'0')+'s'; }
   var chips=[
     ['Qualità', qpLbl],
     ['Architettura', archLbl],
@@ -2694,7 +2706,7 @@ function renderHistoryDetailHtml(j){
   if(!hasVid){
     return '<div class="history-preview-head" style="margin-bottom:8px"><span>'+esc(j.job_id.slice(0,12))+'</span><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_details'))+'</button></div><div class="history-detail-grid no-video">'+sideHtml+'</div>';
   }
-  var leftHtml='<div class="history-preview-box"><div class="history-preview-head"><span>'+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls autoplay playsinline preload="metadata"></video><div class="frame-extract-bar"><button type="button" class="btn btn-secondary btn-sm" data-act="extract-frames" data-id="'+esc(j.job_id)+'">🎞️ '+esc(t('history.extract_frames'))+'</button></div>'+renderJobFramesHtml(j.job_id)+'</div>';
+  var leftHtml='<div class="history-preview-box"><div class="history-preview-head"><span>'+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls muted playsinline preload="metadata"></video><div class="frame-extract-bar"><button type="button" class="btn btn-secondary btn-sm" data-act="extract-frames" data-id="'+esc(j.job_id)+'">🎞️ '+esc(t('history.extract_frames'))+'</button></div>'+renderJobFramesHtml(j.job_id)+'</div>';
   return '<div class="history-detail-grid">'+leftHtml+sideHtml+'</div>';
 }
 function openFrameZoom(url,label){
@@ -2898,8 +2910,8 @@ async function openProject(pid){
     }
     state.modifiers.m3={video_refs:vList,audio_refs:aList};
   }
-  state.step=state.tier?(loadedRefs.length?4:2):1;
-  state.maxStep=6;
+  state.step=state.tier?(loadedRefs.length?5:2):1;
+  state.maxStep=7;
   setTab('studio');
   renderProjectBar(); renderProjects(); renderStepper(); renderStepPanels(); loadCatalogUI();
   notify(t('projects.loaded_ok')+': '+p.name);
@@ -3003,7 +3015,7 @@ async function deleteLibraryItem(cat, id){
   notify('Risorsa eliminata');
   await loadLibrary();
 }
-function getHistoryCell(j,col){ switch(col){ case'id':return (j.job_id||'').slice(0,8); case'status':return j.status||''; case'date':return j.created_at||0; case'finished':return j.finished_at||0; case'project':return historyProjectLabel(j); case'duration':return (j.overrides&&j.overrides.duration_sec)||0; case'model':return ((j.overrides&&j.overrides.model_profile)||'standard'); case'images':return (j.staged_images||[]).length; default:return ''; } }
+function getHistoryCell(j,col){ switch(col){ case'id':return (j.job_id||'').slice(0,8); case'status':return j.status||''; case'date':return j.created_at||0; case'finished':return j.finished_at||0; case'project':return historyProjectLabel(j); case'video_duration':return (j.overrides&&j.overrides.duration_sec!=null)?Number(j.overrides.duration_sec):0; case'total_time':return (j.finished_at&&j.started_at)?Math.max(0,Math.round(j.finished_at-j.started_at)):0; case'model':return ((j.overrides&&j.overrides.model_profile)||'standard'); case'images':return (j.staged_images||[]).length; default:return ''; } }
 function engineAction(ep){ notify(t('toast.running')); api(ep,{method:'POST'}).then(async function(r){ if(!r.ok){ throw new Error(await h3ApiErr(r)); } return pollStatus(); }).then(function(){ notify(t('toast.ok')); }).catch(function(e){ notify(e.message,'error'); }); }
 function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ var j=m.job; if(j){ if(j.status==='running'){ if(!state.activeJob||state.activeJob.job_id!==j.job_id) state.previewImage=null; state.activeJob=j; }else if(!state.activeJob||state.activeJob.job_id===j.job_id){ state.activeJob=j; } var qi=(state.queueJobs||[]).findIndex(function(x){ return x.job_id===j.job_id; }); if(qi>=0){ if(j.status==='running'||j.status==='queued') state.queueJobs[qi]=j; else loadQueue(); }else if(j.status==='running'||j.status==='queued'){ loadQueue(); } } renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); renderHeader(); renderStatusBar(); if(state.tab==='history') loadHistory(); }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); loadTasksUI(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
 function renderConsole(){ var box=document.getElementById('engine-console'); if(!box) return; box.innerHTML=state.logs.map(function(l){ return '<div>'+esc(l)+'</div>'; }).join(''); box.scrollTop=box.scrollHeight; }
@@ -3238,6 +3250,12 @@ function renderSetupCatalog(cat){
   }
 }
 
+function updateEnhancersWarning(){
+  var w=document.getElementById('enhancers-warning');
+  if(!w) return;
+  var on=!!(state.genForm.enabled_enhancers&&state.genForm.enabled_enhancers.length);
+  w.style.display=on?'inline-flex':'none';
+}
 function renderStep4Enhancers(cat){
   var wEnh=document.getElementById('enhancers-box'); if(!wEnh) return;
   var all=(cat&&cat.enhancer_loras)||[];
@@ -3245,6 +3263,7 @@ function renderStep4Enhancers(cat){
   if(!Array.isArray(state.genForm.enabled_enhancers)) state.genForm.enabled_enhancers=[];
   var instIds={}; inst.forEach(function(e){ instIds[e.id]=true; });
   state.genForm.enabled_enhancers=state.genForm.enabled_enhancers.filter(function(id){ return !!instIds[id]; });
+  updateEnhancersWarning();
 
   if(!inst.length){
     wEnh.innerHTML='<span class="hint">Nessuna LoRA Enhancer installata su disco. Puoi scaricarle dalla scheda <b>Setup</b>.</span>';
@@ -3264,7 +3283,7 @@ function renderStep4Enhancers(cat){
     html+='<label style="display:block;margin-bottom:4px;font-weight:700">✨ Miglioramenti Video (Enhancer)</label><div class="enh-card-grid">'+commonList.map(makeCard).join('')+'</div>';
   }
   if(nsfwList.length&&cat.enable_nsfw){
-    html+='<label style="display:block;margin:10px 0 4px;font-weight:700;color:#f59e0b">🔞 Opzioni Contenuti Adulti (18+)</label><div class="enh-card-grid">'+nsfwList.map(makeCard).join('')+'</div>';
+    html+='<label style="display:block;margin:10px 0 4px;font-weight:700;color:#f59e0b">🔞 Opzioni Contenuti Adulti (18+)</label><div class="hint warn-note">'+esc(t('params.nsfw_warning'))+'</div><div class="enh-card-grid">'+nsfwList.map(makeCard).join('')+'</div>';
   }
   wEnh.innerHTML=html;
 
@@ -3304,6 +3323,7 @@ function renderStep4Enhancers(cat){
       if(x.checked) arr.push(x.value);
     });
     state.genForm.enabled_enhancers=arr;
+    updateEnhancersWarning();
   };
   wEnh.querySelectorAll('.enh-chk').forEach(function(cb){ cb.onchange=window.syncEnhCompat; });
   window.syncEnhCompat();
@@ -3504,17 +3524,19 @@ async function init(){
     safeOn('f-seed','onchange',function(){ var n=parseInt(this.value,10); state.genForm.seed=isNaN(n)?-1:n; });
     safeOn('f-images','onchange',function(e){ var files=Array.from(e.target.files).slice(0,9-state.refImages.length); files.forEach(function(file){ var fname=file.name; var r=new FileReader(); r.onload=function(ev){ state.refImages.push({preview:ev.target.result,data:ev.target.result,name:fname}); updateRolesForTemplate(); renderRefGrid(); renderStepPanels(); }; r.readAsDataURL(file); }); e.target.value=''; });
     safeOn('f-prompt','oninput',function(){ state.genForm.prompt=this.value; state.promptEdited=true; renderStepPanels(); });
-    safeOn('s1-next','onclick',function(){ if(state.step<6&&state.tier){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s1-next','onclick',function(){ if(state.step<7&&state.tier){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
     safeOn('s1-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
-    safeOn('s2-next','onclick',function(){ if(state.step<6&&mediaSlotsComplete()){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s2-next','onclick',function(){ if(state.step<7&&mediaSlotsComplete()){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
     safeOn('s2-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
-    safeOn('s3-next','onclick',function(){ if(state.step<6){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s3-next','onclick',function(){ if(state.step<7){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
     safeOn('s3-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
-    safeOn('s4-next','onclick',function(){ if(state.step<6){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s4-next','onclick',function(){ if(state.step<7){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
     safeOn('s4-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
     safeOn('s5-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
-    safeOn('s5-next','onclick',function(){ if(state.step<6){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
-    safeOn('s6-new','onclick',resetStudioNew);
+    safeOn('s5-next','onclick',function(){ if(state.step<7){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s6-next','onclick',function(){ if(state.step<7){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s7-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
+    safeOn('s7-new','onclick',resetStudioNew);
     safeOn('btn-compose','onclick',composePrompt);
     safeOn('f-camera','onchange',function(){ state.pb.camera=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-light','onchange',function(){ state.pb.lighting=this.value; state.promptEdited=false; renderStepPanels(); });

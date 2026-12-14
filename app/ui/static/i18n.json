@@ -166,12 +166,26 @@
         "it": "Modello, passi, durata",
         "en": "Model, steps, duration"
       },
+      "next_style": {
+        "it": "Avanti → Stile",
+        "en": "Next → Style"
+      }
+    },
+    "5": {
+      "name": {
+        "it": "Stile",
+        "en": "Style"
+      },
+      "desc": {
+        "it": "Stile visivo, avatar e titoli",
+        "en": "Visual style, avatar and titles"
+      },
       "next_review": {
         "it": "Avanti → Review",
         "en": "Next → Review"
       }
     },
-    "5": {
+    "6": {
       "name": {
         "it": "Review",
         "en": "Review"
@@ -185,7 +199,7 @@
         "en": "Next → Generate"
       }
     },
-    "6": {
+    "7": {
       "name": {
         "it": "Generazione",
         "en": "Generate"
@@ -668,6 +682,18 @@
     "superdraft_hint": {
       "it": "SuperDraft: LoRA 4-step + 0.2 MP per prove ultra-rapide",
       "en": "SuperDraft: 4-step LoRA + 0.2 MP for ultra-fast drafts"
+    },
+    "enhancers_warning": {
+      "it": "Enhancement/LoRA attivi: verifica compatibilità con il modello selezionato",
+      "en": "Active Enhancements/LoRAs: check compatibility with selected model"
+    },
+    "nsfw_warning": {
+      "it": "Contenuto NSFW rilevato: disabilita se non desiderato",
+      "en": "NSFW content detected: disable if not desired"
+    },
+    "prompt_auto_note": {
+      "it": "Prompt generato automaticamente dai parametri selezionati",
+      "en": "Prompt auto-generated from selected parameters"
     }
   },
   "images": {
@@ -971,6 +997,18 @@
       "it": "Annulla job",
       "en": "Cancel job"
     },
+    "mute_toggle": {
+      "it": "Attiva/Disattiva audio",
+      "en": "Toggle audio"
+    },
+    "mute_on": {
+      "it": "Attiva audio",
+      "en": "Enable audio"
+    },
+    "mute_off": {
+      "it": "Disattiva audio",
+      "en": "Mute audio"
+    },
     "queued": {
       "it": "in coda",
       "en": "queued"
@@ -1187,6 +1225,10 @@
       "it": "Durata",
       "en": "Duration"
     },
+    "col_video_dur": {
+      "it": "Durata video",
+      "en": "Video duration"
+    },
     "col_model": {
       "it": "Modello",
       "en": "Model"
@@ -1198,6 +1240,10 @@
     "col_actions": {
       "it": "Azioni",
       "en": "Actions"
+    },
+    "total_time": {
+      "it": "Tempo elaborazione",
+      "en": "Processing time"
     },
     "reloaded": {
       "it": "Job ricaricato nello Studio",

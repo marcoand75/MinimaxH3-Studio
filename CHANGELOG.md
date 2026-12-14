@@ -15,6 +15,28 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   - `tests/test_job_history.py`: test di migrazione additiva, preservazione progetto e `finished_at`, snapshot progetto con fallback, cancel vs delete, rerun preserva associazione progetto;
   - `tests/test_history_ui.js`: 14 check su formattazione date/ora IT/EN, etichetta progetto, azione contestuale cancel/delete e chiavi i18n `history.*`.
 
+### Risolto — 2026-12-14
+
+- Step 102: batch frontend completato e verificato — video muto per impostazione predefinita, icona cestino sulle azioni distruttive, tempo di elaborazione nello storico e workflow a 7 step:
+  - `app/ui/index.html`: player `<video>` con `muted` di default e controllo mute/unmute; icona cestino sulle azioni distruttive con conferma esplicita; storico con colonne creazione, fine, progetto, durata video e tempo di elaborazione (`finished_at − started_at`, tempo in coda escluso); workflow separato in Step 5 Stile, Step 6 Review e Step 7 Generazione;
+  - `app/ui/static/design-system.css`: stili per player muto, icona cestino e banner warning;
+  - `app/ui/static/i18n.json`: chiavi IT/EN per workflow a 7 step, warning e colonne storico;
+  - `tests/test_history_ui.js`: verifiche su date/ora, progetto, azioni cancel/delete, calcolo del tempo di elaborazione, chiavi i18n e regressione DOM: i sette pannelli sono fratelli dentro `#step-panels` e il monitor è figlio diretto di `#view-studio`, così occupa correttamente la colonna destra;
+  - `tests/test_video_player.js`: verifiche su mutedness, assenza autoplay, toggle audio e idempotenza del render.
+- Corretto il markup introdotto dallo split dello Step 4: la chiusura del pannello `#step4` era incompleta e annidava gli step 5–7, spostando il pannello di monitoraggio fuori dalla seconda colonna della griglia Studio.
+- Corretti i difetti residui dello split in 7 step emersi dal collaudo:
+  - il `<select id="f-light">` conteneva il `<span id="light-hint">`: markup non valido che il parser scartava, con perdita dell'indicatore di luce bloccata; il suggerimento è tornato sibling del select;
+  - la colonna destra sticky era agganciata a `.grid-2>div:last-child` mentre il monitor è un `<aside>`: ora la regola punta a `.grid-2>aside:last-child` come da `docs/UI` §4;
+  - il pulsante «Avanti → Stile» era bloccato quando il tier richiede un dialogo, ma i campi del dialogo si trovano nello Step 5: il blocco spostato sul pulsante «Avanti → Review» per evitare il dead-lock sui tier avatar parlante;
+  - i campi liberi (durata, step, modello, seed, ecc.) venivano sincronizzati solo nello Step 5 e restavano scollegati nello Step 4;
+  - `loadJob()` e `openProject()` riportavano il workflow allo Step 4: ora l'atterraggio è sullo Step 5 (Stile) con Review raggiungibile, come nel workflow a 6 step;
+  - il bottone mute del player usava `onclick="toggleVideoMute(this)"`, non risolvibile perché lo script è una IIFE: il pulsante è ora agganciato in JavaScript e i label sono tradotti (IT/EN);
+  - il banner di compatibilità enhancer è mostrato solo con enhancer attivi e il warning NSFW, iniettato dinamicamente, è tradotto con `t()` (`data-i18n` non viene applicato all'HTML creato a runtime);
+  - lo storico non applica più `deleteJob()` alle azioni sconosciute: ogni `data-act` è gestito esplicitamente;
+  - rimosse le chiavi i18n root `action`/`confirm`, non referenziate da nessun elemento.
+- `tests/test_history_ui.js`: aggiunte le regressioni 19.x/20.x su markup del select luce, colonna sticky, gate del pulsante di avanzamento, sincronizzazione dei campi, navigazione dopo reload/apertura progetto, aggancio del mute, banner condizionali e chiavi i18n.
+- `tests/test_video_player.js`: il mock riflette il markup reale (`<video>` dentro `.video-inner`) e verifica che il bottone mute sia agganciato programmaticamente e privo di handler inline.
+
 ### Risolto — 2026-12-13
 
 - Step 100: consolidato l'hardening del runtime MiniMax H3 prima del prossimo avvio operativo:

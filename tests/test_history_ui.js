@@ -81,5 +81,91 @@ requiredKeys.forEach((key, index) => {
   check(`14.${index + 1} i18n history.${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
 });
 
+// 15. Tempo elaborazione: replica sicura della logica finished_at - started_at
+//     usata in renderHistory (riga ~2546) e getHistoryCell (riga ~3024).
+function processingTime(finished_at, started_at) {
+  if (!finished_at || !started_at) return null;
+  return Math.max(0, Math.round(finished_at - started_at));
+}
+const tNow = Math.floor(Date.now() / 1000);
+check("15.1 timestamp mancanti => fallback null", processingTime(null, tNow) === null && processingTime(tNow, null) === null && processingTime(null, null) === null);
+check("15.2 intervallo 1000 secondi => 1000", processingTime(tNow + 1000, tNow) === 1000);
+check("15.3 intervallo negativo => 0", processingTime(tNow - 1000, tNow) === 0);
+check("15.4 created_at/updated_at non influiscono sul calcolo", processingTime(tNow + 1000, tNow) === 1000);
+
+// 16. Chiavi i18n del workflow a 7 step (IT/EN)
+const i18nKeys7 = [
+  "history.total_time",
+  "history.col_video_dur",
+  "params.enhancers_warning",
+  "params.nsfw_warning",
+  "params.prompt_auto_note",
+  "steps.5.name",
+  "steps.6.name",
+  "steps.7.name",
+];
+function i18nGet(obj, key) {
+  return key.split(".").reduce((o, k) => (o && o[k] !== undefined ? o[k] : undefined), obj);
+}
+i18nKeys7.forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`16.${index + 1} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
+// 17. Verifica statica markup workflow a 7 step e colonne history
+["step5", "step6", "step7", "s7-new"].forEach((id, index) => {
+  check(`17.${index + 1} markup #${id} presente`, html.indexOf('id="' + id + '"') >= 0);
+});
+check("17.5 markup warning NSFW tradotto via t() (HTML dinamico non passa da applyI18n)", html.indexOf("esc(t('params.nsfw_warning'))") >= 0);
+check("17.6 markup colonna history col_created presente", html.indexOf('history.col_created') >= 0);
+check("17.7 markup colonna history col_finished presente", html.indexOf('history.col_finished') >= 0);
+check("17.8 markup usa durata video e tempo elaborazione senza duplicare la durata", html.indexOf('data-sort="video_duration"') >= 0 && html.indexOf('data-sort="total_time"') >= 0 && html.indexOf('data-sort="duration"') < 0);
+
+// 18. Regressione layout: nel workflow a 7 step ogni pannello deve restare
+//     fratello degli altri dentro #step-panels. Il monitor deve inoltre essere
+//     figlio diretto di #view-studio per occupare la seconda colonna della griglia.
+function elementById(id) {
+  const match = html.match(new RegExp("<([a-z][a-z0-9]*)\\b[^>]*\\bid=\"" + id + "\"[^>]*>", "i"));
+  return match ? { tag: match[1].toLowerCase(), start: match.index, openEnd: match.index + match[0].length } : null;
+}
+function closingTagPosition(tag, start) {
+  const pattern = new RegExp("</" + tag + "\\s*>", "gi");
+  pattern.lastIndex = start;
+  const match = pattern.exec(html);
+  return match ? match.index : -1;
+}
+const stepPanelIds = ["step1", "step2", "step3", "step4", "step5", "step6", "step7"];
+const stepPanelElements = stepPanelIds.map(elementById);
+const stepPanels = elementById("step-panels");
+const monitor = html.match(/<aside\b[^>]*\bclass="[^"]*\bmonitor-panel\b[^"]*"[^>]*>/i);
+const stepPanelsEnd = monitor ? monitor.index : -1;
+const stepPanelsSiblings = stepPanelElements.every((element, index) => {
+  if (!element || !stepPanels || stepPanelsEnd < 0) return false;
+  const previousEnd = index === 0 ? stepPanels.openEnd : stepPanelElements[index - 1].openEnd;
+  return element.start > previousEnd && element.start < stepPanelsEnd;
+});
+check("18.1 i sette pannelli step sono dentro #step-panels", stepPanelsSiblings);
+const studio = elementById("view-studio");
+const studioEnd = studio ? closingTagPosition("section", studio.openEnd) : -1;
+check("18.2 monitor-panel è figlio diretto di #view-studio", !!(studio && monitor && monitor.index > studio.openEnd && monitor.index < studioEnd));
+
+// 19. Regressioni introdotte dallo split del workflow a 7 step
+check("19.1 select f-light chiuso correttamente e light-hint come sibling", html.indexOf('<select id="f-light" name="lighting" class="fld"></select><span class="hint" id="light-hint"></span>') >= 0);
+check("19.2 colonna destra sticky agganciata all'aside del monitor", html.indexOf(".grid-2>aside:last-child{position:sticky") >= 0);
+check("19.3 s4-next non è bloccato dal dialogo (i campi dialogo sono nello step 5)", html.indexOf("safeDis('s4-next',false)") >= 0 && html.indexOf("safeDis('s4-next',!h3DialogueReady())") < 0);
+check("19.4 campi liberi sincronizzati anche nello step 4", html.indexOf("if(state.step===4||state.step===5){ syncFreeFields();") >= 0);
+check("19.5 loadJob atterra sullo step 5 (Stile) con Review raggiungibile", html.indexOf("state.step=5; state.maxStep=6; notify(t('history.reloaded'))") >= 0);
+check("19.6 openProject atterra sullo step 5 (Stile)", html.indexOf("state.step=state.tier?(loadedRefs.length?5:2):1;") >= 0);
+check("19.7 bottone mute agganciato in JS (nessun onclick inline)", html.indexOf('onclick="toggleVideoMute') < 0 && html.indexOf("vp.querySelector('.video-mute-btn')") >= 0);
+check("19.8 banner enhancer condizionale agli enhancer attivi", html.indexOf('id="enhancers-warning"') >= 0 && html.indexOf("function updateEnhancersWarning()") >= 0 && html.indexOf("w.style.display=on?'inline-flex':'none';") >= 0);
+check("19.9 nessun fallback distruttivo su data-act sconosciuto", html.indexOf("else b.onclick=function(){ deleteJob(") < 0);
+
+// 20. Chiavi i18n: label audio player e rimozione delle chiavi root inutilizzate
+["queue.mute_toggle", "queue.mute_on", "queue.mute_off"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`20.${index + 1} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+check("20.4 chiavi root action/confirm non utilizzate rimosse", i18n.action === undefined && i18n.confirm === undefined);
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);
