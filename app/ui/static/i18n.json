@@ -335,6 +335,14 @@
       "it": "Bloccato a 1 shot da M1 keyframe",
       "en": "Locked to 1 shot by M1 keyframe"
     },
+    "m4_intro": {
+      "it": "Budget di inquadratura e durata: qui scegli la durata del video e il numero massimo di tagli. La durata scelta è quella riportata nello Step 4 · Parametri.",
+      "en": "Framing and duration budget: choose here the video duration and the maximum number of shots. The selected duration is the one reported in Step 4 · Parameters."
+    },
+    "ref2va_note": {
+      "it": "Ancoraggio temporale (keyframe) progettato per il flusso Ref2VA puro: nello Step 4 · Parametri lascia «Comportamento Motore» su Ref2VA, che è l'impostazione predefinita.",
+      "en": "Temporal anchoring (keyframe) is designed for the pure Ref2VA flow: in Step 4 · Parameters keep «Engine Behaviour» on Ref2VA, the default setting."
+    },
     "m1_need_2": {
       "it": "Richiede almeno 2 immagini",
       "en": "Requires at least 2 images"

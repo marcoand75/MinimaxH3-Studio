@@ -12,9 +12,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   - `app/ui/index.html`: la barra di navigazione «← Indietro / Avanti →» di tutti e 7 gli step è spostata in alto (subito dopo titolo e descrizione), dove era in fondo e quindi non visibile senza scorrere; il pulsante dello Step 3 ora dice «Avanti → Parametri»;
   - `app/ui/index.html`: nello Step 1 la categoria (accordion) che contiene il tier selezionato resta aperta dopo la scelta, l'handler `toggle` ignora i dettagli ormai sostituiti nel DOM (`isConnected`) e la selezione viene mostrata in una barra sempre visibile con nome del tier;
   - `app/ui/index.html`: nello Step 2, quando una risorsa di libreria (personaggio, foto o scena) contiene più foto, l'anteprima mostra una freccia a destra (e una a sinistra) per passare alla foto successiva o precedente, con contatore `n/totale`; la foto selezionata è quella inviata al motore come riferimento;
-  - `app/ui/static/design-system.css`: stili della barra «tier selezionato», della navigazione in alto e dei controlli sovrapposti all'anteprima (frecce e contatore foto);
-  - `app/ui/static/i18n.json`: chiavi `tier.selected_label`, `media.lib_next`, `media.lib_prev` (IT/EN) e label `steps.3.next_quality` aggiornata a «Avanti → Parametri / Next → Parameters»;
-  - `tests/test_history_ui.js`: regressioni 21.x/22.x su posizione della navigazione nei 7 pannelli, barra del tier selezionato, apertura della categoria, navigazione tra le foto di libreria e nuove chiavi i18n.
+  - `app/ui/index.html`: nello Step 3 il budget di inquadratura e durata (M4) è spostato in cima alla griglia dei modificatori e spiegato con una riga dedicata; nella card «Ancoraggio temporale (keyframe)» (M1) è evidenziato che i flussi sono progettati per il Ref2VA puro, cioè con «Comportamento Motore» su Ref2VA come da impostazione predefinita;
+  - `app/ui/static/design-system.css`: stili della barra «tier selezionato», della navigazione in alto, dei controlli sovrapposti all'anteprima (frecce e contatore foto) e delle note in evidenza del Step 3 (budget M4 e nota Ref2VA);
+  - `app/ui/static/i18n.json`: chiavi `tier.selected_label`, `media.lib_next`, `media.lib_prev`, `modifier.m4_intro`, `modifier.ref2va_note` (IT/EN) e label `steps.3.next_quality` aggiornata a «Avanti → Parametri / Next → Parameters»;
+  - `tests/test_history_ui.js`: regressioni 21.x/22.x/23.x su posizione della navigazione nei 7 pannelli, barra del tier selezionato, apertura della categoria, navigazione tra le foto di libreria, ordine dei modificatori e nuove chiavi i18n.
 
 ### Modificato — 2026-12-14
 

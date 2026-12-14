@@ -2067,8 +2067,18 @@ function renderModifierGrid(){
   if(!m1&&!m2&&!m3&&!m4){ wrap.innerHTML='<p class="empty-hint" style="padding:12px;text-align:center">'+esc(t('modifier.load_fail')||'Modificatori non disponibili.')+'</p>'; return; }
   var refCount=state.refImages.filter(Boolean).length;
   var html='';
+  var noteIcon='<svg class="modifier-note-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.7" r="0.95" fill="currentColor"/></svg>';
+  if(m4 && compat.indexOf('M4_shot_budget')>=0){
+    html+='<div class="modifier-card modifier-card-primary"><h4 class="modifier-name">'+esc((m4.name&&m4.name[LANG])||(m4.name&&m4.name.it)||m4.id)+'</h4><p class="modifier-desc modifier-desc-strong">'+esc(t('modifier.m4_intro'))+'</p><p class="modifier-desc">'+esc(state.modifiers.m1!=='none'?t('modifier.m4_locked'):(m4.constraint_note||''))+'</p><div class="modifier-options">';
+    (m4.budget||[]).forEach(function(b){
+      var effMax=h3EffectiveMaxShots(lib,state.tier,b.duration_sec,state.modifiers.m1);
+      var sel=Number(state.genForm.duration_sec)===Number(b.duration_sec)?' on':'';
+      html+='<button class="modifier-opt'+sel+'" type="button" data-m4-dur="'+b.duration_sec+'" data-m4-shots="'+effMax+'"><span class="modifier-opt-dot">'+(sel?'✓':'○')+'</span><span class="modifier-opt-label">'+b.duration_sec+' s · '+esc(t('modifier.m4_shots').replace('{n}',String(effMax)))+'</span></button>';
+    });
+    html+='</div></div>';
+  }
   if(m1 && compat.indexOf('M1_keyframe')>=0){
-    html+='<div class="modifier-card"><h4 class="modifier-name">'+esc((m1.name&&m1.name[LANG])||(m1.name&&m1.name.it)||m1.id)+'</h4><p class="modifier-desc">'+esc(m1.constraint_note||'')+'</p><div class="modifier-options">';
+    html+='<div class="modifier-card"><h4 class="modifier-name">'+esc((m1.name&&m1.name[LANG])||(m1.name&&m1.name.it)||m1.id)+'</h4><p class="modifier-desc">'+esc(m1.constraint_note||'')+'</p><div class="modifier-note">'+noteIcon+'<span>'+esc(t('modifier.ref2va_note'))+'</span></div><div class="modifier-options">';
     (m1.options||[]).forEach(function(opt){
       var sel=state.modifiers.m1===opt.value?' on':'';
       var dis=(opt.requires_min_pictures&&refCount<opt.requires_min_pictures)?' disabled title="'+esc(t('modifier.m1_need_2'))+'"':'';
@@ -2092,15 +2102,6 @@ function renderModifierGrid(){
       +h3M3Group('video',t('modifier.m3_video'),t('modifier.m3_add_video'),vList,(m3Slots.video_refs&&m3Slots.video_refs.allowed_retentions))
       +h3M3Group('audio',t('modifier.m3_audio'),t('modifier.m3_add_audio'),aList,(m3Slots.audio_refs&&m3Slots.audio_refs.allowed_retentions))
       +'</div></div>';
-  }
-  if(m4 && compat.indexOf('M4_shot_budget')>=0){
-    html+='<div class="modifier-card"><h4 class="modifier-name">'+esc((m4.name&&m4.name[LANG])||(m4.name&&m4.name.it)||m4.id)+'</h4><p class="modifier-desc">'+esc(state.modifiers.m1!=='none'?t('modifier.m4_locked'):(m4.constraint_note||''))+'</p><div class="modifier-options">';
-    (m4.budget||[]).forEach(function(b){
-      var effMax=h3EffectiveMaxShots(lib,state.tier,b.duration_sec,state.modifiers.m1);
-      var sel=Number(state.genForm.duration_sec)===Number(b.duration_sec)?' on':'';
-      html+='<button class="modifier-opt'+sel+'" type="button" data-m4-dur="'+b.duration_sec+'" data-m4-shots="'+effMax+'"><span class="modifier-opt-dot">'+(sel?'✓':'○')+'</span><span class="modifier-opt-label">'+b.duration_sec+' s · '+esc(t('modifier.m4_shots').replace('{n}',String(effMax)))+'</span></button>';
-    });
-    html+='</div></div>';
   }
   wrap.innerHTML=html;
   wrap.querySelectorAll('[data-m1]').forEach(function(b){

@@ -218,5 +218,19 @@ check("22.4 il cambio foto aggiorna anteprima e dati inviati al motore", html.in
   check(`22.${index + 5} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
 });
 
+// 23. Step 3: budget M4 in alto, spiegazione e nota Ref2VA sul keyframe
+const modifierGridStart = html.indexOf("function renderModifierGrid(){");
+const modifierGridEnd = html.indexOf("function renderPresets()", modifierGridStart);
+const modifierGridBlock = html.slice(modifierGridStart, modifierGridEnd > modifierGridStart ? modifierGridEnd : html.length);
+const m4Pos = modifierGridBlock.indexOf("compat.indexOf('M4_shot_budget')");
+const m1Pos = modifierGridBlock.indexOf("compat.indexOf('M1_keyframe')");
+check("23.1 budget M4 (inquadratura e durata) mostrato prima del keyframe M1", m4Pos >= 0 && m1Pos >= 0 && m4Pos < m1Pos);
+check("23.2 M4 ha una spiegazione dedicata", html.indexOf("esc(t('modifier.m4_intro'))") >= 0);
+check("23.3 nota Ref2VA evidenziata nella card keyframe", html.indexOf("esc(t('modifier.ref2va_note'))") >= 0 && html.indexOf('class="modifier-note"') >= 0);
+["modifier.m4_intro", "modifier.ref2va_note"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`23.${index + 4} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);
