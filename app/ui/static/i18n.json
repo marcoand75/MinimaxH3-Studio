@@ -269,6 +269,14 @@
       "it": "Ruolo immagine",
       "en": "Image role"
     },
+    "lib_next": {
+      "it": "Foto successiva",
+      "en": "Next photo"
+    },
+    "lib_prev": {
+      "it": "Foto precedente",
+      "en": "Previous photo"
+    },
     "add_extra": {
       "it": "+ Aggiungi slot extra",
       "en": "+ Add extra slot"

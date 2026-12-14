@@ -11,9 +11,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 - Step 103: wizard più leggibile — selezione del tier sempre visibile, navigazione in alto e anteprime da libreria navigabili:
   - `app/ui/index.html`: la barra di navigazione «← Indietro / Avanti →» di tutti e 7 gli step è spostata in alto (subito dopo titolo e descrizione), dove era in fondo e quindi non visibile senza scorrere; il pulsante dello Step 3 ora dice «Avanti → Parametri»;
   - `app/ui/index.html`: nello Step 1 la categoria (accordion) che contiene il tier selezionato resta aperta dopo la scelta, l'handler `toggle` ignora i dettagli ormai sostituiti nel DOM (`isConnected`) e la selezione viene mostrata in una barra sempre visibile con nome del tier;
-  - `app/ui/static/design-system.css`: stili della barra «tier selezionato» e della navigazione in alto (separatore inferiore, «Indietro» allineato a sinistra e «Avanti» a destra);
-  - `app/ui/static/i18n.json`: chiavi `tier.selected_label` (IT/EN) e label `steps.3.next_quality` aggiornata a «Avanti → Parametri / Next → Parameters»;
-  - `tests/test_history_ui.js`: regressioni 21.x su posizione della navigazione nei 7 pannelli, barra del tier selezionato, apertura della categoria e nuove chiavi i18n.
+  - `app/ui/index.html`: nello Step 2, quando una risorsa di libreria (personaggio, foto o scena) contiene più foto, l'anteprima mostra una freccia a destra (e una a sinistra) per passare alla foto successiva o precedente, con contatore `n/totale`; la foto selezionata è quella inviata al motore come riferimento;
+  - `app/ui/static/design-system.css`: stili della barra «tier selezionato», della navigazione in alto e dei controlli sovrapposti all'anteprima (frecce e contatore foto);
+  - `app/ui/static/i18n.json`: chiavi `tier.selected_label`, `media.lib_next`, `media.lib_prev` (IT/EN) e label `steps.3.next_quality` aggiornata a «Avanti → Parametri / Next → Parameters»;
+  - `tests/test_history_ui.js`: regressioni 21.x/22.x su posizione della navigazione nei 7 pannelli, barra del tier selezionato, apertura della categoria, navigazione tra le foto di libreria e nuove chiavi i18n.
 
 ### Modificato — 2026-12-14
 

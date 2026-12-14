@@ -208,5 +208,15 @@ check("21.6 i18n tier.selected_label completo IT/EN", !!tierSelected && !!tierSe
 const nextParams = i18nGet(i18n, "steps.3.next_quality");
 check("21.7 pulsante step 3 corretto in 'Avanti → Parametri'", !!nextParams && nextParams.it.indexOf("Parametri") >= 0 && nextParams.en.indexOf("Parameters") >= 0);
 
+// 22. Step 2: navigazione tra le foto di una risorsa di libreria con più immagini
+check("22.1 anteprima di libreria con wrapper e frecce", html.indexOf('class="media-thumb-wrap"') >= 0 && html.indexOf('data-lib-nav="next"') >= 0 && html.indexOf('data-lib-nav="prev"') >= 0);
+check("22.2 contatore delle foto in anteprima", html.indexOf('class="media-nav-count"') >= 0);
+check("22.3 il selettore da libreria carica tutte le foto della risorsa", html.indexOf("await api('/api/v1/library/'+encodeURIComponent(cat)") >= 0 && html.indexOf("libImages.push(one.url)") >= 0);
+check("22.4 il cambio foto aggiorna anteprima e dati inviati al motore", html.indexOf("im.preview=dataUrl; im.data=dataUrl; im.libImageIdx=n;") >= 0);
+["media.lib_next", "media.lib_prev"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`22.${index + 5} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

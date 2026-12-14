@@ -1916,12 +1916,22 @@ function renderMediaSlots(){
     var roleSel='<select class="media-role" data-role-idx="'+idx+'" aria-label="'+esc(t('media.role_label'))+'">'+roleOpts.map(function(o){ return '<option value="'+esc(o.id)+'"'+(o.id===curRole?' selected':'')+'>'+esc(o.label)+'</option>'; }).join('')+'</select>';
     var wantCat=(curRole==='character'||curRole==='character2')?'avatars':(curRole==='scene'?'scenes':((curRole==='prop'||curRole==='outfit')?'props':null));
     var libOpts=(state.libraryItems||[]).filter(function(it){ return !wantCat||it.category===wantCat; });
-    var libPick=libOpts.length?'<select class="fld media-lib-pick" data-lib-idx="'+idx+'"><option value="">📚 Da Libreria...</option>'+libOpts.map(function(it){ return '<option value="'+esc(it.category+'|'+it.id)+'">'+esc(it.name)+'</option>'; }).join('')+'</select>':'';
+    var libPick=libOpts.length?'<select class="fld media-lib-pick" data-lib-idx="'+idx+'"><option value="">📚 Da Libreria...</option>'+libOpts.map(function(it){ return '<option value="'+esc(it.category+'|'+it.id)+'">'+esc(it.name)+(Number(it.image_count||0)>1?' ('+Number(it.image_count)+')':'')+'</option>'; }).join('')+'</select>':'';
+    var thumbHtml='<img src="'+esc(hasImg.preview)+'" class="media-thumb" alt=""/>';
+    var libImgs=(hasImg&&hasImg.libImages)||[];
+    if(hasImg&&libImgs.length>1){
+      var libCur=hasImg.libImageIdx||0;
+      thumbHtml='<div class="media-thumb-wrap">'+thumbHtml
+        +'<button type="button" class="media-nav media-nav-prev" data-lib-nav="prev" data-lib-idx="'+idx+'" aria-label="'+esc(t('media.lib_prev'))+'" title="'+esc(t('media.lib_prev'))+'">‹</button>'
+        +'<button type="button" class="media-nav media-nav-next" data-lib-nav="next" data-lib-idx="'+idx+'" aria-label="'+esc(t('media.lib_next'))+'" title="'+esc(t('media.lib_next'))+'">›</button>'
+        +'<span class="media-nav-count">'+(libCur+1)+'/'+libImgs.length+'</span>'
+        +'</div>';
+    }
     html+='<div class="media-slot'+(hasImg?' filled':'')+'">'
       +'<div class="media-slot-header"><span class="slot-num">'+slot.index+'</span><span class="slot-role">'+esc(slot.role)+'</span>'+(slot.required?'<span class="slot-required" title="Obbligatorio">*</span>':'')+'</div>'
       +roleSel
       +(hasImg
-        ?'<img src="'+esc(hasImg.preview)+'" class="media-thumb" alt=""/><div class="media-slot-actions"><span class="hint" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(hasImg.name||'image')+'</span><button class="media-del" type="button" data-idx="'+idx+'" aria-label="Rimuovi">&times;</button></div>'
+        ?thumbHtml+'<div class="media-slot-actions"><span class="hint" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(hasImg.name||'image')+'</span><button class="media-del" type="button" data-idx="'+idx+'" aria-label="Rimuovi">&times;</button></div>'
         :'<button type="button" class="media-add" data-pick-idx="'+slot.index+'"><span data-i18n="media.add">'+esc(t('media.add'))+'</span></button><input type="file" id="media-input-'+slot.index+'" accept="image/*" class="sr-file"/>')
       +libPick
       +'</div>';
@@ -1944,9 +1954,47 @@ function renderMediaSlots(){
       var parts=val.split('|'), cat=parts[0], iid=parts[1], idx=parseInt(sel.dataset.libIdx,10);
       var item=state.libraryItems.find(function(x){ return x.category===cat && x.id===iid; });
       if(!item||!item.thumbnail_url) return;
-      var dataUrl=await h3UrlToDataUrl(item.thumbnail_url).catch(function(){return '';});
+      var libImages=[], libNames=[], libIndex=0;
+      if(Number(item.image_count||0)>1){
+        try{
+          var dr=await api('/api/v1/library/'+encodeURIComponent(cat)+'/'+encodeURIComponent(iid));
+          if(dr&&dr.ok){
+            var dj=await dr.json();
+            var det=dj.item||{};
+            var imgs=det.images||[];
+            for(var ii=0;ii<imgs.length;ii++){
+              var one=imgs[ii];
+              if(!one||!one.url) continue;
+              if(det.primary_image&&one.rel_path===det.primary_image) libIndex=libImages.length;
+              libImages.push(one.url);
+              libNames.push(one.filename||'');
+            }
+          }
+        }catch(e){ libImages=[]; libNames=[]; libIndex=0; }
+      }
+      var startUrl=libImages[libIndex]||item.thumbnail_url;
+      var dataUrl=await h3UrlToDataUrl(startUrl).catch(function(){return '';});
       if(!dataUrl) return;
-      state.refImages[idx]={preview:dataUrl,data:dataUrl,name:item.name+'.png',libDesc:item.description||'',libName:item.name};
+      var dispName=(libImages.length>1&&libNames[libIndex])?(item.name+' · '+libNames[libIndex]):(item.name+'.png');
+      state.refImages[idx]={preview:dataUrl,data:dataUrl,name:dispName,libDesc:item.description||'',libName:item.name,libImages:libImages,libNames:libNames,libImageIdx:libIndex};
+      state.promptEdited=false;
+      renderMediaSlots();
+      renderStepPanels();
+    };
+  });
+  wrap.querySelectorAll('[data-lib-nav]').forEach(function(b){
+    b.onclick=async function(){
+      var idx=parseInt(b.dataset.libIdx,10);
+      var im=state.refImages[idx];
+      if(!im||!im.libImages||im.libImages.length<2) return;
+      var dir=(b.dataset.libNav==='next')?1:-1;
+      var n=(im.libImageIdx||0)+dir;
+      if(n<0) n=im.libImages.length-1;
+      if(n>=im.libImages.length) n=0;
+      var dataUrl=await h3UrlToDataUrl(im.libImages[n]).catch(function(){return '';});
+      if(!dataUrl) return;
+      im.preview=dataUrl; im.data=dataUrl; im.libImageIdx=n;
+      if(im.libNames&&im.libNames[n]) im.name=(im.libName||'')+' · '+im.libNames[n];
       state.promptEdited=false;
       renderMediaSlots();
       renderStepPanels();
