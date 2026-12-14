@@ -153,8 +153,8 @@
         "en": "Define influence and cuts"
       },
       "next_quality": {
-        "it": "Avanti → Qualità e durata",
-        "en": "Next → Quality and duration"
+        "it": "Avanti → Parametri",
+        "en": "Next → Parameters"
       }
     },
     "4": {
@@ -230,6 +230,10 @@
     "desc": {
       "it": "Ogni tier definisce quante immagini servono e come vengono usate nel prompt MiniMax H3.",
       "en": "Each tier defines how many images are needed and how they are used in the MiniMax H3 prompt."
+    },
+    "selected_label": {
+      "it": "Tier selezionato",
+      "en": "Selected tier"
     },
     "load_fail": {
       "it": "Impossibile caricare i tier. Verifica che il motore sia attivo.",

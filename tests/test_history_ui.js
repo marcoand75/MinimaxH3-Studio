@@ -167,5 +167,46 @@ check("19.9 nessun fallback distruttivo su data-act sconosciuto", html.indexOf("
 });
 check("20.4 chiavi root action/confirm non utilizzate rimosse", i18n.action === undefined && i18n.confirm === undefined);
 
+// 21. Navigazione del wizard in alto e selezione del tier sempre visibile
+function elementBlock(el) {
+  const pattern = new RegExp("<(/?)" + el.tag + "\\b[^>]*>", "gi");
+  pattern.lastIndex = el.openEnd;
+  let depth = 1;
+  let match;
+  while ((match = pattern.exec(html)) !== null) {
+    if (match[1] === "/") {
+      depth--;
+      if (depth === 0) return html.slice(el.openEnd, match.index);
+    } else if (!/\/>$/.test(match[0])) {
+      depth++;
+    }
+  }
+  return "";
+}
+const navContentMarkers = {
+  step1: 'id="tier-grid"',
+  step2: 'id="media-slots"',
+  step3: 'id="modifier-grid"',
+  step4: 'class="step4-group"',
+  step5: 'class="step4-group"',
+  step6: 'id="rv-flow"',
+  step7: 'class="generation-callout"',
+};
+const navOnTop = stepPanelIds.every((id) => {
+  const block = elementBlock(elementById(id));
+  const navPos = block.indexOf('class="step-nav"');
+  const contentPos = block.indexOf(navContentMarkers[id]);
+  return navPos >= 0 && contentPos >= 0 && navPos < contentPos;
+});
+check("21.1 navigazione Avanti/Indietro in alto in tutti i 7 step", navOnTop);
+check("21.2 barra tier selezionato presente nel markup", html.indexOf('id="tier-selected-bar"') >= 0);
+check("21.3 la categoria del tier selezionato resta aperta", html.indexOf("!!state.openCats[cat.id]||hasSelected") >= 0);
+check("21.4 handler toggle ignorato sui dettagli sostituiti", html.indexOf("if(!det.isConnected) return;") >= 0);
+check("21.5 la selezione del tier forza l'apertura della categoria", html.indexOf("state.openCats[det.dataset.cat]=true;") >= 0);
+const tierSelected = i18nGet(i18n, "tier.selected_label");
+check("21.6 i18n tier.selected_label completo IT/EN", !!tierSelected && !!tierSelected.it && !!tierSelected.en);
+const nextParams = i18nGet(i18n, "steps.3.next_quality");
+check("21.7 pulsante step 3 corretto in 'Avanti → Parametri'", !!nextParams && nextParams.it.indexOf("Parametri") >= 0 && nextParams.en.indexOf("Parameters") >= 0);
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

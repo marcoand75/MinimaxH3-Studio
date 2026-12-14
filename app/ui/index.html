@@ -46,7 +46,8 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 .stepline{height:2px;flex:1;border-radius:1px;background:var(--app-border)}
 .stepline.done{background:var(--app-success)}
 .step-panel{border-top:1px solid var(--app-border);padding-top:1rem;margin-top:1rem}
-.step-nav{display:flex;justify-content:space-between;margin-top:1rem;padding-top:.75rem;border-top:1px solid var(--app-border)}
+.step-nav{display:flex;justify-content:flex-end;align-items:center;gap:.5rem;margin-bottom:1rem;padding-bottom:.75rem;border-bottom:1px solid var(--app-border)}
+.step-nav .btn-secondary{margin-right:auto}
 .grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.625rem}
 .chiprow{display:flex;flex-wrap:wrap;gap:.35rem}
 .empty-hint{font-size:.6875rem;color:var(--app-text-muted);font-style:italic}
@@ -228,25 +229,27 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div id="step1" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="tier.title">1 · Scegli il tipo di lavoro</h3>
 <p class="hint" data-i18n="tier.desc">Ogni tier definisce quante immagini servono e come vengono usate nel prompt MiniMax H3.</p>
-<div class="tier-cats" id="tier-grid"></div>
 <div class="step-nav"><button id="s1-next" class="btn btn-primary" data-i18n="steps.1.next_media" disabled>Avanti → Immagini</button></div>
+<div class="tier-selected-bar" id="tier-selected-bar" hidden></div>
+<div class="tier-cats" id="tier-grid"></div>
 </div>
 <div id="step2" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="media.title">2 · Immagini di riferimento</h3>
 <p class="hint" id="media-hint" data-i18n="media.desc">Carica le immagini richieste dal tier selezionato. L'ordine di upload determina l'indice &lt;Picture N&gt; nel prompt.</p>
+<div class="step-nav"><button id="s2-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s2-next" class="btn btn-primary" data-i18n="steps.2.next_modifiers" disabled>Avanti → Modificatori</button></div>
 <div class="media-slots" id="media-slots"></div>
 <div class="slot-legend"><span class="slot-badge">1</span><span data-i18n="media.slot_subject">Soggetto principale</span><span class="slot-badge">2</span><span data-i18n="media.slot_scene">Scena / ambiente</span><span class="slot-badge">3+</span><span data-i18n="media.slot_extra">Aggiuntivi (prop, stile, secondo soggetto)</span></div>
-<div class="step-nav"><button id="s2-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s2-next" class="btn btn-primary" data-i18n="steps.2.next_modifiers" disabled>Avanti → Modificatori</button></div>
 </div>
 <div id="step3" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="modifier.title">3 · Modificatori di riferimento</h3>
 <p class="hint" data-i18n="modifier.desc">Definisci come ogni immagine influenza il video finale e quanti tagli usare.</p>
+<div class="step-nav"><button id="s3-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s3-next" class="btn btn-primary" data-i18n="steps.3.next_quality" disabled>Avanti → Parametri</button></div>
 <div class="modifier-grid" id="modifier-grid"></div>
-<div class="step-nav"><button id="s3-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s3-next" class="btn btn-primary" data-i18n="steps.3.next_quality" disabled>Avanti → Qualità e durata</button></div>
 </div>
 <div id="step4" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="quality.title">4 · Qualità e durata</h3>
 <p class="hint" data-i18n="quality.desc">Imposta risoluzione, passi di campionamento, durata e stile prima della generazione.</p>
+<div class="step-nav"><button id="s4-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s4-next" class="btn btn-primary" data-i18n="steps.4.next_style" disabled>Avanti → Stile</button></div>
 <div class="step4-group">
 <h4 class="step4-group-title">Qualità, Modalità &amp; Formato</h4>
 <div class="step4-grid">
@@ -275,11 +278,11 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </div>
 </div>
 </div>
-<div class="step-nav"><button id="s4-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s4-next" class="btn btn-primary" data-i18n="steps.4.next_style" disabled>Avanti → Stile</button></div>
 </div>
 <div id="step5" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="steps.5.name">5 · Stile</h3>
 <p class="hint" data-i18n="steps.5.desc">Regia, avatar, titoli, preset e prompt composto.</p>
+<div class="step-nav"><button id="s5-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s5-next" class="btn btn-primary" data-i18n="steps.5.next_review" disabled>Avanti → Review</button></div>
 <div class="step4-group">
 <h4 class="step4-group-title">Regia &amp; Stile</h4>
 <div class="step4-grid">
@@ -313,10 +316,10 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <details class="advanced-panel step4-full"><summary><span class="queue-title" data-i18n="params.presets_title">Preset rapidi</span></summary><div id="presets" class="chiprow" style="margin-top:8px"></div></details>
 <div class="step4-full"><label for="f-prompt" data-i18n="params.prompt_preview">Prompt composto</label><p class="hint" data-i18n="params.prompt_auto_note">Il prompt viene generato automaticamente da template e impostazioni, ma puoi modificarlo liberamente.</p><div class="prompt-editor"><div class="pe-toolbar"><span class="pe-title" data-i18n="prompt.editor_title">prompt_template.h3</span><button id="btn-compose" class="btn-ghost-sm" type="button" data-i18n="params.recompose">Rigenera</button><button id="pe-ai-compose" class="ai-btn ai-only" type="button">🤖 Componi con AI</button><button id="pe-format" class="btn-ghost-sm" type="button" data-i18n="prompt.format">Formatta</button><button id="pe-copy" class="btn-ghost-sm" type="button" data-i18n="prompt.copy">Copia</button><button id="pe-validate" class="btn-ghost-sm" type="button" data-i18n="prompt.validate">Valida</button><button id="pe-expand" class="btn-ghost-sm" type="button" data-i18n="prompt.expand">Espandi</button><button id="pe-fullscreen" class="btn-ghost-sm" type="button" data-i18n="prompt.fullscreen">Schermo intero</button></div><textarea id="f-prompt" name="prompt" class="pe-area" rows="6"></textarea><div class="pe-footer"><span class="pe-status" id="pe-status" style="padding:0"></span><span class="pe-meta" id="pe-meta">0 · 0</span></div></div></div>
 </div>
-<div class="step-nav"><button id="s5-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s5-next" class="btn btn-primary" data-i18n="steps.5.next_review" disabled>Avanti → Review</button></div>
 </div>
 <div id="step6" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="steps.6.name">6 · Review e conferma</h3>
+<div class="step-nav"><button id="s6-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s6-next" class="btn btn-primary" data-i18n="steps.6.next_generate" disabled>Avanti → Genera</button></div>
 <div class="flow-summary" id="rv-flow">
 <div class="flow-node">
 <div class="flow-node-head"><span class="flow-node-step">1</span><span data-i18n="review.flow_input">Input &amp; Tier</span></div>
@@ -361,13 +364,13 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 </div>
 <div id="step7" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="steps.7.name">7 · Generazione</h3>
+<div class="step-nav"><button id="s7-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s7-new" class="btn btn-secondary" data-i18n="gen.new">↺ Nuovo job</button></div>
 <div class="generation-callout">
 <strong data-i18n="gen.ready_title">Generazione pronta</strong>
 <p class="hint" data-i18n="gen.cta_hint">Premi per avviare il job. L'avanzamento si monitora nel pannello a destra.</p>
 </div>
 <div id="s7-jobdef" class="jobdef-card"></div>
 <button id="btn-generate" class="btn btn-cta w-full" type="button" data-i18n="gen.start">Genera Video + Audio Stereo</button>
-<div class="step-nav"><button id="s7-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s7-new" class="btn btn-secondary" data-i18n="gen.new">↺ Nuovo job</button></div>
 <p class="hint" style="margin-top:.5rem" data-i18n="gen.note">Coda FIFO: un job alla volta. Annulla dal pannello a destra o dallo Storico.</p>
 </div>
 </div>
@@ -1845,7 +1848,7 @@ function renderTierGrid(){
     var list=grouped[cat.id]||[];
     if(!list.length) return;
     var hasSelected=list.indexOf(state.tier)>=0;
-    var isOpen=(cat.id in state.openCats)?!!state.openCats[cat.id]:hasSelected;
+    var isOpen=(cat.id in state.openCats)?(!!state.openCats[cat.id]||hasSelected):hasSelected;
     var title=(cat.title&&cat.title[LANG])||(cat.title&&cat.title.it)||cat.id;
     var desc=(cat.desc&&cat.desc[LANG])||(cat.desc&&cat.desc.it)||'';
     html+='<details class="tier-cat" data-cat="'+esc(cat.id)+'"'+(isOpen?' open':'')+'>'
@@ -1853,8 +1856,18 @@ function renderTierGrid(){
       +'<div class="tier-grid">'+list.map(function(id){ return renderTierCard(id,tiers[id]); }).join('')+'</div></details>';
   });
   wrap.innerHTML=html;
+  var selBar=document.getElementById('tier-selected-bar');
+  if(selBar){
+    var selTd=state.tier?tiers[state.tier]:null;
+    if(selTd){
+      var selName=(selTd.name&&(selTd.name[LANG]||selTd.name.it||selTd.name.en))||state.tier;
+      selBar.innerHTML='<span class="tier-selected-check">✓</span><span class="tier-selected-label">'+esc(t('tier.selected_label'))+'</span><span class="tier-selected-name">'+esc(selName)+'</span>';
+      selBar.hidden=false;
+    } else selBar.hidden=true;
+  }
   wrap.querySelectorAll('.tier-cat').forEach(function(det){
     det.ontoggle=function(){
+      if(!det.isConnected) return;
       if(det.open){
         wrap.querySelectorAll('.tier-cat').forEach(function(other){
           if(other!==det && other.open) other.open=false;
@@ -1868,9 +1881,13 @@ function renderTierGrid(){
   wrap.querySelectorAll('.tier-card').forEach(function(c){
     c.onclick=function(){
       state.tier=c.dataset.tier;
+      var det=c.closest?c.closest('.tier-cat'):null;
+      if(det&&det.dataset.cat) state.openCats[det.dataset.cat]=true;
       h3ApplyTierDefinition(state.promptLibrary||{},state.tier);
       state.maxStep=Math.max(state.maxStep,2);
       renderStepper(); renderTierGrid(); renderStepPanels();
+      var selCard=wrap.querySelector('.tier-card.on');
+      if(selCard&&selCard.scrollIntoView) selCard.scrollIntoView({block:'nearest'});
     };
   });
 }
