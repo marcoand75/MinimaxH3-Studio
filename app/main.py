@@ -9,6 +9,7 @@ import asyncio
 import base64
 import json
 import os
+import re
 import shutil
 import time
 import uuid
@@ -87,7 +88,14 @@ JOBS: Dict[str, dict] = {}
 JOB_QUEUE: asyncio.Queue = asyncio.Queue()
 CURRENT_EXEC_TASK: Optional[asyncio.Task] = None
 
-TERMINAL_JOB_STATES = {"completed", "failed", "cancelled"}
+TERMINAL_JOB_STATES = {"completed", "failed", "cancelled", "interrupted"}
+_PROJECT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
+
+
+def _set_finished_at(job: dict) -> None:
+    """Valorizza la data di fine solo se non è già presente."""
+    if job.get("finished_at") is None:
+        job["finished_at"] = time.time()
 
 
 def verify_api_key(x_api_key: Optional[str] = Header(default=None)):
@@ -120,6 +128,7 @@ async def queue_worker():
             if supervisor.status != "ready":
                 await supervisor.start()
             if job["status"] == "cancelled":
+                _set_finished_at(job)
                 await job_store.update_job(job_id, {"status": "cancelled"})
                 continue
 
@@ -226,6 +235,7 @@ async def queue_worker():
                     )
 
             if job["status"] == "cancelled":
+                _set_finished_at(job)
                 await job_store.update_job(job_id, {"status": "cancelled"})
                 continue
             global CURRENT_EXEC_TASK
@@ -238,6 +248,7 @@ async def queue_worker():
                 CURRENT_EXEC_TASK = None
             # Se l'utente ha annullato durante l'esecuzione, non estrarre output
             if job["status"] == "cancelled":
+                _set_finished_at(job)
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 continue
             outputs = history.get("outputs", {}).get("149", {})
@@ -264,7 +275,7 @@ async def queue_worker():
                 if subfolder
                 else f"/api/v1/outputs/{filename}"
             )
-            job["finished_at"] = time.time()
+            _set_finished_at(job)
             hub.broadcast_sync({"type": "job_update", "job": job})
             await job_store.update_job(
                 job_id,
@@ -286,6 +297,7 @@ async def queue_worker():
         except asyncio.CancelledError:
             if job["status"] == "cancelled":
                 job["error"] = None
+                _set_finished_at(job)
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 await job_store.update_job(job_id, {"status": "cancelled"})
             else:
@@ -294,6 +306,7 @@ async def queue_worker():
             # Un annullamento esplicito non deve essere marcato come errore
             if job["status"] == "cancelled":
                 job["error"] = None
+                _set_finished_at(job)
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 await job_store.update_job(job_id, {"status": "cancelled"})
             else:
@@ -315,7 +328,7 @@ async def queue_worker():
                     )
                 job["status"] = "failed"
                 job["error"] = err_text
-                job["finished_at"] = time.time()
+                _set_finished_at(job)
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 await job_store.update_job(
                     job_id, {"status": "failed", "error": err_text}
@@ -372,6 +385,9 @@ class GenerateRequest(BaseModel):
     ref_images: List[RefImageInput] = Field(default_factory=list, max_length=9)
     overrides: Dict[str, Any] = Field(default_factory=dict)
     webhook_url: Optional[str] = None
+    project_id: Optional[str] = None
+    # Usato solo come fallback quando il progetto non è più su disco.
+    project_name: Optional[str] = None
 
 
 class AssetUpdateRequest(BaseModel):
@@ -449,8 +465,40 @@ async def _stage_reference_images(refs: List[RefImageInput]) -> List[str]:
     return filenames
 
 
+def _resolve_project_snapshot(
+    project_id: Optional[str], project_name: Optional[str]
+) -> tuple[Optional[str], Optional[str]]:
+    """Risolve il progetto attivo e ne conserva uno snapshot del nome.
+
+    Il nome viene letto dal ``ProjectStore`` al momento del lancio.  Se il
+    progetto è stato eliminato, un nome fornito dal client può essere usato
+    come fallback solo dopo aver validato l'identificativo e il nome.
+    """
+    if not project_id:
+        return None, None
+    pid = str(project_id).strip()
+    if not _PROJECT_ID_RE.fullmatch(pid):
+        raise HTTPException(status_code=400, detail="ID progetto non valido")
+    try:
+        project = project_store.get_project(pid)
+    except FileNotFoundError:
+        snapshot = str(project_name or "").strip()
+        if not snapshot:
+            raise HTTPException(status_code=404, detail="Progetto non trovato")
+        return pid, snapshot[:120]
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    snapshot = str(project.get("name") or pid).strip()[:120]
+    return pid, snapshot or pid
+
+
 async def _create_job(
-    prompt: str, staged: List[str], overrides: dict, webhook_url: Optional[str]
+    prompt: str,
+    staged: List[str],
+    overrides: dict,
+    webhook_url: Optional[str],
+    project_id: Optional[str] = None,
+    project_name: Optional[str] = None,
 ) -> dict:
     job_id = uuid.uuid4().hex
     job = {
@@ -467,6 +515,9 @@ async def _create_job(
         "output_filename": None,
         "error": None,
         "created_at": time.time(),
+        "project_id": project_id,
+        "project_name": project_name,
+        "finished_at": None,
     }
     JOBS[job_id] = job
     await job_store.create_job(job)
@@ -627,8 +678,16 @@ async def generate_video_async(request: Request):
         body = await request.json()
         req = GenerateRequest(**body)
 
+    project_id, project_name = _resolve_project_snapshot(req.project_id, req.project_name)
     staged = await _stage_reference_images(req.ref_images)
-    job = await _create_job(req.prompt, staged, req.overrides, req.webhook_url)
+    job = await _create_job(
+        req.prompt,
+        staged,
+        req.overrides,
+        req.webhook_url,
+        project_id=project_id,
+        project_name=project_name,
+    )
     await JOB_QUEUE.put(job["job_id"])
     hub.broadcast_sync({"type": "job_update", "job": job})
     return {
@@ -661,8 +720,16 @@ async def generate_video_sync(
         body = await request.json()
         req = GenerateRequest(**body)
 
+    project_id, project_name = _resolve_project_snapshot(req.project_id, req.project_name)
     staged = await _stage_reference_images(req.ref_images)
-    job = await _create_job(req.prompt, staged, req.overrides, req.webhook_url)
+    job = await _create_job(
+        req.prompt,
+        staged,
+        req.overrides,
+        req.webhook_url,
+        project_id=project_id,
+        project_name=project_name,
+    )
     await JOB_QUEUE.put(job["job_id"])
 
     timeout_sec = float(req.overrides.get("sync_timeout_sec", SYNC_JOB_TIMEOUT_SEC))
@@ -810,24 +877,23 @@ async def serve_job_frame(job_id: str, frame_name: str):
 
 @app.delete("/api/v1/jobs/{job_id}", dependencies=[Depends(verify_api_key)])
 async def cancel_job(job_id: str):
+    """Annulla i job attivi oppure elimina definitivamente quelli terminali."""
     job = JOBS.get(job_id) or await job_store.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job non trovato")
-    if job["status"] == "queued":
+    if job["status"] in {"queued", "running"}:
+        was_running = job["status"] == "running"
         job["status"] = "cancelled"
+        _set_finished_at(job)
         await job_store.update_job(job_id, {"status": "cancelled"})
         hub.broadcast_sync({"type": "job_update", "job": job})
-        return job
-    if job["status"] == "running":
-        job["status"] = "cancelled"
-        await job_store.update_job(job_id, {"status": "cancelled"})
-        hub.broadcast_sync({"type": "job_update", "job": job})
-        try:
-            await comfy_client.interrupt_current_execution()
-        except Exception:
-            pass
-        if CURRENT_EXEC_TASK is not None and not CURRENT_EXEC_TASK.done():
-            CURRENT_EXEC_TASK.cancel()
+        if was_running:
+            try:
+                await comfy_client.interrupt_current_execution()
+            except Exception:
+                pass
+            if CURRENT_EXEC_TASK is not None and not CURRENT_EXEC_TASK.done():
+                CURRENT_EXEC_TASK.cancel()
         return job
     JOBS.pop(job_id, None)
     await job_store.delete_job(job_id)
@@ -873,6 +939,8 @@ async def rerun_job(job_id: str):
         staged,
         clean_overrides,
         job.get("webhook_url"),
+        project_id=job.get("project_id"),
+        project_name=job.get("project_name"),
     )
     await JOB_QUEUE.put(new_job["job_id"])
     hub.broadcast_sync({"type": "job_update", "job": new_job})

@@ -29,7 +29,10 @@ CREATE TABLE IF NOT EXISTS jobs (
     step INTEGER DEFAULT 0,
     total_steps INTEGER DEFAULT 0,
     created_at REAL,
-    updated_at REAL
+    updated_at REAL,
+    project_id TEXT,
+    project_name TEXT,
+    finished_at REAL
 );
 CREATE INDEX IF NOT EXISTS idx_jobs_status ON jobs(status);
 CREATE INDEX IF NOT EXISTS idx_jobs_created ON jobs(created_at DESC);
@@ -68,6 +71,19 @@ class JobStore:
             return
         async with self._connect() as db:
             await db.executescript(_SCHEMA)
+            # I database creati prima delle colonne di progetto devono essere
+            # migrati senza ricreare la tabella (e quindi senza perdere dati).
+            async with db.execute("PRAGMA table_info(jobs)") as cur:
+                columns = {row[1] for row in await cur.fetchall()}
+            for column, sql_type in (
+                ("project_id", "TEXT"),
+                ("project_name", "TEXT"),
+                ("finished_at", "REAL"),
+            ):
+                if column not in columns:
+                    await db.execute(
+                        f"ALTER TABLE jobs ADD COLUMN {column} {sql_type}"
+                    )
             await db.commit()
             await db.execute("PRAGMA journal_mode=WAL")
         self._initialized = True
@@ -77,16 +93,40 @@ class JobStore:
     async def create_job(self, job: Dict[str, Any]) -> None:
         await self.initialize()
         now = time.time()
+        status = str(job.get("status", "queued"))
         async with self._connect() as db:
+            # Se il job esiste già, conserva i metadati non forniti dalla
+            # chiamante: la creazione non deve azzerare il progetto o la data
+            # di fine già associati.
+            async with db.execute(
+                "SELECT project_id, project_name, finished_at, created_at FROM jobs WHERE job_id = ?",
+                (job["job_id"],),
+            ) as cur:
+                existing = await cur.fetchone()
+            project_id = job.get("project_id")
+            project_name = job.get("project_name")
+            finished_at = job.get("finished_at")
+            created_at = now
+            if existing:
+                project_id = project_id if project_id is not None else existing[0]
+                project_name = project_name if project_name is not None else existing[1]
+                finished_at = finished_at if finished_at is not None else existing[2]
+                # La ricreazione/aggiornamento di un job esistente non deve
+                # alterare la data di creazione originale.
+                if existing[3] is not None:
+                    created_at = float(existing[3])
+            if status in {"completed", "failed", "cancelled", "interrupted"} and finished_at is None:
+                finished_at = now
             await db.execute(
                 """INSERT OR REPLACE INTO jobs
                    (job_id, status, prompt, staged_images, overrides, webhook_url,
                     output_filename, output_url, error, progress_pct, step,
-                    total_steps, created_at, updated_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    total_steps, created_at, updated_at, project_id, project_name,
+                    finished_at)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     job["job_id"],
-                    job.get("status", "queued"),
+                    status,
                     job.get("prompt", ""),
                     json.dumps(job.get("staged_images", [])),
                     json.dumps(job.get("overrides", {})),
@@ -97,8 +137,11 @@ class JobStore:
                     float(job.get("progress_pct", 0.0)),
                     int(job.get("step", 0)),
                     int(job.get("total_steps", 0)),
+                    created_at,
                     now,
-                    now,
+                    project_id,
+                    project_name,
+                    finished_at,
                 ),
             )
             await db.commit()
@@ -107,16 +150,26 @@ class JobStore:
         await self.initialize()
         fields: List[str] = []
         values: List[Any] = []
+        status = updates.get("status")
+        if status is not None:
+            fields.append("status = ?")
+            values.append(status)
+            if status in {"completed", "failed", "cancelled", "interrupted"}:
+                # La prima transizione terminale fissa la data di fine; le
+                # transizioni successive non devono sovrascriverla.
+                fields.append("finished_at = CASE WHEN finished_at IS NULL THEN ? ELSE finished_at END")
+                values.append(time.time())
         for key, col in (
-            ("status", "status"),
             ("output_filename", "output_filename"),
             ("output_url", "output_url"),
             ("error", "error"),
             ("progress_pct", "progress_pct"),
             ("step", "step"),
             ("total_steps", "total_steps"),
+            ("project_id", "project_id"),
+            ("project_name", "project_name"),
         ):
-            if key in updates and col is not None:
+            if key in updates:
                 fields.append(f"{col} = ?")
                 values.append(updates[key])
         if "staged_images" in updates:
@@ -180,9 +233,10 @@ class JobStore:
         await self.initialize()
         async with self._connect() as db:
             cur = await db.execute(
-                "UPDATE jobs SET status = 'interrupted', updated_at = ? "
-                "WHERE status IN ('queued', 'running')",
-                (time.time(),),
+                "UPDATE jobs SET status = 'interrupted', "
+                "finished_at = CASE WHEN finished_at IS NULL THEN ? ELSE finished_at END, "
+                "updated_at = ? WHERE status IN ('queued', 'running')",
+                (time.time(), time.time()),
             )
             await db.commit()
             return cur.rowcount
