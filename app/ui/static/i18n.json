@@ -704,8 +704,56 @@
       "en": "SuperDraft: 4-step LoRA + 0.2 MP for ultra-fast drafts"
     },
     "enhancers_warning": {
-      "it": "Enhancement/LoRA attivi: verifica compatibilità con il modello selezionato",
-      "en": "Active Enhancements/LoRAs: check compatibility with selected model"
+      "it": "Le LoRA Enhancer sono ottimizzazioni non testate: attivale per sperimentare e verifica sempre il risultato prima di usarle in produzione.",
+      "en": "Enhancer LoRAs are untested optimizations: enable them to experiment and always check the result before using them in production."
+    },
+    "quality_speed": {
+      "it": "Qualità & Velocità",
+      "en": "Quality & Speed"
+    },
+    "quality_draft": {
+      "it": "Bozza Rapida",
+      "en": "Quick Draft"
+    },
+    "quality_draft_desc": {
+      "it": "4 step, prove in pochi secondi",
+      "en": "4 steps, tests in seconds"
+    },
+    "quality_balanced": {
+      "it": "Bilanciato",
+      "en": "Balanced"
+    },
+    "quality_balanced_desc": {
+      "it": "Consigliato per risultati ottimali",
+      "en": "Recommended for optimal results"
+    },
+    "quality_hq": {
+      "it": "Alta Qualità",
+      "en": "High Quality"
+    },
+    "quality_hq_desc": {
+      "it": "Massimo dettaglio",
+      "en": "Maximum detail"
+    },
+    "quality_cinema": {
+      "it": "Cinema Master",
+      "en": "Cinema Master"
+    },
+    "quality_cinema_desc": {
+      "it": "720p+ esteso (16+ GB VRAM)",
+      "en": "720p+ extended (16+ GB VRAM)"
+    },
+    "quality_custom": {
+      "it": "Personalizzato",
+      "en": "Custom"
+    },
+    "quality_custom_desc": {
+      "it": "Parametri tecnici manuali",
+      "en": "Manual technical parameters"
+    },
+    "duration_from_modifiers": {
+      "it": "Definita nello Step 3 · Modificatori (budget inquadratura e durata)",
+      "en": "Set in Step 3 · Modifiers (framing and duration budget)"
     },
     "nsfw_warning": {
       "it": "Contenuto NSFW rilevato: disabilita se non desiderato",

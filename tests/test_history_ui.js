@@ -232,5 +232,17 @@ check("23.3 nota Ref2VA evidenziata nella card keyframe", html.indexOf("esc(t('m
   check(`23.${index + 4} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
 });
 
+// 24. Step 4: icone, Qualità & Velocità a tutta larghezza, durata non modificabile
+check("24.1 card Qualità & Velocità con icone SVG", html.indexOf('id="quality-cards"') >= 0 && html.indexOf("function renderQualityCards()") >= 0 && html.indexOf("function h3QualityIcon(") >= 0);
+check("24.2 il select qualità resta il sorgente di verità ma è nascosto", html.indexOf('<select id="f-quality-preset" class="sr-file"') >= 0 && html.indexOf("data-quality=\"'+esc(p.v)+'\"") >= 0 && html.indexOf("{v:'balanced',icon:") >= 0);
+check("24.3 il selettore formato usa icone per i tre formati", html.split('class="seg-icon"').length - 1 === 3);
+check("24.4 durata mostrata in card non modificabile", html.indexOf('class="fld duration-card"') >= 0 && html.indexOf('readonly aria-readonly="true"') >= 0 && html.indexOf('data-i18n="params.duration_from_modifiers"') >= 0);
+const enhWarn = i18nGet(i18n, "params.enhancers_warning");
+check("24.5 warning enhancer chiarito come ottimizzazione non testata", !!enhWarn && enhWarn.it.indexOf("non testate") >= 0 && enhWarn.en.indexOf("untested") >= 0);
+["params.quality_speed", "params.quality_draft", "params.quality_balanced", "params.quality_hq", "params.quality_cinema", "params.quality_custom", "params.duration_from_modifiers"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`24.${index + 6} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

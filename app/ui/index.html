@@ -253,10 +253,10 @@ label{display:block;font-size:.6875rem;color:var(--app-text-muted);margin-bottom
 <div class="step4-group">
 <h4 class="step4-group-title">Qualità, Modalità &amp; Formato</h4>
 <div class="step4-grid">
-<div><label for="f-quality-preset">Qualità &amp; Velocità</label><select id="f-quality-preset" class="fld"><option value="draft">Bozza Rapida · Prove in pochi secondi</option><option value="balanced" selected>Bilanciato · Consigliato per risultati ottimali</option><option value="hq">Alta Qualità · Massimo dettaglio</option><option value="cinema">Cinema Master · 720p+ esteso (16+ GB VRAM)</option><option value="">Personalizzato (Avanzato)</option></select><span class="hint" id="smart-preset-summary">L'app seleziona automaticamente parametri, modello e ottimizzazioni per il tuo hardware.</span></div>
+<div class="step4-full quality-field"><label id="lbl-quality" data-i18n="params.quality_speed">Qualità &amp; Velocità</label><select id="f-quality-preset" class="sr-file" tabindex="-1" aria-hidden="true"><option value="draft">Bozza Rapida · Prove in pochi secondi</option><option value="balanced" selected>Bilanciato · Consigliato per risultati ottimali</option><option value="hq">Alta Qualità · Massimo dettaglio</option><option value="cinema">Cinema Master · 720p+ esteso (16+ GB VRAM)</option><option value="">Personalizzato (Avanzato)</option></select><div class="preset-cards" id="quality-cards" role="radiogroup" aria-labelledby="lbl-quality"></div><span class="hint" id="smart-preset-summary">L'app seleziona automaticamente parametri, modello e ottimizzazioni per il tuo hardware.</span></div>
 <div><label for="f-arch-mode">Comportamento Motore</label><select id="f-arch-mode" class="fld"><option value="auto">Automatico (Consigliato)</option><option value="ref2va">Avatar &amp; Multi-Riferimento (Ref2VA)</option><option value="fl2va">Immagine Singola / Solo Testo (FL2VA)</option></select><span class="hint" id="arch-mode-hint">Sceglie automaticamente il motore giusto per foto, testo e LoRA scelte.</span></div>
-<div><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld" step="0.5" min="1" max="15" value="10" inputmode="decimal"/><span class="hint" data-i18n="params.duration_h">Lunghezza del video generato (1–15 secondi)</span></div>
-<div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)" data-i18n="params.fmt_916_short">9:16</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)" data-i18n="params.fmt_169_short">16:9</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)" data-i18n="params.fmt_11_short">1:1</button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
+<div class="duration-field"><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld duration-card" step="0.5" min="1" max="15" value="10" inputmode="decimal" readonly aria-readonly="true"/><span class="hint" data-i18n="params.duration_h">Lunghezza del video generato (1–15 secondi)</span><span class="hint duration-source" data-i18n="params.duration_from_modifiers">Definita nello Step 3 · Modificatori (budget inquadratura e durata)</span></div>
+<div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)"><svg class="seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i18n="params.fmt_916_short">9:16</span></button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)"><svg class="seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i18n="params.fmt_169_short">16:9</span></button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)"><svg class="seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i18n="params.fmt_11_short">1:1</span></button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
 <div id="enhancers-warning" class="hint warn-note" data-i18n="params.enhancers_warning" style="grid-column:1/-1;margin-top:.35rem;display:none"></div>
 <div id="enhancers-box" style="grid-column:1/-1;margin-top:.35rem"></div>
 </div>
@@ -795,7 +795,7 @@ function h3GenerationProjectPayload(currentProject){ if(!currentProject) return 
 function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(function(el){ var key=el.dataset.i18n; if(key){ el.textContent=t(key); } }); document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ var key=el.dataset.i18nPh; if(key){ el.placeholder=t(key); } }); document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ var key=el.dataset.i18nAria; if(key){ el.setAttribute('aria-label',t(key)); } }); }
 function setTheme(theme){ document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('h3-theme',theme); document.getElementById('btn-theme').textContent=theme==='dark'?'🌙':'☀️'; document.getElementById('btn-theme').dataset.i18nAria=theme==='dark'?'top.theme_dark':'top.theme_light'; var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim()); applyI18n(); if(typeof drawSpark==='function') drawSpark(); }
 function setFontScale(scale){ var s=String(scale||'1'); document.documentElement.style.setProperty('--fs-scale',s); localStorage.setItem('h3-font-scale',s); document.querySelectorAll('#font-scale-grp .font-scale-btn').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.scale===s?'true':'false'); }); }
-function setLang(lang){ LANG=lang; localStorage.setItem('h3-lang',lang); document.documentElement.setAttribute('lang',lang); var langBtn=document.getElementById('btn-lang'); if(langBtn) langBtn.textContent=lang==='it'?'EN':'IT'; applyI18n(); renderAvatarSelects(); renderHeader(); renderStatusBar(); renderFlow(); renderQueue(); renderStepper(); renderStepPanels(); renderHistory(); renderAssets(); renderSetup(); renderAbout(); renderEngine(); renderProjectBar(); renderProjects(); if(typeof renderTasksModal==='function') renderTasksModal(); }
+function setLang(lang){ LANG=lang; localStorage.setItem('h3-lang',lang); document.documentElement.setAttribute('lang',lang); var langBtn=document.getElementById('btn-lang'); if(langBtn) langBtn.textContent=lang==='it'?'EN':'IT'; applyI18n(); renderQualityCards(); renderAvatarSelects(); renderHeader(); renderStatusBar(); renderFlow(); renderQueue(); renderStepper(); renderStepPanels(); renderHistory(); renderAssets(); renderSetup(); renderAbout(); renderEngine(); renderProjectBar(); renderProjects(); if(typeof renderTasksModal==='function') renderTasksModal(); }
 var state={
 tab:'studio', step:1, maxStep:1,
 status:{engine_status:'stopped',queue_size:0,telemetry:{}},
@@ -1757,6 +1757,7 @@ function renderStepPanels(){
   }
   if(state.step===5){ renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); renderTitleTracks(); renderPresets(); }
   if(state.step===4||state.step===5){ syncFreeFields(); if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); }
+  if(state.step===4) renderQualityCards();
   if(state.step===6) renderReview();
   if(state.step===7) renderJobDefinition();
   safeDis('s1-next',state.step>=7||!state.tier);
@@ -3425,6 +3426,51 @@ function setAdvDisabled(dis){
   if(wrap) wrap.hidden=!!dis;
   if(grid) grid.querySelectorAll('input,select,button').forEach(function(el){ el.disabled=!!dis; });
 }
+var H3_QUALITY_PRESETS=[
+  {v:'draft',icon:'bolt',title:'params.quality_draft',desc:'params.quality_draft_desc'},
+  {v:'balanced',icon:'balance',title:'params.quality_balanced',desc:'params.quality_balanced_desc'},
+  {v:'hq',icon:'diamond',title:'params.quality_hq',desc:'params.quality_hq_desc'},
+  {v:'cinema',icon:'film',title:'params.quality_cinema',desc:'params.quality_cinema_desc'},
+  {v:'',icon:'sliders',title:'params.quality_custom',desc:'params.quality_custom_desc'}
+];
+function h3QualityIcon(name){
+  var paths={
+    bolt:'<path d="M13.2 2 5 13.2h5.6L9.8 22 19 10.4h-5.9L13.2 2z" fill="currentColor" stroke="none"/>',
+    balance:'<path d="M12 3.5v17M6 7h12M8.4 7 5.6 12.6a2.8 2.8 0 0 0 5.6 0L8.4 7zm7.2 0-2.8 5.6a2.8 2.8 0 0 0 5.6 0L15.6 7zM8 20.5h8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>',
+    diamond:'<path d="M12 2.8 15 8l5.8.8-4.2 4 1 5.8L12 15.8 6.4 18.6l1-5.8-4.2-4L9 8l3-5.2z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+    film:'<rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 9.6h18M3 14.4h18M8 5v14M16 5v14" fill="none" stroke="currentColor" stroke-width="1.4"/>',
+    sliders:'<path d="M4 7h8M17 7h3M4 12h3M12 12h8M4 17h8M17 17h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="14.5" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9.5" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14.5" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/>'
+  };
+  return '<svg class="preset-card-svg" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||paths.sliders)+'</svg>';
+}
+function renderQualityCards(){
+  var wrap=document.getElementById('quality-cards');
+  if(!wrap) return;
+  var sel=document.getElementById('f-quality-preset');
+  var cur=sel?sel.value:(state.genForm.quality_preset||'');
+  var html='';
+  H3_QUALITY_PRESETS.forEach(function(p){
+    if(p.v==='cinema'&&sel){
+      var opt=sel.querySelector('option[value="cinema"]');
+      if(opt&&(opt.hidden||opt.disabled)) return;
+    }
+    var on=(cur===p.v);
+    html+='<button type="button" class="preset-card'+(on?' on':'')+'" role="radio" aria-checked="'+(on?'true':'false')+'" data-quality="'+esc(p.v)+'">'
+      +'<span class="preset-card-icon">'+h3QualityIcon(p.icon)+'</span>'
+      +'<span class="preset-card-text"><span class="preset-card-title">'+esc(t(p.title))+'</span><span class="preset-card-desc">'+esc(t(p.desc))+'</span></span>'
+      +'</button>';
+  });
+  wrap.innerHTML=html;
+  wrap.querySelectorAll('[data-quality]').forEach(function(b){
+    b.onclick=function(){
+      var v=b.dataset.quality;
+      var s=document.getElementById('f-quality-preset');
+      if(s){ s.value=v; if(s.onchange) s.onchange({target:s}); }
+      else applySmartPreset(v);
+      renderQualityCards();
+    };
+  });
+}
 function applySmartPreset(v){
   state.genForm.quality_preset=v||'';
   var fqp=document.getElementById('f-quality-preset'); if(fqp) fqp.value=state.genForm.quality_preset;
@@ -3434,6 +3480,7 @@ function applySmartPreset(v){
     setAdvDisabled(false);
     if(sum) sum.textContent='Personalizzato: usa direttamente i parametri tecnici qui sotto.';
     if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
+    renderQualityCards();
     return;
   }
   var vram=(state.catalog&&state.catalog.effective_vram_gb)||(state.config&&state.config.vram_override_gb)||8;
@@ -3470,6 +3517,7 @@ function applySmartPreset(v){
   if(sum) sum.textContent=desc+' Configurazione automatica per '+Math.round(vram)+' GB VRAM.';
   if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
   setAdvDisabled(true);
+  renderQualityCards();
 }
 
 window.h3CheckBeforeClose=function(){
