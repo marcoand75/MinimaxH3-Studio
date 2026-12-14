@@ -1171,6 +1171,18 @@
       "it": "Data",
       "en": "Date"
     },
+    "col_created": {
+      "it": "Creazione",
+      "en": "Created"
+    },
+    "col_finished": {
+      "it": "Fine",
+      "en": "Finished"
+    },
+    "col_project": {
+      "it": "Progetto",
+      "en": "Project"
+    },
     "col_dur": {
       "it": "Durata",
       "en": "Duration"
@@ -1206,6 +1218,22 @@
     "delete": {
       "it": "Elimina job",
       "en": "Delete job"
+    },
+    "cancel_execution": {
+      "it": "Annulla esecuzione",
+      "en": "Cancel execution"
+    },
+    "delete_task": {
+      "it": "Elimina task",
+      "en": "Delete task"
+    },
+    "confirm_cancel_execution": {
+      "it": "Annullare l'esecuzione di questo task? Il task sarà conservato nello storico.",
+      "en": "Cancel this task's execution? The task will be kept in history."
+    },
+    "confirm_delete_task": {
+      "it": "Eliminare definitivamente questo task dallo storico?",
+      "en": "Permanently delete this task from history?"
     },
     "confirm_del_one": {
       "it": "Eliminare definitivamente questo job dallo storico?",

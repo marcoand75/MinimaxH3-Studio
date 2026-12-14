@@ -6,6 +6,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Modificato — 2026-12-14
+
+- Step 101: storico job duraturo con data/ora creazione e fine, associazione progetto e azione contestuale sugli stati:
+  - `app/job_queue.py`: tabella `jobs` con colonne `created_at`, `updated_at`, `finished_at`, `project_id`, `project_name`; `create_job` preserva `created_at` originale su ricreazione; `update_job` fissa `finished_at` solo alla prima transizione terminale (`completed`, `failed`, `cancelled`, `interrupted`) senza sovrascriverla; migrazione additiva `ALTER TABLE jobs ADD COLUMN` per `project_id`, `project_name`, `finished_at` sui database preesistenti, in modalità WAL con `busy_timeout`;
+  - `app/main.py`: `_set_finished_at()` valorizza `finished_at` solo se assente; `_resolve_project_snapshot()` risolve il progetto attivo al lancio e conserva uno snapshot del nome (`project_name`, max 120 caratteri) con fallback validato se il progetto è stato eliminato; `DELETE /api/v1/jobs/{job_id}` annulla (`cancelled`) i job `queued`/`running` conservando il record ed elimina definitivamente i job in stati terminali;
+  - `app/ui/index.html`: `formatHistoryDateTime()` visualizza data/ora creazione e fine in italiano/inglese (`toLocaleString`); `historyActionForStatus()` restituisce azione `cancel` (⊗) per `queued`/`running` e `delete` (×) per stati terminali, con conferma esplicita; tabella storico con colonne data creazione, data fine e progetto;
+  - `tests/test_job_history.py`: test di migrazione additiva, preservazione progetto e `finished_at`, snapshot progetto con fallback, cancel vs delete, rerun preserva associazione progetto;
+  - `tests/test_history_ui.js`: 14 check su formattazione date/ora IT/EN, etichetta progetto, azione contestuale cancel/delete e chiavi i18n `history.*`.
+
 ### Risolto — 2026-12-13
 
 - Step 100: consolidato l'hardening del runtime MiniMax H3 prima del prossimo avvio operativo:
