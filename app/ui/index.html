@@ -325,16 +325,6 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div id="rv-mermaid-box" class="ai-mermaid-box"><div class="mermaid-box-head"><span class="hint" data-i18n="review.flow_diagram">Diagramma del flusso</span><span style="display:flex;align-items:center;gap:6px"><button type="button" class="ai-btn ai-only" id="btn-rv-mermaid" data-i18n="review.mermaid_ai">✨ Mermaid con AI</button><button type="button" class="btn-ghost-sm" id="btn-rv-mermaid-copy" data-i18n="review.mermaid_copy">Copia Mermaid</button></span></div><div id="rv-flow-visual" class="flow-visual"></div><details class="advanced-panel" id="rv-flow-code-wrap"><summary><span data-i18n="review.mermaid_code">Codice Mermaid</span><span class="tier-cat-chev">&#9662;</span></summary><div class="ai-mermaid-code" id="rv-mermaid-code" style="margin-top:8px"></div></details></div>
 <div class="review-prompt-panel"><div class="mermaid-box-head"><span class="hint" data-i18n="params.prompt_preview">Prompt composto</span><span class="pe-meta" id="rv-prompt-meta"></span></div><div id="enhancer-prompt-note" class="hint" hidden style="margin:0 0 8px;padding:8px 10px;border-radius:6px;background:var(--accent-soft,rgba(16,185,129,.12));border:1px solid var(--accent-primary)"></div><pre class="consolidated" id="rv-prompt" style="margin:0"></pre></div>
 </div>
-<div id="step7" class="step-panel" hidden>
-<h3 class="step-name" data-i18n="steps.7.name">7 · Generazione</h3>
-<div class="step-nav"><button id="s7-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s7-new" class="btn btn-secondary" data-i18n="gen.new">↺ Nuovo job</button></div>
-<div class="generation-callout">
-<strong data-i18n="gen.queued_title">Generazione avviata</strong>
-<p class="hint" data-i18n="gen.cta_hint">Il job è in coda: l'avanzamento si monitora nel pannello a destra.</p>
-</div>
-<div id="s7-jobdef" class="jobdef-card"></div>
-<p class="hint" style="margin-top:.5rem" data-i18n="gen.note">Coda FIFO: un job alla volta. Annulla dal pannello a destra o dallo Storico.</p>
-</div>
 </div>
 </div>
 <aside class="monitor-panel" aria-label="Monitoraggio generazione" data-i18n-aria="a11y.monitor">
@@ -1347,8 +1337,6 @@ async function submitGeneration(){
     notify(t('toast.queued')+': '+jr.job_id.slice(0,8));
     await loadQueue();
     await loadHistory();
-    state.step=7;
-    state.maxStep=7;
     renderStepper();
     renderStepPanels();
   }catch(e){
@@ -1361,7 +1349,7 @@ async function submitGeneration(){
 async function h3ApiErr(r){ try{ var d=await r.json(); return (d&&d.detail&&d.detail.message)||d.detail||d.message||('HTTP '+r.status); }catch(_){ return 'HTTP '+r.status; } }
 async function cancelJob(id,confirmKey){ if(!confirm(t(confirmKey||'queue.confirm_cancel'))) return; var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } if(state.activeJob&&state.activeJob.job_id===id) state.activeJob=Object.assign({},state.activeJob,{status:'cancelled'}); notify(t('toast.cancelled')); await loadQueue(); await loadHistory(); }
 async function deleteJob(id,confirmKey){ if(!confirm(t(confirmKey||'history.confirm_delete_task'))) return; var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } await loadHistory(); await loadQueue(); }
-async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; }     state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; setTab('studio'); state.step=7; state.maxStep=7; renderStepper(); renderStepPanels(); notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
+async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; } state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; setTab('studio'); state.step=6; state.maxStep=6; renderStepper(); renderStepPanels(); notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
 async function loadJob(id){ var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; } var j=await r.json(); state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=h3NormalizeProfile(o.model_profile); if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.camera) state.pb.camera=o.camera; if(o.lighting) state.pb.lighting=o.lighting; if(o.music) state.pb.music=o.music; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_mode==='int8'||(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0)) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; state.genForm.scheduler=o.scheduler||'simple';
 state.genForm.text_encoder_mode=(o.text_encoder_mode&&o.text_encoder_mode!=='gguf')?o.text_encoder_mode:'nvfp4';
 state.genForm.ref_image_size=o.ref_image_size||'';
@@ -1483,7 +1471,7 @@ async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.
 document.body.classList.toggle('aimode-on',!!(state.config.ai&&state.config.ai.aimode)); if(!state.config.setup_completed) setTab('settings','hardware'); fillModelSelect(); renderEngineForm(); renderAssetsForm(); renderSetup(); } }
 async function loadPromptLibrary(){ try{ var r=await api('/api/v1/prompt-library'); if(!r.ok) return; var lib=await r.json(); state.promptLibrary=lib; state.templates=lib.templates||[]; state.presets=lib.presets||[]; state.cameraOptions=Object.keys(lib.cameras||{}).map(function(id){return {id:id,label:lib.cameras[id].label};}); state.lightingOptions=Object.keys(lib.lightings||{}).map(function(id){return {id:id,label:lib.lightings[id].label};}); state.musicOptions=Object.keys(lib.musics||{}).map(function(id){return {id:id,label:lib.musics[id].label};}); var stylesSrc=(lib.styles&&Object.keys(lib.styles).length)?lib.styles:H3_DEFAULT_STYLES; state.styleOptions=Object.keys(stylesSrc).map(function(id){return {id:id,label:stylesSrc[id].label};}); var av=(lib.avatar_settings&&Object.keys(lib.avatar_settings).length)?lib.avatar_settings:H3_DEFAULT_AVATAR_SETTINGS; if(lib.tiers&&!lib.tiers.T5_talking_avatar) lib.tiers.T5_talking_avatar=H3_DEFAULT_T5_TIER; if(lib.templates&&!lib.templates.some(function(x){return x.id==='talking_avatar';})) lib.templates.push({id:'talking_avatar',name:'Avatar parlante (Lip-Sync)',desc:'Foto singolo soggetto che parla in camera con script sincronizzato',roles:['character'],summary:'Talking avatar performance of {character} delivering spoken dialogue directly with natural lip-sync and facial expression.',retention:'{character} is fully preserved in facial identity, hair, and attire.',shots:'{style}, {shot} frames {character}. {movement} {action}'}); var mapAv=function(obj){ return Object.keys(obj||{}).map(function(id){ var lbl=obj[id].label; return {id:id,label:(lbl&&typeof lbl==='object')?(lbl[LANG]||lbl.it||id):(lbl||id)}; }); }; state.avatarBgOptions=mapAv(av.backgrounds); state.avatarFramingOptions=mapAv(av.framings); state.avatarModeOptions=mapAv(av.modes); if(lib.compose&&lib.compose.identity_flags){ state.identityFlags=['face','outfit','body'].filter(function(id){return lib.compose.identity_flags[id];}).map(function(id){return {id:id,label:lib.compose.identity_flags[id].label};}); } if(lib.compose&&lib.compose.scene_usage){ state.sceneUsageOptions=Object.keys(lib.compose.scene_usage).map(function(id){return {id:id,label:lib.compose.scene_usage[id].label};}); } if(!state.genForm.prompt){ state.genForm.prompt='subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1>.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: N/A'; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; } renderStepPanels(); renderTemplates(); renderPresets(); renderIdentity(); renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); }catch(e){ console.error('loadPromptLibrary',e); } }
 function fillModelSelect(){ var sel=document.getElementById('f-model'); if(!sel) return; var cur=sel.value; var profs=usableProfiles(); var html=profs.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.label)+(p.vram?' · VRAM '+p.vram:'')+'</option>'; }).join(''); sel.innerHTML=html; if(profs.find(function(p){return p.id===cur;})) sel.value=cur; document.getElementById('model-hint').textContent=profileHint(); }
-function renderStepper(){ var bar=document.getElementById('stepper'); if(!bar) return; bar.innerHTML=''; var steps=[{id:1,name:t('steps.1.name'),desc:t('steps.1.desc')},{id:2,name:t('steps.2.name'),desc:t('steps.2.desc')},{id:3,name:t('steps.3.name'),desc:t('steps.3.desc')},{id:4,name:t('steps.4.name'),desc:t('steps.4.desc')},{id:5,name:t('steps.5.name'),desc:t('steps.5.desc')},{id:6,name:t('steps.6.name'),desc:t('steps.6.desc')},{id:7,name:t('steps.7.name'),desc:t('steps.7.desc')}]; for(var i=0;i<steps.length;i++){ var s=steps[i]; var done=s.id<state.step; var cur=s.id===state.step; var dis=s.id>state.maxStep; var wrap=document.createElement('div'); wrap.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:.125rem;min-width:0'; var btn=document.createElement('button'); btn.type='button'; btn.disabled=dis; btn.dataset.state=done?'done':(cur?'current':'pending'); btn.onclick=(function(id){return function(){ if(id<=state.maxStep){ state.step=id; renderStepper(); renderStepPanels(); } };})(s.id); if(cur) btn.setAttribute('aria-current','step'); else btn.removeAttribute('aria-current'); var dot=document.createElement('span'); dot.className='step-dot'; dot.dataset.state=done?'done':(cur?'current':'pending'); dot.textContent=done?'✓':s.id; btn.appendChild(dot); var label=document.createElement('div'); label.className='step-label'; var name=document.createElement('span'); name.className='step-name'; name.textContent=s.name; var desc=document.createElement('span'); desc.className='step-desc'; desc.textContent=s.desc; label.appendChild(name); label.appendChild(desc); btn.appendChild(label); wrap.appendChild(btn); if(i<steps.length-1){ var line=document.createElement('div'); line.className='stepline '+(done?'done':''); line.style.flex='1'; wrap.appendChild(line); } bar.appendChild(wrap); } }
+function renderStepper(){ var bar=document.getElementById('stepper'); if(!bar) return; bar.innerHTML=''; var steps=[{id:1,name:t('steps.1.name'),desc:t('steps.1.desc')},{id:2,name:t('steps.2.name'),desc:t('steps.2.desc')},{id:3,name:t('steps.3.name'),desc:t('steps.3.desc')},{id:4,name:t('steps.4.name'),desc:t('steps.4.desc')},{id:5,name:t('steps.5.name'),desc:t('steps.5.desc')},{id:6,name:t('steps.6.name'),desc:t('steps.6.desc')}]; for(var i=0;i<steps.length;i++){ var s=steps[i]; var done=s.id<state.step; var cur=s.id===state.step; var dis=s.id>state.maxStep; var wrap=document.createElement('div'); wrap.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:.125rem;min-width:0'; var btn=document.createElement('button'); btn.type='button'; btn.disabled=dis; btn.dataset.state=done?'done':(cur?'current':'pending'); btn.onclick=(function(id){return function(){ if(id<=state.maxStep){ state.step=id; renderStepper(); renderStepPanels(); } };})(s.id); if(cur) btn.setAttribute('aria-current','step'); else btn.removeAttribute('aria-current'); var dot=document.createElement('span'); dot.className='step-dot'; dot.dataset.state=done?'done':(cur?'current':'pending'); dot.textContent=done?'✓':s.id; btn.appendChild(dot); var label=document.createElement('div'); label.className='step-label'; var name=document.createElement('span'); name.className='step-name'; name.textContent=s.name; var desc=document.createElement('span'); desc.className='step-desc'; desc.textContent=s.desc; label.appendChild(name); label.appendChild(desc); btn.appendChild(label); wrap.appendChild(btn); if(i<steps.length-1){ var line=document.createElement('div'); line.className='stepline '+(done?'done':''); line.style.flex='1'; wrap.appendChild(line); } bar.appendChild(wrap); } }
 function renderStyleSelect(){
   if(!state.styleOptions.length&&!state.promptLibrary) return;
   state.pb.style=fillSelect('f-style',state.styleOptions,state.pb.style);
@@ -1797,25 +1785,6 @@ function h3AvatarSummary(){
   }
   return parts.length?parts.join(' · '):'—';
 }
-function renderJobDefinition(){
-  var wrap=document.getElementById('s7-jobdef'); if(!wrap) return;
-  var tierDef=h3TierDef(state.promptLibrary,state.tier);
-  var refCount=state.refImages.filter(Boolean).length;
-  var maxPic=(tierDef&&tierDef.constraints&&tierDef.constraints.max_pictures)||0;
-  var styleObj=state.styleOptions.find(function(s){return s.id===state.pb.style;});
-  var maxShots=h3EffectiveMaxShots(state.promptLibrary,state.tier,state.genForm.duration_sec,state.modifiers.m1);
-  var speech=h3SanitizeDialogue(state.pb.speechText);
-  var prof=usableProfiles().find(function(p){return p.id===state.genForm.model_profile;})||usableProfiles()[0];
-  var nodes=[
-    {n:1,title:t('review.flow_input'),rows:[[t('jobdef.tier'),tierDef?((tierDef.name&&tierDef.name[LANG])||tierDef.name.it):'—'],[t('jobdef.pics'),refCount+' / '+maxPic]]},
-    {n:2,title:t('review.flow_modifiers'),rows:[[t('jobdef.m1'),h3M1Label(state.modifiers.m1)],[t('jobdef.m2'),h3M2Label(state.modifiers.m2)],[t('jobdef.m3'),h3M3Summary()]]},
-    {n:3,title:t('review.flow_direction'),rows:[[t('jobdef.style'),styleObj?styleObj.label:state.pb.style],[t('jobdef.avatar'),h3AvatarSummary()]].concat(speech?[[t('jobdef.speech'),speech.slice(0,36)+(speech.length>36?'…':'')]]:[])},
-    {n:4,title:t('review.flow_output'),rows:[[t('review.model'),(prof.label.split('·')[0]||prof.label).trim()],[t('jobdef.m4'),state.genForm.duration_sec+' s · '+t('modifier.m4_shots').replace('{n}',String(maxShots))]]}
-  ];
-  wrap.innerHTML='<h4 class="jobdef-title">'+esc(t('jobdef.title'))+'</h4><div class="flow-summary">'+nodes.map(function(nd){
-    return '<div class="flow-node"><div class="flow-node-head"><span class="flow-node-step">'+nd.n+'</span><span>'+esc(nd.title)+'</span></div><div class="flow-node-rows">'+nd.rows.map(function(r){ return '<div class="flow-node-row"><span class="flow-node-k">'+esc(r[0])+'</span><span class="flow-node-v">'+esc(r[1])+'</span></div>'; }).join('')+'</div></div>';
-  }).join('')+'</div>';
-}
 function renderReview(){
   var el=document.getElementById('rv-prompt');
   if(!el) return;
@@ -1858,17 +1827,16 @@ function h3SyncModelCompat(){
   var fkjf=document.getElementById('f-kj-frames'); if(fkjf){ fkjf.disabled=!state.previewEnabled; var lim=(state.config&&state.config.preview&&state.config.preview.sequence_limit)||20; if(['8','12','20'].indexOf(String(lim))>=0) fkjf.value=String(lim); }
 }
 function renderStepPanels(){
-  var ids=['step1','step2','step3','step4','step5','step6','step7'];
+  var ids=['step1','step2','step3','step4','step5','step6'];
   for(var i=0;i<ids.length;i++){ document.getElementById(ids[i]).hidden=state.step!==i+1; }
-  if((state.step===4||state.step===5||state.step===6||state.step===7) && !state.promptEdited && state.refImages.some(Boolean)){
+  if((state.step===4||state.step===5||state.step===6) && !state.promptEdited && state.refImages.some(Boolean)){
     try{ state.genForm.prompt=buildComposedPrompt(state.promptLibrary||{},state); }catch(_){}
   }
   if(state.step===5){ renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); renderTitleTracks(); renderPresets(); }
   if(state.step===4||state.step===5){ syncFreeFields(); if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); }
   if(state.step===4) renderQualityCards();
   if(state.step===6) renderReview();
-  if(state.step===7) renderJobDefinition();
-  safeDis('s1-next',state.step>=7||!state.tier);
+  safeDis('s1-next',state.step>=6||!state.tier);
   safeDis('s2-next',!mediaSlotsComplete());
   safeDis('s3-next',false);
   safeDis('s4-next',false);
@@ -1879,15 +1847,9 @@ function renderStepPanels(){
   safeDis('s4-prev',state.step<=1);
   safeDis('s5-prev',state.step<=1);
   safeDis('s6-prev',state.step<=1);
-  safeDis('s7-prev',state.step<=1);
   var hasRefs=state.refImages.some(Boolean);
   var allowNoImg=(state.genForm.arch_mode==='fl2va');
   var genDis=state.submitting||!state.tier||(!hasRefs&&!allowNoImg)||!h3DialogueReady();
-  var genTxt=state.submitting?t('gen.sending'):t('gen.start');
-  ['btn-generate','btn-generate-side'].forEach(function(gid){
-    var gb=document.getElementById(gid);
-    if(gb){ gb.disabled=genDis; gb.textContent=genTxt; }
-  });
   var s6n=document.getElementById('s6-next');
   if(s6n){ s6n.disabled=genDis; }
   var outputFormat=document.getElementById('output-format'); if(outputFormat) outputFormat.textContent=String(state.genForm.aspect_ratio||'').split(' ')[0]||'—';
@@ -3113,7 +3075,7 @@ async function openProject(pid){
     state.modifiers.m3={video_refs:vList,audio_refs:aList};
   }
   state.step=state.tier?(loadedRefs.length?5:2):1;
-  state.maxStep=7;
+  state.maxStep=6;
   setTab('studio');
   renderProjectBar(); renderProjects(); renderStepper(); renderStepPanels(); loadCatalogUI();
   notify(t('projects.loaded_ok')+': '+p.name);
@@ -3773,19 +3735,17 @@ async function init(){
     safeOn('f-seed','onchange',function(){ var n=parseInt(this.value,10); state.genForm.seed=isNaN(n)?-1:n; });
     safeOn('f-images','onchange',function(e){ var files=Array.from(e.target.files).slice(0,9-state.refImages.length); files.forEach(function(file){ var fname=file.name; var r=new FileReader(); r.onload=function(ev){ state.refImages.push({preview:ev.target.result,data:ev.target.result,name:fname}); updateRolesForTemplate(); renderRefGrid(); renderStepPanels(); }; r.readAsDataURL(file); }); e.target.value=''; });
     safeOn('f-prompt','oninput',function(){ state.genForm.prompt=this.value; state.promptEdited=true; renderStepPanels(); });
-    safeOn('s1-next','onclick',function(){ if(state.step<7&&state.tier){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s1-next','onclick',function(){ if(state.step<6&&state.tier){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
     safeOn('s1-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
-    safeOn('s2-next','onclick',function(){ if(state.step<7&&mediaSlotsComplete()){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s2-next','onclick',function(){ if(state.step<6&&mediaSlotsComplete()){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
     safeOn('s2-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
-    safeOn('s3-next','onclick',function(){ if(state.step<7){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s3-next','onclick',function(){ if(state.step<6){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
     safeOn('s3-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
-    safeOn('s4-next','onclick',function(){ if(state.step<7){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s4-next','onclick',function(){ if(state.step<6){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
     safeOn('s4-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
     safeOn('s5-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
-    safeOn('s5-next','onclick',function(){ if(state.step<7){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s5-next','onclick',function(){ if(state.step<6){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
     safeOn('s6-next','onclick',function(){ submitGeneration(); });
-    safeOn('s7-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
-    safeOn('s7-new','onclick',resetStudioNew);
     safeOn('btn-compose','onclick',composePrompt);
     safeOn('f-camera','onchange',function(){ state.pb.camera=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-light','onchange',function(){ state.pb.lighting=this.value; state.promptEdited=false; renderStepPanels(); });
@@ -3802,8 +3762,6 @@ async function init(){
     safeOn('f-scene','onchange',function(){ state.pb.sceneUse=this.value; state.promptEdited=false; renderStepPanels(); });
     safeOn('f-text','oninput',function(){ state.pb.textOverlay=this.value; state.promptEdited=false; });
     safeOn('f-extra','oninput',function(){ state.pb.extra=this.value; state.promptEdited=false; });
-    safeOn('btn-generate','onclick',submitGeneration);
-    safeOn('btn-generate-side','onclick',submitGeneration);
     safeOn('btn-history-refresh','onclick',loadHistory);
     safeOn('e-copy','onclick',function(){ var txt=(state.logs||[]).join('\n'); if(!txt) return; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ notify('Log copiato'); }); } });
     safeOn('btn-history-del-sel','onclick',deleteSelectedJobs);

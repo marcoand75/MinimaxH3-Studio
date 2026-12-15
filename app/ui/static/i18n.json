@@ -195,22 +195,12 @@
     },
     "6": {
       "name": {
-        "it": "Review",
-        "en": "Review"
+        "it": "Review e conferma",
+        "en": "Review and confirm"
       },
       "desc": {
-        "it": "Verifica e conferma",
-        "en": "Check and confirm"
-      }
-    },
-    "7": {
-      "name": {
-        "it": "Generazione",
-        "en": "Generate"
-      },
-      "desc": {
-        "it": "Avvia il job",
-        "en": "Start the job"
+        "it": "Verifica e avvia generazione",
+        "en": "Review and start generation"
       }
     },
     "prev": {
@@ -1059,10 +1049,6 @@
     }
   },
   "gen": {
-    "title": {
-      "it": "6 · Generazione",
-      "en": "6 · Generation"
-    },
     "start": {
       "it": "Genera Video + Audio Stereo",
       "en": "Generate Video + Stereo Audio"
@@ -1074,22 +1060,6 @@
     "execute": {
       "it": "▶ Esegui generazione",
       "en": "▶ Run generation"
-    },
-    "queued_title": {
-      "it": "Generazione avviata",
-      "en": "Generation started"
-    },
-    "new": {
-      "it": "↺ Nuovo job",
-      "en": "↺ New job"
-    },
-    "cta_hint": {
-      "it": "👇 Tutto pronto? Premi il pulsante qui sotto per avviare la generazione: puoi seguire l'avanzamento nel pannello a destra.",
-      "en": "👇 All set? Press the button below to start generation: progress is in the right panel."
-    },
-    "note": {
-      "it": "Coda FIFO: un job alla volta. Annulla dal pannello a destra o dallo Storico.",
-      "en": "FIFO queue: one job at a time. Cancel from the right panel or History."
     },
     "need_img": {
       "it": "Carica almeno 1 immagine per generare.",
@@ -2170,52 +2140,6 @@
     "monitor": {
       "it": "Monitoraggio generazione",
       "en": "Generation monitoring"
-    }
-  },
-  "jobdef": {
-    "title": {
-      "it": "Definizione job attiva",
-      "en": "Active job definition"
-    },
-    "tier": {
-      "it": "Tier",
-      "en": "Tier"
-    },
-    "pics": {
-      "it": "Immagini",
-      "en": "Pictures"
-    },
-    "m1": {
-      "it": "Keyframe",
-      "en": "Keyframe"
-    },
-    "m2": {
-      "it": "Ambiente",
-      "en": "Environment"
-    },
-    "m3": {
-      "it": "Audio/Motion",
-      "en": "Audio/Motion"
-    },
-    "m4": {
-      "it": "Budget",
-      "en": "Budget"
-    },
-    "style": {
-      "it": "Stile",
-      "en": "Style"
-    },
-    "shots": {
-      "it": "Max shot",
-      "en": "Max shots"
-    },
-    "speech": {
-      "it": "Dialogo",
-      "en": "Dialogue"
-    },
-    "avatar": {
-      "it": "Avatar",
-      "en": "Avatar"
     }
   },
   "tasks": {

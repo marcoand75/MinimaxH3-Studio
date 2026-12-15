@@ -19,9 +19,9 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 - Step 107: Review ricostruita attorno al diagramma di flusso e generazione diretta dallo Step 6:
   - `app/ui/index.html`: il pannello «Diagramma del flusso» (schema visivo con le fasi Input → Regia → Modificatori → Avatar & Titoli → Qualità → Output) è subito sotto i pulsanti di navigazione ed è sempre visibile in Review; le immagini di riferimento entrano come blocchi singoli collegati al blocco Input, e dialogo, titoli, descrizione azione e testo su schermo entrano come blocchi feeder verso la fase di destinazione; aggiunti al diagramma i dati mancanti (motore Ref2VA/FL2VA risolto e numero di LoRA Enhancer attive); rimossi il vecchio riepilogo a card 1-4 e le anteprime fotografiche duplicate (i dati sono nel diagramma); il prompt composto è in un pannello dedicato sotto il diagramma, con contatore caratteri;
-  - `app/ui/index.html`: il pulsante dello Step 6 diventa «▶ Esegui generazione» e lancia direttamente il job con la stessa logica di abilitazione del pulsante di generazione; lo Step 7 resta come pannello del job avviato (definizione inviata + nuovo job) senza il pulsante di generazione duplicato;
+  - `app/ui/index.html`: il pulsante dello Step 6 diventa «▶ Esegui generazione» e lancia direttamente il job con la stessa logica di abilitazione del pulsante di generazione;
   - `app/ui/static/design-system.css`: stili dei blocchi feeder (fan-in) con connettore verso il blocco di destinazione e del pannello prompt dedicato;
-  - `app/ui/static/i18n.json`: chiavi `gen.execute`, `gen.queued_title`, `params.arch`, `params.enhancers` (IT/EN); rimosse le chiavi non più usate (`steps.6.next_generate`, `review.mermaid_hint`, `review.mermaid_auto`, `gen.ready_title`);
+  - `app/ui/static/i18n.json`: chiavi `gen.execute`, `params.arch`, `params.enhancers` (IT/EN); rimosse le chiavi non più usate (`steps.6.next_generate`, `review.mermaid_hint`, `review.mermaid_auto`, `gen.ready_title`);
   - `tests/test_history_ui.js` e `tests/test_media_slots_ui.js`: regressioni aggiornate su struttura della Review, feeder, pannello prompt, generazione dallo Step 6 e nuove chiavi i18n.
 
 ### Risolto — 2026-12-15
@@ -32,6 +32,14 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   - `app/ui/static/i18n.json`: nuova chiave `projects.exported_ok` (IT/EN);
   - `tests/test_project_export.py`: nuovi test backend su nome file, contenuto dell'archivio e round-trip export → import con conservazione di ruoli e asset;
   - `tests/test_history_ui.js`: nuove regressioni 27.x sulla chiamata API autenticata e sul nome file.
+
+### Modificato — 2026-12-15
+
+- Step 108: workflow a 6 step — lo Step 7 «Generazione» è stato rimosso. Con la generazione lanciata direttamente dallo Step 6, il pannello del Step 7 duplicava il monitoraggio già presente nel pannello a destra (stato del job, avanzamento, output video e coda) e mostrava un riepilogo della definizione del job ormai ridondante con il diagramma di flusso della Review. Il workflow ora è composto da 6 step e l'avvio del job lascia l'utente sulla Review, con l'avanzamento monitorato a destra.
+  - `app/ui/index.html`: rimossi il pannello `#step7`, la funzione `renderJobDefinition()`, il tasto «Nuovo job» (la funzione `resetStudioNew()` resta raggiungibile dai pulsanti «Nuovo» della barra progetto e dell'archivio) e i riferimenti residui a `btn-generate` / `btn-generate-side`; `submitGeneration()` e `rerunJob()` restano sullo Step 6 con `maxStep=6`; il navigatore step elenca 6 tappe e i limiti di navigazione (`step<6`) sono stati allineati;
+  - `app/ui/static/design-system.css`: rimossi gli stili di `.jobdef-card`, `.jobdef-*`, `.generation-callout`, `.flow-summary` e `.flow-node-*`, non più usati dal markup;
+  - `app/ui/static/i18n.json`: rimossa la sezione `steps.7` e le chiavi `gen.title`, `gen.queued_title`, `gen.new`, `gen.cta_hint`, `gen.note` e l'intero blocco `jobdef.*`; `steps.6` ora è «Review e conferma»;
+  - `tests/test_history_ui.js`: regressioni aggiornate al workflow a 6 step e nuove verifiche sull'assenza dei residui dello Step 7.
 
 ### Modificato — 2026-12-15
 

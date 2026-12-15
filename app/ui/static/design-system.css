@@ -664,7 +664,6 @@ label { font-size: var(--fs-xs); font-weight: 600; color: var(--text-secondary);
 .output-format { font-family: var(--font-mono); font-weight: 700; font-size: var(--fs-sm); color: var(--text-secondary); white-space: nowrap; }
 .output-hint { font-size: var(--fs-xs); color: var(--text-muted); margin-top: 2px; margin-bottom: 0; }
 
-.generation-callout { padding: 10px 12px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
 .setup-card { border-color: var(--status-warning); }
 
 .btn { min-height: var(--control-h); padding: 0 14px; border-radius: var(--radius-sm); }
@@ -1203,49 +1202,6 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
   word-break: break-word;
 }
 
-/* ---------- Schematic Flow Summary (Step 5 & 6) ---------- */
-.flow-summary {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-  gap: 10px;
-  margin-bottom: 10px;
-}
-.flow-node {
-  position: relative;
-  padding: 10px 12px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-2);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-.flow-node-head {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--fs-2xs);
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--accent-cyan);
-}
-.flow-node-step {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--accent-grad);
-  color: var(--text-on-accent);
-  font-family: var(--font-mono);
-  font-size: var(--fs-2xs);
-}
-.flow-node-rows { display: flex; flex-direction: column; gap: 3px; font-size: var(--fs-xs); }
-.flow-node-row { display: flex; justify-content: space-between; gap: 8px; }
-.flow-node-k { color: var(--text-muted); font-size: var(--fs-2xs); }
-.flow-node-v { color: var(--text-primary); font-weight: 700; text-align: right; overflow-wrap: anywhere; }
 .avatar-details { grid-column: 1 / -1; border: 1px solid var(--border-default); border-radius: var(--radius-md); background: var(--bg-surface-2); padding: 8px 12px; }
 .avatar-details > summary { cursor: pointer; font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.03em; color: var(--accent-cyan); list-style: none; display: flex; align-items: center; justify-content: space-between; }
 .avatar-details > summary::-webkit-details-marker { display: none; }
@@ -1275,20 +1231,6 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
   font-weight: 700;
 }
 .title-del:hover { color: var(--status-danger); border-color: var(--status-danger); }
-
-/* ---------- Step 6 job definition ---------- */
-.jobdef-card {
-  margin-top: 10px;
-  padding: 12px;
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface-1);
-}
-.jobdef-title { margin: 0 0 8px; font-size: var(--fs-sm); font-weight: 800; color: var(--text-primary); letter-spacing: 0.02em; }
-.jobdef-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 6px 12px; }
-.jobdef-item { display: flex; flex-direction: column; gap: 2px; font-size: var(--fs-xs); }
-.jobdef-k { color: var(--text-muted); font-size: var(--fs-2xs); font-weight: 600; }
-.jobdef-v { color: var(--text-primary); font-weight: 700; }
 
 /* ---------- About / Info view ---------- */
 .about-shell { display: flex; flex-direction: column; gap: 14px; }
@@ -1483,7 +1425,7 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
 .btn { font-size: var(--fs-sm); }
 .fld { font-size: var(--fs-md); }
 .tier-name, .tier-title { font-size: var(--fs-md); }
-.tier-desc, .about-list, .flow-node-row { font-size: var(--fs-sm); }
+.tier-desc, .about-list { font-size: var(--fs-sm); }
 .data-table th, .data-table td { font-size: var(--fs-sm); }
 .proj-bar-name { font-size: var(--fs-md); }
 
@@ -2099,7 +2041,7 @@ body:not(.aimode-on) .ai-only { display: none !important; }
 .warn-note + .warn-note { margin-top: 6px; }
 
 /* ---------- Superfici curate: ombra leggera e micro-interazioni (docs/UI §2) ---------- */
-.tier-card, .media-slot, .modifier-card, .preset-card, .jobdef-card {
+.tier-card, .media-slot, .modifier-card, .preset-card {
   box-shadow: var(--shadow-card);
   transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background 0.18s ease;
 }

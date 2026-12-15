@@ -93,7 +93,7 @@ check("15.2 intervallo 1000 secondi => 1000", processingTime(tNow + 1000, tNow) 
 check("15.3 intervallo negativo => 0", processingTime(tNow - 1000, tNow) === 0);
 check("15.4 created_at/updated_at non influiscono sul calcolo", processingTime(tNow + 1000, tNow) === 1000);
 
-// 16. Chiavi i18n del workflow a 7 step (IT/EN)
+// 16. Chiavi i18n del workflow a 6 step (IT/EN)
 const i18nKeys7 = [
   "history.total_time",
   "history.col_video_dur",
@@ -102,7 +102,6 @@ const i18nKeys7 = [
   "params.prompt_auto_note",
   "steps.5.name",
   "steps.6.name",
-  "steps.7.name",
 ];
 function i18nGet(obj, key) {
   return key.split(".").reduce((o, k) => (o && o[k] !== undefined ? o[k] : undefined), obj);
@@ -112,16 +111,17 @@ i18nKeys7.forEach((key, index) => {
   check(`16.${index + 1} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
 });
 
-// 17. Verifica statica markup workflow a 7 step e colonne history
-["step5", "step6", "step7", "s7-new"].forEach((id, index) => {
+// 17. Verifica statica markup workflow a 6 step e colonne history
+["step5", "step6", "s6-next"].forEach((id, index) => {
   check(`17.${index + 1} markup #${id} presente`, html.indexOf('id="' + id + '"') >= 0);
 });
+check("17.4 lo step 7 non esiste più (workflow a 6 step)", html.indexOf('id="step7"') < 0 && html.indexOf('id="s7-new"') < 0 && html.indexOf('id="s7-prev"') < 0);
 check("17.5 markup warning NSFW tradotto via t() (HTML dinamico non passa da applyI18n)", html.indexOf("esc(t('params.nsfw_warning'))") >= 0);
 check("17.6 markup colonna history col_created presente", html.indexOf('history.col_created') >= 0);
 check("17.7 markup colonna history col_finished presente", html.indexOf('history.col_finished') >= 0);
 check("17.8 markup usa durata video e tempo elaborazione senza duplicare la durata", html.indexOf('data-sort="video_duration"') >= 0 && html.indexOf('data-sort="total_time"') >= 0 && html.indexOf('data-sort="duration"') < 0);
 
-// 18. Regressione layout: nel workflow a 7 step ogni pannello deve restare
+// 18. Regressione layout: nel workflow a 6 step ogni pannello deve restare
 //     fratello degli altri dentro #step-panels. Il monitor deve inoltre essere
 //     figlio diretto di #view-studio per occupare la seconda colonna della griglia.
 function elementById(id) {
@@ -134,7 +134,7 @@ function closingTagPosition(tag, start) {
   const match = pattern.exec(html);
   return match ? match.index : -1;
 }
-const stepPanelIds = ["step1", "step2", "step3", "step4", "step5", "step6", "step7"];
+const stepPanelIds = ["step1", "step2", "step3", "step4", "step5", "step6"];
 const stepPanelElements = stepPanelIds.map(elementById);
 const stepPanels = elementById("step-panels");
 const monitor = html.match(/<aside\b[^>]*\bclass="[^"]*\bmonitor-panel\b[^"]*"[^>]*>/i);
@@ -144,7 +144,7 @@ const stepPanelsSiblings = stepPanelElements.every((element, index) => {
   const previousEnd = index === 0 ? stepPanels.openEnd : stepPanelElements[index - 1].openEnd;
   return element.start > previousEnd && element.start < stepPanelsEnd;
 });
-check("18.1 i sette pannelli step sono dentro #step-panels", stepPanelsSiblings);
+check("18.1 i sei pannelli step sono dentro #step-panels", stepPanelsSiblings);
 const studio = elementById("view-studio");
 const studioEnd = studio ? closingTagPosition("section", studio.openEnd) : -1;
 check("18.2 monitor-panel è figlio diretto di #view-studio", !!(studio && monitor && monitor.index > studio.openEnd && monitor.index < studioEnd));
@@ -159,6 +159,9 @@ check("19.6 openProject atterra sullo step 5 (Stile)", html.indexOf("state.step=
 check("19.7 bottone mute agganciato in JS (nessun onclick inline)", html.indexOf('onclick="toggleVideoMute') < 0 && html.indexOf("vp.querySelector('.video-mute-btn')") >= 0);
 check("19.8 banner enhancer condizionale agli enhancer attivi", html.indexOf('id="enhancers-warning"') >= 0 && html.indexOf("function updateEnhancersWarning()") >= 0 && html.indexOf("w.style.display=on?'inline-flex':'none';") >= 0);
 check("19.9 nessun fallback distruttivo su data-act sconosciuto", html.indexOf("else b.onclick=function(){ deleteJob(") < 0);
+check("19.10 submitGeneration resta sullo step 6 dopo l'avvio del job", html.indexOf("state.step=7;") < 0 && html.indexOf("state.maxStep=7;") < 0);
+check("19.11 il navigatore step contiene solo 6 tappe", (html.match(/\{id:[1-6],name:t\('steps\./g) || []).length === 6 && html.indexOf("{id:7,name:t('steps.7.name')") < 0);
+check("19.12 nessun handler residuo s7-prev/s7-new", html.indexOf("safeOn('s7-prev'") < 0 && html.indexOf("safeOn('s7-new'") < 0);
 
 // 20. Chiavi i18n: label audio player e rimozione delle chiavi root inutilizzate
 ["queue.mute_toggle", "queue.mute_on", "queue.mute_off"].forEach((key, index) => {
@@ -190,7 +193,6 @@ const navContentMarkers = {
   step4: 'class="step4-group"',
   step5: 'class="step4-group"',
   step6: 'id="rv-mermaid-box"',
-  step7: 'class="generation-callout"',
 };
 const navOnTop = stepPanelIds.every((id) => {
   const block = elementBlock(elementById(id));
@@ -198,7 +200,7 @@ const navOnTop = stepPanelIds.every((id) => {
   const contentPos = block.indexOf(navContentMarkers[id]);
   return navPos >= 0 && contentPos >= 0 && navPos < contentPos;
 });
-check("21.1 navigazione Avanti/Indietro in alto in tutti i 7 step", navOnTop);
+check("21.1 navigazione Avanti/Indietro in alto in tutti i 6 step", navOnTop);
 check("21.2 barra tier selezionato presente nel markup", html.indexOf('id="tier-selected-bar"') >= 0);
 check("21.3 la categoria del tier selezionato resta aperta", html.indexOf("!!state.openCats[cat.id]||hasSelected") >= 0);
 check("21.4 handler toggle ignorato sui dettagli sostituiti", html.indexOf("if(!det.isConnected) return;") >= 0);
@@ -280,13 +282,14 @@ check("26.4 pulsante di copia del codice Mermaid", html.indexOf('id="btn-rv-merm
 check("26.5 il diagramma si aggiorna automaticamente alla review", html.indexOf("state.rvMermaidAuto") >= 0 && html.indexOf("mcode.textContent=buildFlowMermaid(state.promptLibrary||{},state);") >= 0);
 check("26.6 riepilogo a card 1-4 e anteprime foto rimossi (dati nel diagramma)", html.indexOf('id="rv-flow"') < 0 && html.indexOf('id="rv-thumbs"') < 0 && html.indexOf('class="review-thumbs"') < 0);
 check("26.7 prompt in pannello dedicato con contatore", html.indexOf('class="review-prompt-panel"') >= 0 && html.indexOf('id="rv-prompt-meta"') >= 0);
-check("26.8 niente pulsante Genera duplicato nello step 7", (html.match(/id="btn-generate"/g) || []).length === 0);
+check("26.8 niente pulsante Genera duplicato (solo s6-next)", (html.match(/id="btn-generate"/g) || []).length === 0 && (html.match(/id="btn-generate-side"/g) || []).length === 0);
 check("26.9 blocchi feeder nel diagramma (foto/testi verso il blocco destinazione)", html.indexOf('class="flow-feeder"') >= 0 && html.indexOf("function textFeeder(") >= 0);
-["gen.execute", "gen.queued_title", "params.arch", "params.enhancers", "review.mermaid_ai", "review.mermaid_code", "review.mermaid_copy", "review.flow_diagram"].forEach((key, index) => {
+["gen.execute", "params.arch", "params.enhancers", "review.mermaid_ai", "review.mermaid_code", "review.mermaid_copy", "review.flow_diagram"].forEach((key, index) => {
   const entry = i18nGet(i18n, key);
   check(`26.${index + 10} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
 });
-check("26.18 chiavi i18n non più usate rimosse", i18nGet(i18n, "steps.6.next_generate") === undefined && i18nGet(i18n, "review.mermaid_hint") === undefined && i18nGet(i18n, "review.mermaid_auto") === undefined && i18nGet(i18n, "gen.ready_title") === undefined);
+check("26.17 chiavi i18n non più usate rimosse", i18nGet(i18n, "steps.6.next_generate") === undefined && i18nGet(i18n, "review.mermaid_hint") === undefined && i18nGet(i18n, "review.mermaid_auto") === undefined && i18nGet(i18n, "gen.ready_title") === undefined);
+check("26.18 chiavi i18n dello step 7 rimosse", i18nGet(i18n, "steps.7.name") === undefined && i18nGet(i18n, "gen.queued_title") === undefined && i18nGet(i18n, "gen.new") === undefined && i18nGet(i18n, "gen.cta_hint") === undefined && i18nGet(i18n, "gen.note") === undefined && i18nGet(i18n, "jobdef.title") === undefined);
 
 // 27. Export .zip dei progetti: nome mmh3s-<progetto>.zip e download con API key
 const projectsPy = fs.readFileSync(path.join(ROOT, "app", "projects.py"), "utf8");
