@@ -1320,6 +1320,7 @@ async function submitGeneration(){
         seed:qp?-1:state.genForm.seed,
         model_profile:state.genForm.model_profile,
         tier:state.tier,
+        ref_roles:ordered.map(function(it){ return it.roleId; }),
         modifiers:h3ModifierPayload(state.modifiers),
         style:state.pb.style,
         camera:state.pb.camera,
@@ -1366,7 +1367,9 @@ state.genForm.text_encoder_mode=(o.text_encoder_mode&&o.text_encoder_mode!=='ggu
 state.genForm.ref_image_size=o.ref_image_size||'';
 var fsch=document.getElementById('f-scheduler'); if(fsch) fsch.value=state.genForm.scheduler;
 var fte=document.getElementById('f-te-mode'); if(fte) fte.value=state.genForm.text_encoder_mode;
-var frs=document.getElementById('f-ref-size'); if(frs) frs.value=state.genForm.ref_image_size; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.quality_preset=(o.quality_preset!==undefined)?o.quality_preset:''; state.genForm.arch_mode=o.arch_mode||'auto'; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); } state.activeJob=null; setTab('studio'); state.step=5; state.maxStep=6; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); loadCatalogUI(); }
+var frs=document.getElementById('f-ref-size'); if(frs) frs.value=state.genForm.ref_image_size; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.quality_preset=(o.quality_preset!==undefined)?o.quality_preset:''; state.genForm.arch_mode=o.arch_mode||'auto'; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); }
+if(Array.isArray(o.ref_roles)){ var restoredRoles={}; for(var ri=0;ri<o.ref_roles.length;ri++){ restoredRoles[ri]=o.ref_roles[ri]; } state.pb.roles=restoredRoles; }
+state.activeJob=null; setTab('studio'); state.step=5; state.maxStep=6; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); loadCatalogUI(); }
 async function saveRules(){
   var h3o={
     vbar_residency:(document.getElementById('e-h3-vbar')||{}).value||'2 blocks',
@@ -2084,6 +2087,8 @@ function renderMediaSlots(){
       if(!dataUrl) return;
       var dispName=(libImages.length>1&&libNames[libIndex])?(item.name+' · '+libNames[libIndex]):(item.name+'.png');
       state.refImages[idx]={preview:dataUrl,data:dataUrl,name:dispName,libDesc:item.description||'',libName:item.name,libImages:libImages,libNames:libNames,libImageIdx:libIndex};
+      var slotDef=slots.filter(function(s){ return s.index-1===idx; })[0];
+      if(!state.pb.roles[idx]&&slotDef) state.pb.roles[idx]=h3SlotRoleId(lib,slotDef);
       state.promptEdited=false;
       renderMediaSlots();
       renderStepPanels();
@@ -3067,13 +3072,23 @@ async function openProject(pid){
   state.extraSlots=st.extraSlots||0;
   state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},st.modifiers||{});
   var loadedRefs=[];
+  var restoredRoles={};
   for(var i=0;i<(p.assets||[]).length;i++){
     var a=p.assets[i];
     var dataUrl=a.url?await h3UrlToDataUrl(a.url).catch(function(){return '';}):'';
     loadedRefs.push({preview:dataUrl||a.url||'',data:dataUrl,name:a.filename||('ref_'+i+'.png'),rel_path:a.rel_path||''});
-    state.pb.roles[i]=a.role||state.pb.roles[i]||'character';
+    restoredRoles[i]=a.role||'character';
   }
+  // La mappa ruoli viene ricostruita dagli asset: gli slot vuoti usano il default del tier.
+  state.pb.roles=restoredRoles;
   state.refImages=loadedRefs;
+  if(state.tier){
+    var savedTemplate=state.pb.template;
+    var savedExtraSlots=state.extraSlots;
+    h3ApplyTierDefinition(state.promptLibrary||{},state.tier);
+    if(savedTemplate) state.pb.template=savedTemplate;
+    state.extraSlots=savedExtraSlots;
+  }
   if(p.m3_assets&&p.m3_assets.length){
     var vList=[], aList=[];
     for(var mi=0;mi<p.m3_assets.length;mi++){

@@ -6,6 +6,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Risolto — 2026-12-15
+
+- Step 108: dropdown categoria dei selettori libreria — personaggio e scena scambiati. Nei selettori dello Step 2 il filtro della libreria (avatar / scene / props) dipende dal ruolo associato allo slot (`state.pb.roles[idx]`): dopo il caricamento di un task dallo Storico o di un progetto salvato la mappa ruoli non era allineata alle immagini caricate, quindi il dropdown proponeva la categoria sbagliata (tipicamente Personaggio al posto di Scena). Cause e correzioni:
+  - `app/ui/index.html`: `submitGeneration()` salva nel job i ruoli nell'ordine effettivo di invio (`ref_roles`, lo stesso ordine prioritario usato da `h3OrderedRefs`) e `loadJob()` li ripristina, ricostruendo la corrispondenza slot → ruolo → categoria;
+  - `app/ui/index.html`: `openProject()` ricostruisce la mappa ruoli dagli asset del progetto (ruolo salvato per immagine) e applica la definizione del tier per completare gli slot vuoti, preservando template e slot extra del progetto;
+  - `app/ui/index.html`: il selettore della libreria inizializza il ruolo dello slot con il default del tier quando l'immagine viene scelta da libreria (prima restava vuoto e il salvataggio degradava tutto a «character»);
+  - `tests/test_media_slots_ui.js`: nuove regressioni 27.x-28.x che riproducono il flusso «riordino ruoli → invio → reload» e verificano che lo slot personaggio mostri la categoria `avatars` e lo slot scena la categoria `scenes`;
+  - `tests/test_history_ui.js`: nuove regressioni 21.8.x sulla persistenza e il ripristino dei ruoli.
+
 ### Modificato — 2026-12-15
 
 - Step 107: Review ricostruita attorno al diagramma di flusso e generazione diretta dallo Step 6:

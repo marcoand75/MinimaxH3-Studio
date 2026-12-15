@@ -18,7 +18,7 @@ if (scriptStart < 0 || scriptEnd < 0) {
   process.exit(1);
 }
 let script = html.slice(scriptStart + 8, scriptEnd);
-const expose = `window.__h3x={state:state,h3ApplyTierDefinition:h3ApplyTierDefinition,renderStepPanels:renderStepPanels,renderStepper:renderStepper,renderTierGrid:renderTierGrid,renderMediaSlots:renderMediaSlots,h3TierDef:h3TierDef,mediaSlotsComplete:mediaSlotsComplete,h3DialogueReady:h3DialogueReady,buildFlowMermaid:buildFlowMermaid,h3FrameCount:h3FrameCount,renderFlowDiagram:renderFlowDiagram,renderReview:renderReview};`;
+const expose = `window.__h3x={state:state,h3ApplyTierDefinition:h3ApplyTierDefinition,renderStepPanels:renderStepPanels,renderStepper:renderStepper,renderTierGrid:renderTierGrid,renderMediaSlots:renderMediaSlots,h3TierDef:h3TierDef,mediaSlotsComplete:mediaSlotsComplete,h3DialogueReady:h3DialogueReady,buildFlowMermaid:buildFlowMermaid,h3FrameCount:h3FrameCount,renderFlowDiagram:renderFlowDiagram,renderReview:renderReview,h3OrderedRefs:h3OrderedRefs,h3SlotRoleId:h3SlotRoleId};`;
 const tail = script.lastIndexOf("})();");
 if (tail < 0) {
   console.error("CHIUSURA IIFE NON TROVATA");
@@ -233,6 +233,51 @@ check("26 renderReview popola diagramma visivo e codice Mermaid", (function () {
   try { X2.state.step = 6; X2.renderReview(); } catch (e) { return false; }
   return visual.innerHTML.indexOf("flow-stage") >= 0 && codeEl.textContent.indexOf("flowchart TD") === 0;
 })());
+
+// 27. Regressione dropdown categoria: i ruoli restano allineati alle immagini
+//     dopo il flusso "riordino ruoli -> salvataggio -> reload" (storico e progetto).
+X2.state.libraryItems = [
+  { id: "av-1", name: "Marco", category: "avatars", thumbnail_url: "/a.png", image_count: 1 },
+  { id: "sc-1", name: "Studio", category: "scenes", thumbnail_url: "/s.png", image_count: 1 },
+  { id: "pr-1", name: "Sneakers", category: "props", thumbnail_url: "/p.png", image_count: 1 },
+];
+X2.state.tier = "T1_subject_environment";
+X2.h3ApplyTierDefinition(libData, X2.state.tier);
+X2.state.pb.roles = { 0: "scene", 1: "character", 2: "prop" };
+X2.state.refImages = [
+  { preview: "data:image/png;base64,AAA", data: null, name: "scena.png" },
+  { preview: "data:image/png;base64,BBB", data: null, name: "soggetto.png" },
+  { preview: "data:image/png;base64,CCC", data: null, name: "oggetto.png" },
+];
+const orderedForSubmit = X2.h3OrderedRefs(X2.state.refImages, X2.state.pb.roles);
+check("27.1 h3OrderedRefs mette character prima di scene", orderedForSubmit[0].roleId === "character" && orderedForSubmit[1].roleId === "prop" && orderedForSubmit[2].roleId === "scene");
+// Il payload di generazione deve salvare i ruoli nell'ordine effettivo di invio.
+const refRolesPayload = orderedForSubmit.map((it) => it.roleId);
+check("27.2 i ruoli salvati seguono l'ordine di invio", JSON.stringify(refRolesPayload) === JSON.stringify(["character", "prop", "scene"]));
+
+// Dopo il reload dallo storico i ruoli tornano allineati: slot 0 = character (avatars).
+X2.state.pb.roles = {};
+const restored = {};
+refRolesPayload.forEach((rid, i) => { restored[i] = rid; });
+X2.state.pb.roles = restored;
+X2.state.refImages = [X2.state.refImages[1], X2.state.refImages[2], X2.state.refImages[0]];
+single.slotsEl.innerHTML = "";
+try { X2.renderMediaSlots(); } catch (e) { check("27.3 render dopo reload senza eccezioni", false); }
+const reloadedHtml = single.slotsEl.innerHTML;
+check("27.3 render dopo reload senza eccezioni", reloadedHtml.indexOf("media-role") >= 0);
+check("27.4 slot 0 (character) filtra la libreria su avatars", reloadedHtml.indexOf("avatars|") >= 0);
+// Lo slot 2 (scene) non deve proporre immagini di personaggi.
+const sceneSelect = (function () {
+  const selects = reloadedHtml.split("media-lib-pick").slice(1);
+  return selects.length > 2 ? selects[2] : "";
+})();
+check("27.5 slot 2 (scene) filtra la libreria su scenes, non avatars", sceneSelect.indexOf("scenes|") >= 0 && sceneSelect.indexOf("avatars|") < 0);
+
+// 28. Il tier applica i ruoli di default sugli slot vuoti (nessun ruolo obsoleto).
+X2.state.pb.roles = { 0: "scene" };
+X2.h3ApplyTierDefinition(libData, "T1_subject_environment");
+check("28.1 gli slot senza immagine ricevono il ruolo di default del tier", X2.state.pb.roles[1] === "scene" && X2.state.pb.roles[2] === "prop");
+check("28.2 il ruolo già scelto dallo utente viene conservato", X2.state.pb.roles[0] === "scene");
 
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);
