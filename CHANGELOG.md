@@ -6,6 +6,11 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Risolto — 2026-12-15
+
+- Step 104: nuovo progetto — Step 2 Immagini bloccato. In un progetto nuovo, dopo la scelta del tier, lo Step 2 mostrava il titolo con area slot vuota e i pulsanti di navigazione nello stato precedente: la costruzione dell'anteprima `<img>` era uscita dal ramo condizionale dello slot pieno (regressione introdotta dalla navigazione tra le foto di libreria), quindi `renderMediaSlots()` lanciava `Cannot read properties of undefined (reading 'preview')` sul primo slot vuoto e non popolava mai `#media-slots`; con un progetto caricato (slot pieni) il difetto non si manifestava. L'anteprima è ora costruita solo quando lo slot contiene un'immagine.
+- `tests/test_media_slots_ui.js`: nuovo test di regressione headless che esegue l'app con un mock DOM minimo e riproduce il flusso «nuovo progetto» per ogni tier di `app/data/prompt_library.json`: nessuna eccezione nella selezione e nello Step 2, slot vuoti con pulsante «Aggiungi immagine», `s2-next` correttamente disabilitato/abilitato, anteprima e frecce/contatore per le risorse di libreria con più foto, slot vuoti intermedi tollerati.
+
 ### Modificato — 2026-12-15
 
 - Step 103: wizard più leggibile — selezione del tier sempre visibile, navigazione in alto e anteprime da libreria navigabili:

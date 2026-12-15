@@ -1918,7 +1918,7 @@ function renderMediaSlots(){
     var wantCat=(curRole==='character'||curRole==='character2')?'avatars':(curRole==='scene'?'scenes':((curRole==='prop'||curRole==='outfit')?'props':null));
     var libOpts=(state.libraryItems||[]).filter(function(it){ return !wantCat||it.category===wantCat; });
     var libPick=libOpts.length?'<select class="fld media-lib-pick" data-lib-idx="'+idx+'"><option value="">📚 Da Libreria...</option>'+libOpts.map(function(it){ return '<option value="'+esc(it.category+'|'+it.id)+'">'+esc(it.name)+(Number(it.image_count||0)>1?' ('+Number(it.image_count)+')':'')+'</option>'; }).join('')+'</select>':'';
-    var thumbHtml='<img src="'+esc(hasImg.preview)+'" class="media-thumb" alt=""/>';
+    var thumbHtml=hasImg?'<img src="'+esc(hasImg.preview)+'" class="media-thumb" alt=""/>':'';
     var libImgs=(hasImg&&hasImg.libImages)||[];
     if(hasImg&&libImgs.length>1){
       var libCur=hasImg.libImageIdx||0;
