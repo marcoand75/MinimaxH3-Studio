@@ -201,10 +201,6 @@
       "desc": {
         "it": "Verifica e conferma",
         "en": "Check and confirm"
-      },
-      "next_generate": {
-        "it": "Avanti → Genera",
-        "en": "Next → Generate"
       }
     },
     "7": {
@@ -663,6 +659,14 @@
       "it": "Video VAE",
       "en": "Video VAE"
     },
+    "arch": {
+      "it": "Motore",
+      "en": "Engine"
+    },
+    "enhancers": {
+      "it": "LoRA Enhancer attive",
+      "en": "Active Enhancer LoRAs"
+    },
     "vae_fp16": {
       "it": "FP16 · 4.85 GB (Max qualità)",
       "en": "FP16 · 4.85 GB (Max quality)"
@@ -969,6 +973,62 @@
       "it": "Nessuno",
       "en": "None"
     },
+    "mermaid_ai": {
+      "it": "✨ Mermaid con AI",
+      "en": "✨ Mermaid with AI"
+    },
+    "mermaid_code": {
+      "it": "Codice Mermaid",
+      "en": "Mermaid code"
+    },
+    "mermaid_copy": {
+      "it": "Copia Mermaid",
+      "en": "Copy Mermaid"
+    },
+    "flow_diagram": {
+      "it": "Diagramma del flusso",
+      "en": "Flow diagram"
+    },
+    "stage_input": {
+      "it": "Input",
+      "en": "Input"
+    },
+    "stage_direction": {
+      "it": "Regia",
+      "en": "Direction"
+    },
+    "stage_modifiers": {
+      "it": "Modificatori",
+      "en": "Modifiers"
+    },
+    "stage_avatar": {
+      "it": "Avatar & Titoli",
+      "en": "Avatar & Titles"
+    },
+    "stage_quality": {
+      "it": "Qualità",
+      "en": "Quality"
+    },
+    "stage_output": {
+      "it": "Output",
+      "en": "Output"
+    },
+    "input_text_only": {
+      "it": "Solo testo (FL2VA)",
+      "en": "Text only (FL2VA)"
+    },
+    "out_mp4": {
+      "it": "MP4 · video + audio stereo",
+      "en": "MP4 · video + stereo audio"
+    },
+    "chars": {
+      "it": "caratteri",
+      "en": "characters"
+    },
+    "titles": {
+      "it": "Titoli",
+      "en": "Titles"
+    },
     "speech": {
       "it": "Dialogo",
       "en": "Dialogue"
@@ -1003,10 +1063,6 @@
       "it": "6 · Generazione",
       "en": "6 · Generation"
     },
-    "ready_title": {
-      "it": "Generazione pronta",
-      "en": "Generation ready"
-    },
     "start": {
       "it": "Genera Video + Audio Stereo",
       "en": "Generate Video + Stereo Audio"
@@ -1014,6 +1070,14 @@
     "sending": {
       "it": "Invio...",
       "en": "Submitting..."
+    },
+    "execute": {
+      "it": "▶ Esegui generazione",
+      "en": "▶ Run generation"
+    },
+    "queued_title": {
+      "it": "Generazione avviata",
+      "en": "Generation started"
     },
     "new": {
       "it": "↺ Nuovo job",

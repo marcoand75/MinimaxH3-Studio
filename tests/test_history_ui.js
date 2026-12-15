@@ -189,7 +189,7 @@ const navContentMarkers = {
   step3: 'id="modifier-grid"',
   step4: 'class="step4-group"',
   step5: 'class="step4-group"',
-  step6: 'id="rv-flow"',
+  step6: 'id="rv-mermaid-box"',
   step7: 'class="generation-callout"',
 };
 const navOnTop = stepPanelIds.every((id) => {
@@ -259,6 +259,28 @@ check("25.5 nessuna famiglia mono hardcoded residua", !/font-family:(?!\s*var\(-
   const entry = i18nGet(i18n, key);
   check(`25.${index + 6} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
 });
+
+// 26. Review: diagramma del flusso come contenuto principale e generazione da step 6
+check("26.1 s6-prev/s6-next presenti una sola volta (niente barra duplicata in fondo)", (html.match(/id="s6-prev"/g) || []).length === 1 && (html.match(/id="s6-next"/g) || []).length === 1);
+check("26.2 il tasto dello step 6 avvia direttamente la generazione", html.indexOf('id="s6-next" class="btn btn-cta"') >= 0 && html.indexOf('data-i18n="gen.execute"') >= 0 && html.indexOf("safeOn('s6-next','onclick',function(){ submitGeneration(); });") >= 0);
+check("26.3 il pannello diagramma è subito sotto la navigazione e sempre visibile", (function () {
+  const block = elementBlock(elementById("step6"));
+  const navPos = block.indexOf('class="step-nav"');
+  const boxPos = block.indexOf('id="rv-mermaid-box"');
+  const promptPos = block.indexOf('id="rv-prompt"');
+  return navPos >= 0 && boxPos > navPos && promptPos > boxPos && html.indexOf('<div id="rv-mermaid-box" class="ai-mermaid-box">') >= 0;
+})());
+check("26.4 pulsante di copia del codice Mermaid", html.indexOf('id="btn-rv-mermaid-copy"') >= 0);
+check("26.5 il diagramma si aggiorna automaticamente alla review", html.indexOf("state.rvMermaidAuto") >= 0 && html.indexOf("mcode.textContent=buildFlowMermaid(state.promptLibrary||{},state);") >= 0);
+check("26.6 riepilogo a card 1-4 e anteprime foto rimossi (dati nel diagramma)", html.indexOf('id="rv-flow"') < 0 && html.indexOf('id="rv-thumbs"') < 0 && html.indexOf('class="review-thumbs"') < 0);
+check("26.7 prompt in pannello dedicato con contatore", html.indexOf('class="review-prompt-panel"') >= 0 && html.indexOf('id="rv-prompt-meta"') >= 0);
+check("26.8 niente pulsante Genera duplicato nello step 7", (html.match(/id="btn-generate"/g) || []).length === 0);
+check("26.9 blocchi feeder nel diagramma (foto/testi verso il blocco destinazione)", html.indexOf('class="flow-feeder"') >= 0 && html.indexOf("function textFeeder(") >= 0);
+["gen.execute", "gen.queued_title", "params.arch", "params.enhancers", "review.mermaid_ai", "review.mermaid_code", "review.mermaid_copy", "review.flow_diagram"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`26.${index + 10} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+check("26.18 chiavi i18n non più usate rimosse", i18nGet(i18n, "steps.6.next_generate") === undefined && i18nGet(i18n, "review.mermaid_hint") === undefined && i18nGet(i18n, "review.mermaid_auto") === undefined && i18nGet(i18n, "gen.ready_title") === undefined);
 
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

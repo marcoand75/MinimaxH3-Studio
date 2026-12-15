@@ -321,58 +321,18 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 </div>
 <div id="step6" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="steps.6.name">6 · Review e conferma</h3>
-<div class="step-nav"><button id="s6-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s6-next" class="btn btn-primary" data-i18n="steps.6.next_generate" disabled>Avanti → Genera</button></div>
-<div class="flow-summary" id="rv-flow">
-<div class="flow-node">
-<div class="flow-node-head"><span class="flow-node-step">1</span><span data-i18n="review.flow_input">Input &amp; Tier</span></div>
-<div class="flow-node-rows">
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.tier">Tier</span><span class="flow-node-v" id="rv-tier"></span></div>
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.media">Immagini</span><span class="flow-node-v" id="rv-media"></span></div>
-</div>
-</div>
-<div class="flow-node">
-<div class="flow-node-head"><span class="flow-node-step">2</span><span data-i18n="review.flow_modifiers">Regia &amp; Modificatori</span></div>
-<div class="flow-node-rows">
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.m1">Keyframe (M1)</span><span class="flow-node-v" id="rv-m1"></span></div>
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.modifier">Ambiente (M2)</span><span class="flow-node-v" id="rv-modifier"></span></div>
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.m3">Audio/Motion (M3)</span><span class="flow-node-v" id="rv-m3"></span></div>
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.m4">Budget (M4)</span><span class="flow-node-v" id="rv-m4"></span></div>
-</div>
-</div>
-<div class="flow-node">
-<div class="flow-node-head"><span class="flow-node-step">3</span><span data-i18n="review.flow_direction">Stile &amp; Avatar</span></div>
-<div class="flow-node-rows">
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.style">Stile</span><span class="flow-node-v" id="rv-style"></span></div>
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.action">Azione</span><span class="flow-node-v" id="rv-action"></span></div>
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.speech">Dialogo</span><span class="flow-node-v" id="rv-speech"></span></div>
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.avatar">Avatar</span><span class="flow-node-v" id="rv-avatar"></span></div>
-</div>
-</div>
-<div class="flow-node">
-<div class="flow-node-head"><span class="flow-node-step">4</span><span data-i18n="review.flow_output">Output &amp; Prompt</span></div>
-<div class="flow-node-rows">
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.model">Modello</span><span class="flow-node-v" id="rv-model"></span></div>
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.duration">Durata</span><span class="flow-node-v" id="rv-duration"></span></div>
-<div class="flow-node-row"><span class="flow-node-k" data-i18n="review.format">Formato</span><span class="flow-node-v" id="rv-format"></span></div>
-</div>
-</div>
-</div>
-<div class="review-thumbs" id="rv-thumbs"></div>
-<div class="ai-lbl-row" style="margin-top:.5rem"><span class="hint"></span><button type="button" class="ai-btn ai-only" id="btn-rv-mermaid">📊 Genera Diagramma Mermaid</button></div>
-<div id="enhancer-prompt-note" class="hint" hidden style="margin:.25rem 0;padding:8px 10px;border-radius:6px;background:var(--accent-soft,rgba(16,185,129,.12));border:1px solid var(--accent-primary)"></div>
-<pre class="consolidated" id="rv-prompt" style="margin-top:.25rem"></pre>
-<div class="ai-mermaid-box ai-only" id="rv-mermaid-box" hidden><div class="ai-mermaid-code" id="rv-mermaid-code"></div></div>
-<div class="step-nav"><button id="s6-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s6-next" class="btn btn-primary" data-i18n="steps.6.next_generate" disabled>Avanti → Genera</button></div>
+<div class="step-nav"><button id="s6-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s6-next" class="btn btn-cta" style="width:auto" data-i18n="gen.execute" disabled>▶ Esegui generazione</button></div>
+<div id="rv-mermaid-box" class="ai-mermaid-box"><div class="mermaid-box-head"><span class="hint" data-i18n="review.flow_diagram">Diagramma del flusso</span><span style="display:flex;align-items:center;gap:6px"><button type="button" class="ai-btn ai-only" id="btn-rv-mermaid" data-i18n="review.mermaid_ai">✨ Mermaid con AI</button><button type="button" class="btn-ghost-sm" id="btn-rv-mermaid-copy" data-i18n="review.mermaid_copy">Copia Mermaid</button></span></div><div id="rv-flow-visual" class="flow-visual"></div><details class="advanced-panel" id="rv-flow-code-wrap"><summary><span data-i18n="review.mermaid_code">Codice Mermaid</span><span class="tier-cat-chev">&#9662;</span></summary><div class="ai-mermaid-code" id="rv-mermaid-code" style="margin-top:8px"></div></details></div>
+<div class="review-prompt-panel"><div class="mermaid-box-head"><span class="hint" data-i18n="params.prompt_preview">Prompt composto</span><span class="pe-meta" id="rv-prompt-meta"></span></div><div id="enhancer-prompt-note" class="hint" hidden style="margin:0 0 8px;padding:8px 10px;border-radius:6px;background:var(--accent-soft,rgba(16,185,129,.12));border:1px solid var(--accent-primary)"></div><pre class="consolidated" id="rv-prompt" style="margin:0"></pre></div>
 </div>
 <div id="step7" class="step-panel" hidden>
 <h3 class="step-name" data-i18n="steps.7.name">7 · Generazione</h3>
 <div class="step-nav"><button id="s7-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s7-new" class="btn btn-secondary" data-i18n="gen.new">↺ Nuovo job</button></div>
 <div class="generation-callout">
-<strong data-i18n="gen.ready_title">Generazione pronta</strong>
-<p class="hint" data-i18n="gen.cta_hint">Premi per avviare il job. L'avanzamento si monitora nel pannello a destra.</p>
+<strong data-i18n="gen.queued_title">Generazione avviata</strong>
+<p class="hint" data-i18n="gen.cta_hint">Il job è in coda: l'avanzamento si monitora nel pannello a destra.</p>
 </div>
 <div id="s7-jobdef" class="jobdef-card"></div>
-<button id="btn-generate" class="btn btn-cta w-full" type="button" data-i18n="gen.start">Genera Video + Audio Stereo</button>
 <p class="hint" style="margin-top:.5rem" data-i18n="gen.note">Coda FIFO: un job alla volta. Annulla dal pannello a destra o dallo Storico.</p>
 </div>
 </div>
@@ -1642,6 +1602,170 @@ function h3M2Label(val){
   var m=m2&&m2.mapping&&m2.mapping.find(function(x){return x.schema===val;});
   return m?m.ui:val;
 }
+function h3FrameCount(sec){
+  var raw=Math.max(5,Math.round((Number(sec)||0)*24));
+  return raw+((5-(raw%17))%17);
+}
+function h3MmLabel(s){
+  var out=String(s==null?'':s).replace(/"/g,"'").replace(/[\[\]{}|]/g,'-').replace(/\s+/g,' ').trim();
+  return out.length>90?out.slice(0,89)+'…':out;
+}
+function buildFlowMermaid(lib,ctx){
+  var st=ctx||state;
+  var L=['flowchart TD'];
+  var tierDef=h3TierDef(lib,st.tier);
+  var tierName=tierDef?((tierDef.name&&(tierDef.name[LANG]||tierDef.name.it||tierDef.name.en))||st.tier):(st.tier||'-');
+  var refs=h3OrderedRefs(st.refImages||[],(st.pb&&st.pb.roles)||{});
+  var tpl=(st.pb&&st.pb.template)||'';
+  L.push('  subgraph SG1["1 · Input e Tier"]');
+  refs.forEach(function(it,i){
+    var nm=(it.img&&it.img.name)?it.img.name:'immagine';
+    L.push('    R'+i+'["Picture '+(it.origIdx+1)+' · '+h3MmLabel(it.roleId)+' · '+h3MmLabel(nm)+'"]');
+  });
+  L.push('    T1["Tier: '+h3MmLabel(tierName)+' -> template '+h3MmLabel(tpl)+(refs.length?'':' (input: solo testo)')+'"]');
+  L.push('  end');
+  refs.forEach(function(it,i){ L.push('  R'+i+' --> T1'); });
+  var pl=st.genForm&&st.genForm.prompt?String(st.genForm.prompt).length:0;
+  L.push('  T1 --> P1["Prompt composto dal template'+(pl?' ('+pl+' caratteri)':'')+'"]');
+  var arch=(st.genForm&&st.genForm.arch_mode)||'auto';
+  var archLabel=arch==='auto'?(refs.length>1?'Ref2VA (auto, multi-riferimento)':(refs.length?'Ref2VA (auto)':'FL2VA (auto)')):(arch==='ref2va'?'Ref2VA':'FL2VA');
+  L.push('  P1 --> E1["Motore: '+archLabel+'"]');
+  var m1=st.modifiers&&st.modifiers.m1||'none';
+  var m2=st.modifiers&&st.modifiers.m2||'partially_preserved';
+  var m3=(st.modifiers&&st.modifiers.m3)||{video_refs:[],audio_refs:[]};
+  var dur=(st.genForm&&st.genForm.duration_sec)||10;
+  var maxShots=h3EffectiveMaxShots(lib,st.tier,dur,m1);
+  L.push('  E1 --> M1["M1 keyframe: '+h3MmLabel(h3M1Label(m1))+'"]');
+  L.push('  M1 --> M2["M2 ambiente: '+h3MmLabel(h3M2Label(m2))+'"]');
+  L.push('  M2 --> M3["M3 audio/motion: '+(m3.video_refs||[]).length+' video, '+(m3.audio_refs||[]).length+' audio"]');
+  L.push('  M3 --> M4["M4 budget: '+dur+' s · max '+maxShots+' tagli"]');
+  L.push('  M4 --> D1["Regia: stile '+h3MmLabel(st.pb&&st.pb.style)+' · camera '+h3MmLabel(st.pb&&st.pb.camera)+' · luce '+h3MmLabel(st.pb&&st.pb.lighting)+' · musica '+h3MmLabel(st.pb&&st.pb.music)+'"]');
+  var next='D1';
+  var nT=(st.pb&&(st.pb.titleTracks||[]).length)||0;
+  if(st.pb&&st.pb.avatarEnabled){
+    var sp=st.pb.speechText?String(st.pb.speechText).length:0;
+    L.push('  '+next+' --> A1["Avatar: '+h3MmLabel(st.pb.avatarLayout)+' · lip-sync'+(sp?' (dialogo '+sp+' caratteri)':' (senza dialogo)')+'"]');
+    next='A1';
+  }
+  if(nT){ L.push('  '+next+' --> T2["Titoli: '+nT+' tracce su schermo"]'); next='T2'; }
+  var gf=st.genForm||{};
+  var qMode=gf.quality_mode||(gf.use_turbo_lora==='true'?'turbo':'full');
+  var qLabel=qMode==='superdraft'?'SuperDraft 4 step':(qMode==='turbo'?'Turbo 8 step':'Full '+(gf.steps||20)+' step');
+  L.push('  '+next+' --> S1["Campionamento: modello '+h3MmLabel(gf.model_profile)+' · '+qLabel+' · scheduler '+h3MmLabel(gf.scheduler)+' · VAE '+h3MmLabel(gf.video_vae_mode)+' · '+(gf.megapixels!=null?gf.megapixels:'-')+' MP · seed '+gf.seed+'"]');
+  L.push('  S1 --> O1["Output: '+dur+' s ('+h3FrameCount(dur)+' frame @ 24 fps) · '+h3MmLabel(String(gf.aspect_ratio||'').split(' ')[0])+' · MP4 con audio stereo"]');
+  return L.join('\n');
+}
+function h3FlowIcon(name){
+  var paths={
+    images:'<rect x="3" y="5" width="14" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 21h12a2 2 0 0 0 2-2V9" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="9.5" r="1.4" fill="currentColor"/><path d="M4.5 15.5 8.5 12l3 2.6 2.5-2 3 2.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>',
+    clapper:'<rect x="3" y="9" width="18" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 9 5 5l14 2.6L17.8 9M3.5 9h14.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="m7.6 6 1.6 2.2m2.2-1.8L13 8.6m2.2-1.8 1.6 2.2" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+    sliders:'<path d="M4 7h8M17 7h3M4 12h3M12 12h8M4 17h8M17 17h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="14.5" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="9.5" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="14.5" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+    gauge:'<circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 13l3.5-3.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M6.5 4.5 5 6m12.5-1.5L19 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+    person:'<circle cx="12" cy="8" r="3.4" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 20a6.5 6.5 0 0 1 13 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+    play:'<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10 8.8v6.4l5.2-3.2L10 8.8z" fill="currentColor"/>'
+  };
+  return '<svg class="flow-stage-svg" viewBox="0 0 24 24" aria-hidden="true">'+(paths[name]||paths.images)+'</svg>';
+}
+function h3FlowChip(k,v){ return '<span class="flow-chip"><b>'+esc(k)+'</b><span>'+esc(v)+'</span></span>'; }
+function h3OptLabel(list,val){ var o=(list||[]).find(function(x){return x.id===val;}); return o?o.label:(val||'—'); }
+function renderFlowDiagram(){
+  var el=document.getElementById('rv-flow-visual');
+  if(!el) return;
+  var lib=state.promptLibrary||{};
+  var tierDef=h3TierDef(lib,state.tier);
+  var tierName=tierDef?((tierDef.name&&(tierDef.name[LANG]||tierDef.name.it||tierDef.name.en))||state.tier):(state.tier||'—');
+  var refs=h3OrderedRefs(state.refImages,state.pb.roles||{});
+  var dur=(state.genForm&&state.genForm.duration_sec)||10;
+  var frames=h3FrameCount(dur);
+  var stages=[];
+  function feeder(inner){ return '<div class="flow-feeder">'+inner+'<span class="flow-feeder-link" aria-hidden="true"></span></div>'; }
+  function textFeeder(k,v){ return feeder('<span class="flow-feeder-text"><b>'+esc(k)+'</b>'+esc(v)+'</span>'); }
+  // 1 · Input: le immagini entrano come blocchi singoli nel blocco Input
+  var inFeeders='';
+  if(refs.length){
+    refs.forEach(function(it){
+      var lbl=roleLabel(it.origIdx);
+      inFeeders+=feeder('<span class="flow-img-item"><img src="'+esc(it.img.preview)+'" alt="'+esc(lbl)+'"/><span class="flow-img-role">'+esc(lbl)+'</span></span>');
+    });
+  } else {
+    inFeeders+=textFeeder(t('review.input_text_only'),'');
+  }
+  var inChips='<div class="flow-chips">'+h3FlowChip(t('review.tier'),tierName)+h3FlowChip('Template',state.pb.template||'—')+'</div>';
+  stages.push({icon:'images',title:t('review.stage_input'),feeders:inFeeders,body:inChips});
+  // 2 · Regia: la descrizione della scena entra come blocco verso il blocco Regia
+  var act=state.pb.action||'';
+  var regiaFeeders=act?textFeeder(t('review.action'),act.length>80?act.slice(0,79)+'…':act):'';
+  var regia='<div class="flow-chips">'
+    +h3FlowChip(t('params.style'),h3OptLabel(state.styleOptions,state.pb.style))
+    +h3FlowChip(t('params.camera'),h3OptLabel(state.cameraOptions,state.pb.camera))
+    +h3FlowChip(t('params.light'),h3OptLabel(state.lightingOptions,state.pb.lighting))
+    +h3FlowChip(t('params.music'),h3OptLabel(state.musicOptions,state.pb.music))
+    +'</div>';
+  stages.push({icon:'clapper',title:t('review.stage_direction'),feeders:regiaFeeders,body:regia});
+  // 3 · Modificatori
+  var maxShots=h3EffectiveMaxShots(lib,state.tier,dur,state.modifiers.m1);
+  var mods='<div class="flow-chips">'
+    +h3FlowChip(t('review.m1'),h3M1Label(state.modifiers.m1))
+    +h3FlowChip(t('review.modifier'),h3M2Label(state.modifiers.m2))
+    +h3FlowChip(t('review.m3'),h3M3Summary())
+    +h3FlowChip(t('review.m4'),dur+' s · '+t('modifier.m4_shots').replace('{n}',String(maxShots)));
+  var eids=Array.isArray(state.genForm.enabled_enhancers)?state.genForm.enabled_enhancers:[];
+  if(eids.length) mods+=h3FlowChip(t('params.enhancers'),String(eids.length));
+  mods+='</div>';
+  stages.push({icon:'sliders',title:t('review.stage_modifiers'),feeders:'',body:mods});
+  // 4 · Avatar & Titoli: dialogo e titoli entrano come blocchi verso il blocco
+  var nT=(state.pb.titleTracks||[]).length;
+  if(state.pb.avatarEnabled||nT){
+    var avFeeders='';
+    if(state.pb.avatarEnabled&&state.pb.speechText) avFeeders+=textFeeder(t('review.speech'),String(state.pb.speechText).length+' '+t('review.chars'));
+    (state.pb.titleTracks||[]).forEach(function(tr,i){
+      var tt=(tr&&(tr.text||tr.title))||('');
+      var when=(tr&&(tr.start!=null))?(' ['+Number(tr.start).toFixed(1)+'–'+Number(tr.end!=null?tr.end:0).toFixed(1)+' s]'):'';
+      avFeeders+=textFeeder(t('review.titles')+' '+(i+1),h3MmLabel(tt)+when);
+    });
+    var avChips='<div class="flow-chips">';
+    if(state.pb.avatarEnabled) avChips+=h3FlowChip(t('review.avatar'),h3AvatarSummary());
+    avChips+='</div>';
+    stages.push({icon:'person',title:t('review.stage_avatar'),feeders:avFeeders,body:avChips});
+  }
+  // 5 · Qualità
+  var gf=state.genForm||{};
+  var fmtMap={'9:16 (Portrait Widescreen)':t('params.fmt_916'),'16:9 (Widescreen)':t('params.fmt_169'),'1:1 (Square)':t('params.fmt_11')};
+  var fmtLbl=fmtMap[gf.aspect_ratio]||gf.aspect_ratio;
+  var profs=usableProfiles();
+  var prof=profs.find(function(p){return p.id===gf.model_profile;})||profs[0];
+  var qMode=gf.quality_mode||(gf.use_turbo_lora==='true'?'turbo':'full');
+  var qLabel=qMode==='superdraft'?'SuperDraft (4)':(qMode==='turbo'?'Turbo (8)':'Full ('+(gf.steps||20)+')');
+  var arch=(gf.arch_mode)||'auto';
+  var archLabel=arch==='auto'?(refs.length>1?'Ref2VA (auto)':(refs.length?'Ref2VA (auto)':'FL2VA (auto)')):(arch==='ref2va'?'Ref2VA':'FL2VA');
+  var qual='<div class="flow-chips">'
+    +h3FlowChip(t('params.arch'),archLabel)
+    +h3FlowChip(t('params.format'),fmtLbl)
+    +h3FlowChip(t('params.duration'),dur+' s')
+    +h3FlowChip('Frame',frames+' @ 24 fps')
+    +h3FlowChip(t('review.model'),(prof?String(prof.label).split('·')[0].trim():(gf.model_profile||'—'))+' · '+qLabel)
+    +h3FlowChip(t('params.mp'),String(gf.megapixels)+' MP')
+    +h3FlowChip('Scheduler',String(gf.scheduler||'—'))
+    +h3FlowChip(t('params.vae'),String(gf.video_vae_mode||'—').toUpperCase())
+    +h3FlowChip(t('params.seed'),String(gf.seed))
+    +'</div>';
+  stages.push({icon:'gauge',title:t('review.stage_quality'),feeders:'',body:qual});
+  // 6 · Output: i testi su schermo entrano come blocco verso l'output
+  var outFeeders=state.pb.textOverlay?textFeeder(t('params.text'),state.pb.textOverlay):'';
+  var out='<div class="flow-chips">'
+    +h3FlowChip('Output',t('review.out_mp4'))
+    +h3FlowChip(t('params.duration'),dur+' s · '+frames+' frame')
+    +h3FlowChip(t('params.format'),fmtLbl)
+    +'</div>';
+  stages.push({icon:'play',title:t('review.stage_output'),feeders:outFeeders,body:out});
+  el.innerHTML=stages.map(function(s,i){
+    return (s.feeders||'')
+      +'<div class="flow-stage'+(i===0||i===stages.length-1?' io':'')+'">'
+      +'<div class="flow-stage-head"><span class="flow-stage-num">'+(i+1)+'</span>'+h3FlowIcon(s.icon)+'<span class="flow-stage-title">'+esc(s.title)+'</span></div>'
+      +s.body+'</div>'
+      +(i<stages.length-1?'<div class="flow-connector" aria-hidden="true"></div>':'');
+  }).join('');
+}
 function h3M3Summary(){
   var m3=state.modifiers.m3||{video_refs:[],audio_refs:[]};
   var vc=(m3.video_refs||[]).length, ac=(m3.audio_refs||[]).length;
@@ -1690,38 +1814,14 @@ function renderJobDefinition(){
   }).join('')+'</div>';
 }
 function renderReview(){
-  var el=document.getElementById('rv-model');
+  var el=document.getElementById('rv-prompt');
   if(!el) return;
   if(!state.promptEdited && state.refImages.some(Boolean)){
     try{ state.genForm.prompt=buildComposedPrompt(state.promptLibrary||{},state); }catch(_){}
   }
-  var tierDef=h3TierDef(state.promptLibrary,state.tier);
-  document.getElementById('rv-tier').textContent=tierDef?((tierDef.name&&tierDef.name[LANG])||tierDef.name.it||tierDef.name.en):'—';
-  document.getElementById('rv-media').textContent=state.refImages.filter(Boolean).length+' / '+(tierDef?tierDef.constraints.max_pictures:0);
-  var rvM1=document.getElementById('rv-m1'); if(rvM1) rvM1.textContent=h3M1Label(state.modifiers.m1);
-  document.getElementById('rv-modifier').textContent=h3M2Label(state.modifiers.m2);
-  var rvM3=document.getElementById('rv-m3'); if(rvM3) rvM3.textContent=h3M3Summary();
-  var maxShots=h3EffectiveMaxShots(state.promptLibrary,state.tier,state.genForm.duration_sec,state.modifiers.m1);
-  var rvM4=document.getElementById('rv-m4'); if(rvM4) rvM4.textContent=state.genForm.duration_sec+' s · '+t('modifier.m4_shots').replace('{n}',String(maxShots));
-  var prof=usableProfiles().find(function(p){return p.id===state.genForm.model_profile;})||usableProfiles()[0];
-  var qMode=state.genForm.quality_mode||(state.genForm.use_turbo_lora==='true'?'turbo':'full');
-  var qLabel=qMode==='superdraft'?' · SuperDraft (4)':(qMode==='turbo'?' · Turbo':' · Full');
-  document.getElementById('rv-model').textContent=(prof.label.split('·')[0]||prof.label).trim()+qLabel;
-  var styleObj=state.styleOptions.find(function(s){return s.id===state.pb.style;});
-  var rvStyle=document.getElementById('rv-style'); if(rvStyle) rvStyle.textContent=styleObj?styleObj.label:(state.pb.style||'—');
-  document.getElementById('rv-duration').textContent=state.genForm.duration_sec+' s';
-  var fmt={ '9:16 (Portrait Widescreen)':t('params.fmt_916'), '16:9 (Widescreen)':t('params.fmt_169'), '1:1 (Square)':t('params.fmt_11') };
-  document.getElementById('rv-format').textContent=fmt[state.genForm.aspect_ratio]||state.genForm.aspect_ratio;
-  var rvAction=document.getElementById('rv-action'); if(rvAction){ var act=state.pb.action||''; rvAction.textContent=act?(act.length>100?act.slice(0,100)+'…':act):'—'; rvAction.title=act; }
-  var rvSpeech=document.getElementById('rv-speech'); if(rvSpeech) rvSpeech.textContent=h3SanitizeDialogue(state.pb.speechText)||'—';
-  var rvAvatar=document.getElementById('rv-avatar'); if(rvAvatar) rvAvatar.textContent=h3AvatarSummary();
-  var ordered=h3OrderedRefs(state.refImages,state.pb.roles||{});
-  var th=document.getElementById('rv-thumbs');
-  th.innerHTML=ordered.map(function(item,i){
-    var lbl=roleLabel(item.origIdx);
-    return '<div class="review-thumb"><img src="'+esc(item.img.preview)+'" width="64" height="64" alt="'+esc(t('images.reference_alt').replace('{n}',String(i+1)))+'"/><span class="role">#'+(i+1)+' '+esc(lbl)+'</span></div>';
-  }).join('');
-  document.getElementById('rv-prompt').textContent=state.genForm.prompt||'—';
+  el.textContent=state.genForm.prompt||'—';
+  var meta=document.getElementById('rv-prompt-meta');
+  if(meta) meta.textContent=state.genForm.prompt?(state.genForm.prompt.length+' '+t('review.chars')):'';
   var noteEl=document.getElementById('enhancer-prompt-note');
   if(noteEl){
     var eids=Array.isArray(state.genForm.enabled_enhancers)?state.genForm.enabled_enhancers:[];
@@ -1730,6 +1830,9 @@ function renderReview(){
     if(notes.length){ noteEl.innerHTML='<strong>Note Add-on attivi al lancio:</strong><br/>'+notes.map(esc).join('<br/>'); noteEl.hidden=false; }
     else { noteEl.hidden=true; }
   }
+  renderFlowDiagram();
+  var mcode=document.getElementById('rv-mermaid-code');
+  if(mcode&&state.rvMermaidAuto!==false) mcode.textContent=buildFlowMermaid(state.promptLibrary||{},state);
 }
 function safeDis(id,val){ var el=document.getElementById(id); if(el) el.disabled=val; }
 function safeOn(id,evt,fn){ var el=document.getElementById(id); if(el) el[evt]=fn; }
@@ -1767,7 +1870,6 @@ function renderStepPanels(){
   safeDis('s3-next',false);
   safeDis('s4-next',false);
   safeDis('s5-next',!h3DialogueReady());
-  safeDis('s6-next',!h3DialogueReady());
   safeDis('s1-prev',state.step<=1);
   safeDis('s2-prev',state.step<=1);
   safeDis('s3-prev',state.step<=1);
@@ -1783,6 +1885,8 @@ function renderStepPanels(){
     var gb=document.getElementById(gid);
     if(gb){ gb.disabled=genDis; gb.textContent=genTxt; }
   });
+  var s6n=document.getElementById('s6-next');
+  if(s6n){ s6n.disabled=genDis; }
   var outputFormat=document.getElementById('output-format'); if(outputFormat) outputFormat.textContent=String(state.genForm.aspect_ratio||'').split(' ')[0]||'—';
   var outputHint=document.getElementById('output-hint'); if(outputHint) outputHint.textContent=hasRefs?t('output.ready_hint'):t('gen.need_img');
   h3SyncModelCompat();
@@ -2381,6 +2485,7 @@ async function aiGenerateMermaid(btn){
     var r=await api('/api/v1/ai/mermaid',{method:'POST',body:JSON.stringify({spec:spec})});
     if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
     var d=await r.json();
+    state.rvMermaidAuto=false;
     box.hidden=false;
     codeEl.textContent=d.mermaid||'';
   }finally{ if(btn) btn.disabled=false; }
@@ -3650,7 +3755,7 @@ async function init(){
     safeOn('s4-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
     safeOn('s5-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
     safeOn('s5-next','onclick',function(){ if(state.step<7){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
-    safeOn('s6-next','onclick',function(){ if(state.step<7){ state.step++; state.maxStep=Math.max(state.maxStep,state.step); renderStepper(); renderStepPanels(); } });
+    safeOn('s6-next','onclick',function(){ submitGeneration(); });
     safeOn('s7-prev','onclick',function(){ if(state.step>1){ state.step--; renderStepper(); renderStepPanels(); } });
     safeOn('s7-new','onclick',resetStudioNew);
     safeOn('btn-compose','onclick',composePrompt);
@@ -3712,6 +3817,13 @@ async function init(){
     safeOn('btn-ai-extra','onclick',function(){ aiEnhanceField('f-extra','extra',this); });
     safeOn('pe-ai-compose','onclick',function(){ aiComposePrompt(this); });
     safeOn('btn-rv-mermaid','onclick',function(){ aiGenerateMermaid(this); });
+    safeOn('btn-rv-mermaid-copy','onclick',function(){
+      var codeEl=document.getElementById('rv-mermaid-code');
+      if(!codeEl) return;
+      var done=function(){ notify(t('prompt.copied')); };
+      if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(codeEl.textContent||'').then(done).catch(done); }
+      else done();
+    });
     safeOn('btn-upd-check','onclick',function(){ checkSystemUpdates(this); });
     safeOn('btn-upd-apply','onclick',function(){ applySystemUpdate(this); });
     safeOn('btn-hw-detect','onclick',function(){ detectHardware(this); });

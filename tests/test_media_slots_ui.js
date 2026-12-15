@@ -18,7 +18,7 @@ if (scriptStart < 0 || scriptEnd < 0) {
   process.exit(1);
 }
 let script = html.slice(scriptStart + 8, scriptEnd);
-const expose = `window.__h3x={state:state,h3ApplyTierDefinition:h3ApplyTierDefinition,renderStepPanels:renderStepPanels,renderStepper:renderStepper,renderTierGrid:renderTierGrid,renderMediaSlots:renderMediaSlots,h3TierDef:h3TierDef,mediaSlotsComplete:mediaSlotsComplete,h3DialogueReady:h3DialogueReady};`;
+const expose = `window.__h3x={state:state,h3ApplyTierDefinition:h3ApplyTierDefinition,renderStepPanels:renderStepPanels,renderStepper:renderStepper,renderTierGrid:renderTierGrid,renderMediaSlots:renderMediaSlots,h3TierDef:h3TierDef,mediaSlotsComplete:mediaSlotsComplete,h3DialogueReady:h3DialogueReady,buildFlowMermaid:buildFlowMermaid,h3FrameCount:h3FrameCount,renderFlowDiagram:renderFlowDiagram,renderReview:renderReview};`;
 const tail = script.lastIndexOf("})();");
 if (tail < 0) {
   console.error("CHIUSURA IIFE NON TROVATA");
@@ -182,6 +182,57 @@ single.slotsEl.innerHTML = "";
 let errHole = null;
 try { X.renderMediaSlots(); } catch (e) { errHole = e; }
 check("11 slot vuoto in mezzo non rompe il render", errHole === null && single.slotsEl.innerHTML.indexOf("media-add") >= 0);
+
+// 12. Diagramma di flusso Mermaid deterministico (senza AI)
+const X2 = sandbox.__h3x;
+check("12 h3FrameCount replica la formula dei frame H3", X2.h3FrameCount(10) === 243 && X2.h3FrameCount(5) === 124 && X2.h3FrameCount(15) === 362);
+X2.state.refImages = [];
+let mmErr = null, mm = "";
+try { mm = X2.buildFlowMermaid(libData, X2.state); } catch (e) { mmErr = e; }
+check("13 buildFlowMermaid non lancia eccezioni", mmErr === null && mm.indexOf("flowchart TD") === 0);
+check("14 diagramma con tier, template e output", mm.indexOf("Tier: ") >= 0 && mm.indexOf("template") >= 0 && mm.indexOf("Output: 10 s") >= 0);
+check("15 diagramma senza riferimenti indica input solo testo", mm.indexOf("solo testo") >= 0 && mm.indexOf("FL2VA") >= 0);
+X2.state.refImages = [{ preview: "data:image/png;base64,AAA", data: null, name: "soggetto.png" }];
+X2.state.pb.roles = { 0: "character" };
+X2.state.genForm.prompt = "Prompt di prova per la review";
+mm = X2.buildFlowMermaid(libData, X2.state);
+check("16 diagramma con immagine: Picture, ruolo e prompt composto", mm.indexOf("Picture 1") >= 0 && mm.indexOf("character") >= 0 && mm.indexOf("Prompt composto dal template (") >= 0);
+check("17 diagramma collega le fasi in ordine (motore, modificatori, regia, campionamento)", ["Motore:", "M1 keyframe:", "M2 ambiente:", "M4 budget:", "Regia:", "Campionamento:"].every((k) => mm.indexOf(k) >= 0));
+const badLabels = mm.split("\n").filter((l) => l.indexOf('["') >= 0).map((l) => {
+  const a = l.indexOf('["') + 2;
+  const b = l.lastIndexOf('"]');
+  return b > a ? l.slice(a, b) : "";
+}).join("\n");
+check("18 etichette del diagramma senza caratteri non validi per mermaid", !/["\[\]{}|]/.test(badLabels));
+
+// 19. Diagramma visivo incorporato: pipeline con anteprime immagini come blocchi feeder
+const visual = documentMock.getElementById("rv-flow-visual");
+visual.innerHTML = "";
+let vdErr = null;
+try { X2.renderFlowDiagram(); } catch (e) { vdErr = e; }
+check("19 renderFlowDiagram non lancia eccezioni", vdErr === null && visual.innerHTML.length > 0);
+check("20 pipeline completa: 5 fasi (input, regia, modificatori, qualità, output)", (visual.innerHTML.match(/class="flow-stage[" ]/g) || []).length === 5 && ["review.stage_input", "review.stage_direction", "review.stage_modifiers", "review.stage_quality", "review.stage_output"].every((k) => visual.innerHTML.indexOf(k) >= 0));
+check("21 input: le foto entrano come blocchi singoli verso il blocco Input", visual.innerHTML.indexOf('class="flow-feeder"') >= 0 && visual.innerHTML.indexOf('class="flow-img-item"') >= 0 && visual.innerHTML.indexOf('src="data:image/png;base64,AAA"') >= 0 && visual.innerHTML.indexOf("flow-img-role") >= 0 && visual.innerHTML.indexOf("flow-feeder-link") >= 0);
+check("22 fasi collegate da connettori", (visual.innerHTML.match(/class="flow-connector"/g) || []).length === 4);
+check("23 chip qualità con motore, formato, durata, frame e seed", ["params.arch", "params.format", "params.duration", "Frame", "params.mp", "params.seed"].every((k) => visual.innerHTML.indexOf(k) >= 0));
+
+// 24. Con avatar e titoli attivi: dialogo e titoli come blocchi verso la fase dedicata
+X2.state.pb.avatarEnabled = true;
+X2.state.pb.speechText = "Ciao a tutti";
+X2.state.pb.titleTracks = [{ text: "Titolo", start: 0, end: 2 }];
+X2.renderFlowDiagram();
+check("24 fase Avatar & Titoli con dialogo e titolo come feeder", visual.innerHTML.indexOf("review.stage_avatar") >= 0 && visual.innerHTML.indexOf("review.speech") >= 0 && visual.innerHTML.indexOf("review.titles") >= 0 && (visual.innerHTML.match(/class="flow-stage[" ]/g) || []).length === 6);
+X2.state.pb.avatarEnabled = false;
+X2.state.pb.titleTracks = [];
+
+// 25. Il pannello diagramma è sempre visibile in review e renderReview lo popola
+const box = documentMock.getElementById("rv-mermaid-box");
+const codeEl = documentMock.getElementById("rv-mermaid-code");
+check("25 pannello diagramma visibile di default in review", box.hidden === false);
+check("26 renderReview popola diagramma visivo e codice Mermaid", (function () {
+  try { X2.state.step = 6; X2.renderReview(); } catch (e) { return false; }
+  return visual.innerHTML.indexOf("flow-stage") >= 0 && codeEl.textContent.indexOf("flowchart TD") === 0;
+})());
 
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

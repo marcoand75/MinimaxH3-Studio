@@ -8,6 +8,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Modificato — 2026-12-15
 
+- Step 107: Review ricostruita attorno al diagramma di flusso e generazione diretta dallo Step 6:
+  - `app/ui/index.html`: il pannello «Diagramma del flusso» (schema visivo con le fasi Input → Regia → Modificatori → Avatar & Titoli → Qualità → Output) è subito sotto i pulsanti di navigazione ed è sempre visibile in Review; le immagini di riferimento entrano come blocchi singoli collegati al blocco Input, e dialogo, titoli, descrizione azione e testo su schermo entrano come blocchi feeder verso la fase di destinazione; aggiunti al diagramma i dati mancanti (motore Ref2VA/FL2VA risolto e numero di LoRA Enhancer attive); rimossi il vecchio riepilogo a card 1-4 e le anteprime fotografiche duplicate (i dati sono nel diagramma); il prompt composto è in un pannello dedicato sotto il diagramma, con contatore caratteri;
+  - `app/ui/index.html`: il pulsante dello Step 6 diventa «▶ Esegui generazione» e lancia direttamente il job con la stessa logica di abilitazione del pulsante di generazione; lo Step 7 resta come pannello del job avviato (definizione inviata + nuovo job) senza il pulsante di generazione duplicato;
+  - `app/ui/static/design-system.css`: stili dei blocchi feeder (fan-in) con connettore verso il blocco di destinazione e del pannello prompt dedicato;
+  - `app/ui/static/i18n.json`: chiavi `gen.execute`, `gen.queued_title`, `params.arch`, `params.enhancers` (IT/EN); rimosse le chiavi non più usate (`steps.6.next_generate`, `review.mermaid_hint`, `review.mermaid_auto`, `gen.ready_title`);
+  - `tests/test_history_ui.js` e `tests/test_media_slots_ui.js`: regressioni aggiornate su struttura della Review, feeder, pannello prompt, generazione dallo Step 6 e nuove chiavi i18n.
+
+### Modificato — 2026-12-15
+
 - Step 106: tipografia unificata — scala unica, font coerente e zoom testo a 5 livelli:
   - `app/ui/static/design-system.css`: introdotta la scala tipografica a 7 step (`--fs-2xs` 10px, `--fs-xs` 11px, `--fs-sm` 12px, `--fs-md` 13px, `--fs-lg` 14.5px, `--fs-xl` 17px, `--fs-2xl` 21px), tutti moltiplicati da `--fs-scale`; ogni dichiarazione `font-size` del CSS e del markup (incluse quelle generate via JS) ora usa i token, quindi il pulsante di zoom testo scala uniformemente tutta l'interfaccia; i controlli (`button, input, select, textarea`) ereditano la famiglia del documento e tutte le famiglie monospace sono unificate su `var(--font-mono)`;
   - `app/ui/index.html`: `.app-shell` usa `var(--font-sans)`; il gruppo di zoom testo nell'header passa da 3 a 5 livelli (`XS, S, M, L, XL` → scala 0.85 / 1 / 1.15 / 1.3 / 1.5) con etichette e aria-label IT/EN;
