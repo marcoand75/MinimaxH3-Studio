@@ -244,5 +244,21 @@ check("24.5 warning enhancer chiarito come ottimizzazione non testata", !!enhWar
   check(`24.${index + 6} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
 });
 
+// 25. Tipografia: scala unica, font ereditato e zoom testo a 5 livelli
+const css = fs.readFileSync(path.join(ROOT, "app", "ui", "static", "design-system.css"), "utf8");
+const fsTokens = ["--fs-2xs", "--fs-xs", "--fs-sm", "--fs-md", "--fs-lg", "--fs-xl", "--fs-2xl"];
+check("25.1 scala tipografica definita su 7 step legati a --fs-scale", fsTokens.every((t) => css.indexOf(t + ": calc(") >= 0) && css.indexOf("--fs-2xs: calc(10px * var(--fs-scale, 1))") >= 0);
+const allCss = css + html;
+const rawSizes = [...allCss.matchAll(/font-size:\s*([^;"}]+)/g)].map((m) => m[1].trim()).filter((v) => !v.startsWith("var(--fs-") && v !== ".8em");
+check("25.2 nessuna dimensione font esplicita residua fuori dalla scala", rawSizes.length === 0);
+const scales = [...html.matchAll(/class="font-scale-btn" data-scale="([\d.]+)"/g)].map((m) => m[1]);
+check("25.3 zoom testo a 5 livelli", JSON.stringify(scales) === JSON.stringify(["0.85", "1", "1.15", "1.3", "1.5"]));
+check("25.4 i controlli ereditano la famiglia tipografica", css.indexOf("button, input, select, textarea { font-family: inherit; }") >= 0 && html.indexOf("font-family:var(--font-sans)") >= 0);
+check("25.5 nessuna famiglia mono hardcoded residua", !/font-family:(?!\s*var\(--font-mono\))[^;"}]*mono/i.test(allCss.replace(/--font-mono:[^;]+;/g, "")));
+["top.font_xs", "top.font_xl"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`25.${index + 6} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

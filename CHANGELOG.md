@@ -8,6 +8,14 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Modificato — 2026-12-15
 
+- Step 106: tipografia unificata — scala unica, font coerente e zoom testo a 5 livelli:
+  - `app/ui/static/design-system.css`: introdotta la scala tipografica a 7 step (`--fs-2xs` 10px, `--fs-xs` 11px, `--fs-sm` 12px, `--fs-md` 13px, `--fs-lg` 14.5px, `--fs-xl` 17px, `--fs-2xl` 21px), tutti moltiplicati da `--fs-scale`; ogni dichiarazione `font-size` del CSS e del markup (incluse quelle generate via JS) ora usa i token, quindi il pulsante di zoom testo scala uniformemente tutta l'interfaccia; i controlli (`button, input, select, textarea`) ereditano la famiglia del documento e tutte le famiglie monospace sono unificate su `var(--font-mono)`;
+  - `app/ui/index.html`: `.app-shell` usa `var(--font-sans)`; il gruppo di zoom testo nell'header passa da 3 a 5 livelli (`XS, S, M, L, XL` → scala 0.85 / 1 / 1.15 / 1.3 / 1.5) con etichette e aria-label IT/EN;
+  - `app/ui/static/i18n.json`: chiavi `top.font_xs` e `top.font_xl` (IT/EN);
+  - `tests/test_history_ui.js`: regressioni 25.x su token della scala, assenza di dimensioni font esplicite residue, 5 livelli di zoom, ereditarietà del font e assenza di famiglie mono hardcoded.
+
+### Modificato — 2026-12-15
+
 - Step 105: superfici curate — tema scuro più leggibile, card con ombra e micro-interazioni, stepper più evidente:
   - `app/ui/static/design-system.css`: tema scuro schiarito (`--bg-canvas` #090b10 → #0e121a, superfici e bordi leggermente più chiari, gutter editor più leggibile, `theme-color` allineato); nuovo token `--shadow-card-hover` per entrambi i temi; le card del workflow (tier, slot immagini, modificatori, preset qualità, definizione job) hanno ombra leggera, transizione e sollevamento al passaggio del mouse, con anello d'accento sulle selezioni; i pulsanti hanno micro-interazione hover/active (translateY) oltre a filter/background; lo stepper evidenzia il passo corrente (nome in accento) e i passaggi completati (nome pieno, puntino verde già presente) con ingrandimento del puntino all'hover;
   - `app/ui/index.html`: `renderStepper()` espone `data-state` sul pulsante del passo (done/current/pending) per la nuova evidenza CSS.

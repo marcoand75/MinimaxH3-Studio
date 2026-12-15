@@ -97,6 +97,10 @@
       "it": "Dimensione testo",
       "en": "Text size"
     },
+    "font_xs": {
+      "it": "Testo molto piccolo",
+      "en": "Very small text"
+    },
     "font_sm": {
       "it": "Testo piccolo",
       "en": "Small text"
@@ -108,6 +112,10 @@
     "font_lg": {
       "it": "Testo grande",
       "en": "Large text"
+    },
+    "font_xl": {
+      "it": "Testo molto grande",
+      "en": "Very large text"
     },
     "tasks": {
       "it": "Download & Task",
