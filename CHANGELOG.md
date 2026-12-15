@@ -6,6 +6,12 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Modificato — 2026-12-15
+
+- Step 105: superfici curate — tema scuro più leggibile, card con ombra e micro-interazioni, stepper più evidente:
+  - `app/ui/static/design-system.css`: tema scuro schiarito (`--bg-canvas` #090b10 → #0e121a, superfici e bordi leggermente più chiari, gutter editor più leggibile, `theme-color` allineato); nuovo token `--shadow-card-hover` per entrambi i temi; le card del workflow (tier, slot immagini, modificatori, preset qualità, definizione job) hanno ombra leggera, transizione e sollevamento al passaggio del mouse, con anello d'accento sulle selezioni; i pulsanti hanno micro-interazione hover/active (translateY) oltre a filter/background; lo stepper evidenzia il passo corrente (nome in accento) e i passaggi completati (nome pieno, puntino verde già presente) con ingrandimento del puntino all'hover;
+  - `app/ui/index.html`: `renderStepper()` espone `data-state` sul pulsante del passo (done/current/pending) per la nuova evidenza CSS.
+
 ### Risolto — 2026-12-15
 
 - Step 104: nuovo progetto — Step 2 Immagini bloccato. In un progetto nuovo, dopo la scelta del tier, lo Step 2 mostrava il titolo con area slot vuota e i pulsanti di navigazione nello stato precedente: la costruzione dell'anteprima `<img>` era uscita dal ramo condizionale dello slot pieno (regressione introdotta dalla navigazione tra le foto di libreria), quindi `renderMediaSlots()` lanciava `Cannot read properties of undefined (reading 'preview')` sul primo slot vuoto e non popolava mai `#media-slots`; con un progetto caricato (slot pieni) il difetto non si manifestava. L'anteprima è ora costruita solo quando lo slot contiene un'immagine.

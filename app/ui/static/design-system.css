@@ -6,17 +6,17 @@
   color-scheme: dark;
 
   /* Surfaces */
-  --bg-canvas: #090b10;
-  --bg-surface-1: #0f131c;
-  --bg-surface-2: #161b28;
-  --bg-surface-3: #1e2536;
-  --bg-glass: rgba(15, 19, 28, 0.84);
-  --bg-media-badge: rgba(9, 11, 16, 0.80);
-  --bg-overlay: rgba(5, 7, 12, 0.72);
+  --bg-canvas: #0e121a;
+  --bg-surface-1: #141a26;
+  --bg-surface-2: #1a2130;
+  --bg-surface-3: #232c40;
+  --bg-glass: rgba(20, 26, 38, 0.86);
+  --bg-media-badge: rgba(10, 13, 20, 0.82);
+  --bg-overlay: rgba(8, 11, 18, 0.74);
 
   /* Borders & Focus */
-  --border-subtle: rgba(148, 163, 184, 0.12);
-  --border-default: rgba(148, 163, 184, 0.22);
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-default: rgba(148, 163, 184, 0.26);
   --border-focus: #38bdf8;
   --border-glow: rgba(56, 189, 248, 0.22);
 
@@ -51,7 +51,7 @@
   --chart-area-1: rgba(129, 140, 248, 0.16);
   --chart-area-2: rgba(16, 185, 129, 0.12);
   --chart-grid: rgba(148, 163, 184, 0.13);
-  --editor-gutter-bg: #0c1018;
+  --editor-gutter-bg: #111726;
   --editor-line-active: rgba(99, 102, 241, 0.10);
 
   /* Elevation & Spacing */
@@ -62,6 +62,7 @@
   --control-h: 36px;
   --cta-h: 46px;
   --shadow-card: 0 6px 22px -6px rgba(0, 0, 0, 0.55);
+  --shadow-card-hover: 0 12px 26px -10px rgba(0, 0, 0, 0.60);
   --shadow-glow: 0 0 22px -4px rgba(99, 102, 241, 0.45);
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
   --font-mono: "JetBrains Mono", "Fira Code", ui-monospace, monospace;
@@ -121,6 +122,7 @@
 
   /* Elevation */
   --shadow-card: 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+  --shadow-card-hover: 0 10px 22px -10px rgba(15, 23, 42, 0.16);
   --shadow-glow: 0 8px 20px -6px rgba(79, 70, 229, 0.32);
 }
 
@@ -194,6 +196,9 @@
   white-space: nowrap;
 }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn { transition: filter 0.15s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn:active:not(:disabled) { transform: translateY(0); }
 .btn-primary { background: var(--app-primary-grad); color: var(--app-primary-text); box-shadow: var(--app-shadow); }
 .btn-primary:hover:not(:disabled) { filter: brightness(1.12); }
 .btn-secondary { background: var(--app-surface-2); color: var(--app-text); border-color: var(--app-border); }
@@ -576,7 +581,10 @@ label { font-size: calc(11px * var(--fs-scale, 1)); font-weight: 600; color: var
 .stepbar .step-desc { display: block; font-size: calc(10px * var(--fs-scale, 1)); font-weight: 500; color: var(--text-muted); white-space: normal; line-height: 1.25; max-width: 100%; }
 .stepbar button:disabled { opacity: 0.55; cursor: default; }
 .stepbar [aria-current="step"] { color: var(--accent-primary); }
-.stepbar .step-dot { width: 34px; height: 34px; padding: 0; font-size: 14px; }
+.stepbar [aria-current="step"] .step-name { color: var(--accent-primary); font-weight: 800; }
+.stepbar button[data-state="done"] .step-name { color: var(--text-primary); }
+.stepbar .step-dot { width: 34px; height: 34px; padding: 0; font-size: 14px; transition: transform 0.15s ease, box-shadow 0.15s ease; }
+.stepbar button:not(:disabled):hover .step-dot { transform: scale(1.07); }
 .stepline { height: 2px; border-radius: 2px; background: var(--border-subtle); }
 .stepline.done { background: var(--accent-primary); }
 .step-name { margin: 0 0 2px; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
@@ -1972,3 +1980,15 @@ body:not(.aimode-on) .ai-only { display: none !important; }
   white-space: pre-wrap;
 }
 .warn-note + .warn-note { margin-top: 6px; }
+
+/* ---------- Superfici curate: ombra leggera e micro-interazioni (docs/UI §2) ---------- */
+.tier-card, .media-slot, .modifier-card, .preset-card, .jobdef-card {
+  box-shadow: var(--shadow-card);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+.tier-card:hover, .media-slot:hover, .modifier-card:hover, .preset-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-card-hover);
+}
+.tier-card:active, .media-slot:active, .preset-card:active, .modifier-opt:active { transform: translateY(0); }
+.tier-card.on, .preset-card.on { box-shadow: 0 0 0 2px var(--accent-primary), var(--shadow-card-hover); }
