@@ -288,5 +288,13 @@ check("26.9 blocchi feeder nel diagramma (foto/testi verso il blocco destinazion
 });
 check("26.18 chiavi i18n non più usate rimosse", i18nGet(i18n, "steps.6.next_generate") === undefined && i18nGet(i18n, "review.mermaid_hint") === undefined && i18nGet(i18n, "review.mermaid_auto") === undefined && i18nGet(i18n, "gen.ready_title") === undefined);
 
+// 27. Export .zip dei progetti: nome mmh3s-<progetto>.zip e download con API key
+const projectsPy = fs.readFileSync(path.join(ROOT, "app", "projects.py"), "utf8");
+check("27.1 export zip rinominato mmh3s-<progetto>.zip", projectsPy.indexOf('return f"mmh3s-{slug}.zip"') >= 0);
+check("27.2 export zip non usa più il link <a> senza header API", html.indexOf('href="/api/v1/projects/\'+esc(p.id)+\'/export"') < 0);
+check("27.3 export zip usa la chiamata API autenticata", html.indexOf("await api('/api/v1/projects/'+encodeURIComponent(pid)+'/export')") >= 0);
+check("27.4 il download usa il nome file restituito dal server", html.indexOf("cd.match(/filename=\"([^\"]+)\"/)") >= 0 && html.indexOf("a.download=fname;") >= 0);
+check("27.5 i18n projects.exported_ok completo IT/EN", !!i18nGet(i18n, "projects.exported_ok"));
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

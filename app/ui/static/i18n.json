@@ -1614,6 +1614,10 @@
     "search_ph": {
       "it": "🔍 Cerca progetto per nome o template...",
       "en": "🔍 Search project by name or template..."
+    },
+    "exported_ok": {
+      "it": "Progetto esportato",
+      "en": "Project exported"
     }
   },
   "engine": {

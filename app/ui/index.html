@@ -776,7 +776,7 @@ rules:{text_encoder_device:'cpu',attention_backend:'sage',reserve_vram:0.9,ref_r
 };
 var ws=null;
 function apiHeaders(){ return state.config.network&&state.config.network.api_key?{'X-API-Key':state.config.network.api_key}:{}; }
-async function api(path,opts){ var h=Object.assign({'Content-Type':'application/json'},apiHeaders(),opts&&opts.headers||{}); var resp=await fetch(path,Object.assign({headers:h},opts)); var body=await resp.text(); return { ok:resp.ok, status:resp.status, headers:resp.headers, json:function(){ try{ return Promise.resolve(JSON.parse(body)); }catch(e){ return Promise.resolve({}); } }, text:function(){ return Promise.resolve(body); } }; }
+async function api(path,opts){ var h=Object.assign({'Content-Type':'application/json'},apiHeaders(),opts&&opts.headers||{}); var resp=await fetch(path,Object.assign({headers:h},opts)); var body=await resp.text(); return { ok:resp.ok, status:resp.status, headers:resp.headers, json:function(){ try{ return Promise.resolve(JSON.parse(body)); }catch(e){ return Promise.resolve({}); } }, text:function(){ return Promise.resolve(body); }, blob:function(){ return resp.blob(); } }; }
 function notify(msg,type){ type=type||'info'; var el=document.createElement('div'); el.className='toast '+(type==='error'?'error':'info'); el.setAttribute('role',type==='error'?'alert':'status'); el.innerHTML='<span>'+esc(msg)+'</span><button class="close" type="button" aria-label="'+esc(t('about.close'))+'">&times;</button>'; el.querySelector('.close').onclick=function(){ el.remove(); }; document.getElementById('toast-container').appendChild(el); setTimeout(function(){ el.remove(); },4000); }
 state.settingsSub='hardware';
 function setSettingsSubtab(sub){
@@ -2970,11 +2970,24 @@ function renderProjects(){
   var curId=state.currentProject&&state.currentProject.id;
   listEl.innerHTML='<div class="proj-grid">'+filtered.map(function(p){
     var thumb=p.thumbnail_url?'<img class="proj-thumb" src="'+esc(p.thumbnail_url)+'" alt=""/>':'<div class="proj-thumb">🎬</div>';
-    return '<div class="proj-card'+(curId===p.id?' active':'')+'"><div class="proj-card-top">'+thumb+'<div class="proj-card-meta"><div class="proj-card-title" title="'+esc(p.name)+'">'+esc(p.name)+'</div><div class="proj-card-sub">'+esc(p.tier||'—')+' · '+esc(String(p.ref_count||0))+' ref'+(p.title_count?' · '+p.title_count+' tit':'')+' · '+fmtDate(p.updated_at)+'</div></div></div><div class="proj-card-actions"><button type="button" class="btn btn-primary" data-pact="open" data-pid="'+esc(p.id)+'">'+esc(t('projects.open'))+'</button><a class="btn btn-secondary" href="/api/v1/projects/'+esc(p.id)+'/export" download>'+esc(t('projects.export'))+'</a><button type="button" class="btn btn-danger" data-pact="del" data-pid="'+esc(p.id)+'">'+esc(t('projects.delete'))+'</button></div></div>';
+    return '<div class="proj-card'+(curId===p.id?' active':'')+'"><div class="proj-card-top">'+thumb+'<div class="proj-card-meta"><div class="proj-card-title" title="'+esc(p.name)+'">'+esc(p.name)+'</div><div class="proj-card-sub">'+esc(p.tier||'—')+' · '+esc(String(p.ref_count||0))+' ref'+(p.title_count?' · '+p.title_count+' tit':'')+' · '+fmtDate(p.updated_at)+'</div></div></div><div class="proj-card-actions"><button type="button" class="btn btn-primary" data-pact="open" data-pid="'+esc(p.id)+'">'+esc(t('projects.open'))+'</button><button type="button" class="btn btn-secondary" data-pact="export" data-pid="'+esc(p.id)+'">'+esc(t('projects.export'))+'</button><button type="button" class="btn btn-danger" data-pact="del" data-pid="'+esc(p.id)+'">'+esc(t('projects.delete'))+'</button></div></div>';
   }).join('')+'</div>';
   listEl.querySelectorAll('[data-pact]').forEach(function(b){
     var pid=b.dataset.pid;
     if(b.dataset.pact==='open') b.onclick=function(){ openProject(pid); };
+    else if(b.dataset.pact==='export') b.onclick=async function(){
+      var r=await api('/api/v1/projects/'+encodeURIComponent(pid)+'/export');
+      if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+      var blob=await r.blob();
+      var cd=r.headers.get('Content-Disposition')||'';
+      var m=cd.match(/filename="([^"]+)"/);
+      var fname=m?m[1]:'project.zip';
+      var url=URL.createObjectURL(blob);
+      var a=document.createElement('a');
+      a.href=url; a.download=fname; a.click();
+      URL.revokeObjectURL(url);
+      notify(t('projects.exported_ok')||'Progetto esportato');
+    };
     else if(b.dataset.pact==='del') b.onclick=function(){ deleteProjectItem(pid); };
   });
 }

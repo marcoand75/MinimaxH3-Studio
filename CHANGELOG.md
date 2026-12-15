@@ -24,6 +24,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   - `app/ui/static/i18n.json`: chiavi `gen.execute`, `gen.queued_title`, `params.arch`, `params.enhancers` (IT/EN); rimosse le chiavi non più usate (`steps.6.next_generate`, `review.mermaid_hint`, `review.mermaid_auto`, `gen.ready_title`);
   - `tests/test_history_ui.js` e `tests/test_media_slots_ui.js`: regressioni aggiornate su struttura della Review, feeder, pannello prompt, generazione dallo Step 6 e nuove chiavi i18n.
 
+### Risolto — 2026-12-15
+
+- Step 108: esportazione `.zip` dei progetti non funzionante. Il pulsante «Esporta .zip» era un link `<a href>` che non poteva inviare l'intestazione `X-API-Key`: con una API key configurata la richiesta terminava con errore 401 e nessun file veniva scaricato. Ora l'esportazione passa dalla chiamata API autenticata (che restituisce il `Content-Disposition` con il nome file) e il download avviene come blob. Il file esportato si chiama `mmh3s-<nome-progetto>.zip` (prima `<slug>.h3proj.zip`).
+  - `app/ui/index.html`: `api()` espone il metodo `blob()`, il pulsante di esportazione diventa un bottone con handler dedicato e mostra una notifica di conferma;
+  - `app/projects.py`: `export_zip()` restituisce `mmh3s-<slug>.zip`; aggiornate le docstring di modulo e metodi;
+  - `app/ui/static/i18n.json`: nuova chiave `projects.exported_ok` (IT/EN);
+  - `tests/test_project_export.py`: nuovi test backend su nome file, contenuto dell'archivio e round-trip export → import con conservazione di ruoli e asset;
+  - `tests/test_history_ui.js`: nuove regressioni 27.x sulla chiamata API autenticata e sul nome file.
+
 ### Modificato — 2026-12-15
 
 - Step 106: tipografia unificata — scala unica, font coerente e zoom testo a 5 livelli:

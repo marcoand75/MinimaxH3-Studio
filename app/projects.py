@@ -4,7 +4,7 @@ Ogni progetto è salvato in ``data/projects/<project_id>/`` con:
 - ``project.json``: metadati + stato completo dello Studio (tier, pb, genForm, modifiers, titleTracks)
 - ``assets/``: copie locali delle immagini di riferimento e delle eventuali risorse M3 (video/audio)
 
-Supporta anche export/import in archivio ``.h3proj.zip``.
+Supporta anche export/import in archivio ``mmh3s-<progetto>.zip``.
 """
 
 from __future__ import annotations
@@ -243,7 +243,7 @@ class ProjectStore:
         return target
 
     def export_zip(self, project_id: str) -> tuple[str, bytes]:
-        """Esporta il progetto completo (manifest + assets/) in un archivio ZIP."""
+        """Esporta il progetto completo (manifest + assets/) come ``mmh3s-<progetto>.zip``."""
         pdir = self._proj_dir(project_id)
         if not (pdir / "project.json").is_file():
             raise FileNotFoundError("Progetto non trovato")
@@ -254,10 +254,10 @@ class ProjectStore:
             for item in pdir.rglob("*"):
                 if item.is_file():
                     zf.write(item, item.relative_to(pdir).as_posix())
-        return f"{slug}.h3proj.zip", buf.getvalue()
+        return f"mmh3s-{slug}.zip", buf.getvalue()
 
     def import_zip(self, raw_bytes: bytes) -> Dict[str, Any]:
-        """Importa un archivio ``.h3proj.zip`` assegnando un nuovo ID univoco."""
+        """Importa un archivio ``mmh3s-<progetto>.zip`` assegnando un nuovo ID univoco."""
         buf = io.BytesIO(raw_bytes)
         with zipfile.ZipFile(buf, "r") as zf:
             names = zf.namelist()
