@@ -8,6 +8,16 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Risolto — 2026-12-16
 
+- Step 111: l'app appariva vuota per qualche secondo dopo il caricamento e la schermata di avvio non era allineata al design system. L'overlay di bootstrap ora copre l'intera UI finché i dati non sono pronti, i caricamenti partono in parallelo e la splash desktop usa gli stessi token del design system.
+  - `app/ui/index.html`: aggiunto overlay `#boot-overlay` nel body (prima di `.app-shell`) con logo, titolo, versione, barra di avanzamento e stato; l'overlay è rimosso dal DOM solo dopo che tutti i dati sono caricati e la UI è renderizzata;
+  - `app/ui/index.html`: `init()` ora usa `Promise.all` per avviare i 9 caricamenti in parallelo invece di await seriali; ogni passo passa da `bootStep()` che gestisce l'avanzamento e gli errori senza bloccare gli altri;
+  - `app/ui/index.html`: `bootDone()` e `bootFail()` gestiscono rispettivamente la chiusura e l'errore dell'overlay; `init().catch(bootFail)` garantisce che l'app non resti bloccata dietro l'overlay;
+  - `app/ui/static/i18n.json`: nuove chiavi `boot.loading`, `boot.ready` e `boot.failed` (IT/EN);
+  - `app/desktop.py`: `SPLASH_CSS` estratto come stringa condivisa; `SPLASH_HTML` e `MENU_HTML` usano gli stessi token del design system (`--bg-canvas`, `--bg-surface-1`, `--text-primary`, ecc.) invece di colori hardcoded; aggiunto il supporto al tema chiaro (`[data-theme="light"]`); il menu traduce ora anche il pulsante «Gestione Avatar / Oggetti» in inglese; il testo del menu elenca i 6 step reali (Tier, Immagini, Modificatori, Parametri, Stile, Review);
+  - `app/desktop.py`: `background_color` della finestra desktop aggiornato a `#0e121a` (coerente con `--bg-canvas`);
+  - `tests/test_boot_ui.js`: nuovo file con 46 regressioni (overlay presente e visibile durante il caricamento, barra di avanzamento, parallelizzazione, gestione errori, chiavi i18n, stile allineato ai token, nessun colore hardcoded, reduced-motion);
+  - `tests/test_desktop_splash.py`: nuovo file con 8 regressioni Python (CSS valido, token presenti, nessuna graffa doppia, tema light, testo 6 step, traduzione completa, reduced-motion).
+
 - Step 110: nel template «Soggetto + Ambiente» i selettori della libreria proponevano la categoria sbagliata: lo slot *scene* offriva gli oggetti (*props*) e lo slot *secondary prop* offriva le scene (*scenes*). La causa era il riordino delle reference per priorità di ruolo: `submitGeneration()` invia le immagini nell'ordine `character, prop, scene` (ordine in cui il motore le numera come `<Picture N>`) e salvava `ref_roles` in quell'ordine, ma il reload li ripristinava posizionalmente. I ruoli finivano quindi sugli slot sbagliati rispetto alla semantica del tier.
   - `app/ui/index.html`: `submitGeneration()` salva anche `ref_slots`, l'indice dello slot di origine di ogni reference; `loadJob()` usa questi indici per ricollocare le immagini e i ruoli nel loro slot (i job storici senza `ref_slots` mantengono il ripristino posizionale);
   - `app/ui/index.html`: `saveCurrentProject()` invia lo slot di origine di ogni reference e `openProject()` ricostruisce la griglia e la mappa ruoli usando quello slot, invece dell'indice compatto della lista salvata (gli slot vuoti non vengono salvati e spostavano i ruoli);

@@ -157,6 +157,31 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 .summary-label{font-size: var(--fs-2xs);color:var(--text-secondary);text-transform:uppercase;letter-spacing:.02em;font-weight:700}
 .summary-value.vram{color:var(--app-spark-vram)}
 .summary-value.ram{color:var(--app-spark-ram)}
+/* Overlay di avvio: copre l'app finche' i dati non sono pronti, cosi' il
+   frontend appare gia' popolato. Stessi token del design system. */
+#boot-overlay{position:fixed;inset:0;z-index:9998;display:flex;align-items:center;justify-content:center;
+  background:var(--bg-canvas);color:var(--text-primary);
+  font-family:var(--font-sans);
+  transition:opacity .28s ease,visibility .28s ease}
+#boot-overlay[hidden]{display:flex;opacity:0;visibility:hidden;pointer-events:none}
+.boot-card{width:420px;max-width:92vw;padding:30px 32px 26px;border-radius:var(--radius-lg);
+  background:var(--bg-surface-1);border:1px solid var(--border-default);
+  box-shadow:var(--shadow-card);text-align:center;position:relative;overflow:hidden}
+.boot-card::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent-grad)}
+.boot-logo{width:76px;height:76px;display:block;margin:0 auto}
+.boot-title{font-size:var(--fs-xl);font-weight:800;letter-spacing:.01em;margin-top:14px}
+.boot-sub{font-size:var(--fs-sm);color:var(--text-secondary);margin-top:4px}
+.boot-ver{display:inline-block;margin-top:10px;padding:2px 9px;border-radius:var(--radius-pill);
+  font-family:var(--font-mono);font-size:var(--fs-2xs);
+  color:var(--accent-cyan);background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.22)}
+.boot-bar{height:4px;border-radius:99px;background:var(--bg-surface-3);margin:20px 0 0;overflow:hidden}
+.boot-bar>div{height:100%;width:0;border-radius:99px;background:var(--accent-grad);
+  transition:width .25s ease}
+.boot-status{margin-top:10px;font-family:var(--font-mono);
+  font-size:var(--fs-2xs);color:var(--text-muted);min-height:1.2em}
+.boot-error{margin-top:12px;font-size:var(--fs-sm);color:var(--status-danger);display:none}
+#boot-overlay.is-error .boot-error{display:block}
+@media (prefers-reduced-motion: reduce){#boot-overlay{transition:none}#boot-overlay[hidden]{opacity:0}}
 </style>
 <link rel="stylesheet" href="/static/design-system.css?v=2.4" />
 <script>
@@ -164,6 +189,19 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 </script>
 </head>
 <body>
+<!-- Overlay di avvio: mostrato subito, nascosto solo quando i dati sono pronti.
+     Inline e senza dipendenze: deve apparire prima del primo render dell'app. -->
+<div id="boot-overlay" role="status" aria-live="polite" aria-label="Caricamento in corso">
+  <div class="boot-card">
+    <img class="boot-logo" src="/static/icon.svg" alt="" width="76" height="76"/>
+    <div class="boot-title">MiniMax H3 Studio</div>
+    <div class="boot-sub">Reference-to-Video &middot; Audio Stereo</div>
+    <div class="boot-ver" id="boot-ver">v1.2.0</div>
+    <div class="boot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="boot-bar"><div id="boot-fill"></div></div>
+    <div class="boot-status" id="boot-status">Avvio&hellip;</div>
+    <div class="boot-error" id="boot-error" role="alert"></div>
+  </div>
+</div>
 <a class="skip-link" href="#main-content" data-i18n="a11y.skip">Vai al contenuto</a>
 <div class="app-shell">
 <header class="app-header">
@@ -3790,6 +3828,48 @@ window.h3CheckBeforeClose=function(){
   return {dirty:!!state.projectDirty, reasons:reasons};
 };
 
+// ---- Bootstrap: overlay finche' i dati non sono pronti ----
+// L'overlay e' gia' nel markup (visibile prima del primo render): qui si
+// aggiorna l'avanzamento e lo si rimuove solo a dati caricati, cosi' la UI
+// non appare mai vuota per qualche secondo.
+var BOOT_TOTAL=10, BOOT_DONE=0;
+function bootTick(){
+  BOOT_DONE++;
+  var pct=Math.min(100,Math.round(BOOT_DONE/BOOT_TOTAL*100));
+  var fill=document.getElementById('boot-fill'); if(fill) fill.style.width=pct+'%';
+  var bar=document.getElementById('boot-bar'); if(bar) bar.setAttribute('aria-valuenow',String(pct));
+  var st=document.getElementById('boot-status');
+  if(st) st.textContent=t('boot.loading')+' '+BOOT_DONE+'/'+BOOT_TOTAL;
+  // La versione arriva da loadConfig(): la riporto anche nell'overlay.
+  var av=document.getElementById('app-version'), bv=document.getElementById('boot-ver');
+  if(av&&bv&&av.textContent) bv.textContent=av.textContent;
+}
+function bootDone(){
+  var st=document.getElementById('boot-status'); if(st) st.textContent=t('boot.ready');
+  var fill=document.getElementById('boot-fill'); if(fill) fill.style.width='100%';
+  var ov=document.getElementById('boot-overlay');
+  if(ov){
+    // hidden => fade-out via CSS; l'overlay viene tolto dal DOM dopo la transizione
+    ov.hidden=true;
+    setTimeout(function(){ if(ov.parentNode) ov.parentNode.removeChild(ov); },400);
+  }
+  // Il contenuto e' gia' renderizzato: niente da sbloccare.
+}
+function bootFail(err){
+  console.error('boot',err);
+  var ov=document.getElementById('boot-overlay'); if(!ov) return;
+  ov.classList.add('is-error');
+  var box=document.getElementById('boot-error');
+  if(box) box.textContent=t('boot.failed');
+  // L'app resta comunque utilizzabile: l'overlay non deve bloccarla per sempre.
+  setTimeout(bootDone,2500);
+}
+// Ogni caricamento e' indipendente: partono tutti insieme e un errore su uno non
+// blocca gli altri ne' l'avvio dell'app.
+function bootStep(fn){
+  return Promise.resolve().then(fn).catch(function(e){ console.error('boot step',e); }).then(bootTick);
+}
+
 async function init(){
   window.addEventListener('beforeunload',function(ev){
     var chk=window.h3CheckBeforeClose();
@@ -3809,21 +3889,25 @@ async function init(){
   safeOn('frame-zoom-close','onclick',function(){ var m=document.getElementById('frame-zoom-modal'); if(m) m.hidden=true; });
   var spark=document.getElementById('spark'); if(spark&&window.ResizeObserver){ new ResizeObserver(function(){ if(typeof drawSpark==='function') drawSpark(); }).observe(spark); }
   var promptArea=document.getElementById('f-prompt'); if(promptArea){ promptArea.addEventListener('input',updatePromptMeta); }
-  await fetch('/static/i18n.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){I18N=d;}).catch(function(){I18N={};});
+  await bootStep(function(){ return fetch('/static/i18n.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){I18N=d;}).catch(function(){I18N={};}); });
   setTheme(document.documentElement.getAttribute('data-theme')||'dark');
   setFontScale(localStorage.getItem('h3-font-scale')||'1');
   document.querySelectorAll('#font-scale-grp .font-scale-btn').forEach(function(b){ b.onclick=function(){ setFontScale(b.dataset.scale); }; });
   safeOn('btn-lang','onclick',function(){ setLang(LANG==='it'?'en':'it'); });
   var langBtn=document.getElementById('btn-lang'); if(langBtn) langBtn.textContent=LANG==='it'?'EN':'IT';
-  await loadConfig();
-  await loadPromptLibrary();
-  await loadAssets();
-  await pollStatus();
-  await loadQueue();
-  await loadHistory();
-  await loadProjects();
-  await loadLibrary();
-  await loadTasksUI();
+  // I caricamenti sono indipendenti: in parallelo, non in sequenza. Prima erano
+  // 9 await seriali e l'utente vedeva la UI vuota per tutta la loro durata.
+  await Promise.all([
+    bootStep(loadConfig),
+    bootStep(loadPromptLibrary),
+    bootStep(loadAssets),
+    bootStep(pollStatus),
+    bootStep(loadQueue),
+    bootStep(loadHistory),
+    bootStep(loadProjects),
+    bootStep(loadLibrary),
+    bootStep(loadTasksUI)
+  ]);
   renderStepper();
   renderStepPanels();
   renderSummary();
@@ -4007,8 +4091,10 @@ async function init(){
     safeOn('btn-about-close','onclick',function(){ setTab('studio'); });
     document.querySelectorAll('.tab-btn').forEach(function(b){ b.onclick=function(){ setTab(b.dataset.tab); }; });
   }catch(e){ console.warn('[h3] handler error:',e); }
+  // Dati e UI pronti: solo ora l'overlay lascia spazio all'app gia' popolata.
+  bootDone();
 }
-if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',init); else init();
+if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ init().catch(bootFail); }); else init().catch(bootFail);
 })();
 </script>
 </body>

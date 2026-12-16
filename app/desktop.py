@@ -54,26 +54,44 @@ def _app_version() -> str:
 _APP_VER = _app_version()
 _ICON_ICO = Path(__file__).parent / "ui" / "static" / "icon.ico"
 
+# Splash e menu: stessi token del design system dell'app (dark-first).
+# Stringa semplice (non f-string): le graffe del CSS restano singole.
+SPLASH_CSS = """
+  :root {
+    --bg-canvas:#0e121a; --bg-surface-1:#141a26; --bg-surface-2:#1a2130; --bg-surface-3:#232c40;
+    --border-default:rgba(148,163,184,.26); --text-primary:#f1f5f9; --text-secondary:#94a3b8;
+    --text-muted:#64748b; --accent-primary:#6366f1; --accent-cyan:#06b6d4;
+    --accent-grad:linear-gradient(135deg,#6366f1 0%,#06b6d4 100%);
+    --radius-lg:14px; --radius-pill:9999px; --shadow-card:0 6px 22px -6px rgba(0,0,0,.55);
+    --font-sans:"Inter","Segoe UI",system-ui,sans-serif;
+    --font-mono:"JetBrains Mono","Fira Code",ui-monospace,monospace;
+  }
+  [data-theme="light"] {
+    --bg-canvas:#f4f6fa; --bg-surface-1:#ffffff; --bg-surface-2:#eef2f7; --bg-surface-3:#e2e8f0;
+    --border-default:rgba(15,23,42,.16); --text-primary:#0f172a; --text-secondary:#475569;
+    --text-muted:#64748b; --accent-primary:#4f46e5; --accent-cyan:#0891b2;
+    --shadow-card:0 6px 22px -6px rgba(15,23,42,.18);
+  }
+  * { box-sizing:border-box; }
+  html,body { height:100%; margin:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-sans); background:var(--bg-canvas); color:var(--text-primary); }
+  .box { text-align:center; padding:32px; }
+  .title { font-size:17px; font-weight:800; margin-top:14px; letter-spacing:.01em; }
+  .sub { font-size:12px; color:var(--text-secondary); margin-top:4px; }
+  .ver { display:inline-block; margin-top:10px; padding:2px 9px; border-radius:var(--radius-pill);
+    font-family:var(--font-mono); font-size:10px; color:var(--accent-cyan);
+    background:rgba(6,182,212,.12); border:1px solid rgba(6,182,212,.22); }
+  .bar { width:240px; height:4px; border-radius:99px; background:var(--bg-surface-3); margin:20px auto 0; overflow:hidden; }
+  .bar > div { height:100%; width:38%; border-radius:99px; background:var(--accent-grad);
+    animation:slide 1.1s ease-in-out infinite; }
+  .status { font-size:10px; color:var(--text-muted); margin-top:10px; font-family:var(--font-mono); }
+  @keyframes slide { 0%{transform:translateX(-110%)} 100%{transform:translateX(300%)} }
+  @media (prefers-reduced-motion: reduce) { .bar > div { animation:none; width:100%; } }
+"""
+
 SPLASH_HTML = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>MiniMax H3 Studio</title>
-<style>
-  * {{ box-sizing:border-box; }}
-  html,body {{ height:100%; margin:0; display:flex; align-items:center; justify-content:center;
-    font-family:"Inter","Segoe UI",system-ui,sans-serif; background:#090b10; color:#f1f5f9;
-    background-image:radial-gradient(circle at 50% 35%, rgba(99,102,241,.14), transparent 55%); }}
-  .box {{ text-align:center; padding:32px; }}
-  .title {{ font-size:22px; font-weight:800; margin-top:16px; letter-spacing:.02em; }}
-  .sub {{ font-size:12px; color:#94a3b8; margin-top:6px; }}
-  .ver {{ display:inline-block; margin-top:10px; padding:2px 8px; border-radius:9999px;
-    font-family:ui-monospace,monospace; font-size:11px; color:#38bdf8;
-    background:rgba(56,189,248,.12); border:1px solid rgba(56,189,248,.22); }}
-  .bar {{ width:240px; height:4px; border-radius:99px; background:#161b28; margin:20px auto 0; overflow:hidden; }}
-  .bar > div {{ height:100%; width:38%; border-radius:99px;
-    background:linear-gradient(90deg,#6366f1,#06b6d4); animation:slide 1.1s ease-in-out infinite; }}
-  .status {{ font-size:11px; color:#64748b; margin-top:10px; font-family:ui-monospace,monospace; }}
-  @keyframes slide {{ 0%{{transform:translateX(-110%)}} 100%{{transform:translateX(300%)}} }}
-  @media (prefers-reduced-motion: reduce) {{ .bar > div {{ animation:none; width:100%; }} }}
-</style></head>
+<style>{SPLASH_CSS}</style></head>
 <body><div class="box">
   {LOGO_SVG}
   <div class="title">MiniMax H3 Studio</div>
@@ -81,34 +99,41 @@ SPLASH_HTML = f"""<!DOCTYPE html>
   <div class="ver">v{_APP_VER}</div>
   <div class="bar"><div></div></div>
   <div class="status">Avvio servizi locali &amp; motore...</div>
-</div></body></html>"""
+</div>
+<script>
+(function(){{
+  try {{
+    var th = localStorage.getItem('h3-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', th);
+    if (localStorage.getItem('h3-lang') === 'en') {{
+      document.documentElement.lang = 'en';
+      var st = document.querySelector('.status');
+      if (st) st.textContent = 'Starting local services & engine...';
+    }}
+  }} catch(e) {{}}
+}})();
+</script></body></html>"""
 
 MENU_HTML = f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8"><title>MiniMax H3 Studio</title>
 <link rel="icon" type="image/svg+xml" href="/static/icon.svg" />
-<style>
-  * {{ box-sizing:border-box; }}
-  html,body {{ height:100%; margin:0; display:flex; align-items:center; justify-content:center;
-    font-family:"Inter","Segoe UI",system-ui,sans-serif; background:#090b10; color:#f1f5f9;
-    background-image:radial-gradient(circle at 50% 25%, rgba(99,102,241,.14), transparent 55%); }}
-  .card {{ width:440px; max-width:92vw; background:#0f131c; border:1px solid rgba(148,163,184,.22);
-    border-radius:16px; padding:28px; box-shadow:0 20px 60px -20px rgba(0,0,0,.85); text-align:center;
-    position:relative; overflow:hidden; }}
+<style>{SPLASH_CSS}
+  .card {{ width:440px; max-width:92vw; background:var(--bg-surface-1);
+    border:1px solid var(--border-default); border-radius:var(--radius-lg); padding:28px;
+    box-shadow:var(--shadow-card); text-align:center; position:relative; overflow:hidden; }}
   .card::before {{ content:""; position:absolute; left:0; right:0; top:0; height:2px;
-    background:linear-gradient(135deg,#6366f1 0%,#06b6d4 100%); }}
-  .title {{ font-size:20px; font-weight:800; margin-top:12px; letter-spacing:.02em; }}
-  .sub {{ font-size:12px; color:#94a3b8; margin-top:4px; }}
-  .ver {{ display:inline-block; margin-top:8px; padding:2px 8px; border-radius:9999px;
-    font-family:ui-monospace,monospace; font-size:10px; color:#94a3b8;
-    background:#161b28; border:1px solid rgba(148,163,184,.16); }}
+    background:var(--accent-grad); }}
   .actions {{ margin-top:20px; display:flex; flex-direction:column; gap:10px; }}
   .row {{ display:flex; align-items:center; justify-content:center; gap:10px; width:100%; height:44px;
-    border-radius:10px; border:1px solid rgba(148,163,184,.22); background:#161b28; color:#f1f5f9;
-    font-size:13px; font-weight:700; cursor:pointer; transition:filter .15s, border-color .15s; text-decoration:none; }}
-  .row:hover {{ filter:brightness(1.12); border-color:#6366f1; }}
-  .row.primary {{ background:linear-gradient(135deg,#6366f1 0%,#06b6d4 100%); border-color:transparent;
-    color:#fff; box-shadow:0 0 22px -4px rgba(99,102,241,.45); }}
-  .hint {{ font-size:11px; color:#94a3b8; margin-top:16px; line-height:1.55; }}
+    border-radius:10px; border:1px solid var(--border-default); background:var(--bg-surface-3);
+    color:var(--text-primary); font-size:13px; font-weight:700; cursor:pointer;
+    transition:transform .12s ease, filter .15s, border-color .15s; text-decoration:none; }}
+  .row:hover {{ filter:brightness(1.12); border-color:var(--accent-primary); transform:translateY(-1px); }}
+  .row:active {{ transform:translateY(0); }}
+  .row.primary {{ background:var(--accent-grad); border-color:transparent; color:#fff;
+    box-shadow:0 0 22px -4px rgba(99,102,241,.45); }}
+  .hint {{ font-size:11px; color:var(--text-secondary); margin-top:16px; line-height:1.55; }}
+  @media (prefers-reduced-motion: reduce) {{ .row {{ transition:none }} .row:hover {{ transform:none }} }}
 </style></head>
 <body><div class="card">
   {LOGO_SVG}
@@ -120,17 +145,19 @@ MENU_HTML = f"""<!DOCTYPE html>
     <a class="row" id="btn-library" href="/menu/library">&#128100; <span id="lbl-library">Gestione Avatar / Oggetti</span></a>
     <a class="row" id="btn-manage" href="/menu/manage">&#9881; <span id="lbl-manage">Configura / Gestisci</span></a>
   </div>
-  <div class="hint" id="lbl-hint">Inizia: workflow guidato a 6 passaggi (Tier, Immagini, Modificatori, Qualit&agrave; &amp; Avatar, Review, Genera).<br>
+  <div class="hint" id="lbl-hint">Inizia: workflow guidato a 6 passaggi (Tier, Immagini, Modificatori, Parametri, Stile, Review).<br>
     Configura: motore, modelli, regole di generazione e setup.</div>
 </div>
 <script>
 (function(){{
   try {{
+    document.documentElement.setAttribute('data-theme', localStorage.getItem('h3-theme') || 'dark');
     if (localStorage.getItem('h3-lang') === 'en') {{
       document.documentElement.lang = 'en';
       document.getElementById('lbl-start').textContent = 'Start Studio';
+      document.getElementById('lbl-library').textContent = 'Manage Avatars / Objects';
       document.getElementById('lbl-manage').textContent = 'Configure / Manage';
-      document.getElementById('lbl-hint').innerHTML = 'Start Studio: 6-step guided workflow (Tier, Images, Modifiers, Quality &amp; Avatar, Review, Generate).<br>Configure: engine, models, generation rules and setup.';
+      document.getElementById('lbl-hint').innerHTML = 'Start Studio: 6-step guided workflow (Tier, Images, Modifiers, Parameters, Style, Review).<br>Configure: engine, models, generation rules and setup.';
     }}
   }} catch(e) {{}}
 }})();
@@ -331,7 +358,7 @@ def main(argv: Optional[list] = None) -> int:
             height=800,
             resizable=True,
             min_size=(960, 640),
-            background_color="#090b10",
+            background_color="#0e121a",
         )
 
         def _log_shown():

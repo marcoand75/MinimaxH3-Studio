@@ -2265,5 +2265,19 @@
       "it": "Mancanti (slot)",
       "en": "Missing (slots)"
     }
+  },
+  "boot": {
+    "loading": {
+      "it": "Caricamento dati…",
+      "en": "Loading data…"
+    },
+    "ready": {
+      "it": "Pronto",
+      "en": "Ready"
+    },
+    "failed": {
+      "it": "Avvio incompleto: alcuni dati non sono disponibili. L'app si apre comunque.",
+      "en": "Startup incomplete: some data is unavailable. The app will open anyway."
+    }
   }
 }
