@@ -113,12 +113,12 @@ def main() -> int:
             check("setup: backup contiene la config 0.9.0", backed.get("app_version") == "0.9.0")
 
         final_config = json.loads((install / "config.json").read_text(encoding="utf-8"))
-        check("config: app_version aggiornato", final_config.get("app_version") == "1.0.0", final_config.get("app_version"))
+        check("config: app_version aggiornato", final_config.get("app_version") == "1.2.0", final_config.get("app_version"))
         check("config: api_key preservata", final_config["network"]["api_key"] == "TEST-KEY-SEGRETA")
         check("config: output_dir personalizzato preservato",
               final_config["paths"]["output_dir"] == str(tmp / "MieiVideo"))
         check("config: VERSION destinazione aggiornato",
-              (install / "VERSION").read_text(encoding="utf-8").strip() == "1.0.0")
+              (install / "VERSION").read_text(encoding="utf-8").strip() == "1.2.0")
 
         # delta: file divergente riscritto, file mancante ripristinato, obsoleto rimosso
         check("sync: file divergente aggiornato",

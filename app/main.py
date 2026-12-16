@@ -368,7 +368,7 @@ async def lifespan(app: FastAPI):
     await supervisor.stop_async_safe()
 
 
-app = FastAPI(title="MiniMax H3 Studio & API Server", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="MiniMax H3 Studio & API Server", version="1.2.0", lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 

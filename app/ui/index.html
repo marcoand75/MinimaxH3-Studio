@@ -2800,7 +2800,7 @@ function renderAbout(){
   var specs=Array.isArray(t('about.specs_items'))?t('about.specs_items'):[];
   var rawDocs=(I18N&&I18N.about&&Array.isArray(I18N.about.docs_links))?I18N.about.docs_links:[];
   var docs=rawDocs.map(function(d){ return {file:d.file,label:d[LANG]||d.it||d.en||d.file}; });
-  var appVer=state.config.app_version||'1.0.0';
+  var appVer=state.config.app_version||'1.2.0';
   var libVer=lib.version||'1.2.0';
   var engSt=t('top.engine_'+(state.status.engine_status||'stopped'));
   var html='<div class="about-shell">';
