@@ -8,6 +8,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Risolto — 2026-12-16
 
+- Step 112: nello Storico «Esegui» ora resta sulla schermata storico, «Carica» chiede conferma se il progetto corrente non è salvato e atterra su Review, l'esportazione .zip chiede dove salvare il file.
+  - `app/ui/index.html`: `rerunJob()` non cambia più schermata — il job rieseguito viene accodato e la lista storico si aggiorna restando sulla vista corrente;
+  - `app/ui/index.html`: `loadJob()` chiede conferma con `projects.confirm_overwrite` quando `state.projectDirty` è vero; rispondendo sì salva il progetto prima di caricare il job, rispondendo no carica comunque;
+  - `app/ui/index.html`: `loadJob()` atterra sullo step 6 (Review e conferma) invece che sullo step 5 (Stile);
+  - `app/ui/index.html`: `saveCurrentProject()` restituisce `true` (salvato), `false` (fallito) o `'needs-name'` (manca il nome): in quest'ultimo caso il caricamento viene interrotto con un avviso invece di sovrascrivere il progetto;
+  - `app/ui/index.html`: l'export .zip usa la File System Access API (`showSaveFilePicker`) per chiedere il percorso di destinazione, con `suggestedName` `mmh3s-<progetto>.zip` e filtro `application/zip`; l'annullamento dell'utente non genera errori e il download classico con `<a download>` resta come ripiego per i browser senza API;
+  - `app/ui/static/i18n.json`: nuove chiavi `projects.confirm_overwrite`, `projects.save_failed`, `projects.name_required` (IT/EN);
+  - `tests/test_history_ui.js`: regressioni 31.x (rerun senza cambio schermata, conferma sul progetto non salvato, arrivo su Review, ritorni di `saveCurrentProject`) e 32.x (export con picker, gestione annullamento, fallback download).
+
 - Step 111: l'app appariva vuota per qualche secondo dopo il caricamento e la schermata di avvio non era allineata al design system. L'overlay di bootstrap ora copre l'intera UI finché i dati non sono pronti, i caricamenti partono in parallelo e la splash desktop usa gli stessi token del design system.
   - `app/ui/index.html`: aggiunto overlay `#boot-overlay` nel body (prima di `.app-shell`) con logo, titolo, versione, barra di avanzamento e stato; l'overlay è rimosso dal DOM solo dopo che tutti i dati sono caricati e la UI è renderizzata;
   - `app/ui/index.html`: `init()` ora usa `Promise.all` per avviare i 9 caricamenti in parallelo invece di await seriali; ogni passo passa da `bootStep()` che gestisce l'avanzamento e gli errori senza bloccare gli altri;

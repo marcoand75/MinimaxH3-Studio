@@ -1634,6 +1634,34 @@
     "export_failed": {
       "it": "Esportazione fallita.",
       "en": "Export failed."
+    },
+    "confirm_overwrite": {
+      "it": "Il progetto corrente non è salvato. Vuoi salvarlo prima di caricare un altro progetto?",
+      "en": "The current project is unsaved. Do you want to save it before loading another project?"
+    },
+    "confirm_unsaved": {
+      "it": "Il progetto corrente non è salvato. Vuoi continuarne uno senza salvare?",
+      "en": "The current project is unsaved. Do you want to continue without saving?"
+    },
+    "save_before_load": {
+      "it": "Salva prima di caricare",
+      "en": "Save before loading"
+    },
+    "skip_save": {
+      "it": "Non salvare",
+      "en": "Don't save"
+    },
+    "saving": {
+      "it": "Salvataggio in corso…",
+      "en": "Saving…"
+    },
+    "save_failed": {
+      "it": "Salvataggio fallito.",
+      "en": "Save failed."
+    },
+    "name_required": {
+      "it": "Assegna un nome al progetto nella barra in alto, poi riprova.",
+      "en": "Assign a project name in the top bar, then try again."
     }
   },
   "engine": {

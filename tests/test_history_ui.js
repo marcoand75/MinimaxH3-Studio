@@ -154,7 +154,7 @@ check("19.1 select f-light chiuso correttamente e light-hint come sibling", html
 check("19.2 colonna destra sticky agganciata all'aside del monitor", html.indexOf(".grid-2>aside:last-child{position:sticky") >= 0);
 check("19.3 s4-next non è bloccato dal dialogo (i campi dialogo sono nello step 5)", html.indexOf("safeDis('s4-next',false)") >= 0 && html.indexOf("safeDis('s4-next',!h3DialogueReady())") < 0);
 check("19.4 campi liberi sincronizzati anche nello step 4", html.indexOf("if(state.step===4||state.step===5){ syncFreeFields();") >= 0);
-check("19.5 loadJob atterra sullo step 5 (Stile) con Review raggiungibile", html.indexOf("state.step=5; state.maxStep=6; notify(t('history.reloaded'))") >= 0);
+check("19.5 loadJob atterra sullo step 6 (Review) con il job pronto", html.indexOf("state.step=6; state.maxStep=6; notify(t('history.reloaded'))") >= 0);
 check("19.6 openProject atterra sullo step 5 (Stile)", html.indexOf("state.step=state.tier?(loadedRefs.length?5:2):1;") >= 0);
 check("19.7 bottone mute agganciato in JS (nessun onclick inline)", html.indexOf('onclick="toggleVideoMute') < 0 && html.indexOf("vp.querySelector('.video-mute-btn')") >= 0);
 check("19.8 banner enhancer condizionale agli enhancer attivi", html.indexOf('id="enhancers-warning"') >= 0 && html.indexOf("function updateEnhancersWarning()") >= 0 && html.indexOf("w.style.display=on?'inline-flex':'none';") >= 0);
@@ -332,6 +332,22 @@ check("30.2 renderStepPanels usa h3AllowNoImg()", html.indexOf("var allowNoImg=h
 // submitGeneration non deve piu duplicare la logica allowNoImg: deve chiamare l'helper.
 const submitSrc = html.slice(html.indexOf("async function submitGeneration()"), html.indexOf("async function h3ApiErr("));
 check("30.3 submitGeneration usa h3AllowNoImg() e non duplica la logica", submitSrc.indexOf("var allowNoImg=h3AllowNoImg();") >= 0 && submitSrc.indexOf("compatible_arch") < 0);
+
+// 31. Esegui resta sullo storico; Carica chiede conferma e atterra su Review
+check("31.1 rerunJob non cambia schermata (nessun setTab)", html.indexOf("async function rerunJob(id)") >= 0 && html.indexOf("async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; } state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }") >= 0);
+check("31.2 loadJob chiede conferma se il progetto non è salvato", html.indexOf("if(state.projectDirty){") >= 0 && html.indexOf("confirm(t('projects.confirm_overwrite'))") >= 0);
+check("31.3 loadJob atterra sullo step 6 (Review)", html.indexOf("state.step=6; state.maxStep=6; notify(t('history.reloaded'))") >= 0);
+check("31.4 loadJob gestisce il ritorno di saveCurrentProject", html.indexOf("if(saved===false){ notify(t('projects.save_failed'),'error'); return; }") >= 0 && html.indexOf("if(saved==='needs-name'){ notify(t('projects.name_required'),'info'); return; }") >= 0);
+check("31.5 saveCurrentProject ritorna true/false/needs-name", html.indexOf("return 'needs-name';") >= 0 && html.indexOf("return false;") >= 0 && html.indexOf("return true;") >= 0);
+["projects.confirm_overwrite", "projects.save_failed", "projects.name_required"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`31.${index + 6} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
+// 32. Export zip: richiesta del percorso di salvataggio
+check("32.1 export usa showSaveFilePicker per chiedere dove salvare", html.indexOf("window.showSaveFilePicker") >= 0 && html.indexOf("suggestedName: fname") >= 0);
+check("32.2 export gestisce l'annullamento del picker (AbortError)", html.indexOf("err&&err.name==='AbortError'") >= 0);
+check("32.3 export mantiene il fallback al download classico", html.indexOf("a.download=fname;") >= 0);
 
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);
