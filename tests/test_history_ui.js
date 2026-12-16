@@ -298,6 +298,38 @@ check("27.2 export zip non usa più il link <a> senza header API", html.indexOf(
 check("27.3 export zip usa la chiamata API autenticata", html.indexOf("await api('/api/v1/projects/'+encodeURIComponent(pid)+'/export')") >= 0);
 check("27.4 il download usa il nome file restituito dal server", html.indexOf("cd.match(/filename=\"([^\"]+)\"/)") >= 0 && html.indexOf("a.download=fname;") >= 0);
 check("27.5 i18n projects.exported_ok completo IT/EN", !!i18nGet(i18n, "projects.exported_ok"));
+["projects.exporting", "projects.export_empty", "projects.export_failed"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`27.${index + 6} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
+// 28. Export .zip: il body non deve essere consumato prima di blob()
+//     (prima api() faceva resp.text() e poi resp.blob() -> "body already read").
+check("28.1 api() legge il body in modo lazy", html.indexOf("function readBody(){ if(!bodyPromise) bodyPromise=resp.text(); return bodyPromise; }") >= 0);
+check("28.2 blob() non riusa il body letto come testo", html.indexOf("blob:function(){ return resp.blob(); }") >= 0);
+check("28.3 handler export protetto da try/catch con notifica di errore", html.indexOf("catch(e){") >= 0 && html.indexOf("notify(msg+(e&&e.message?(' ('+e.message+')'):''),'error');") >= 0);
+check("28.4 handler export disabilita il bottone durante il download", html.indexOf("btn.disabled=true;") >= 0 && html.indexOf("btn.disabled=false;") >= 0);
+check("28.5 handler export usa tOr() per i fallback reali", html.indexOf("tOr('projects.export_failed'") >= 0 && html.indexOf("tOr('projects.exporting'") >= 0);
+check("28.6 l'ancora di download viene aggiunta al DOM e poi rimossa", html.indexOf("document.body.appendChild(a);") >= 0 && html.indexOf("a.remove();") >= 0);
+
+// 29. Banner rosso in alto con il motivo del blocco, aggiornato in tempo reale
+check("29.1 banner #step-blocker presente tra stepper e pannelli", html.indexOf('id="step-blocker"') >= 0 && html.indexOf('id="step-blocker-text"') >= 0);
+check("29.2 il banner usa role=alert ed aria-live assertivo", html.indexOf('id="step-blocker" hidden role="alert" aria-live="assertive"') >= 0);
+check("29.3 il banner precede #step-panels nel markup", html.indexOf('id="step-blocker"') < html.indexOf('id="step-panels"') && html.indexOf('id="step-blocker"') > html.indexOf('id="stepper"'));
+check("29.4 renderStepPanels() aggiorna il banner", html.indexOf("renderStepBlocker();") >= 0);
+check("29.5 il blocker calcola il motivo per ogni step", html.indexOf("function h3StepBlockerReason(step)") >= 0 && ["step===1", "step===2", "step===3", "step===4", "step===5", "step===6"].every((k) => html.indexOf(k) >= 0));
+check("29.6 il banner mostra il motivo in rosso (CSS dedicato)", css.indexOf(".step-blocker") >= 0 && css.indexOf("color: var(--status-danger);") >= 0 && css.indexOf("background: var(--status-danger-bg);") >= 0);
+["blocker.tier_missing", "blocker.slots_missing", "blocker.m1_needs_pictures", "blocker.model_missing", "blocker.duration_missing", "blocker.dialogue_missing", "blocker.images_missing", "blocker.submitting"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`29.${index + 7} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
+// 30. allowNoImg condiviso fra UI e submitGeneration
+check("30.1 esiste l'helper h3AllowNoImg()", html.indexOf("function h3AllowNoImg(){") >= 0);
+check("30.2 renderStepPanels usa h3AllowNoImg()", html.indexOf("var allowNoImg=h3AllowNoImg();") >= 0);
+// submitGeneration non deve piu duplicare la logica allowNoImg: deve chiamare l'helper.
+const submitSrc = html.slice(html.indexOf("async function submitGeneration()"), html.indexOf("async function h3ApiErr("));
+check("30.3 submitGeneration usa h3AllowNoImg() e non duplica la logica", submitSrc.indexOf("var allowNoImg=h3AllowNoImg();") >= 0 && submitSrc.indexOf("compatible_arch") < 0);
 
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

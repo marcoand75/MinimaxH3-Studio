@@ -216,6 +216,40 @@
       "en": "Done"
     }
   },
+  "blocker": {
+    "tier_missing": {
+      "it": "Seleziona il tipo di lavoro (tier) per continuare.",
+      "en": "Select the work type (tier) to continue."
+    },
+    "slots_missing": {
+      "it": "Immagine obbligatoria mancante: {slots}. Caricala o selezionala dalla libreria.",
+      "en": "Missing required image: {slots}. Upload it or pick it from the library."
+    },
+    "m1_needs_pictures": {
+      "it": "Il modificatore M1 selezionato richiede almeno {n} immagini di riferimento.",
+      "en": "The selected M1 modifier requires at least {n} reference images."
+    },
+    "model_missing": {
+      "it": "Seleziona il modello base per continuare.",
+      "en": "Select the base model to continue."
+    },
+    "duration_missing": {
+      "it": "Imposta una durata valida per continuare.",
+      "en": "Set a valid duration to continue."
+    },
+    "dialogue_missing": {
+      "it": "Scrivi il testo parlato da pronunciare (o modifica il prompt) per continuare.",
+      "en": "Write the spoken dialogue (or edit the prompt) to continue."
+    },
+    "images_missing": {
+      "it": "Carica almeno un'immagine di riferimento, oppure scegli il motore Solo Testo nello Step 4.",
+      "en": "Upload at least one reference image, or choose the Text Only engine in Step 4."
+    },
+    "submitting": {
+      "it": "Generazione in corso: attendi il completamento del job.",
+      "en": "Generation in progress: wait for the job to complete."
+    }
+  },
   "tier": {
     "title": {
       "it": "1 · Scegli il tipo di lavoro",
@@ -1588,6 +1622,18 @@
     "exported_ok": {
       "it": "Progetto esportato",
       "en": "Project exported"
+    },
+    "exporting": {
+      "it": "Esportazione…",
+      "en": "Exporting…"
+    },
+    "export_empty": {
+      "it": "Il file esportato è vuoto.",
+      "en": "The exported file is empty."
+    },
+    "export_failed": {
+      "it": "Esportazione fallita.",
+      "en": "Export failed."
     }
   },
   "engine": {

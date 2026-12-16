@@ -601,6 +601,25 @@ label { font-size: var(--fs-xs); font-weight: 600; color: var(--text-secondary);
 .stepline.done { background: var(--accent-primary); }
 .step-name { margin: 0 0 2px; font-size: var(--fs-sm); font-weight: 800; text-transform: uppercase; letter-spacing: 0.02em; }
 
+/* Banner reasons: why the current step cannot proceed. Always on top of the panels. */
+.step-blocker {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--status-danger);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--status-danger-bg);
+  color: var(--status-danger);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.step-blocker[hidden] { display: none; }
+.step-blocker-icon { flex-shrink: 0; line-height: 1.35; }
+.step-blocker-text { min-width: 0; overflow-wrap: anywhere; }
+
 .monitor-card .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .summary-item { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: var(--bg-surface-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-sm); }
 .summary-value { font-family: var(--font-mono); font-weight: 800; font-size: var(--fs-md); line-height: 1.2; }

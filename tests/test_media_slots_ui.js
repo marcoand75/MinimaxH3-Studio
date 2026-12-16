@@ -18,7 +18,7 @@ if (scriptStart < 0 || scriptEnd < 0) {
   process.exit(1);
 }
 let script = html.slice(scriptStart + 8, scriptEnd);
-const expose = `window.__h3x={state:state,h3ApplyTierDefinition:h3ApplyTierDefinition,renderStepPanels:renderStepPanels,renderStepper:renderStepper,renderTierGrid:renderTierGrid,renderMediaSlots:renderMediaSlots,h3TierDef:h3TierDef,mediaSlotsComplete:mediaSlotsComplete,h3DialogueReady:h3DialogueReady,buildFlowMermaid:buildFlowMermaid,h3FrameCount:h3FrameCount,renderFlowDiagram:renderFlowDiagram,renderReview:renderReview,h3OrderedRefs:h3OrderedRefs,h3SlotRoleId:h3SlotRoleId};`;
+const expose = `window.__h3x={state:state,h3ApplyTierDefinition:h3ApplyTierDefinition,renderStepPanels:renderStepPanels,renderStepper:renderStepper,renderTierGrid:renderTierGrid,renderMediaSlots:renderMediaSlots,h3TierDef:h3TierDef,mediaSlotsComplete:mediaSlotsComplete,h3DialogueReady:h3DialogueReady,buildFlowMermaid:buildFlowMermaid,h3FrameCount:h3FrameCount,renderFlowDiagram:renderFlowDiagram,renderReview:renderReview,h3OrderedRefs:h3OrderedRefs,h3SlotRoleId:h3SlotRoleId,h3AllowNoImg:h3AllowNoImg,h3StepBlockerReason:h3StepBlockerReason,renderStepBlocker:renderStepBlocker};`;
 const tail = script.lastIndexOf("})();");
 if (tail < 0) {
   console.error("CHIUSURA IIFE NON TROVATA");
@@ -278,6 +278,62 @@ X2.state.pb.roles = { 0: "scene" };
 X2.h3ApplyTierDefinition(libData, "T1_subject_environment");
 check("28.1 gli slot senza immagine ricevono il ruolo di default del tier", X2.state.pb.roles[1] === "scene" && X2.state.pb.roles[2] === "prop");
 check("28.2 il ruolo già scelto dallo utente viene conservato", X2.state.pb.roles[0] === "scene");
+
+// 29. Banner dei blocchi: mostra in alto il motivo per cui non si puo avanzare,
+//     e lo aggiorna in tempo reale quando l'utente completa la selezione.
+const blockerBox = documentMock.getElementById("step-blocker");
+const blockerText = documentMock.getElementById("step-blocker-text");
+X2.state.step = 1;
+X2.state.tier = null;
+X2.state.refImages = [];
+X2.renderStepPanels();
+check("29.1 senza tier il banner e visibile con il motivo", blockerBox.hidden === false && blockerText.textContent.length > 0);
+const reasonTier = blockerText.textContent;
+X2.state.tier = "T1_subject_environment";
+X2.h3ApplyTierDefinition(libData, X2.state.tier);
+X2.renderStepPanels();
+check("29.2 scelto il tier il banner del passo 1 sparisce", blockerBox.hidden === true);
+
+X2.state.step = 2;
+X2.state.refImages = [];
+X2.renderStepPanels();
+check("29.3 senza immagini obbligatorie il banner e visibile", blockerBox.hidden === false && blockerText.textContent.length > 0);
+const reasonSlots = blockerText.textContent;
+check("29.4 il motivo indica gli slot mancanti", reasonSlots !== reasonTier && reasonSlots.length > 0);
+// Completando tutti gli slot obbligatori il banner si aggiorna subito.
+const requiredIdx = libData.tiers.T1_subject_environment.slots.filter((s) => s.required).map((s) => s.index - 1);
+X2.state.refImages[requiredIdx[0]] = { preview: "data:image/png;base64,AAA", data: null, name: "soggetto.png" };
+X2.renderStepPanels();
+check("29.5a con un solo slot obbligatorio compilato il banner resta visibile", blockerBox.hidden === false);
+requiredIdx.slice(1).forEach((i) => {
+  X2.state.refImages[i] = { preview: "data:image/png;base64,BBB", data: null, name: "slot-" + (i + 1) + ".png" };
+});
+X2.renderStepPanels();
+check("29.5 compilati tutti gli slot obbligatori il banner del passo 2 sparisce", blockerBox.hidden === true);
+
+// Lo stesso banner segnala i blocchi del passo 6 (review).
+X2.state.step = 6;
+X2.state.refImages = [];
+X2.state.genForm.arch_mode = "ref2va";
+X2.renderStepPanels();
+check("29.6 senza immagini il banner del passo 6 segnala il motivo", blockerBox.hidden === false && blockerText.textContent.length > 0);
+X2.state.genForm.arch_mode = "fl2va";
+X2.renderStepPanels();
+check("29.7 con il solo testo il blocco immagini sparisce", blockerBox.hidden === true);
+X2.state.genForm.arch_mode = "ref2va";
+
+// 30. allowNoImg: la UI e submitGeneration condividono la stessa regola.
+X2.state.genForm.arch_mode = "fl2va";
+check("30.1 h3AllowNoImg() vero con arch_mode fl2va", X2.h3AllowNoImg() === true);
+X2.state.genForm.arch_mode = "ref2va";
+X2.state.catalog = null;
+check("30.2 h3AllowNoImg() falso con ref2va e senza enhancer fl2va", X2.h3AllowNoImg() === false);
+X2.state.genForm.arch_mode = "auto";
+X2.state.catalog = { enhancer_loras: [{ id: "e1", compatible_arch: ["fl2va"] }] };
+X2.state.genForm.enabled_enhancers = ["e1"];
+check("30.3 h3AllowNoImg() vero in auto con enhancer solo fl2va", X2.h3AllowNoImg() === true);
+X2.state.genForm.enabled_enhancers = [];
+check("30.4 h3AllowNoImg() falso in auto senza enhancer fl2va", X2.h3AllowNoImg() === false);
 
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

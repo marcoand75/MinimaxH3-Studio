@@ -6,6 +6,21 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Risolto — 2026-12-16
+
+- Step 109: l'esportazione `.zip` dei progetti non produceva alcun effetto. `api()` leggeva subito il body della risposta con `resp.text()`; la chiamata successiva a `resp.blob()` rilanciava quindi «body stream already read» e l'eccezione non gestita non mostrava nulla all'utente. Ora il body viene letto in modo lazy (una sola promise, riusata fra `json()` e `text()`), così `blob()` funziona.
+  - `app/ui/index.html`: `api()` differisce la lettura del body; il handler di esportazione è protetto da `try/catch`, disabilita il bottone durante il download, segnala gli errori con una notifica e usa il nome file restituito dal server (`Content-Disposition`);
+  - `app/ui/index.html`: introdotto `tOr()`, che fornisce un fallback reale quando una chiave i18n non esiste (`t()` restituisce la chiave stessa);
+  - `app/ui/static/i18n.json`: nuove chiavi `projects.exporting`, `projects.export_empty` e `projects.export_failed` (IT/EN);
+  - `tests/test_history_ui.js`: regressioni 27.6-27.8 e 28.x sulla lettura lazy del body e sulla robustezza dell'handler di esportazione.
+
+- Step 109: motivo del blocco sempre visibile in alto. Quando non era possibile procedere al passo successivo per un campo mancante o non confermato, il pulsante «Avanti» restava semplicemente disabilitato senza spiegare il perché. Ora un banner rosso, collocato tra la barra dei passaggi e i pannelli, riporta il motivo del blocco e si aggiorna in tempo reale a ogni modifica.
+  - `app/ui/index.html`: aggiunti `#step-blocker` (con `role="alert"` e `aria-live="assertive"`) e la funzione `h3StepBlockerReason()`, che calcola il motivo per ciascun passo: tier non selezionato, slot obbligatori mancanti (con i nomi dei slot), M1 che richiede più reference, modello o durata mancanti, dialogo assente, immagini assenti e generazione in corso;
+  - `app/ui/index.html`: `h3AllowNoImg()` centralizza la regola «generazione senza immagini», prima duplicata e divergente fra la UI e `submitGeneration()`: il pulsante di generazione non si abilitava più su un invio che il motore avrebbe rifiutato;
+  - `app/ui/static/design-system.css`: stili del banner (bordo rosso, sfondo tenue, testo in `--status-danger`);
+  - `app/ui/static/i18n.json`: nuovo blocco `blocker.*` con i motivi del blocco (IT/EN);
+  - `tests/test_media_slots_ui.js`: regressioni 29.x-30.x che verificano la comparsa e la scomparsa del banner in tempo reale e la regola condivisa `h3AllowNoImg()`.
+
 ### Risolto — 2026-12-15
 
 - Step 108: dropdown categoria dei selettori libreria — personaggio e scena scambiati. Nei selettori dello Step 2 il filtro della libreria (avatar / scene / props) dipende dal ruolo associato allo slot (`state.pb.roles[idx]`): dopo il caricamento di un task dallo Storico o di un progetto salvato la mappa ruoli non era allineata alle immagini caricate, quindi il dropdown proponeva la categoria sbagliata (tipicamente Personaggio al posto di Scena). Cause e correzioni:
