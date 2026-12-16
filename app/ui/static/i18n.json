@@ -2307,5 +2307,131 @@
       "it": "Avvio incompleto: alcuni dati non sono disponibili. L'app si apre comunque.",
       "en": "Startup incomplete: some data is unavailable. The app will open anyway."
     }
+  },
+  "help": {
+    "open": {
+      "it": "Guida",
+      "en": "Help"
+    },
+    "title": {
+      "it": "Guida rapida",
+      "en": "Quick guide"
+    },
+    "full_docs": {
+      "it": "Documentazione completa",
+      "en": "Full documentation"
+    },
+    "workflow_title": {
+      "it": "Flusso in 6 passaggi",
+      "en": "6-step workflow"
+    },
+    "step1": {
+      "it": "Tipo lavoro",
+      "en": "Work type"
+    },
+    "step1_desc": {
+      "it": "scegli il tier: definisce quanti slot immagine servono.",
+      "en": "choose the tier: it defines how many image slots are needed."
+    },
+    "step2": {
+      "it": "Immagini",
+      "en": "Images"
+    },
+    "step2_desc": {
+      "it": "carica le reference e assegna il ruolo a ogni slot.",
+      "en": "upload the references and assign a role to each slot."
+    },
+    "step3": {
+      "it": "Modificatori",
+      "en": "Modifiers"
+    },
+    "step3_desc": {
+      "it": "M1-M4: conservazione, multi-riferimento, budget.",
+      "en": "M1-M4: preservation, multi-reference, budget."
+    },
+    "step4": {
+      "it": "Parametri",
+      "en": "Parameters"
+    },
+    "step4_desc": {
+      "it": "modello, qualità, formato, durata, seed.",
+      "en": "model, quality, format, duration, seed."
+    },
+    "step5": {
+      "it": "Stile",
+      "en": "Style"
+    },
+    "step5_desc": {
+      "it": "camera, luce, musica, stile, dialogo.",
+      "en": "camera, lighting, music, style, dialogue."
+    },
+    "step6": {
+      "it": "Review",
+      "en": "Review"
+    },
+    "step6_desc": {
+      "it": "diagramma del flusso e avvio generazione.",
+      "en": "flow diagram and generation start."
+    },
+    "views_title": {
+      "it": "Viste",
+      "en": "Views"
+    },
+    "view_studio": {
+      "it": "Studio",
+      "en": "Studio"
+    },
+    "view_studio_desc": {
+      "it": "il flusso guidato di generazione.",
+      "en": "the guided generation flow."
+    },
+    "view_projects": {
+      "it": "Progetti",
+      "en": "Projects"
+    },
+    "view_projects_desc": {
+      "it": "archivio, salvataggio, export .zip.",
+      "en": "archive, saving, .zip export."
+    },
+    "view_library": {
+      "it": "Libreria",
+      "en": "Library"
+    },
+    "view_library_desc": {
+      "it": "immagini riutilizzabili per slot.",
+      "en": "reusable images for slots."
+    },
+    "view_history": {
+      "it": "Storico",
+      "en": "History"
+    },
+    "view_history_desc": {
+      "it": "job passati: ricarica, riesegui, elimina.",
+      "en": "past jobs: reload, rerun, delete."
+    },
+    "view_settings": {
+      "it": "Configurazione",
+      "en": "Settings"
+    },
+    "view_settings_desc": {
+      "it": "hardware, motore, percorsi, aggiornamenti.",
+      "en": "hardware, engine, paths, updates."
+    },
+    "tips_title": {
+      "it": "Suggerimenti",
+      "en": "Tips"
+    },
+    "tip_blocker": {
+      "it": "Il banner rosso in alto spiega perché non puoi avanzare.",
+      "en": "The red banner at the top explains why you can't advance."
+    },
+    "tip_back": {
+      "it": "I passaggi completati restano cliccabili per tornare indietro.",
+      "en": "Completed steps stay clickable to go back."
+    },
+    "tip_unsaved": {
+      "it": "Se modifichi un progetto non salvato, l'app chiede se salvarlo prima di caricare un job.",
+      "en": "If you modify an unsaved project, the app asks whether to save it before loading a job."
+    }
   }
 }

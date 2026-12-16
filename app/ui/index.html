@@ -145,6 +145,12 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 .modal-title{font-weight:700;font-size: var(--fs-sm);color:var(--app-primary)}
 .modal-close{background:none;border:none;color:var(--app-text-muted);font-size: var(--fs-2xl);cursor:pointer;line-height:1}
 .modal-body{padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+.help-body{gap:1rem}
+.help-section{display:flex;flex-direction:column;gap:.4rem}
+.help-section-title{font-weight:700;font-size:var(--fs-sm);color:var(--app-primary);letter-spacing:.02em}
+.help-steps,.help-list{margin:0;padding-left:1.2rem;display:flex;flex-direction:column;gap:.3rem}
+.help-steps li,.help-list li{font-size:var(--fs-sm);color:var(--app-text);line-height:1.5}
+.help-steps strong,.help-list strong{color:var(--app-text)}
 .browse-bar{display:flex;gap:.375rem}
 .browse-bar .fld{flex:1}
 .browse-list{max-height:400px;overflow:auto;border:1px solid var(--app-border);border-radius:var(--app-radius);background:var(--app-surface-2);font-size: var(--fs-2xs);font-family:var(--font-mono)}
@@ -241,6 +247,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <button type="button" class="font-scale-btn" data-scale="1.5" data-i18n-aria="top.font_xl" aria-label="Testo molto grande">XL</button>
 </div>
 <button id="btn-refresh" class="btn-ghost-sm" type="button" data-i18n="top.refresh" data-i18n-aria="top.refresh" aria-label="Aggiorna">↻</button>
+<button id="btn-help" class="btn-ghost" type="button" data-i18n-aria="help.open" aria-label="Guida">?</button>
 <button id="btn-theme" class="btn-ghost" type="button" data-i18n-aria="top.theme_light" aria-label="Tema chiaro">☀️</button>
 <button id="btn-lang" class="btn-ghost" type="button" data-i18n-aria="top.lang" aria-label="Lingua">EN</button>
 </div>
@@ -754,6 +761,48 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
       <span class="hint" data-i18n="tasks.verify_hint">Controlla intestazione binaria Safetensors/GGUF e completezza payload su disco.</span>
     </div>
     <div id="tasks-verify-box"><span class="hint" data-i18n="tasks.verify_hint">Controlla intestazione binaria Safetensors/GGUF e completezza payload su disco.</span></div>
+  </div>
+</div>
+</div>
+</div>
+<div class="modal" id="help-modal" hidden>
+<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="help-title" style="max-width:720px;width:94vw">
+<div class="modal-header">
+  <h3 class="modal-title" id="help-title" data-i18n="help.title">Guida rapida</h3>
+  <div style="display:flex;gap:6px;align-items:center">
+    <button id="help-full-docs" type="button" class="btn btn-secondary btn-sm" data-i18n="help.full_docs">Documentazione completa</button>
+    <button class="modal-close" id="help-close" type="button" aria-label="Chiudi">&times;</button>
+  </div>
+</div>
+<div class="modal-body help-body">
+  <div class="help-section">
+    <div class="help-section-title" data-i18n="help.workflow_title">Flusso in 6 passaggi</div>
+    <ol class="help-steps">
+      <li><strong data-i18n="help.step1">Tipo lavoro</strong> — <span data-i18n="help.step1_desc">scegli il tier: definisce quanti slot immagine servono.</span></li>
+      <li><strong data-i18n="help.step2">Immagini</strong> — <span data-i18n="help.step2_desc">carica le reference e assegna il ruolo a ogni slot.</span></li>
+      <li><strong data-i18n="help.step3">Modificatori</strong> — <span data-i18n="help.step3_desc">M1-M4: conservazione, multi-riferimento, budget.</span></li>
+      <li><strong data-i18n="help.step4">Parametri</strong> — <span data-i18n="help.step4_desc">modello, qualità, formato, durata, seed.</span></li>
+      <li><strong data-i18n="help.step5">Stile</strong> — <span data-i18n="help.step5_desc">camera, luce, musica, stile, dialogo.</span></li>
+      <li><strong data-i18n="help.step6">Review</strong> — <span data-i18n="help.step6_desc">diagramma del flusso e avvio generazione.</span></li>
+    </ol>
+  </div>
+  <div class="help-section">
+    <div class="help-section-title" data-i18n="help.views_title">Viste</div>
+    <ul class="help-list">
+      <li><strong data-i18n="help.view_studio">Studio</strong> — <span data-i18n="help.view_studio_desc">il flusso guidato di generazione.</span></li>
+      <li><strong data-i18n="help.view_projects">Progetti</strong> — <span data-i18n="help.view_projects_desc">archivio, salvataggio, export .zip.</span></li>
+      <li><strong data-i18n="help.view_library">Libreria</strong> — <span data-i18n="help.view_library_desc">immagini riutilizzabili per slot.</span></li>
+      <li><strong data-i18n="help.view_history">Storico</strong> — <span data-i18n="help.view_history_desc">job passati: ricarica, riesegui, elimina.</span></li>
+      <li><strong data-i18n="help.view_settings">Configurazione</strong> — <span data-i18n="help.view_settings_desc">hardware, motore, percorsi, aggiornamenti.</span></li>
+    </ul>
+  </div>
+  <div class="help-section">
+    <div class="help-section-title" data-i18n="help.tips_title">Suggerimenti</div>
+    <ul class="help-list">
+      <li data-i18n="help.tip_blocker">Il banner rosso in alto spiega perché non puoi avanzare.</li>
+      <li data-i18n="help.tip_back">I passaggi completati restano cliccabili per tornare indietro.</li>
+      <li data-i18n="help.tip_unsaved">Se modifichi un progetto non salvato, l'app chiede se salvarlo prima di caricare un job.</li>
+    </ul>
   </div>
 </div>
 </div>
@@ -3918,11 +3967,12 @@ async function init(){
     studioView.addEventListener('change',function(){ state.projectDirty=true; });
   }
   var urlTheme=new URLSearchParams(location.search).get('theme'); if(urlTheme) setTheme(urlTheme);
-  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ ['picker-modal','console-modal','tasks-modal','frame-zoom-modal'].forEach(function(mid){ var el=document.getElementById(mid); if(el&&!el.hidden) el.hidden=true; }); var pf=document.getElementById('f-prompt'); if(pf&&pf.classList.contains('pe-fullscreen')){ pf.classList.remove('pe-fullscreen'); pf.style.minHeight='140px'; } }});
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ ['picker-modal','console-modal','tasks-modal','frame-zoom-modal','help-modal'].forEach(function(mid){ var el=document.getElementById(mid); if(el&&!el.hidden) el.hidden=true; }); var pf=document.getElementById('f-prompt'); if(pf&&pf.classList.contains('pe-fullscreen')){ pf.classList.remove('pe-fullscreen'); pf.style.minHeight='140px'; } }});
   var pickerModal=document.getElementById('picker-modal'); if(pickerModal){ pickerModal.addEventListener('click',function(ev){ if(ev.target===pickerModal) pickerModal.hidden=true; }); }
   var consoleModal=document.getElementById('console-modal'); if(consoleModal){ consoleModal.addEventListener('click',function(ev){ if(ev.target===consoleModal) consoleModal.hidden=true; }); }
   var tasksModal=document.getElementById('tasks-modal'); if(tasksModal){ tasksModal.addEventListener('click',function(ev){ if(ev.target===tasksModal) tasksModal.hidden=true; }); }
   var fzm=document.getElementById('frame-zoom-modal'); if(fzm){ fzm.addEventListener('click',function(ev){ if(ev.target===fzm) fzm.hidden=true; }); }
+  var helpModal=document.getElementById('help-modal'); if(helpModal){ helpModal.addEventListener('click',function(ev){ if(ev.target===helpModal) helpModal.hidden=true; }); }
   safeOn('frame-zoom-close','onclick',function(){ var m=document.getElementById('frame-zoom-modal'); if(m) m.hidden=true; });
   var spark=document.getElementById('spark'); if(spark&&window.ResizeObserver){ new ResizeObserver(function(){ if(typeof drawSpark==='function') drawSpark(); }).observe(spark); }
   var promptArea=document.getElementById('f-prompt'); if(promptArea){ promptArea.addEventListener('input',updatePromptMeta); }
@@ -4103,6 +4153,9 @@ async function init(){
     safeOn('console-close','onclick',function(){ var m=document.getElementById('console-modal'); if(m) m.hidden=true; });
     safeOn('btn-tasks-open','onclick',function(){ openTasksModal(false); });
     safeOn('tasks-close','onclick',function(){ var m=document.getElementById('tasks-modal'); if(m) m.hidden=true; });
+    safeOn('btn-help','onclick',function(){ var m=document.getElementById('help-modal'); if(m) m.hidden=false; });
+    safeOn('help-close','onclick',function(){ var m=document.getElementById('help-modal'); if(m) m.hidden=true; });
+    safeOn('help-full-docs','onclick',function(){ var m=document.getElementById('help-modal'); if(m) m.hidden=true; window.open('https://github.com/marcoand75/MiniMaxH3-Studio/tree/main/docs','_blank','noopener'); });
     safeOn('btn-tasks-refresh','onclick',function(){ loadTasksUI(); });
     safeOn('btn-tasks-verify','onclick',function(){ verifyModelsIntegrity(); });
     safeOn('btn-open-tasks-setup','onclick',function(){ openTasksModal(false); });

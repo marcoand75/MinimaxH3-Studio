@@ -349,5 +349,18 @@ check("32.1 export usa showSaveFilePicker per chiedere dove salvare", html.index
 check("32.2 export gestisce l'annullamento del picker (AbortError)", html.indexOf("err&&err.name==='AbortError'") >= 0);
 check("32.3 export mantiene il fallback al download classico", html.indexOf("a.download=fname;") >= 0);
 
+// 33. Pannello di guida in-app
+check("33.1 il bottone di guida è nell'header", html.indexOf('id="btn-help"') >= 0);
+check("33.2 il modal di guida è presente (role=dialog)", html.indexOf('id="help-modal"') >= 0 && html.indexOf('aria-labelledby="help-title"') >= 0);
+check("33.3 il modal elenca i 6 passaggi", (html.match(/help\.step[1-6]_desc/g) || []).length === 6);
+check("33.4 il modal elenca le 5 viste", (html.match(/help\.view_[a-z]+_desc/g) || []).length === 5);
+check("33.5 il modal ha un link alla documentazione completa", html.indexOf("help-full-docs") >= 0);
+check("33.6 il modal si chiude con Escape", html.indexOf("'help-modal'") >= 0 && html.indexOf("['picker-modal','console-modal','tasks-modal','frame-zoom-modal','help-modal']") >= 0);
+check("33.7 il modal si chiude cliccando il backdrop", html.indexOf("helpModal.addEventListener('click'") >= 0);
+["help.title", "help.full_docs", "help.workflow_title", "help.views_title", "help.tips_title"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`33.${index + 8} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);
