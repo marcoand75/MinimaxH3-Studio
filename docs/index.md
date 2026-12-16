@@ -1,19 +1,20 @@
 # MiniMax H3 Studio & API Server
 
 Documentazione del progetto. Questa pagina è l'indice del sito; il README
-principale è in [README.md](../README.md) (italiano) e
-[README.en.md](../README.en.md) (English).
+principale è nel repository su
+[GitHub](https://github.com/marcoand75/MiniMaxH3-Studio) (italiano e English).
 
 ## Percorsi di lettura consigliati
 
 | Se... | Vai a |
 | --- | --- |
 | vuoi **installare** o **aggiornare** | [Installazione e aggiornamento](INSTALLER.md) |
-| vuoi **usare** la UI/API | [Guida utente](USER_GUIDE.md) |
+| vuoi **usare** la UI con screenshot | [Guida utente](guide/index.md) |
+| vuoi la **guida completa** in testo | [Guida utente](USER_GUIDE.md) |
 | integri il server da script/n8n | [Riferimento API](API.md) |
 | vuoi capire **come è fatto** | [Architettura](ARCHITECTURE.md) |
 | ti servono i **modelli** | [Modelli e libreria M:](MODELS.md) |
-| pubblichi su GitHub | [Build](BUILD.md), [Release](RELEASE.md), [THIRD-PARTY-NOTICES](../THIRD-PARTY-NOTICES.txt) |
+| pubblichi su GitHub | [Build](BUILD.md), [Release](RELEASE.md) |
 | hai un problema | [FAQ](FAQ.md), [Deployment](DEPLOYMENT.md) |
 | vuoi sapere **perché** una scelta | [Decisioni architetturali](DECISIONS.md) |
 

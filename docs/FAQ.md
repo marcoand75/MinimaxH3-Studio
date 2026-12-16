@@ -81,5 +81,5 @@ interessato.
 Setup 6). Dettagli in `docs/BUILD.md` e `docs/RELEASE.md`.
 
 **Posso contribuire?**
-Vedi [`CONTRIBUTING.md`](../CONTRIBUTING.md): test offline, commit in italiano
-in stile Conventional Commits, documentazione bilingue.
+Vedi `CONTRIBUTING.md` nel repository: test offline, commit in italiano in
+stile Conventional Commits, documentazione bilingue.

@@ -32,7 +32,14 @@ theme:
 
 nav:
   - Home: index.md
-  - Guida utente: USER_GUIDE.md
+  - Guida utente:
+      - Panoramica: guide/index.md
+      - Studio (flusso 6 step): guide/studio.md
+      - Progetti: guide/projects.md
+      - Libreria: guide/library.md
+      - Storico: guide/history.md
+      - Configurazione: guide/settings.md
+      - Guida completa (testo): USER_GUIDE.md
   - Libreria prompt: PROMPT_LIBRARY.md
   - Regole motore: RULES.md
   - Installazione e aggiornamento: INSTALLER.md
@@ -40,10 +47,13 @@ nav:
   - API: API.md
   - Architettura: ARCHITECTURE.md
   - Modelli: MODELS.md
+  - Selezione modelli (tecnica): MODEL_SELECTION_TECH.md
   - Deployment: DEPLOYMENT.md
   - Build: BUILD.md
   - Release: RELEASE.md
+  - Roadmap: ROADMAP.md
   - Decisioni (ADR): DECISIONS.md
+  - Design system UI: UI/UX Design System & Architectural Standard (2026) — Dual Theme & Multi-Language.md
 
 markdown_extensions:
   - admonition

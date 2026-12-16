@@ -15,9 +15,11 @@ vedi [`docs/INSTALLER.md`](INSTALLER.md); per l'architettura
    - (opzionale) installa il motore Mini-ComfyUI.
 
 2. Avvia con `start.bat` (o dal gruppo Start / desktop).
-3. Si apre la **finestra dell'applicazione** (splash con il logo, poi il menu
-   **Inizia** / **Configura / Gestisci**):
-   - **Inizia** → Studio, flusso guidato in 5 passaggi;
+3. Si apre la **finestra dell'applicazione** (splash con il logo e barra di
+   avanzamento, poi il menu **Inizia** / **Gestione Avatar / Oggetti** /
+   **Configura / Gestisci**):
+   - **Inizia** → Studio, flusso guidato in 6 passaggi;
+   - **Gestione Avatar / Oggetti** → libreria immagini riutilizzabili;
    - **Configura / Gestisci** → pannelli motore, modelli e setup.
    - se il setup ha trovato tutti i modelli → si parte dallo Studio;
    - altrimenti → **Setup Wizard** (tab arancione in alto).
@@ -45,24 +47,33 @@ Premi **Completa Setup & Avvia Motore**: il server genera
 Barra superiore: stato motore (pallino colorato), **VRAM** usata/totale,
 **RAM**, **job in coda**. Polling ogni 3 s + eventi WebSocket real-time.
 
-## 4. Tab Studio & API — flusso guidato a 5 step
+## 4. Tab Studio & API — flusso guidato a 6 step
 
-Lo Studio e' organizzato come procedura guidata con indicatore orizzontale in alto:
+Lo Studio e' organizzato come procedura guidata con indicatore orizzontale in
+alto. Ogni passo ha un banner rosso che spiega in tempo reale perché non si può
+avanzare (tier mancante, slot obbligatori non compilati, modello assente, …).
 
-1. **Qualita'** — modello (Standard/Fast/Ultra con VRAM consigliata), modalita' (Full 20 step / Turbo 8), steps, durata, formato, megapixel, seed, anteprima live;
-2. **Immagini** — carica 1-9 immagini, scegli il modello di scena (Personaggio + scena, Abiti/accessori, ...) e assegna a ogni miniatura uno dei ruoli previsti; puoi tornare qui in qualsiasi momento per cambiare solo i tag associativi;
-3. **Prompt** — prompt pronti, opzioni (camera, luce, musica, uso scena, conservazione Volto/Indumenti/Corporatura, testo a schermo, note) e composizione automatica;
-4. **Anteprima** — riepilogo parametri, miniature con ruoli e prompt completo;
-5. **Genera** — avvio job; coda FIFO con avanzamento a blocchi, percentuale, tempo passato/ETA/ora di fine stimata, anteprima live ~300 px e player MP4.
+1. **Tipo lavoro** — scegli il tier (Soggetto+Ambiente, Multi-soggetto, Avatar, …): ogni tier definisce quanti slot immagine servono e come vengono usati nel prompt;
+2. **Immagini** — carica le reference dalla Libreria e assegna a ogni slot un ruolo (Personaggio, Scena, Oggetto, …); il selettore "Da Libreria" è filtrato sulla categoria del ruolo;
+3. **Modificatori** — M1-M4: conservazione (volto/abbigliamento/corporatura), multi-riferimento, reference video/audio, budget memoria e numero inquadrature;
+4. **Parametri** — modello (Standard/Fast/Ultra), qualità (draft/full/turbo), formato, durata, megapixel, seed;
+5. **Stile** — camera, luce, musica, stile visuale e testo parlato (`<d>`);
+6. **Review e conferma** — diagramma del flusso (fan-in delle reference), prompt composto e pulsante **Esegui generazione**; il job va in coda e il monitoraggio appare a destra.
 
-I passaggi completati restano cliccabili: puoi cambiare tag associativi o parametri senza ricominciare.
+I passaggi completati restano cliccabili: puoi cambiare ruoli o parametri senza
+ricominciare. Le guide dettagliate per ciascuna vista sono in
+[`docs/guide/`](guide/index.md) con screenshot.
 
 ### Storico job
 
 Il tab **Storico** elenca tutti i job (stato, data, durata, modello, numero immagini) con azioni:
 
-- **Ricarica**: riporta prompt, parametri e immagini nello Studio (passaggio 3);
-- **Esegui**: riesegue il job creandone uno nuovo in coda;
+- **Ricarica**: riporta prompt, parametri e immagini nello Studio e atterra sul
+  passo **Review e conferma**; se il progetto corrente ha modifiche non salvate
+  chiede se salvarlo prima di procedere;
+- **Esegui**: riesegue il job creandone uno nuovo in coda, restando sulla
+  schermata storico;
+- **Dettagli / Anteprima / MP4**: ispeziona il job, guarda il video, scaricalo;
 - **×**: elimina il job.
 
 Al riavvio del server i job rimasti `queued`/`running` vengono marcati `interrupted`.

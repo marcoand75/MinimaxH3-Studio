@@ -8,6 +8,16 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Risolto — 2026-12-16
 
+- Step 113: documentazione utente completa con screenshot (tema chiaro), sito di documentazione navigabile e pannello di guida in-app.
+  - `docs/guide/`: nuove pagine per sezione con screenshot — `index.md` (panoramica), `studio.md` (flusso 6 step), `projects.md`, `library.md`, `history.md`, `settings.md`;
+  - `docs/UI/screenshots/`: 16 screenshot in tema chiaro (boot overlay, Studio step 1-6, Progetti, Libreria, Storico, Configurazione, help modal);
+  - `mkdocs.yml`: nav aggiornata con la sotto-sezione «Guida utente» che punta alle nuove pagine;
+  - `docs/USER_GUIDE.md`: aggiornato al flusso a 6 step (prima 5), al banner rosso dei blocchi, alle azioni dello storico (Ricarica→Review, Esegui senza cambio schermata) e alla conferma sul progetto non salvato;
+  - `docs/index.md`: collegamenti alle guide per sezione;
+  - `app/ui/index.html`: pannello di guida in-app (`#help-modal`) con il flusso in 6 passaggi, le 5 viste e i suggerimenti; bottone «?» nell'header; chiusura con Escape e click sul backdrop; link alla documentazione completa;
+  - `app/ui/static/i18n.json`: 31 nuove chiavi `help.*` (IT/EN);
+  - `tests/test_history_ui.js`: regressioni 33.x (bottone help, modal, 6 step, 5 viste, Escape, backdrop, chiavi i18n).
+
 - Step 112: nello Storico «Esegui» ora resta sulla schermata storico, «Carica» chiede conferma se il progetto corrente non è salvato e atterra su Review, l'esportazione .zip chiede dove salvare il file.
   - `app/ui/index.html`: `rerunJob()` non cambia più schermata — il job rieseguito viene accodato e la lista storico si aggiorna restando sulla vista corrente;
   - `app/ui/index.html`: `loadJob()` chiede conferma con `projects.confirm_overwrite` quando `state.projectDirty` è vero; rispondendo sì salva il progetto prima di caricare il job, rispondendo no carica comunque;

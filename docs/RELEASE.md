@@ -6,7 +6,7 @@ nel proprio `config.json` (aggiornata dal setup).
 
 ## 1. Preparazione
 
-1. Aggiorna [`CHANGELOG.md`](../CHANGELOG.md) (sezione `Unreleased` → nuova
+1. Aggiorna `CHANGELOG.md` nel repository (sezione `Unreleased` → nuova
    versione con la data).
 2. Crea le note di rilascio **bilingui** in
    `docs/RELEASE_NOTES/<versione>.md` (italiano +English summary).
@@ -29,7 +29,7 @@ git push origin main --tags
 
 ## 3. Build e pubblicazione (automatica)
 
-Il push del tag attiva [`.github/workflows/release.yml`](../.github/workflows/release.yml):
+Il push del tag attiva `.github/workflows/release.yml` nel repository:
 
 1. verifica che `VERSION` corrisponda al tag;
 2. esegue i test offline;
