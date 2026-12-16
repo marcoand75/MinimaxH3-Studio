@@ -18,7 +18,7 @@ if (scriptStart < 0 || scriptEnd < 0) {
   process.exit(1);
 }
 let script = html.slice(scriptStart + 8, scriptEnd);
-const expose = `window.__h3x={state:state,h3ApplyTierDefinition:h3ApplyTierDefinition,renderStepPanels:renderStepPanels,renderStepper:renderStepper,renderTierGrid:renderTierGrid,renderMediaSlots:renderMediaSlots,h3TierDef:h3TierDef,mediaSlotsComplete:mediaSlotsComplete,h3DialogueReady:h3DialogueReady,buildFlowMermaid:buildFlowMermaid,h3FrameCount:h3FrameCount,renderFlowDiagram:renderFlowDiagram,renderReview:renderReview,h3OrderedRefs:h3OrderedRefs,h3SlotRoleId:h3SlotRoleId,h3AllowNoImg:h3AllowNoImg,h3StepBlockerReason:h3StepBlockerReason,renderStepBlocker:renderStepBlocker};`;
+const expose = `window.__h3x={state:state,h3ApplyTierDefinition:h3ApplyTierDefinition,renderStepPanels:renderStepPanels,renderStepper:renderStepper,renderTierGrid:renderTierGrid,renderMediaSlots:renderMediaSlots,h3TierDef:h3TierDef,mediaSlotsComplete:mediaSlotsComplete,h3DialogueReady:h3DialogueReady,buildFlowMermaid:buildFlowMermaid,h3FrameCount:h3FrameCount,renderFlowDiagram:renderFlowDiagram,renderReview:renderReview,h3OrderedRefs:h3OrderedRefs,h3SlotRoleId:h3SlotRoleId,h3AllowNoImg:h3AllowNoImg,h3StepBlockerReason:h3StepBlockerReason,renderStepBlocker:renderStepBlocker,h3SlotRoleOptions:h3SlotRoleOptions};`;
 const tail = script.lastIndexOf("})();");
 if (tail < 0) {
   console.error("CHIUSURA IIFE NON TROVATA");
@@ -274,10 +274,127 @@ const sceneSelect = (function () {
 check("27.5 slot 2 (scene) filtra la libreria su scenes, non avatars", sceneSelect.indexOf("scenes|") >= 0 && sceneSelect.indexOf("avatars|") < 0);
 
 // 28. Il tier applica i ruoli di default sugli slot vuoti (nessun ruolo obsoleto).
-X2.state.pb.roles = { 0: "scene" };
+//     Solo i ruoli scelti esplicitamente (userRoles) sopravvivono al cambio di tier:
+//     i default applicati da un tier precedente non devono ereditarsi.
+X2.state.pb.roles = {};
+X2.state.pb.userRoles = { 0: "prop" };
 X2.h3ApplyTierDefinition(libData, "T1_subject_environment");
 check("28.1 gli slot senza immagine ricevono il ruolo di default del tier", X2.state.pb.roles[1] === "scene" && X2.state.pb.roles[2] === "prop");
-check("28.2 il ruolo già scelto dallo utente viene conservato", X2.state.pb.roles[0] === "scene");
+check("28.2 il ruolo già scelto dallo utente viene conservato", X2.state.pb.roles[0] === "prop");
+X2.state.pb.userRoles = { 0: "scene" };
+X2.h3ApplyTierDefinition(libData, "T1_subject_environment");
+check("28.3 il ruolo non ammesso dallo slot torna al default", X2.state.pb.roles[0] === "character");
+X2.state.pb.userRoles = {};
+
+// 31. Regressione: i ruoli devono tornare al loro SLOT, non alle posizioni
+//     riordinate dell'invio. Con T1 (subject=character, scene=scene,
+//     secondary_prop=prop) submitGeneration() invia nell'ordine
+//     character, prop, scene: senza ref_slots il reload assegnava "prop" allo
+//     slot scene (libreria props) e "scene" allo slot secondary_prop (scenes).
+const ROLE_TO_CAT = (r) => (r === "character" || r === "character2") ? "avatars" : r === "scene" ? "scenes" : (r === "prop" || r === "outfit") ? "props" : null;
+X2.state.libraryItems = [
+  { id: "av-1", name: "Marco", category: "avatars", thumbnail_url: "/a.png", image_count: 1 },
+  { id: "sc-1", name: "Studio", category: "scenes", thumbnail_url: "/s.png", image_count: 1 },
+  { id: "pr-1", name: "Sneakers", category: "props", thumbnail_url: "/p.png", image_count: 1 },
+];
+X2.state.tier = "T1_subject_environment";
+X2.state.pb.roles = {};
+X2.h3ApplyTierDefinition(libData, X2.state.tier);
+X2.state.pb.roles = { 0: "character", 1: "scene", 2: "prop" };
+X2.state.refImages = [
+  { preview: "data:image/png;base64,AAA", data: null, name: "soggetto.png" },
+  { preview: "data:image/png;base64,BBB", data: null, name: "scena.png" },
+  { preview: "data:image/png;base64,CCC", data: null, name: "oggetto.png" },
+];
+const orderedForSlots = X2.h3OrderedRefs(X2.state.refImages, X2.state.pb.roles);
+check("31.1 l'ordine di invio riordina per priorita' di ruolo", orderedForSlots.map((it) => it.roleId).join(",") === "character,prop,scene");
+check("31.2 ref_slots conserva lo slot di origine di ogni reference", orderedForSlots.map((it) => it.origIdx).join(",") === "0,2,1");
+
+// Ripristino come loadJob(): si usa ref_slots per ricollocare ogni reference.
+const slotsPayload = orderedForSlots.map((it) => it.origIdx);
+const rolesPayload = orderedForSlots.map((it) => it.roleId);
+const reloadedRoles = {};
+const reloadedRefs = [];
+orderedForSlots.forEach((it, i) => {
+  const slotIdx = parseInt(slotsPayload[i], 10);
+  reloadedRefs[slotIdx] = X2.state.refImages[it.origIdx];
+  reloadedRoles[slotIdx] = rolesPayload[i];
+});
+X2.state.pb.roles = reloadedRoles;
+X2.state.refImages = reloadedRefs;
+single.slotsEl.innerHTML = "";
+try { X2.renderMediaSlots(); } catch (e) { check("31.3 render dopo reload con ref_slots senza eccezioni", false); }
+const slotsHtml = single.slotsEl.innerHTML;
+check("31.3 render dopo reload con ref_slots senza eccezioni", slotsHtml.indexOf("media-role") >= 0);
+check("31.4 dopo il reload ogni slot ha il ruolo atteso dal tier", X2.state.pb.roles[0] === "character" && X2.state.pb.roles[1] === "scene" && X2.state.pb.roles[2] === "prop");
+// Ogni slot deve offrire la libreria della propria categoria.
+const picks = slotsHtml.split("media-lib-pick").slice(1);
+const pickFor = (n) => picks[n] || "";
+check("31.5 lo slot subject offre avatars", pickFor(0).indexOf("avatars|") >= 0 && pickFor(0).indexOf("scenes|") < 0);
+check("31.6 lo slot scene offre scenes", pickFor(1).indexOf("scenes|") >= 0 && pickFor(1).indexOf("props|") < 0);
+check("31.7 lo slot secondary_prop offre props", pickFor(2).indexOf("props|") >= 0 && pickFor(2).indexOf("scenes|") < 0);
+
+// 32. Ogni template: il ruolo di default di ogni slot deve combaciare con la
+//     categoria libreria attesa dal ruolo (nessuno slot mostra la categoria sbagliata).
+const expectedCatByTier = {
+  T0_single_anchor: ["avatars"],
+  T1_subject_environment: ["avatars", "scenes", "props"],
+  T2_multi_subject: ["avatars", "avatars", "scenes"],
+  T3_attribute_transfer: ["avatars", "props", "scenes"],
+  T4_style_transfer: ["avatars", null, "scenes"],
+  T5_talking_avatar: ["avatars", "scenes"],
+  T6_avatar_reel_overlay: ["avatars", "props", "scenes", "props"],
+  T7_avatar_dialogue_duo: ["avatars", "avatars", "scenes"],
+  T8_product_showcase: ["props", "scenes", "avatars"],
+  T9_animated_slideshow: ["props", "props", "props", "props"],
+  T10_tech_spec_promo: ["props", "scenes", "avatars"],
+};
+Object.keys(expectedCatByTier).forEach((tierId) => {
+  X2.state.tier = tierId;
+  X2.state.pb.roles = {};
+  X2.state.refImages = [];
+  X2.h3ApplyTierDefinition(libData, tierId);
+  const defs = libData.tiers[tierId].slots || [];
+  const good = defs.every((slot, i) => {
+    const role = X2.state.pb.roles[slot.index - 1];
+    return ROLE_TO_CAT(role) === expectedCatByTier[tierId][i];
+  });
+  check("32." + tierId + " i ruoli di default abbinano la libreria corretta", good);
+});
+
+// 33. Cambio di tier: i ruoli del tier precedente vengono riallineati ai nuovi slot.
+//     T8 ha prop/scene/character; passando a T1 (subject/scene/secondary_prop) il
+//     ruolo character che era in terza posizione non e ammesso dallo slot scene.
+X2.state.tier = "T8_product_showcase";
+X2.state.pb.roles = {};
+X2.h3ApplyTierDefinition(libData, "T8_product_showcase");
+check("33.1 il tier precedente assegna i ruoli secondo i suoi slot", X2.state.pb.roles[0] === "prop" && X2.state.pb.roles[1] === "scene" && X2.state.pb.roles[2] === "character");
+X2.state.tier = "T1_subject_environment";
+X2.h3ApplyTierDefinition(libData, "T1_subject_environment");
+// Senza scelte esplicite (userRoles vuoto) il nuovo tier applica i suoi default:
+// idx0 era prop in T8 ma T1 lo slot subject parte da character; idx2 era character
+// in T8 ma T1 lo slot secondary_prop ammette solo prop.
+check("33.2 i default del nuovo tier non ereditano i ruoli del tier precedente", X2.state.pb.roles[0] === "character" && X2.state.pb.roles[1] === "scene" && X2.state.pb.roles[2] === "prop");
+
+// 34. Le opzioni di ruolo non si ripetono (animal/vehicle mappano su prop).
+const optsT2 = X2.h3SlotRoleOptions(libData, libData.tiers.T2_multi_subject.slots[1]).map((o) => o.id);
+check("34.1 le opzioni di ruolo sono univoche", optsT2.join(",") === "character2,prop");
+
+// 35. I default di un tier non devono ereditarsi al tier successivo:
+//     T0 ha un solo slot (soggetto) e parte da character, non dal prop lasciato
+//     da T1. Solo le scelte esplicite (userRoles) sopravvivono.
+X2.state.tier = "T1_subject_environment";
+X2.state.pb.roles = {};
+X2.state.pb.userRoles = {};
+X2.h3ApplyTierDefinition(libData, "T1_subject_environment");
+X2.state.pb.roles[0] = "prop";
+X2.state.tier = "T0_single_anchor";
+X2.h3ApplyTierDefinition(libData, "T0_single_anchor");
+check("35.1 il tier nuovo riparte dai suoi default, non dai ruoli del tier precedente", X2.state.pb.roles[0] === "character");
+X2.state.pb.userRoles = { 0: "prop" };
+X2.h3ApplyTierDefinition(libData, "T0_single_anchor");
+check("35.2 la scelta esplicita dell'utente sopravvive al cambio di tier", X2.state.pb.roles[0] === "prop");
+X2.state.pb.userRoles = {};
 
 // 29. Banner dei blocchi: mostra in alto il motivo per cui non si puo avanzare,
 //     e lo aggiorna in tempo reale quando l'utente completa la selezione.

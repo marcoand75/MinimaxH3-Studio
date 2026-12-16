@@ -8,6 +8,16 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Risolto — 2026-12-16
 
+- Step 110: nel template «Soggetto + Ambiente» i selettori della libreria proponevano la categoria sbagliata: lo slot *scene* offriva gli oggetti (*props*) e lo slot *secondary prop* offriva le scene (*scenes*). La causa era il riordino delle reference per priorità di ruolo: `submitGeneration()` invia le immagini nell'ordine `character, prop, scene` (ordine in cui il motore le numera come `<Picture N>`) e salvava `ref_roles` in quell'ordine, ma il reload li ripristinava posizionalmente. I ruoli finivano quindi sugli slot sbagliati rispetto alla semantica del tier.
+  - `app/ui/index.html`: `submitGeneration()` salva anche `ref_slots`, l'indice dello slot di origine di ogni reference; `loadJob()` usa questi indici per ricollocare le immagini e i ruoli nel loro slot (i job storici senza `ref_slots` mantengono il ripristino posizionale);
+  - `app/ui/index.html`: `saveCurrentProject()` invia lo slot di origine di ogni reference e `openProject()` ricostruisce la griglia e la mappa ruoli usando quello slot, invece dell'indice compatto della lista salvata (gli slot vuoti non vengono salvati e spostavano i ruoli);
+  - `app/ui/index.html`: `h3ApplyTierDefinition()` riallinea i ruoli ai nuovi slot: se il ruolo precedente non è più ammesso dallo slot (per esempio un `character` rimasto da un tier che lo aveva in terza posizione) si torna al default del tier. I default applicati da un tier precedente non ereditano al tier successivo: i ruoli scelti esplicitamente dall'utente sono tenuti separati in `state.pb.userRoles`;
+  - `app/ui/index.html`: `h3SlotRoleOptions()` non ripete più le opzioni di ruolo (`animal` e `vehicle` mappano entrambe su `prop`);
+  - `app/projects.py`: `save_project()` conserva lo slot di origine nell'asset salvato (`slot`), con fallback all'indice compatto per i progetti privi del campo;
+  - `tests/test_media_slots_ui.js`: regressioni 31.x-35.x (slot di origine, abbinamento libreria per tutti gli 11 template, riallineamento dei ruoli, opzioni univoche, non ereditanza dei default fra tier);
+  - `tests/test_history_ui.js`: regressioni 21.8.x aggiornate al ripristino basato su `ref_slots`;
+  - `tests/test_project_export.py`: regressioni sullo slot di origine degli asset e sul fallback dei progetti vecchi.
+
 - Step 109: l'esportazione `.zip` dei progetti non produceva alcun effetto. `api()` leggeva subito il body della risposta con `resp.text()`; la chiamata successiva a `resp.blob()` rilanciava quindi «body stream already read» e l'eccezione non gestita non mostrava nulla all'utente. Ora il body viene letto in modo lazy (una sola promise, riusata fra `json()` e `text()`), così `blob()` funziona.
   - `app/ui/index.html`: `api()` differisce la lettura del body; il handler di esportazione è protetto da `try/catch`, disabilita il bottone durante il download, segnala gli errori con una notifica e usa il nome file restituito dal server (`Content-Disposition`);
   - `app/ui/index.html`: introdotto `tOr()`, che fornisce un fallback reale quando una chiave i18n non esiste (`t()` restituisce la chiave stessa);

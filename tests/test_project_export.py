@@ -76,6 +76,46 @@ class ProjectExportTest(unittest.TestCase):
         with self.assertRaises(FileNotFoundError):
             self.store.export_zip("proj-non-esistente-1234")
 
+    def test_assets_keep_their_original_slot(self) -> None:
+        """Gli asset ricordano lo slot di origine nella griglia, non quello compatto.
+
+        Gli slot vuoti non vengono salvati: senza ``slot`` l'indice compatto
+        riposizionerebbe i ruoli sugli slot sbagliati al reload del progetto
+        (per esempio lo slot ``scene`` riceverebbe il ruolo ``prop``).
+        """
+        payload = {
+            "name": "Slot",
+            "tier": "T1_subject_environment",
+            "studio": {"pb": {"roles": {}}, "genForm": {}, "modifiers": {}},
+            "ref_images": [
+                {"slot": 2, "name": "oggetto.png", "role": "prop", "data": PNG_1PX, "rel_path": ""},
+                {"slot": 0, "name": "soggetto.png", "role": "character", "data": PNG_1PX, "rel_path": ""},
+                {"slot": 1, "name": "scena.png", "role": "scene", "data": PNG_1PX, "rel_path": ""},
+            ],
+            "m3_assets": [],
+        }
+        project = self.store.save_project(payload)
+        saved = self.store.get_project(project["id"])
+        by_slot = {a["slot"]: a["role"] for a in saved["assets"]}
+        self.assertEqual(by_slot, {0: "character", 1: "scene", 2: "prop"})
+
+    def test_assets_without_slot_fall_back_to_compacted_index(self) -> None:
+        """I progetti vecchi (senza ``slot``) mantengono l'indice compatto."""
+        payload = {
+            "name": "Legacy",
+            "tier": "T1_subject_environment",
+            "studio": {"pb": {"roles": {}}, "genForm": {}, "modifiers": {}},
+            "ref_images": [
+                {"name": "soggetto.png", "role": "character", "data": PNG_1PX, "rel_path": ""},
+                {"name": "scena.png", "role": "scene", "data": PNG_1PX, "rel_path": ""},
+            ],
+            "m3_assets": [],
+        }
+        project = self.store.save_project(payload)
+        saved = self.store.get_project(project["id"])
+        self.assertEqual([a["slot"] for a in saved["assets"]], [0, 1])
+        self.assertEqual([a["role"] for a in saved["assets"]], ["character", "scene"])
+
 
 if __name__ == "__main__":
     unittest.main()

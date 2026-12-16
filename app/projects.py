@@ -161,9 +161,16 @@ class ProjectStore:
             else:
                 continue
             keep_files.add(Path(rel_path).name)
+            # slot: indice dello slot nella griglia della UI. Gli slot vuoti non
+            # vengono salvati, quindi usare l'indice compatto riposizionerebbe
+            # i ruoli sugli slot sbagliati al reload del progetto.
+            try:
+                slot_idx = int(ref.get("slot"))
+            except (TypeError, ValueError):
+                slot_idx = len(saved_assets)
             saved_assets.append(
                 {
-                    "slot": len(saved_assets),
+                    "slot": slot_idx,
                     "role": role,
                     "filename": fname,
                     "rel_path": rel_path,

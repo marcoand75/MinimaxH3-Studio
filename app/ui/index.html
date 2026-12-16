@@ -761,7 +761,7 @@ refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],history
 previewEnabled:false,previewImage:null,previewFrames:[],previewSel:null,previewJobId:null,
 browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[]},
 promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],avatarLayoutOptions:[],
-pb:{template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},
+pb:{template:'character_scene',roles:{},userRoles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},
 promptEdited:false,extraSlots:0,
 genForm:{prompt:'',quality_preset:'balanced',arch_mode:'auto',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'int8',scheduler:'simple',text_encoder_mode:'nvfp4',ref_image_size:'',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[]},
 tier:null,openCats:{},
@@ -1012,6 +1012,8 @@ function h3SlotRoleOptions(lib,slot){
     else if(tp==='outfit'||tp==='accessory'){ if(ids.indexOf('outfit')<0) ids.push('outfit'); }
     else if(tp==='animal'||tp==='vehicle'){ if(ids.indexOf('prop')<0) ids.push('prop'); }
   });
+  // animal/vehicle/accessory mappano sullo stesso ruolo: le opzioni non devono ripetersi.
+  ids=ids.filter(function(id,i){ return ids.indexOf(id)===i; });
   var defId=h3SlotRoleId(lib,slot);
   if(ids.indexOf(defId)<0) ids.unshift(defId);
   return ids.map(function(id){ var tr=t('roles.'+id); var lbl=(tr&&tr!=='roles.'+id)?tr:((rolesLib[id]&&rolesLib[id].label)||id); return {id:id,label:lbl}; });
@@ -1034,15 +1036,22 @@ function h3ApplyTierDefinition(lib,tierId){
   if(tierDef.maps_to_templates&&tierDef.maps_to_templates.length){
     state.pb.template=tierDef.maps_to_templates[0];
   }
+  // userRoles contiene solo i ruoli scelti esplicitamente dall'utente: i default
+  // applicati da un tier precedente non devono ereditarsi al tier nuovo (altrimenti
+  // T0_single_anchor mostrerebbe props al posto di avatars nello slot soggetto).
+  // Un ruolo esplicito viene riallineato solo se il nuovo slot non lo ammette.
+  var userRoles=state.pb.userRoles||{};
   var nextRoles={};
   (tierDef.slots||[]).forEach(function(slot){
     var idx=slot.index-1;
-    nextRoles[idx]=state.pb.roles[idx]||h3SlotRoleId(lib,slot);
+    var chosen=userRoles[idx];
+    var allowed=h3SlotRoleOptions(lib,slot).map(function(o){ return o.id; });
+    nextRoles[idx]=(chosen&&allowed.indexOf(chosen)>=0)?chosen:h3SlotRoleId(lib,slot);
   });
-  for(var k in state.pb.roles){
+  for(var k in userRoles){
     var ki=parseInt(k,10);
     if(ki>=(tierDef.slots||[]).length && ki<((tierDef.constraints&&tierDef.constraints.max_pictures)||9)){
-      nextRoles[ki]=state.pb.roles[k];
+      nextRoles[ki]=userRoles[k];
     }
   }
   state.pb.roles=nextRoles;
@@ -1386,7 +1395,11 @@ async function submitGeneration(){
         seed:qp?-1:state.genForm.seed,
         model_profile:state.genForm.model_profile,
         tier:state.tier,
+        // ref_roles e allineato all'ordine di invio (priorita' di ruolo); ref_slots
+        // conserva per ogni reference il slot di origine, cosi al reload i ruoli
+        // possono tornare al loro slot invece che alle posizioni riordinate.
         ref_roles:ordered.map(function(it){ return it.roleId; }),
+        ref_slots:ordered.map(function(it){ return it.origIdx; }),
         modifiers:h3ModifierPayload(state.modifiers),
         style:state.pb.style,
         camera:state.pb.camera,
@@ -1431,8 +1444,31 @@ state.genForm.text_encoder_mode=(o.text_encoder_mode&&o.text_encoder_mode!=='ggu
 state.genForm.ref_image_size=o.ref_image_size||'';
 var fsch=document.getElementById('f-scheduler'); if(fsch) fsch.value=state.genForm.scheduler;
 var fte=document.getElementById('f-te-mode'); if(fte) fte.value=state.genForm.text_encoder_mode;
-var frs=document.getElementById('f-ref-size'); if(frs) frs.value=state.genForm.ref_image_size; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.quality_preset=(o.quality_preset!==undefined)?o.quality_preset:''; state.genForm.arch_mode=o.arch_mode||'auto'; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; state.refImages=[]; for(var f of (j.staged_images||[])){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); }
-if(Array.isArray(o.ref_roles)){ var restoredRoles={}; for(var ri=0;ri<o.ref_roles.length;ri++){ restoredRoles[ri]=o.ref_roles[ri]; } state.pb.roles=restoredRoles; }
+var frs=document.getElementById('f-ref-size'); if(frs) frs.value=state.genForm.ref_image_size; if(o.extra_notes!==undefined) state.pb.extra=o.extra_notes; state.genForm.quality_preset=(o.quality_preset!==undefined)?o.quality_preset:''; state.genForm.arch_mode=o.arch_mode||'auto'; state.genForm.enabled_enhancers=Array.isArray(o.enabled_enhancers)?o.enabled_enhancers:[]; // Ripristino delle reference: staged_images e in ordine di invio (priorita' di ruolo),
+// quindi non coincide con l'ordine degli slot. ref_slots indica lo slot di origine
+// di ogni reference: senza di esso i ruoli tornerebbero sugli slot sbagliati e il
+// selettore della libreria mostrerebbe la categoria sbagliata (scene al posto di props).
+var stagedList=j.staged_images||[];
+var roleList=Array.isArray(o.ref_roles)?o.ref_roles:[];
+var slotList=Array.isArray(o.ref_slots)?o.ref_slots:[];
+var restoredRoles={};
+if(slotList.length===stagedList.length){
+  // Ordine di invio noto: ripristiniamo ogni reference nel suo slot di origine.
+  state.refImages=[];
+  for(var si=0;si<stagedList.length;si++){
+    var slotIdx=parseInt(slotList[si],10);
+    if(isNaN(slotIdx)||slotIdx<0) slotIdx=si;
+    state.refImages[slotIdx]={preview:'/api/v1/inputs/'+encodeURIComponent(stagedList[si]),data:null,name:stagedList[si]};
+    if(roleList[si]) restoredRoles[slotIdx]=roleList[si];
+  }
+  state.pb.roles=restoredRoles;
+}else{
+  // Storico precedente a ref_slots: ripristino posizionale (ordine di invio).
+  state.refImages=[]; for(var f of stagedList){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); }
+  if(roleList.length){ var posRoles={}; for(var ri=0;ri<roleList.length;ri++){ posRoles[ri]=roleList[ri]; } state.pb.roles=posRoles; }
+}
+// I ruoli ripristinati sono scelte esplicite: il cambio di tier li conserva.
+state.pb.userRoles=Object.assign({},state.pb.roles||{});
 state.activeJob=null; setTab('studio'); state.step=5; state.maxStep=6; notify(t('history.reloaded')); await loadQueue(); await loadHistory(); renderStepper(); renderStepPanels(); loadCatalogUI(); }
 async function saveRules(){
   var h3o={
@@ -2093,6 +2129,9 @@ function renderMediaSlots(){
     sel.onchange=function(){
       var i=parseInt(sel.dataset.roleIdx,10);
       state.pb.roles[i]=sel.value;
+      // La scelta esplicita viene conservata nel cambio di tier (userRoles).
+      if(!state.pb.userRoles) state.pb.userRoles={};
+      state.pb.userRoles[i]=sel.value;
       state.promptEdited=false;
       renderStepPanels();
     };
@@ -2128,6 +2167,8 @@ function renderMediaSlots(){
       state.refImages[idx]={preview:dataUrl,data:dataUrl,name:dispName,libDesc:item.description||'',libName:item.name,libImages:libImages,libNames:libNames,libImageIdx:libIndex};
       var slotDef=slots.filter(function(s){ return s.index-1===idx; })[0];
       if(!state.pb.roles[idx]&&slotDef) state.pb.roles[idx]=h3SlotRoleId(lib,slotDef);
+      // Il ruolo dello slot resta quello deciso dall'utente (o il default del
+      // tier): il picker non deve reimpostarlo.
       state.promptEdited=false;
       renderMediaSlots();
       renderStepPanels();
@@ -3067,9 +3108,13 @@ async function saveCurrentProject(nameOverride, saveAsNew){
     if(box&&inp){ box.hidden=false; box.dataset.saveAs=saveAsNew?'1':'0'; inp.value=(state.currentProject&&state.currentProject.name)||''; inp.focus(); }
     return;
   }
+  // slot: indice dello slot nella griglia (non l'indice compatto della lista):
+  // gli slot vuoti non vengono salvati, quindi il solo indice compatto
+  // riposizionerebbe i ruoli sugli slot sbagliati al reload.
   var refs=state.refImages.map(function(img,idx){
     if(!img) return null;
     return {
+      slot: idx,
       name: img.name||('ref_'+idx+'.png'),
       role: (state.pb.roles&&state.pb.roles[idx])||'character',
       data: (img.data&&img.data.indexOf('data:')===0)?img.data:'',
@@ -3140,16 +3185,38 @@ async function openProject(pid){
   state.promptEdited=!!st.promptEdited;
   state.extraSlots=st.extraSlots||0;
   state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},st.modifiers||{});
+  // Ogni asset ricorda il proprio slot (a.slot): gli slot vuoti non vengono salvati,
+  // quindi rigenerare la lista in ordine compatto sposterebbe i ruoli sugli slot
+  // sbagliati (scene al posto di props, ecc.). Gli asset privi di slot (progetti
+  // vecchi) tornano al comportamento posizionale.
+  var assetSlots=(p.assets||[]).map(function(a){ var si=parseInt(a.slot,10); return isNaN(si)?-1:si; });
+  var hasSlots=assetSlots.some(function(si){ return si>=0; });
   var loadedRefs=[];
   var restoredRoles={};
-  for(var i=0;i<(p.assets||[]).length;i++){
-    var a=p.assets[i];
-    var dataUrl=a.url?await h3UrlToDataUrl(a.url).catch(function(){return '';}):'';
-    loadedRefs.push({preview:dataUrl||a.url||'',data:dataUrl,name:a.filename||('ref_'+i+'.png'),rel_path:a.rel_path||''});
-    restoredRoles[i]=a.role||'character';
+  if(hasSlots){
+    var maxSlot=0;
+    assetSlots.forEach(function(si){ if(si>maxSlot) maxSlot=si; });
+    loadedRefs=new Array(maxSlot+1);
+    for(var i=0;i<(p.assets||[]).length;i++){
+      var a=p.assets[i];
+      var dataUrl=a.url?await h3UrlToDataUrl(a.url).catch(function(){return '';}):'';
+      var slotIdx=(assetSlots[i]>=0)?assetSlots[i]:i;
+      loadedRefs[slotIdx]={preview:dataUrl||a.url||'',data:dataUrl,name:a.filename||('ref_'+slotIdx+'.png'),rel_path:a.rel_path||''};
+      restoredRoles[slotIdx]=a.role||'character';
+    }
+  }else{
+    for(var i=0;i<(p.assets||[]).length;i++){
+      var a=p.assets[i];
+      var dataUrl=a.url?await h3UrlToDataUrl(a.url).catch(function(){return '';}):'';
+      loadedRefs.push({preview:dataUrl||a.url||'',data:dataUrl,name:a.filename||('ref_'+i+'.png'),rel_path:a.rel_path||''});
+      restoredRoles[i]=a.role||'character';
+    }
   }
   // La mappa ruoli viene ricostruita dagli asset: gli slot vuoti usano il default del tier.
   state.pb.roles=restoredRoles;
+  // Gli slot con un'immagine sono scelte esplicite dell'utente: vengono conservati
+  // nel cambio di tier (userRoles), gli slot vuoti seguono il default del tier.
+  state.pb.userRoles=Object.assign({},restoredRoles);
   state.refImages=loadedRefs;
   if(state.tier){
     var savedTemplate=state.pb.template;

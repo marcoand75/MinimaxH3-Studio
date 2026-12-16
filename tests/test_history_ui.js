@@ -210,10 +210,12 @@ check("21.6 i18n tier.selected_label completo IT/EN", !!tierSelected && !!tierSe
 const nextParams = i18nGet(i18n, "steps.3.next_quality");
 check("21.7 pulsante step 3 corretto in 'Avanti → Parametri'", !!nextParams && nextParams.it.indexOf("Parametri") >= 0 && nextParams.en.indexOf("Parameters") >= 0);
 
-// 21.8 Dropdown categoria libreria: i ruoli restano allineati alle immagini dopo reload
-check("21.8.1 loadJob ripristina i ruoli dal job (ref_roles)", html.indexOf("if(Array.isArray(o.ref_roles))") >= 0);
-check("21.8.2 submitGeneration salva i ruoli nell'ordine di invio", html.indexOf("ref_roles:ordered.map(function(it){ return it.roleId; })") >= 0);
-check("21.8.3 openProject ricostruisce i ruoli dagli asset", html.indexOf("restoredRoles[i]=a.role||'character';") >= 0 && html.indexOf("state.pb.roles=restoredRoles;") >= 0);
+// 21.8 Dropdown categoria libreria: i ruoli restano allineati alle immagini dopo reload.
+//     ref_slots conserva lo slot di origine di ogni reference: senza di esso i ruoli
+//     tornerebbero sugli slot sbagliati (scene al posto di props, ecc.).
+check("21.8.1 loadJob ripristina i ruoli usando ref_slots", html.indexOf("var slotList=Array.isArray(o.ref_slots)?o.ref_slots:[];") >= 0 && html.indexOf("if(slotList.length===stagedList.length){") >= 0);
+check("21.8.2 submitGeneration salva i ruoli e gli slot di origine", html.indexOf("ref_roles:ordered.map(function(it){ return it.roleId; })") >= 0 && html.indexOf("ref_slots:ordered.map(function(it){ return it.origIdx; })") >= 0);
+check("21.8.3 openProject ricostruisce i ruoli dagli asset", html.indexOf("restoredRoles[slotIdx]=a.role||'character';") >= 0 && html.indexOf("state.pb.roles=restoredRoles;") >= 0);
 check("21.8.4 il picker libreria inizializza il ruolo dello slot", html.indexOf("if(!state.pb.roles[idx]&&slotDef) state.pb.roles[idx]=h3SlotRoleId(lib,slotDef);") >= 0);
 
 // 22. Step 2: navigazione tra le foto di una risorsa di libreria con più immagini
