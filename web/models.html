@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n-title="models.title">Modelli — MiniMax H3 Studio</title>
-<meta name="description" data-i18n-description="models.meta" content="I 5 slot modello di MiniMax H3 Studio: UNet, text encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M: e aggiornamento a caldo.">
+<meta name="description" data-i18n-description="models.meta" content="I 5 slot modello di MiniMax H3 Studio: UNet, Text Encoder, Video VAE, Audio VAE e Turbo LoRA, con puntamento diretto alla libreria M: e swap a caldo.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/models.html">
 <meta property="og:type" content="website">
@@ -12,11 +12,11 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Modelli — MiniMax H3 Studio">
-<meta property="og:description" content="I 5 slot modello: UNet, text encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M: e aggiornamento a caldo.">
+<meta property="og:description" content="I 5 slot modello: UNet, Text Encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M: e aggiornamento a caldo.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/models.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Modelli — MiniMax H3 Studio">
-<meta name="twitter:description" content="I 5 slot modello: UNet, text encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M:.">
+<meta name="twitter:description" content="I 5 slot modello: UNet, Text Encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M:.">
 <script src="assets/theme-init.js"></script>
 <!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
 <!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
@@ -47,7 +47,7 @@
       <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
       <a href="download.html" class="nav-link" data-i18n="nav.download">Download</a>
       <div class="nav-group" data-nav-group>
-        <a href="api.html" class="nav-link nav-group-link active" aria-current="page" data-i18n="nav.tecnica">Tecnica</a>
+        <a href="api.html" class="nav-link nav-group-link" data-i18n="nav.tecnica">Tecnica</a>
         <button class="nav-drop-btn" type="button" aria-expanded="false" aria-label="Mostra sottovoci" data-i18n-attr="aria-label:nav.openSub" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
@@ -74,14 +74,12 @@
 
 <main id="main-content">
 
+  <!-- ===== HERO ===== -->
   <section class="hero wrap reveal">
     <div>
-      <span class="hero-kicker"><span class="it">Asset modello</span><span class="en">Model assets</span></span>
+      <span class="hero-kicker" data-i18n="models.kicker"></span>
       <h1>5 <span class="accent">slot</span></h1>
-      <p class="lead">
-        <span class="it">Ogni slot punta a un singolo file della libreria modelli su <code>M:</code> — nessun duplicato, solo puntamento diretto. Gli slot sono modificabili a caldo da UI/API.</span>
-        <span class="en">Each slot points to a single file in the model library on <code>M:</code> — no duplication, direct pointing only. Slots are hot-updatable from UI/API.</span>
-      </p>
+      <p class="lead" data-i18n="models.lead"></p>
       <div class="chips">
         <span class="chip is-teal">Safetensors</span>
         <span class="chip is-cyan">GGUF</span>
@@ -91,77 +89,81 @@
     </div>
   </section>
 
-  <!-- ===== SLOT ===== -->
-  <section id="slot" class="wrap">
+  <!-- ===== SLOTS ===== -->
+  <section id="slot" class="wrap reveal-stagger">
     <div class="section-head reveal">
-      <div><h2><span class="it">Slot preconfigurati</span><span class="en">Preconfigured slots</span></h2></div>
-      <p class="section-lead"><span class="it">File preconfigurato in <code>config.json</code> e nodo target del grafo.</span><span class="en">Preconfigured file in <code>config.json</code> and target graph node.</span></p>
+      <div>
+        <h2 data-i18n="models.slots.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="models.slots.lead"></p>
     </div>
     <div class="grid g2 reveal-stagger">
       <article class="card">
         <h3 class="mono">unet_model</h3>
         <p><span class="it">Modello di diffusione principale (pruned int8 convrot).</span><span class="en">Main diffusion model (pruned int8 convrot).</span></p>
         <div class="rows">
-          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">minimax_h3_ref2va_pruned_int8_convrot.safetensors</span></div>
-          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">UNETLoader</span> <span class="small">#127</span></span></div>
+          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">minimax_h3_ref2va_pruned_int8_convrot.safetensors</span></div>
+          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">UNETLoader</span> <span class="small">#127</span></span></div>
         </div>
       </article>
       <article class="card">
         <h3 class="mono">text_encoder</h3>
         <p><span class="it">Encoder testuale Qwen3-VL 32B (nvfp4 awq).</span><span class="en">Qwen3-VL 32B text encoder (nvfp4 awq).</span></p>
         <div class="rows">
-          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors</span></div>
-          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">CLIPLoader</span> <span class="small">#128</span></span></div>
+          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors</span></div>
+          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">CLIPLoader</span> <span class="small">#128</span></span></div>
         </div>
       </article>
       <article class="card">
         <h3 class="mono">video_vae</h3>
         <p><span class="it">VAE per il video (fp16).</span><span class="en">Video VAE (fp16).</span></p>
         <div class="rows">
-          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">minimax_h3_video_vae_fp16.safetensors</span></div>
-          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">VAELoader</span> <span class="small">#119</span></span></div>
+          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">minimax_h3_video_vae_fp16.safetensors</span></div>
+          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">VAELoader</span> <span class="small">#119</span></span></div>
         </div>
       </article>
       <article class="card">
         <h3 class="mono">audio_vae</h3>
         <p><span class="it">VAE per l'audio stereo (fp32).</span><span class="en">Stereo audio VAE (fp32).</span></p>
         <div class="rows">
-          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">minimax_h3_audio_vae_fp32.safetensors</span></div>
-          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">VAELoader</span> <span class="small">#120</span></span></div>
+          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">minimax_h3_audio_vae_fp32.safetensors</span></div>
+          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">VAELoader</span> <span class="small">#120</span></span></div>
         </div>
       </article>
       <article class="card">
         <h3 class="mono">turbo_lora</h3>
         <p><span class="it">LoRA turbo a 8 step per la generazione veloce.</span><span class="en">8-step turbo LoRA for fast generation.</span></p>
         <div class="rows">
-          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors</span></div>
-          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">LoraLoaderModelOnly</span> <span class="small">#145</span></span></div>
+          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors</span></div>
+          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">LoraLoaderModelOnly</span> <span class="small">#145</span></span></div>
         </div>
       </article>
     </div>
   </section>
 
-  <!-- ===== NOTE ===== -->
-  <section id="note" class="wrap">
+  <!-- ===== CONVENZIONI ===== -->
+  <section id="conv" class="wrap reveal-stagger">
     <div class="section-head reveal">
-      <div><h2><span class="it">Convenzioni</span><span class="en">Conventions</span></h2></div>
-      <p class="section-lead"><span class="it">Come vengono gestiti i file e le varianti.</span><span class="en">How files and variants are handled.</span></p>
+      <div>
+        <h2 data-i18n="models.conv.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="models.conv.lead"></p>
     </div>
     <div class="grid g3 reveal-stagger">
       <article class="card">
         <h3><span class="it">GGUF</span><span class="en">GGUF</span></h3>
-        <p><span class="it">I file <code>.gguf</code> commutano automaticamente i loader su <code>UnetLoaderGGUF</code>/<code>CLIPLoaderGGUF</code>.</span><span class="en"><code>.gguf</code> files auto-switch loaders to <code>UnetLoaderGGUF</code>/<code>CLIPLoaderGGUF</code>.</span></p>
+        <p data-i18n="models.gguf.text"></p>
       </article>
       <article class="card">
         <h3><span class="it">Aggiornamento a caldo</span><span class="en">Hot update</span></h3>
-        <p><span class="it">Ogni slot è modificabile a caldo via <code>PUT /api/v1/models/assets</code> o dalla UI.</span><span class="en">Each slot is hot-updatable via <code>PUT /api/v1/models/assets</code> or the UI.</span></p>
+        <p data-i18n="models.hot.text"></p>
       </article>
       <article class="card">
         <h3><span class="it">Libreria M:</span><span class="en">M: library</span></h3>
-        <p><span class="it">Puntamento diretto alla libreria esistente: nessuna copia, nessun duplicato su disco.</span><span class="en">Direct pointing to the existing library: no copy, no disk duplication.</span></p>
+        <p data-i18n="models.lib.text"></p>
       </article>
     </div>
-    <div class="note reveal"><span class="it">Dettagli e varianti disponibili in <code>docs/MODELS.md</code>.</span><span class="en">Details and available variants in <code>docs/MODELS.md</code>.</span></div>
+    <div class="note reveal"><span data-i18n="models.details"></span></div>
   </section>
 
 </main>

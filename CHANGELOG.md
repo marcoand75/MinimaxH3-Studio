@@ -9,6 +9,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 ### Aggiunto — 2026-12-17
 
 - Sito di progetto statico bilingue (IT/EN) in `web/`, conforme a `SITE_STANDARD.md` v2.1: homepage user-oriented (potenziale GPU + 6 passi + screenshot Studio), pagina download con pulsanti release (link da definire), pagine tecniche (API, architettura, modelli), installazione e indice documentazione. Analytics mock (`GTM-MOCK000`/`G-MOCK000000`) da sostituire con i container reali. `.github/workflows/pages.yml` ora pubblica `web/` su GitHub Pages.
+- Migliorato sito (v2): componenti dinamici (stats animati, tabs API/docs, pipeline, diagramma topologia, scale-chart porte, process lifecycle), eco-map, FAQ, grafica moderna (hero ampio, badge, chips, card hover, lightbox su screenshot), dizionario i18n esteso IT/EN. Tutte le pagine verificate in browser: i18n completo, immagini caricate, nav/lang/theme funzionanti.
 
 ### Risolto — 2026-12-17
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n-title="install.title">Installazione — MiniMax H3 Studio</title>
-<meta name="description" data-i18n-description="install.meta" content="Installazione di MiniMax H3 Studio: pacchetto portable o installer, setup guidato che rileva i modelli e crea l'ambiente isolato, aggiornamento incrementale e avvio rapido.">
+<meta name="description" data-i18n-description="install.meta" content="Installazione e aggiornamento di MiniMax H3 Studio: pacchetto portable, setup guidato, venv isolato, wheelhouse offline e aggiornamento incrementale.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/install.html">
 <meta property="og:type" content="website">
@@ -12,11 +12,11 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Installazione — MiniMax H3 Studio">
-<meta property="og:description" content="Pacchetto portable o installer, setup guidato che rileva i modelli e crea l'ambiente isolato, aggiornamento incrementale e avvio rapido.">
+<meta property="og:description" content="Pacchetto portable, setup guidato, venv isolato, wheelhouse offline e aggiornamento incrementale.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/install.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Installazione — MiniMax H3 Studio">
-<meta name="twitter:description" content="Pacchetto portable o installer, setup guidato, aggiornamento incrementale e avvio rapido.">
+<meta name="twitter:description" content="Pacchetto portable, setup guidato, venv isolato, wheelhouse offline e aggiornamento incrementale.">
 <script src="assets/theme-init.js"></script>
 <!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
 <!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
@@ -74,69 +74,75 @@
 
 <main id="main-content">
 
+  <!-- ===== HERO INSTALL ===== -->
   <section class="hero wrap reveal">
     <div>
-      <span class="hero-kicker"><span class="it">Setup guidato</span><span class="en">Guided setup</span></span>
+      <span class="hero-kicker" data-i18n="install.kicker"></span>
       <h1>Installazione<span class="accent">.</span></h1>
-      <p class="lead">
-        <span class="it">Il setup rileva la libreria modelli esistente, precompila i 5 slot, crea il venv isolato, installa le dipendenze (anche offline dal wheelhouse) e provisiona il motore.</span>
-        <span class="en">Setup detects the existing model library, pre-fills the 5 slots, creates the isolated venv, installs dependencies (offline from the wheelhouse too) and provisions the engine.</span>
-      </p>
+      <p class="lead" data-i18n="install.hero.lead"></p>
     </div>
   </section>
 
   <!-- ===== PASSI ===== -->
-  <section id="passi" class="wrap">
+  <section id="passi" class="wrap reveal-stagger">
     <div class="section-head reveal">
-      <div><h2><span class="it">Pacchetto portable</span><span class="en">Portable package</span></h2></div>
-      <p class="section-lead"><span class="it">Dallo zip all'avvio: cinque passi.</span><span class="en">From zip to launch: five steps.</span></p>
+      <div>
+        <h2 data-i18n="install.steps.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="install.steps.lead"></p>
     </div>
     <div class="process reveal">
       <div class="process-step">
-        <div><h3><span class="it">Estrai</span><span class="en">Extract</span></h3><p><span class="it"><code>Expand-Archive</code> del pacchetto portable in una destinazione scelta.</span><span class="en"><code>Expand-Archive</code> the portable package to a chosen destination.</span></p></div>
+        <div><h3 data-i18n="install.step1.title"></h3><p data-i18n="install.step1.text"></p></div>
       </div>
       <div class="process-step">
-        <div><h3><span class="it">Lancia il setup</span><span class="en">Run setup</span></h3><p><span class="it"><code>setup\Setup.ps1</code> con ExecutionPolicy Bypass.</span><span class="en"><code>setup\Setup.ps1</code> with ExecutionPolicy Bypass.</span></p></div>
+        <div><h3 data-i18n="install.step2.title"></h3><p data-i18n="install.step2.text"></p></div>
       </div>
       <div class="process-step">
-        <div><h3><span class="it">Rileva e configura</span><span class="en">Detect &amp; configure</span></h3><p><span class="it">Rileva la libreria <code>M:</code>, precompila i 5 slot, crea il venv isolato e installa le dipendenze.</span><span class="en">Detects the <code>M:</code> library, pre-fills the 5 slots, creates the isolated venv and installs dependencies.</span></p></div>
+        <div><h3 data-i18n="install.step3.title"></h3><p data-i18n="install.step3.text"></p></div>
       </div>
       <div class="process-step">
-        <div><h3><span class="it">Provisiona il motore</span><span class="en">Provision engine</span></h3><p><span class="it">Bootstrap di Mini-ComfyUI e custom nodes; su installazioni esistenti, aggiornamento incrementale.</span><span class="en">Bootstrap Mini-ComfyUI and custom nodes; on existing installs, incremental update.</span></p></div>
+        <div><h3 data-i18n="install.step4.title"></h3><p data-i18n="install.step4.text"></p></div>
       </div>
       <div class="process-step">
-        <div><h3><span class="it">Avvia</span><span class="en">Launch</span></h3><p><span class="it"><code>start.bat</code>: al primo avvio il browser apre <code>http://127.0.0.1:8000</code>.</span><span class="en"><code>start.bat</code>: on first launch the browser opens <code>http://127.0.0.1:8000</code>.</span></p></div>
+        <div><h3 data-i18n="install.step5.title"></h3><p data-i18n="install.step5.text"></p></div>
       </div>
     </div>
   </section>
 
-  <!-- ===== REQUISITI + AGGIORNAMENTO ===== -->
-  <section id="requisiti" class="wrap">
+  <!-- ===== REQUISITI ===== -->
+  <section id="requisiti" class="wrap reveal-stagger">
     <div class="section-head reveal">
-      <div><h2><span class="it">Requisiti e aggiornamento</span><span class="en">Requirements &amp; update</span></h2></div>
-      <p class="section-lead"><span class="it">Cosa serve e come l'aggiornamento preserva i dati.</span><span class="en">What you need and how the update preserves data.</span></p>
+      <div>
+        <h2 data-i18n="install.req.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="install.req.lead"></p>
     </div>
     <div class="grid g2 reveal-stagger">
       <article class="card">
         <h3><span class="it">Requisiti</span><span class="en">Requirements</span></h3>
         <div class="rows">
-          <div class="row"><span class="r-label"><span class="it">Sistema</span><span class="en">System</span></span><span class="r-value mono">Windows 10/11 x64</span></div>
-          <div class="row"><span class="r-label">GPU</span><span class="r-value"><span class="it">CUDA, VRAM ≥ 8 GB consigliata</span><span class="en">CUDA, ≥ 8 GB VRAM recommended</span></span></div>
-          <div class="row"><span class="r-label">Python</span><span class="r-value mono">3.12 / 3.13</span></div>
-          <div class="row"><span class="r-label"><span class="it">Modelli</span><span class="en">Models</span></span><span class="r-value"><span class="it">libreria su <code>M:</code></span><span class="en">library on <code>M:</code></span></span></div>
+          <div class="row"><span class="r-label" data-i18n="install.req.sys"></span><span class="r-value mono" data-i18n="install.req.sys.val"></span></div>
+          <div class="row"><span class="r-label" data-i18n="install.req.gpu"></span><span class="r-value" data-i18n="install.req.gpu.val"></span></div>
+          <div class="row"><span class="r-label" data-i18n="install.req.python"></span><span class="r-value"><span data-i18n="install.req.python.val"></span> <span class="small"><span data-i18n="install.req.python.note"></span></span></span></div>
+          <div class="row"><span class="r-label" data-i18n="install.req.models"></span><span class="r-value" data-i18n="install.req.models.val"></span></div>
         </div>
       </article>
       <article class="card">
         <h3><span class="it">Aggiornamento incrementale</span><span class="en">Incremental update</span></h3>
-        <p><span class="it">Su un'installazione esistente il setup aggiorna solo i file realmente cambiati, con backup di <code>config.json</code>: configurazioni e dati utente restano intatti.</span><span class="en">On an existing install the setup updates only the actually-changed files, with a <code>config.json</code> backup: configurations and user data stay intact.</span></p>
+        <p data-i18n="install.inc.text"></p>
         <div class="chips">
           <span class="chip is-teal"><span class="it">solo file cambiati</span><span class="en">changed files only</span></span>
-          <span class="chip is-cyan"><span class="it">backup config</span><span class="en">config backup</span></span>
+          <span class="chip is-cyan"><span class="it">backup config.json</span><span class="en">config backup</span></span>
           <span class="chip is-violet"><span class="it">dati preservati</span><span class="en">data preserved</span></span>
         </div>
       </article>
     </div>
-    <div class="note reveal"><span class="it">Dettagli completi in <code>docs/INSTALLER.md</code> e <code>docs/DEPLOYMENT.md</code>.</span><span class="en">Full details in <code>docs/INSTALLER.md</code> and <code>docs/DEPLOYMENT.md</code>.</span></div>
+    <div class="cta reveal" style="margin-top:24px;justify-content:center">
+      <a class="btn primary" href="#" data-i18n="install.quick">Avvio rapido</a>
+      <a class="btn ghost" href="download.html" data-i18n="download.repo">Scarica</a>
+    </div>
+    <div class="note reveal" style="margin-top:16px"><span data-i18n="install.details"></span></div>
   </section>
 
 </main>

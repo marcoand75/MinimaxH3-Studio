@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n-title="api.title">API REST & WebSocket — MiniMax H3 Studio</title>
-<meta name="description" data-i18n-description="api.meta" content="Riferimento API di MiniMax H3 Studio: endpoint REST per motore, modelli, generazione, job e config, più WebSocket per eventi real-time. OpenAPI su /docs.">
+<meta name="description" data-i18n-description="api.meta" content="Riferimento API di MiniMax H3 Studio: endpoint REST per motore, modelli, generazione, job e configurazione, più WebSocket per eventi real-time. OpenAPI su /docs.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/api.html">
 <meta property="og:type" content="website">
@@ -12,11 +12,11 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="API REST & WebSocket — MiniMax H3 Studio">
-<meta property="og:description" content="Endpoint REST per motore, modelli, generazione, job e config, più WebSocket per eventi real-time. OpenAPI su /docs.">
+<meta property="og:description" content="Endpoint REST per motore, modelli, generazione, job e configurazione, più WebSocket per eventi real-time.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/api.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="API REST & WebSocket — MiniMax H3 Studio">
-<meta name="twitter:description" content="Endpoint REST per motore, modelli, generazione, job e config, più WebSocket per eventi real-time.">
+<meta name="twitter:description" content="Endpoint REST per motore, modelli, generazione, job e configurazione, più WebSocket per eventi real-time.">
 <script src="assets/theme-init.js"></script>
 <!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
 <!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
@@ -74,14 +74,12 @@
 
 <main id="main-content">
 
+  <!-- ===== HERO API ===== -->
   <section class="hero wrap reveal">
     <div>
-      <span class="hero-kicker"><span class="it">Riferimento API</span><span class="en">API reference</span></span>
+      <span class="hero-kicker" data-i18n="api.kicker"></span>
       <h1>REST <span class="accent">&amp;</span> WebSocket</h1>
-      <p class="lead">
-        <span class="it">Il server espone un'API REST (FastAPI/OpenAPI) per controllare motore, modelli, generazione e job, più un WebSocket per la telemetria real-time. Il contratto completo è in <code>docs/API.md</code>.</span>
-        <span class="en">The server exposes a REST API (FastAPI/OpenAPI) to control engine, models, generation and jobs, plus a WebSocket for real-time telemetry. The full contract is in <code>docs/API.md</code>.</span>
-      </p>
+      <p class="lead" data-i18n="api.intro"></p>
       <div class="chips">
         <span class="chip is-teal">FastAPI</span>
         <span class="chip is-cyan">OpenAPI /docs</span>
@@ -91,59 +89,86 @@
     </div>
   </section>
 
-  <!-- ===== ENDPOINT REST ===== -->
-  <section id="rest" class="wrap">
+  <!-- ===== BASE URL ===== -->
+  <section id="base" class="wrap reveal-stagger">
+    <div class="card reveal">
+      <div class="rows">
+        <div class="row"><span class="r-label" data-i18n="api.base"></span><span class="r-value mono" data-i18n="api.base.val"></span></div>
+      </div>
+      <p class="note" style="margin-top:10px"><span data-i18n="api.openapi"></span></p>
+    </div>
+  </section>
+
+  <!-- ===== ENDPOINT TABS ===== -->
+  <section id="rest" class="wrap reveal-stagger">
     <div class="section-head reveal">
-      <div><h2><span class="it">Endpoint REST</span><span class="en">REST endpoints</span></h2></div>
-      <p class="section-lead"><span class="it">Raggruppati per area: motore, modelli, generazione, job, output, config e filesystem.</span><span class="en">Grouped by area: engine, models, generation, jobs, outputs, config and filesystem.</span></p>
+      <div>
+        <h2 data-i18n="api.rest.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="api.rest.lead"></p>
+    </div>
+    <div class="tab-bar reveal">
+      <button class="tab-btn active" data-tab="engine" data-i18n="api.tabs.engine">Motore</button>
+      <button class="tab-btn" data-tab="models" data-i18n="api.tabs.models">Modelli</button>
+      <button class="tab-btn" data-tab="generate" data-i18n="api.tabs.generate">Generazione</button>
+      <button class="tab-btn" data-tab="jobs" data-i18n="api.tabs.jobs">Job</button>
+      <button class="tab-btn" data-tab="outputs" data-i18n="api.tabs.outputs">Output</button>
+      <button class="tab-btn" data-tab="config" data-i18n="api.tabs.config">Config &amp; FS</button>
     </div>
 
-    <div class="grid g2 reveal-stagger">
-      <article class="card">
-        <h3><span class="it">Motore</span><span class="en">Engine</span></h3>
-        <div class="rows">
-          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/engine/status</code></span><span class="r-value"><span class="it">stato + telemetria GPU/VRAM/RAM</span><span class="en">status + GPU/VRAM/RAM telemetry</span></span></div>
-          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/engine/start|stop|restart</code></span><span class="r-value"><span class="it">ciclo di vita motore</span><span class="en">engine lifecycle</span></span></div>
-        </div>
-      </article>
-      <article class="card">
-        <h3><span class="it">Modelli</span><span class="en">Models</span></h3>
-        <div class="rows">
-          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/models/unload</code></span><span class="r-value"><span class="it">scarica pesi, mantiene server</span><span class="en">frees weights, keeps server</span></span></div>
-          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/models/preload</code></span><span class="r-value"><span class="it">pre-carica UNet/CLIP/VAE in VRAM</span><span class="en">preloads UNet/CLIP/VAE into VRAM</span></span></div>
-          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span>/<span class="chip is-violet">PUT</span> <code>/models/assets</code></span><span class="r-value"><span class="it">percorsi singoli file</span><span class="en">single-file paths</span></span></div>
-        </div>
-      </article>
-      <article class="card">
-        <h3><span class="it">Generazione</span><span class="en">Generation</span></h3>
-        <div class="rows">
-          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/generate</code></span><span class="r-value"><span class="it">job asincrono (202), 1..9 ref</span><span class="en">async job (202), 1..9 refs</span></span></div>
-          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/generate/sync</code></span><span class="r-value"><span class="it">job sincrono (payload o MP4)</span><span class="en">sync job (payload or MP4)</span></span></div>
-        </div>
-      </article>
-      <article class="card">
-        <h3><span class="it">Job &amp; Output</span><span class="en">Jobs &amp; Output</span></h3>
-        <div class="rows">
-          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/jobs</code> · <code>/jobs/{id}</code></span><span class="r-value"><span class="it">coda e stato job</span><span class="en">queue and job state</span></span></div>
-          <div class="row"><span class="r-label"><span class="chip is-violet">DELETE</span> <code>/jobs/{id}</code></span><span class="r-value"><span class="it">rimuove o interrompe</span><span class="en">removes or interrupts</span></span></div>
-          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/outputs/{filename}</code></span><span class="r-value"><span class="it">download/stream MP4</span><span class="en">download/stream MP4</span></span></div>
-        </div>
-      </article>
-      <article class="card">
-        <h3><span class="it">Config &amp; Filesystem</span><span class="en">Config &amp; Filesystem</span></h3>
-        <div class="rows">
-          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span>/<span class="chip is-violet">PATCH</span> <code>/config</code></span><span class="r-value"><span class="it">config completa / patch</span><span class="en">full config / patch</span></span></div>
-          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/fs/browse</code></span><span class="r-value"><span class="it">esplorazione directory</span><span class="en">directory browsing</span></span></div>
-        </div>
-      </article>
-      <article class="card">
-        <h3><span class="it">WebSocket</span><span class="en">WebSocket</span></h3>
-        <div class="rows">
-          <div class="row"><span class="r-label"><span class="chip is-violet">WS</span> <code>/ws/events</code></span><span class="r-value"><span class="it">telemetria 2s, log, progresso</span><span class="en">2s telemetry, logs, progress</span></span></div>
-        </div>
-      </article>
+    <div class="tab-panel active" id="panel-engine">
+      <div class="rows">
+        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/engine/status</code></span><span class="r-value" data-i18n="api.ep.engine.status"></span></div>
+        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/engine/start</code></span><span class="r-value" data-i18n="api.ep.engine.start"></span></div>
+        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/engine/stop</code></span><span class="r-value" data-i18n="api.ep.engine.stop"></span></div>
+        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/engine/restart</code></span><span class="r-value" data-i18n="api.ep.engine.restart"></span></div>
+      </div>
     </div>
-    <div class="note reveal"><span class="it">Base URL: <code>http://127.0.0.1:8000</code>. Documentazione interattiva e schema OpenAPI su <code>/docs</code>.</span><span class="en">Base URL: <code>http://127.0.0.1:8000</code>. Interactive docs and OpenAPI schema at <code>/docs</code>.</span></div>
+    <div class="tab-panel" id="panel-models">
+      <div class="rows">
+        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/models/unload</code></span><span class="r-value" data-i18n="api.ep.models.unload"></span></div>
+        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/models/preload</code></span><span class="r-value" data-i18n="api.ep.models.preload"></span></div>
+        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span>/<span class="chip is-violet">PUT</span> <code>/api/v1/models/assets</code></span><span class="r-value" data-i18n="api.ep.models.assets"></span></div>
+      </div>
+    </div>
+    <div class="tab-panel" id="panel-generate">
+      <div class="rows">
+        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/generate</code></span><span class="r-value" data-i18n="api.ep.generate.async"></span></div>
+        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/generate/sync</code></span><span class="r-value" data-i18n="api.ep.generate.sync"></span></div>
+      </div>
+    </div>
+    <div class="tab-panel" id="panel-jobs">
+      <div class="rows">
+        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/jobs</code> · <code>/api/v1/jobs/{id}</code></span><span class="r-value" data-i18n="api.ep.jobs.list"></span></div>
+        <div class="row"><span class="r-label"><span class="chip is-violet">DELETE</span> <code>/api/v1/jobs/{id}</code></span><span class="r-value" data-i18n="api.ep.jobs.delete"></span></div>
+      </div>
+    </div>
+    <div class="tab-panel" id="panel-outputs">
+      <div class="rows">
+        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/outputs/{filename}</code></span><span class="r-value" data-i18n="api.ep.outputs"></span></div>
+      </div>
+    </div>
+    <div class="tab-panel" id="panel-config">
+      <div class="rows">
+        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span>/<span class="chip is-violet">PATCH</span> <code>/api/v1/config</code></span><span class="r-value" data-i18n="api.ep.config"></span></div>
+        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/fs/browse</code></span><span class="r-value" data-i18n="api.ep.fs"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== WEBSOCKET ===== -->
+  <section id="ws" class="wrap reveal-stagger">
+    <div class="section-head reveal">
+      <div>
+        <h2 data-i18n="api.ws.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="api.ws.lead"></p>
+    </div>
+    <div class="card reveal">
+      <div class="rows">
+        <div class="row"><span class="r-label"><span class="chip is-violet">WS</span> <code>/ws/events</code></span><span class="r-value"><span class="it">telemetria 2s, log motore, progresso job/download</span><span class="en">2s telemetry, engine logs, job/download progress</span></span></div>
+      </div>
+    </div>
   </section>
 
 </main>

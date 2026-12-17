@@ -12,11 +12,11 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="MiniMax H3 Studio — video AI locali sulla tua GPU">
-<meta property="og:description" content="Genera video AI con audio stereo nativo in locale sulla tua GPU: Studio a 6 passi, fino a 9 reference image, REST API e WebSocket.">
+<meta property="og:description" content="MiniMax H3 Studio genera video AI con audio stereo nativo in locale sulla tua GPU: Studio a 6 passi, fino a 9 reference image, REST API e WebSocket.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="MiniMax H3 Studio — video AI locali sulla tua GPU">
-<meta name="twitter:description" content="Genera video AI con audio stereo nativo in locale sulla tua GPU: Studio a 6 passi, fino a 9 reference image, REST API e WebSocket.">
+<meta name="twitter:description" content="MiniMax H3 Studio genera video AI con audio stereo nativo in locale sulla tua GPU: Studio a 6 passi, fino a 9 reference image, REST API e WebSocket.">
 <script src="assets/theme-init.js"></script>
 <!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
 <!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
@@ -90,15 +90,12 @@
   <!-- ===== HERO ===== -->
   <section class="hero wrap reveal">
     <div>
-      <span class="hero-kicker"><span class="it">Sito di progetto · marcoand75</span><span class="en">Project site · marcoand75</span></span>
+      <span class="hero-kicker" data-i18n="home.kicker"></span>
       <h1>MiniMax<span class="accent"> H3 Studio</span></h1>
-      <p class="lead">
-        <span class="it">Il tuo computer non serve solo per giocare. MiniMax H3 Studio trasforma la tua GPU in uno studio video AI: genera clip con audio stereo nativo, in locale, senza cloud e senza abbonamenti.</span>
-        <span class="en">Your computer isn't just for gaming. MiniMax H3 Studio turns your GPU into an AI video studio: generate clips with native stereo audio, locally, no cloud and no subscriptions.</span>
-      </p>
+      <p class="lead" data-i18n="home.hero.lead"></p>
       <div class="cta">
-        <a class="btn primary" href="download.html" data-i18n="home.hero.cta.download">Scarica</a>
-        <a class="btn ghost" href="#passi"><span class="it" data-i18n="home.hero.cta.steps">Vedi i 6 passi</span><span class="en" data-i18n="home.hero.cta.steps">See the 6 steps</span></a>
+        <a class="btn primary lg" href="download.html" data-i18n="home.hero.cta.download">Scarica</a>
+        <a class="btn ghost" href="#passi" data-i18n="home.hero.cta.steps">Vedi i 6 passi</a>
         <a class="btn ghost" href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer" data-i18n="home.hero.cta.repo">Repository</a>
       </div>
       <div class="badges">
@@ -109,137 +106,182 @@
       </div>
     </div>
     <div class="hero-face-wrap reveal" style="transition-delay:.15s">
-      <div class="hero-face-frame">
+      <div class="hero-face-frame has-zoom is-zoomable">
+        <div class="zoom-badge" title="Ingrandisci"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
         <img src="assets/img/02-studio-step1.webp" alt="Schermata dello Studio: selezione del tipo di lavoro (tier)">
       </div>
     </div>
   </section>
 
+  <!-- ===== STATS ===== -->
+  <section class="wrap reveal-stagger">
+    <div class="stats-row">
+      <div class="stat">
+        <b data-stat="8">0</b><span data-i18n="stats.gpu.label">GPU VRAM consigliata</span>
+      </div>
+      <div class="stat">
+        <b data-stat="1..9">0</b><span data-i18n="stats.refs.label">Reference image</span>
+      </div>
+      <div class="stat">
+        <b data-stat="6">0</b><span data-i18n="stats.steps.label">Passi guidati</span>
+      </div>
+      <div class="stat">
+        <b data-stat="Sì">0</b><span data-i18n="stats.audio.label">Audio stereo nativo</span>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== PERCHÉ IN LOCALE ===== -->
-  <section id="perche" class="wrap">
+  <section id="perche" class="wrap reveal-stagger">
     <div class="section-head reveal">
       <div>
-        <h2><span class="it">Perché in locale, sulla tua GPU</span><span class="en">Why local, on your GPU</span></h2>
+        <h2 data-i18n="why.title"></h2>
       </div>
-      <p class="section-lead"><span class="it">Tutto resta sul tuo PC: nessun upload, nessun costo per token, nessun lock-in cloud.</span><span class="en">Everything stays on your PC: no upload, no per-token cost, no cloud lock-in.</span></p>
+      <p class="section-lead reveal" data-i18n="why.lead"></p>
     </div>
     <div class="grid g4 reveal-stagger">
       <article class="card">
         <h3><span class="it">Privacy totale</span><span class="en">Total privacy</span></h3>
-        <p><span class="it">Immagini, prompt e video non lasciano mai il tuo computer. Nessun servizio esterno, nessun dato che viaggia.</span><span class="en">Images, prompts and video never leave your computer. No external service, no data in transit.</span></p>
+        <p data-i18n="why.privacy.text"></p>
+        <div class="chips"><span class="chip is-teal"><span class="it">zero upload</span><span class="en">zero upload</span></span></div>
       </article>
       <article class="card">
         <h3><span class="it">Sfrutta la scheda video</span><span class="en">Put the GPU to work</span></h3>
-        <p><span class="it">Ottimizzazioni VRAM per GPU da 8 GB (H3-Optimizations, Turbo LoRA 8-step): la tua GPU genera, non solo gioca.</span><span class="en">VRAM optimizations for 8 GB GPUs (H3-Optimizations, 8-step Turbo LoRA): your GPU generates, not just games.</span></p>
+        <p data-i18n="why.gpu.text"></p>
+        <div class="chips"><span class="chip is-cyan"><span class="it">8 GB VRAM</span><span class="en">8 GB VRAM</span></span></div>
       </article>
       <article class="card">
         <h3><span class="it">Audio stereo nativo</span><span class="en">Native stereo audio</span></h3>
-        <p><span class="it">MiniMax H3 genera audio stereo insieme al video: musica, dialogi ed effetti nella stessa clip.</span><span class="en">MiniMax H3 generates stereo audio together with video: music, dialogue and effects in the same clip.</span></p>
+        <p data-i18n="why.audio.text"></p>
+        <div class="chips"><span class="chip is-violet"><span class="it">musica + dialoghi</span><span class="en">music + dialogue</span></span></div>
       </article>
       <article class="card">
         <h3><span class="it">Fino a 9 reference</span><span class="en">Up to 9 references</span></h3>
-        <p><span class="it">Carichi fino a 9 immagini di riferimento (personaggio, scena, oggetto) e il motore le conserva nel prompt.</span><span class="en">Load up to 9 reference images (character, scene, object) and the engine keeps them in the prompt.</span></p>
+        <p data-i18n="why.refs.text"></p>
+        <div class="chips"><span class="chip is-accent"><span class="it">&lt;Picture N&gt;</span><span class="en">&lt;Picture N&gt;</span></span></div>
       </article>
+    </div>
+    <div class="cta reveal" style="margin-top:26px">
+      <a class="btn ghost" href="architecture.html" data-i18n="why.cta">Scopri l'architettura</a>
+      <a class="btn primary" href="download.html" data-i18n="home.hero.cta.download">Scarica</a>
     </div>
   </section>
 
   <!-- ===== 6 PASSI ===== -->
-  <section id="passi" class="wrap">
+  <section id="passi" class="wrap reveal-stagger">
     <div class="section-head reveal">
       <div>
-        <h2><span class="it">Crea un video in 6 passi</span><span class="en">Create a video in 6 steps</span></h2>
+        <h2 data-i18n="steps.title"></h2>
       </div>
-      <p class="section-lead"><span class="it">La procedura guidata dello Studio ti porta dal tipo di lavoro alla generazione, con un banner che spiega cosa completare prima di avanzare.</span><span class="en">The Studio wizard takes you from job type to generation, with a banner telling you what to complete before advancing.</span></p>
+      <p class="section-lead reveal" data-i18n="steps.lead"></p>
     </div>
     <div class="grid g3 reveal-stagger">
       <article class="card">
         <div class="roadmap-phase"><span class="roadmap-year">PASSO 1</span><span class="chip is-teal">Tipo lavoro</span></div>
-        <h3><span class="it">Scegli il tier</span><span class="en">Pick the tier</span></h3>
-        <p><span class="it">Soggetto+Ambiente, Multi-soggetto, Avatar parlante, Prodotto, Slideshow: ogni tier definisce quanti slot immagine servono.</span><span class="en">Subject+Scene, Multi-subject, Talking avatar, Product, Slideshow: each tier defines how many image slots you need.</span></p>
-        <figure class="shot"><img src="assets/img/02-studio-step1.webp" alt="Selezione del tier"><figcaption><span class="it">Selezione del tipo di lavoro</span><span class="en">Job type selection</span></figcaption></figure>
+        <h3 data-i18n="step1.title"></h3>
+        <p data-i18n="step1.text"></p>
+        <figure class="shot reveal"><img src="assets/img/02-studio-step1.webp" alt="Selezione del tier"><figcaption><span class="it">Selezione del tipo di lavoro</span><span class="en">Job type selection</span></figcaption></figure>
       </article>
       <article class="card">
         <div class="roadmap-phase"><span class="roadmap-year">PASSO 2</span><span class="chip is-cyan">Immagini</span></div>
-        <h3><span class="it">Carica le reference</span><span class="en">Load references</span></h3>
-        <p><span class="it">Assegni un ruolo a ogni slot (Personaggio, Scena, Oggetto) e ogni miniatura mostra il numero &lt;Picture N&gt; nel prompt.</span><span class="en">Assign a role to each slot (Character, Scene, Object) and each thumbnail shows its &lt;Picture N&gt; number in the prompt.</span></p>
-        <figure class="shot"><img src="assets/img/04-studio-step2-immagini-caricate.webp" alt="Slot immagini con ruoli assegnati"><figcaption><span class="it">Slot con ruoli assegnati</span><span class="en">Slots with roles assigned</span></figcaption></figure>
+        <h3 data-i18n="step2.title"></h3>
+        <p data-i18n="step2.text"></p>
+        <figure class="shot reveal"><img src="assets/img/04-studio-step2-immagini-caricate.webp" alt="Slot immagini con ruoli assegnati"><figcaption><span class="it">Slot con ruoli assegnati</span><span class="en">Slots with roles assigned</span></figcaption></figure>
       </article>
       <article class="card">
         <div class="roadmap-phase"><span class="roadmap-year">PASSO 3</span><span class="chip">Modificatori</span></div>
-        <h3><span class="it">M1–M4</span><span class="en">M1–M4</span></h3>
-        <p><span class="it">Conservazione del volto, multi-riferimento, reference extra e budget di memoria: controlli fini sul motore.</span><span class="en">Face retention, multi-reference, extra references and memory budget: fine-grained engine controls.</span></p>
-        <figure class="shot"><img src="assets/img/05-studio-step3-modificatori.webp" alt="Pannello modificatori M1-M4"><figcaption><span class="it">Modificatori M1–M4</span><span class="en">M1–M4 modifiers</span></figcaption></figure>
+        <h3 data-i18n="step3.title"></h3>
+        <p data-i18n="step3.text"></p>
+        <figure class="shot reveal"><img src="assets/img/05-studio-step3-modificatori.webp" alt="Pannello modificatori M1-M4"><figcaption><span class="it">Modificatori M1–M4</span><span class="en">M1–M4 modifiers</span></figcaption></figure>
       </article>
       <article class="card">
         <div class="roadmap-phase"><span class="roadmap-year">PASSO 4</span><span class="chip is-teal">Parametri</span></div>
-        <h3><span class="it">Modello e qualità</span><span class="en">Model &amp; quality</span></h3>
-        <p><span class="it">Modello (Standard/Fast/Ultra), qualità, formato (9:16, 16:9, 1:1), durata, megapixel e seed.</span><span class="en">Model (Standard/Fast/Ultra), quality, format (9:16, 16:9, 1:1), duration, megapixels and seed.</span></p>
-        <figure class="shot"><img src="assets/img/06-studio-step4-parametri.webp" alt="Pannello parametri"><figcaption><span class="it">Parametri di generazione</span><span class="en">Generation parameters</span></figcaption></figure>
+        <h3 data-i18n="step4.title"></h3>
+        <p data-i18n="step4.text"></p>
+        <figure class="shot reveal"><img src="assets/img/06-studio-step4-parametri.webp" alt="Pannello parametri"><figcaption><span class="it">Parametri di generazione</span><span class="en">Generation parameters</span></figcaption></figure>
       </article>
       <article class="card">
         <div class="roadmap-phase"><span class="roadmap-year">PASSO 5</span><span class="chip is-violet">Stile</span></div>
-        <h3><span class="it">Camera, luce, musica</span><span class="en">Camera, light, music</span></h3>
-        <p><span class="it">Camera (push, static, orbit), luce, musica, stile visivo e testo parlato con tag &lt;d&gt;.</span><span class="en">Camera (push, static, orbit), light, music, visual style and spoken text with &lt;d&gt; tags.</span></p>
-        <figure class="shot"><img src="assets/img/07-studio-step5-stile.webp" alt="Pannello stile"><figcaption><span class="it">Stile e regia</span><span class="en">Style &amp; direction</span></figcaption></figure>
+        <h3 data-i18n="step5.title"></h3>
+        <p data-i18n="step5.text"></p>
+        <figure class="shot reveal"><img src="assets/img/07-studio-step5-stile.webp" alt="Pannello stile"><figcaption><span class="it">Stile e regia</span><span class="en">Style &amp; direction</span></figcaption></figure>
       </article>
       <article class="card">
         <div class="roadmap-phase"><span class="roadmap-year">PASSO 6</span><span class="chip is-accent">Review</span></div>
-        <h3><span class="it">Riepilogo e avvio</span><span class="en">Review &amp; launch</span></h3>
-        <p><span class="it">Diagramma del fan-in delle reference, prompt composto e pulsante Esegui: il job va in coda e il monitoraggio appare a destra.</span><span class="en">Reference fan-in diagram, composed prompt and Run button: the job queues and monitoring appears on the right.</span></p>
-        <figure class="shot"><img src="assets/img/08-studio-step6-review.webp" alt="Review con diagramma del flusso"><figcaption><span class="it">Review e avvio generazione</span><span class="en">Review &amp; generation launch</span></figcaption></figure>
+        <h3 data-i18n="step6.title"></h3>
+        <p data-i18n="step6.text"></p>
+        <figure class="shot reveal"><img src="assets/img/08-studio-step6-review.webp" alt="Review con diagramma del flusso"><figcaption><span class="it">Review e avvio generazione</span><span class="en">Review &amp; generation launch</span></figcaption></figure>
       </article>
     </div>
-  </section>
-
-  <!-- ===== DENTRO L'APP ===== -->
-  <section id="app" class="wrap">
-    <div class="section-head reveal">
-      <div>
-        <h2><span class="it">Dentro l'app</span><span class="en">Inside the app</span></h2>
-      </div>
-      <p class="section-lead"><span class="it">Progetti, Libreria risorse, Storico e Configurazione: tutte le viste dell'app in tema chiaro.</span><span class="en">Projects, Resource library, History and Settings: all app views in light theme.</span></p>
-    </div>
-    <div class="gallery g3 reveal">
-      <figure class="shot"><img src="assets/img/09-progetti.webp" alt="Vista Progetti"><figcaption><span class="it">Progetti</span><span class="en">Projects</span></figcaption></figure>
-      <figure class="shot"><img src="assets/img/10-libreria.webp" alt="Vista Libreria risorse"><figcaption><span class="it">Libreria risorse</span><span class="en">Resource library</span></figcaption></figure>
-      <figure class="shot"><img src="assets/img/11-storico.webp" alt="Vista Storico"><figcaption><span class="it">Storico</span><span class="en">History</span></figcaption></figure>
-      <figure class="shot"><img src="assets/img/12-configurazione-hardware.webp" alt="Configurazione hardware"><figcaption><span class="it">Config hardware</span><span class="en">Hardware config</span></figcaption></figure>
-      <figure class="shot"><img src="assets/img/13-config-motore.webp" alt="Configurazione motore"><figcaption><span class="it">Config motore</span><span class="en">Engine config</span></figcaption></figure>
-      <figure class="shot"><img src="assets/img/14-config-percorsi.webp" alt="Configurazione percorsi"><figcaption><span class="it">Config percorsi</span><span class="en">Path config</span></figcaption></figure>
+    <div class="flow-pipeline reveal-stagger">
+      <div class="flow-node"><div class="flow-idx">01</div><b>Input</b><span>wizard / REST</span></div>
+      <div class="flow-node"><div class="flow-idx">02</div><b>Coda</b><span>job FIFO SQLite</span></div>
+      <div class="flow-node"><div class="flow-idx">03</div><b>Build</b><span>grafico + ref</span></div>
+      <div class="flow-node"><div class="flow-idx">04</div><b>Motore</b><span>ref2va + audio</span></div>
+      <div class="flow-node"><div class="flow-idx">05</div><b>Output</b><span>MP4 + WS</span></div>
+      <div class="flow-node"><div class="flow-idx">06</div><b>Telemetry</b><span>GPU/VRAM</span></div>
     </div>
   </section>
 
   <!-- ===== ECOSISTEMA ===== -->
-  <section id="ecosistema" class="wrap">
+  <section id="ecosistema" class="wrap reveal">
     <div class="section-head reveal">
       <div>
-        <h2><span class="it">Ecosistema</span><span class="en">Ecosystem</span></h2>
+        <h2 data-i18n="eco.title"></h2>
       </div>
-      <p class="section-lead"><span class="it">MiniMax H3 Studio fa parte dell'ecosistema di progetti AI locali di marcoand75.</span><span class="en">MiniMax H3 Studio is part of marcoand75's ecosystem of local AI projects.</span></p>
+      <p class="section-lead reveal" data-i18n="eco.lead"></p>
     </div>
-    <div class="link-grid reveal">
-      <a class="link-card" href="https://marcoand75.github.io/" target="_blank" rel="noopener noreferrer">
-        <span><b>marcoand75.github.io</b><br><span class="small"><span class="it">Sito principale — hub dell'ecosistema</span><span class="en">Main site — ecosystem hub</span></span></span>
-        <span class="pill">→</span>
-      </a>
-      <a class="link-card" href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer">
-        <span><b>github.com/marcoand75/MinimaxH3-Studio</b><br><span class="small"><span class="it">Repository pubblico del codice</span><span class="en">Public code repository</span></span></span>
-        <span class="pill">→</span>
-      </a>
+    <div class="eco-hub-wrap reveal">
+      <div class="eco-center">
+        <div class="eco-center-id">
+          <span class="eco-node-dot"></span>
+          <div>
+            <strong data-i18n="eco.hub.title">marcoand75.github.io</strong>
+            <small data-i18n="eco.hub.text">Sito principale — hub dell'ecosistema</small>
+          </div>
+        </div>
+      </div>
+      <div class="eco-spokes">
+        <a class="eco-spoke" href="https://marcoand75.github.io/" target="_blank" rel="noopener noreferrer">
+          <div class="eco-spoke-head"><b>Sito principale</b></div>
+          <p>Hub dell'ecosistema di progetti AI locali.</p>
+          <div class="eco-spoke-foot"><span class="it">marcoand75.github.io</span><span class="en">marcoand75.github.io</span></div>
+        </a>
+        <a class="eco-spoke" href="download.html">
+          <div class="eco-spoke-head"><b>Download</b></div>
+          <p>Pacchetto portable e installer per Windows.</p>
+          <div class="eco-spoke-foot">download.html</div>
+        </a>
+        <a class="eco-spoke" href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer">
+          <div class="eco-spoke-head"><b>Repository</b></div>
+          <p>Codice sorgente e issue tracker.</p>
+          <div class="eco-spoke-foot">GitHub</div>
+        </a>
+      </div>
     </div>
   </section>
 
-  <!-- ===== DOWNLOAD CTA ===== -->
-  <section id="download" class="wrap">
+  <!-- ===== FAQ ===== -->
+  <section id="faq" class="wrap reveal-stagger">
     <div class="section-head reveal">
       <div>
-        <h2><span class="it">Pronto a generare?</span><span class="en">Ready to generate?</span></h2>
+        <h2 data-i18n="faq.title"></h2>
       </div>
-      <p class="section-lead"><span class="it">Scarica il pacchetto portable o l'installer: il setup rileva i modelli, crea l'ambiente e provisiona il motore.</span><span class="en">Download the portable package or installer: setup detects models, creates the environment and provisions the engine.</span></p>
+      <p class="section-lead reveal" data-i18n="why.lead"></p>
     </div>
-    <div class="cta reveal">
-      <a class="btn primary" href="download.html"><span class="it">Vai al download</span><span class="en">Go to download</span></a>
-      <a class="btn ghost" href="install.html"><span class="it">Come installare</span><span class="en">How to install</span></a>
+    <div class="grid g3 reveal-stagger">
+      <article class="card">
+        <h3><span class="it">Funziona offline?</span><span class="en">Works offline?</span></h3>
+        <p><span class="it">Sì, una volta installato tutto gira in locale sul tuo PC.</span><span class="en">Yes, once installed everything runs locally on your PC.</span></p>
+      </article>
+      <article class="card">
+        <h3><span class="it">Quanta VRAM serve?</span><span class="en">How much VRAM?</span></h3>
+        <p><span class="it">Si consigliano almeno 8 GB di VRAM.</span><span class="en">At least 8 GB of VRAM is recommended.</span></p>
+      </article>
+      <article class="card">
+        <h3><span class="it">I dati escono dal PC?</span><span class="en">Do data leave the PC?</span></h3>
+        <p><span class="it">No, nulla viene caricato nel cloud.</span><span class="en">No, nothing is uploaded to the cloud.</span></p>
+      </article>
     </div>
   </section>
 

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n-title="arch.title">Architettura — MiniMax H3 Studio</title>
-<meta name="description" data-i18n-description="arch.meta" content="Architettura di MiniMax H3 Studio: componenti del server, flusso dati dalla UI alla generazione, lifecycle del processo ComfyUI e porte esposte.">
+<meta name="description" data-i18n-description="arch.meta" content="Architettura di MiniMax H3 Studio: server FastAPI, motore Mini-ComfyUI headless, coda job SQLite, telemetria GPU e lifecycle dei modelli.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/architecture.html">
 <meta property="og:type" content="website">
@@ -12,11 +12,11 @@
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:title" content="Architettura — MiniMax H3 Studio">
-<meta property="og:description" content="Componenti del server, flusso dati dalla UI alla generazione, lifecycle del processo ComfyUI e porte esposte.">
+<meta property="og:description" content="Componenti del server, flusso dati, pipeline e porte esposte.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/architecture.html">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="Architettura — MiniMax H3 Studio">
-<meta name="twitter:description" content="Componenti del server, flusso dati, lifecycle del processo ComfyUI e porte esposte.">
+<meta name="twitter:description" content="Componenti del server, flusso dati, pipeline e porte esposte.">
 <script src="assets/theme-init.js"></script>
 <!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
 <!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
@@ -74,140 +74,199 @@
 
 <main id="main-content">
 
+  <!-- ===== HERO ===== -->
   <section class="hero wrap reveal">
     <div>
-      <span class="hero-kicker"><span class="it">Panoramica tecnica</span><span class="en">Technical overview</span></span>
+      <span class="hero-kicker" data-i18n="arch.kicker"></span>
       <h1>Architettura<span class="accent">.</span></h1>
-      <p class="lead">
-        <span class="it">Un server FastAPI stand-alone incapsula un motore Mini-ComfyUI headless dedicato al workflow MiniMax H3 Reference-to-Video. I componenti gestiscono config, asset, coda job, telemetria e lifecycle del processo.</span>
-        <span class="en">A stand-alone FastAPI server encapsulates a Mini-ComfyUI headless engine dedicated to the MiniMax H3 Reference-to-Video workflow. Components manage config, assets, job queue, telemetry and process lifecycle.</span>
-      </p>
+      <p class="lead" data-i18n="arch.meta"></p>
     </div>
   </section>
 
   <!-- ===== COMPONENTI ===== -->
-  <section id="componenti" class="wrap">
+  <section id="componenti" class="wrap reveal-stagger">
     <div class="section-head reveal">
-      <div><h2><span class="it">Componenti del server</span><span class="en">Server components</span></h2></div>
-      <p class="section-lead"><span class="it">I moduli in <code>app/</code>, raggruppati per responsabilità.</span><span class="en">Modules in <code>app/</code>, grouped by responsibility.</span></p>
+      <div>
+        <h2 data-i18n="arch.components.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="arch.components.lead"></p>
     </div>
     <div class="grid g3 reveal-stagger">
       <article class="card">
         <h3 class="mono">main.py</h3>
-        <p><span class="it">Server FastAPI, lifecycle e middleware di autenticazione.</span><span class="en">FastAPI server, lifecycle and auth middleware.</span></p>
+        <p data-i18n="arch.comp.main"></p>
       </article>
       <article class="card">
         <h3 class="mono">config.py</h3>
-        <p><span class="it">Modelli Pydantic v2 e persistenza atomica di <code>config.json</code>.</span><span class="en">Pydantic v2 models and atomic <code>config.json</code> persistence.</span></p>
+        <p data-i18n="arch.comp.config"></p>
       </article>
       <article class="card">
         <h3 class="mono">asset_manager.py</h3>
-        <p><span class="it">Risoluzione percorsi singoli file, link NTFS e hash check.</span><span class="en">Single-file path resolution, NTFS links and hash check.</span></p>
+        <p data-i18n="arch.comp.asset"></p>
       </article>
       <article class="card">
         <h3 class="mono">installer_manager.py</h3>
-        <p><span class="it">Setup guidato e download chunked con resume/retry.</span><span class="en">Guided setup and chunked download with resume/retry.</span></p>
+        <p data-i18n="arch.comp.installer"></p>
       </article>
       <article class="card">
         <h3 class="mono">supervisor.py</h3>
-        <p><span class="it">Gestione del processo ComfyUI + Windows Job Object.</span><span class="en">ComfyUI process management + Windows Job Object.</span></p>
+        <p data-i18n="arch.comp.supervisor"></p>
       </article>
       <article class="card">
         <h3 class="mono">comfy_client.py</h3>
-        <p><span class="it">Client HTTP/WS interno e load/unload VRAM.</span><span class="en">Internal HTTP/WS client and VRAM load/unload.</span></p>
+        <p data-i18n="arch.comp.comfy"></p>
       </article>
       <article class="card">
         <h3 class="mono">workflow_builder.py</h3>
-        <p><span class="it">Mutatore del grafo API JSON (Safetensors/GGUF + 1..9 Ref).</span><span class="en">API JSON graph mutator (Safetensors/GGUF + 1..9 Ref).</span></p>
+        <p data-i18n="arch.comp.workflow"></p>
       </article>
       <article class="card">
         <h3 class="mono">job_queue.py</h3>
-        <p><span class="it">Coda FIFO SQLite WAL e store job persistente.</span><span class="en">FIFO SQLite WAL queue and persistent job store.</span></p>
+        <p data-i18n="arch.comp.jobqueue"></p>
       </article>
       <article class="card">
         <h3 class="mono">telemetry.py</h3>
-        <p><span class="it">Monitoraggio GPU/VRAM/RAM via pynvml/psutil.</span><span class="en">GPU/VRAM/RAM monitoring via pynvml/psutil.</span></p>
+        <p data-i18n="arch.comp.telemetry"></p>
       </article>
       <article class="card">
         <h3 class="mono">bootstrap_engine.py</h3>
-        <p><span class="it">Provisioning Mini-ComfyUI e custom nodes.</span><span class="en">Mini-ComfyUI provisioning and custom nodes.</span></p>
+        <p data-i18n="arch.comp.bootstrap"></p>
       </article>
     </div>
   </section>
 
-  <!-- ===== FLUSSO DATI ===== -->
-  <section id="flusso" class="wrap">
+  <!-- ===== TOPOLOGIA ===== -->
+  <section id="topologia" class="wrap reveal-stagger">
     <div class="section-head reveal">
-      <div><h2><span class="it">Flusso dati</span><span class="en">Data flow</span></h2></div>
-      <p class="section-lead"><span class="it">Dalla richiesta alla clip generata: la pipeline della generazione.</span><span class="en">From request to generated clip: the generation pipeline.</span></p>
+      <div>
+        <h2 data-i18n="arch.topo.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="arch.topo.lead"></p>
+    </div>
+    <div class="diagram-box reveal">
+      <div class="topo-grid">
+        <div class="topo-node is-active">
+          <div class="topo-layer">UI / API</div>
+          <b>FastAPI server</b><span>:8000 · REST + auth</span>
+        </div>
+        <div class="topo-node">
+          <div class="topo-layer">QUEUE</div>
+          <b>job_queue.py</b><span>SQLite WAL · FIFO</span>
+        </div>
+        <div class="topo-node">
+          <div class="topo-layer">BUILD</div>
+          <b>workflow_builder</b><span>grafo JSON + ref</span>
+        </div>
+        <div class="topo-node is-active">
+          <div class="topo-layer">ENGINE</div>
+          <b>ComfyUI headless</b><span>ref2va + stereo audio</span>
+        </div>
+        <div class="topo-node">
+          <div class="topo-layer">OUTPUT</div>
+          <b>outputs/</b><span>MP4 · telemetria WS</span>
+        </div>
+        <div class="topo-node">
+          <div class="topo-layer">MONITOR</div>
+          <b>telemetry.py</b><span>pynvml · psutil</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FLUSSO DATI ===== -->
+  <section id="flusso" class="wrap reveal-stagger">
+    <div class="section-head reveal">
+      <div>
+        <h2 data-i18n="arch.flow.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="arch.flow.lead"></p>
     </div>
     <div class="pipeline-box reveal">
       <div class="pipeline-stages">
         <div class="pipeline-stage">
           <span class="pipeline-stage-num">01</span>
-          <b><span class="it">Input</span><span class="en">Input</span></b>
-          <p><span class="it">Studio wizard o <code>POST /generate</code> con 1..9 immagini di riferimento.</span><span class="en">Studio wizard or <code>POST /generate</code> with 1..9 reference images.</span></p>
+          <b data-i18n="arch.flow.step1.title">Input</b>
+          <p data-i18n="arch.flow.step1.text"></p>
         </div>
         <div class="pipeline-stage">
           <span class="pipeline-stage-num">02</span>
-          <b><span class="it">Coda</span><span class="en">Queue</span></b>
-          <p><span class="it">Il job entra in coda FIFO (SQLite WAL) e viene accodato.</span><span class="en">The job enters the FIFO queue (SQLite WAL) and is enqueued.</span></p>
+          <b data-i18n="arch.flow.step2.title">Coda</b>
+          <p data-i18n="arch.flow.step2.text"></p>
         </div>
         <div class="pipeline-stage">
           <span class="pipeline-stage-num">03</span>
-          <b><span class="it">Build</span><span class="en">Build</span></b>
-          <p><span class="it">Il workflow_builder muta il grafo base iniettando le reference.</span><span class="en">workflow_builder mutates the base graph injecting references.</span></p>
+          <b data-i18n="arch.flow.step3.title">Build</b>
+          <p data-i18n="arch.flow.step3.text"></p>
         </div>
         <div class="pipeline-stage">
           <span class="pipeline-stage-num">04</span>
-          <b><span class="it">Motore</span><span class="en">Engine</span></b>
-          <p><span class="it">ComfyUI headless esegue il workflow ref2va con audio stereo.</span><span class="en">Headless ComfyUI runs the ref2va workflow with stereo audio.</span></p>
+          <b data-i18n="arch.flow.step4.title">Motore</b>
+          <p data-i18n="arch.flow.step4.text"></p>
         </div>
         <div class="pipeline-stage">
           <span class="pipeline-stage-num">05</span>
-          <b><span class="it">Output</span><span class="en">Output</span></b>
-          <p><span class="it">MP4 in <code>outputs/</code>, progresso e telemetria via WebSocket.</span><span class="en">MP4 in <code>outputs/</code>, progress and telemetry via WebSocket.</span></p>
+          <b data-i18n="arch.flow.step5.title">Output</b>
+          <p data-i18n="arch.flow.step5.text"></p>
         </div>
       </div>
     </div>
   </section>
 
   <!-- ===== LIFECYCLE ===== -->
-  <section id="lifecycle" class="wrap">
+  <section id="lifecycle" class="wrap reveal-stagger">
     <div class="section-head reveal">
-      <div><h2><span class="it">Lifecycle del processo</span><span class="en">Process lifecycle</span></h2></div>
-      <p class="section-lead"><span class="it">Il supervisor gestisce ComfyUI con un Windows Job Object per lo spegnimento pulito.</span><span class="en">The supervisor manages ComfyUI with a Windows Job Object for clean shutdown.</span></p>
+      <div>
+        <h2 data-i18n="arch.lifecycle.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="arch.lifecycle.lead"></p>
     </div>
     <div class="process reveal">
       <div class="process-step">
-        <div><h3><span class="it">Avvio</span><span class="en">Start</span></h3><p><span class="it"><code>start.bat</code> avvia il server FastAPI su <code>:8000</code>.</span><span class="en"><code>start.bat</code> starts the FastAPI server on <code>:8000</code>.</span></p></div>
+        <div><h3 data-i18n="arch.lc.start.title"></h3><p data-i18n="arch.lc.start.text"></p></div>
       </div>
       <div class="process-step">
-        <div><h3><span class="it">Spawn</span><span class="en">Spawn</span></h3><p><span class="it">Il supervisor avvia ComfyUI headless e lo associa al Job Object.</span><span class="en">The supervisor starts headless ComfyUI and associates it with the Job Object.</span></p></div>
+        <div><h3 data-i18n="arch.lc.spawn.title"></h3><p data-i18n="arch.lc.spawn.text"></p></div>
       </div>
       <div class="process-step">
-        <div><h3><span class="it">Ready</span><span class="en">Ready</span></h3><p><span class="it">Se i 5 modelli sono rilevati si apre la Dashboard, altrimenti il Setup Wizard.</span><span class="en">If the 5 models are detected the Dashboard opens, otherwise the Setup Wizard.</span></p></div>
+        <div><h3 data-i18n="arch.lc.ready.title"></h3><p data-i18n="arch.lc.ready.text"></p></div>
       </div>
       <div class="process-step">
-        <div><h3><span class="it">Job</span><span class="en">Jobs</span></h3><p><span class="it">La coda esegue i job di generazione; la telemetria alimenta il WebSocket.</span><span class="en">The queue runs generation jobs; telemetry feeds the WebSocket.</span></p></div>
+        <div><h3 data-i18n="arch.lc.jobs.title"></h3><p data-i18n="arch.lc.jobs.text"></p></div>
       </div>
       <div class="process-step">
-        <div><h3><span class="it">Stop</span><span class="en">Stop</span></h3><p><span class="it">Lo spegnimento termina ComfyUI tramite il Job Object (shutdown pulito).</span><span class="en">Shutdown terminates ComfyUI via the Job Object (clean stop).</span></p></div>
+        <div><h3 data-i18n="arch.lc.stop.title"></h3><p data-i18n="arch.lc.stop.text"></p></div>
       </div>
     </div>
   </section>
 
   <!-- ===== PORTE ===== -->
-  <section id="porte" class="wrap">
+  <section id="porte" class="wrap reveal-stagger">
     <div class="section-head reveal">
-      <div><h2><span class="it">Porte esposte</span><span class="en">Exposed ports</span></h2></div>
-      <p class="section-lead"><span class="it">Tutto in loopback: il server non espone nulla sulla rete esterna.</span><span class="en">All loopback: the server exposes nothing on the external network.</span></p>
+      <div>
+        <h2 data-i18n="arch.ports.title"></h2>
+      </div>
+      <p class="section-lead reveal" data-i18n="arch.ports.lead"></p>
     </div>
-    <div class="card reveal">
-      <div class="rows">
-        <div class="row"><span class="r-label"><code>127.0.0.1:8000</code></span><span class="r-value"><span class="it">Web UI + REST API</span><span class="en">Web UI + REST API</span></span></div>
-        <div class="row"><span class="r-label"><code>/ws/events</code></span><span class="r-value"><span class="it">WebSocket eventi real-time</span><span class="en">real-time WebSocket events</span></span></div>
-        <div class="row"><span class="r-label"><span class="it">ComfyUI interno</span><span class="en">internal ComfyUI</span></span><span class="r-value"><span class="it">porta gestita dal supervisor</span><span class="en">port managed by the supervisor</span></span></div>
+    <div class="scale-chart reveal">
+      <div class="scale-row">
+        <div class="scale-label"><b data-i18n="arch.webui"></b><span>Web UI + REST API</span></div>
+        <div class="scale-track"><div class="scale-fill" style="width:100%"></div></div>
+        <div class="scale-val">127.0.0.1:8000</div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-label"><b data-i18n="arch.ws"></b><span>eventi real-time</span></div>
+        <div class="scale-track"><div class="scale-fill" style="width:80%"></div></div>
+        <div class="scale-val">/ws/events</div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-label"><b data-i18n="arch.comfy"></b><span>ComfyUI interno</span></div>
+        <div class="scale-track"><div class="scale-fill" style="width:60%"></div></div>
+        <div class="scale-val" data-i18n="arch.comfy.val"></div>
+      </div>
+      <div class="scale-row">
+        <div class="scale-label"><b data-i18n="arch.loopback"></b><span>rete esterna esclusa</span></div>
+        <div class="scale-track"><div class="scale-fill" style="width:100%"></div></div>
+        <div class="scale-val">loopback</div>
       </div>
     </div>
   </section>
