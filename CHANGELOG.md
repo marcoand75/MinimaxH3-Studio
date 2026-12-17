@@ -6,6 +6,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto — 2026-12-17
+
+- Sito di progetto statico bilingue (IT/EN) in `web/`, conforme a `SITE_STANDARD.md` v2.1: homepage user-oriented (potenziale GPU + 6 passi + screenshot Studio), pagina download con pulsanti release (link da definire), pagine tecniche (API, architettura, modelli), installazione e indice documentazione. Analytics mock (`GTM-MOCK000`/`G-MOCK000000`) da sostituire con i container reali. `.github/workflows/pages.yml` ora pubblica `web/` su GitHub Pages.
+
 ### Risolto — 2026-12-17
 
 - Step 114: review di sicurezza e qualità su export/import progetti, splash desktop e flusso di caricamento. Corretti i casi in cui l'utente restava bloccato o vedeva dati incoerenti.

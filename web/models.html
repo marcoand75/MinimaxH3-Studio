@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="models.title">Modelli — MiniMax H3 Studio</title>
+<meta name="description" data-i18n-description="models.meta" content="I 5 slot modello di MiniMax H3 Studio: UNet, text encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M: e aggiornamento a caldo.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/models.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MiniMax H3 Studio">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Modelli — MiniMax H3 Studio">
+<meta property="og:description" content="I 5 slot modello: UNet, text encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M: e aggiornamento a caldo.">
+<meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/models.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Modelli — MiniMax H3 Studio">
+<meta name="twitter:description" content="I 5 slot modello: UNet, text encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M:.">
+<script src="assets/theme-init.js"></script>
+<!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
+<!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MOCK000"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="ai">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="MiniMax H3 Studio — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">MiniMax<span class="accent">H3</span> Studio</span>
+    </a>
+    <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub">
+      <span class="it">← Sito principale</span><span class="en">← Main site</span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+      <a href="download.html" class="nav-link" data-i18n="nav.download">Download</a>
+      <div class="nav-group" data-nav-group>
+        <a href="api.html" class="nav-link nav-group-link active" aria-current="page" data-i18n="nav.tecnica">Tecnica</a>
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-label="Mostra sottovoci" data-i18n-attr="aria-label:nav.openSub" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="nav-dropdown" role="menu">
+          <a href="api.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
+          <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
+          <a href="models.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
+        </div>
+      </div>
+      <a href="install.html" class="nav-link" data-i18n="nav.install">Installazione</a>
+      <a href="docs.html" class="nav-link" data-i18n="nav.docs">Documentazione</a>
+      <a href="https://github.com/marcoand75/MinimaxH3-Studio" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <section class="hero wrap reveal">
+    <div>
+      <span class="hero-kicker"><span class="it">Asset modello</span><span class="en">Model assets</span></span>
+      <h1>5 <span class="accent">slot</span></h1>
+      <p class="lead">
+        <span class="it">Ogni slot punta a un singolo file della libreria modelli su <code>M:</code> — nessun duplicato, solo puntamento diretto. Gli slot sono modificabili a caldo da UI/API.</span>
+        <span class="en">Each slot points to a single file in the model library on <code>M:</code> — no duplication, direct pointing only. Slots are hot-updatable from UI/API.</span>
+      </p>
+      <div class="chips">
+        <span class="chip is-teal">Safetensors</span>
+        <span class="chip is-cyan">GGUF</span>
+        <span class="chip is-violet">Zero copia</span>
+        <span class="chip">Hot update</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SLOT ===== -->
+  <section id="slot" class="wrap">
+    <div class="section-head reveal">
+      <div><h2><span class="it">Slot preconfigurati</span><span class="en">Preconfigured slots</span></h2></div>
+      <p class="section-lead"><span class="it">File preconfigurato in <code>config.json</code> e nodo target del grafo.</span><span class="en">Preconfigured file in <code>config.json</code> and target graph node.</span></p>
+    </div>
+    <div class="grid g2 reveal-stagger">
+      <article class="card">
+        <h3 class="mono">unet_model</h3>
+        <p><span class="it">Modello di diffusione principale (pruned int8 convrot).</span><span class="en">Main diffusion model (pruned int8 convrot).</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">minimax_h3_ref2va_pruned_int8_convrot.safetensors</span></div>
+          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">UNETLoader</span> <span class="small">#127</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3 class="mono">text_encoder</h3>
+        <p><span class="it">Encoder testuale Qwen3-VL 32B (nvfp4 awq).</span><span class="en">Qwen3-VL 32B text encoder (nvfp4 awq).</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors</span></div>
+          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">CLIPLoader</span> <span class="small">#128</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3 class="mono">video_vae</h3>
+        <p><span class="it">VAE per il video (fp16).</span><span class="en">Video VAE (fp16).</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">minimax_h3_video_vae_fp16.safetensors</span></div>
+          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">VAELoader</span> <span class="small">#119</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3 class="mono">audio_vae</h3>
+        <p><span class="it">VAE per l'audio stereo (fp32).</span><span class="en">Stereo audio VAE (fp32).</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">minimax_h3_audio_vae_fp32.safetensors</span></div>
+          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">VAELoader</span> <span class="small">#120</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3 class="mono">turbo_lora</h3>
+        <p><span class="it">LoRA turbo a 8 step per la generazione veloce.</span><span class="en">8-step turbo LoRA for fast generation.</span></p>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="it">File</span><span class="en">File</span></span><span class="r-value mono">minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors</span></div>
+          <div class="row"><span class="r-label"><span class="it">Nodo</span><span class="en">Node</span></span><span class="r-value"><span class="chip is-teal">LoraLoaderModelOnly</span> <span class="small">#145</span></span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== NOTE ===== -->
+  <section id="note" class="wrap">
+    <div class="section-head reveal">
+      <div><h2><span class="it">Convenzioni</span><span class="en">Conventions</span></h2></div>
+      <p class="section-lead"><span class="it">Come vengono gestiti i file e le varianti.</span><span class="en">How files and variants are handled.</span></p>
+    </div>
+    <div class="grid g3 reveal-stagger">
+      <article class="card">
+        <h3><span class="it">GGUF</span><span class="en">GGUF</span></h3>
+        <p><span class="it">I file <code>.gguf</code> commutano automaticamente i loader su <code>UnetLoaderGGUF</code>/<code>CLIPLoaderGGUF</code>.</span><span class="en"><code>.gguf</code> files auto-switch loaders to <code>UnetLoaderGGUF</code>/<code>CLIPLoaderGGUF</code>.</span></p>
+      </article>
+      <article class="card">
+        <h3><span class="it">Aggiornamento a caldo</span><span class="en">Hot update</span></h3>
+        <p><span class="it">Ogni slot è modificabile a caldo via <code>PUT /api/v1/models/assets</code> o dalla UI.</span><span class="en">Each slot is hot-updatable via <code>PUT /api/v1/models/assets</code> or the UI.</span></p>
+      </article>
+      <article class="card">
+        <h3><span class="it">Libreria M:</span><span class="en">M: library</span></h3>
+        <p><span class="it">Puntamento diretto alla libreria esistente: nessuna copia, nessun duplicato su disco.</span><span class="en">Direct pointing to the existing library: no copy, no disk duplication.</span></p>
+      </article>
+    </div>
+    <div class="note reveal"><span class="it">Dettagli e varianti disponibili in <code>docs/MODELS.md</code>.</span><span class="en">Details and available variants in <code>docs/MODELS.md</code>.</span></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>MiniMax H3 Studio — <span data-i18n="footer.site">Sito di progetto</span>. <span data-i18n="footer.built">Sito statico bilingue. Analytics GA4/GTM con IP anonimizzato.</span></span>
+    <span><a href="https://marcoand75.github.io/" class="pill"><span class="it">← marcoand75.github.io</span><span class="en">← marcoand75.github.io</span></a> <a href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Codice sorgente</span></a> <span class="pill">MIT</span></span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

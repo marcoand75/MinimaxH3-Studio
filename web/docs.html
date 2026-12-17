@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="docs.title">Documentazione — MiniMax H3 Studio</title>
+<meta name="description" data-i18n-description="docs.meta" content="Indice della documentazione di MiniMax H3 Studio: guida utente, API, architettura, modelli, installazione, build, rilascio e decisioni architetturali.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/docs.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MiniMax H3 Studio">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Documentazione — MiniMax H3 Studio">
+<meta property="og:description" content="Guida utente, API, architettura, modelli, installazione, build, rilascio e decisioni architetturali.">
+<meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/docs.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Documentazione — MiniMax H3 Studio">
+<meta name="twitter:description" content="Guida utente, API, architettura, modelli, installazione, build, rilascio e decisioni architetturali.">
+<script src="assets/theme-init.js"></script>
+<!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
+<!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MOCK000"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="ai">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="MiniMax H3 Studio — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">MiniMax<span class="accent">H3</span> Studio</span>
+    </a>
+    <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub">
+      <span class="it">← Sito principale</span><span class="en">← Main site</span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+      <a href="download.html" class="nav-link" data-i18n="nav.download">Download</a>
+      <div class="nav-group" data-nav-group>
+        <a href="api.html" class="nav-link nav-group-link" data-i18n="nav.tecnica">Tecnica</a>
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-label="Mostra sottovoci" data-i18n-attr="aria-label:nav.openSub" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="nav-dropdown" role="menu">
+          <a href="api.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
+          <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
+          <a href="models.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
+        </div>
+      </div>
+      <a href="install.html" class="nav-link" data-i18n="nav.install">Installazione</a>
+      <a href="docs.html" class="nav-link active" aria-current="page" data-i18n="nav.docs">Documentazione</a>
+      <a href="https://github.com/marcoand75/MinimaxH3-Studio" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <section class="hero wrap reveal">
+    <div>
+      <span class="hero-kicker"><span class="it">Indice documentazione</span><span class="en">Documentation index</span></span>
+      <h1>Documentazione<span class="accent">.</span></h1>
+      <p class="lead">
+        <span class="it">Tutta la documentazione del progetto vive nella repository, in <code>docs/</code>. Qui sotto l'indice raggruppato per area.</span>
+        <span class="en">All project documentation lives in the repository, under <code>docs/</code>. Below the index grouped by area.</span>
+      </p>
+      <div class="note"><span class="it">La repository è privata: i link ai file di documentazione funzionano per chi ha accesso; saranno pubblici alla pubblicazione.</span><span class="en">The repository is private: documentation file links work for those with access; they will be public on release.</span></div>
+    </div>
+  </section>
+
+  <!-- ===== INDICE ===== -->
+  <section id="indice" class="wrap">
+    <div class="section-head reveal">
+      <div><h2><span class="it">Documenti</span><span class="en">Documents</span></h2></div>
+      <p class="section-lead"><span class="it">Raggruppati per area: guida, tecnica, build/rilascio e governo.</span><span class="en">Grouped by area: guide, technical, build/release and governance.</span></p>
+    </div>
+    <div class="grid g2 reveal-stagger">
+      <article class="card">
+        <h3><span class="it">Guida</span><span class="en">Guide</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/USER_GUIDE.md" target="_blank" rel="noopener noreferrer">USER_GUIDE.md</a></span><span class="r-value"><span class="it">guida utente completa</span><span class="en">full user guide</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/FAQ.md" target="_blank" rel="noopener noreferrer">FAQ.md</a></span><span class="r-value"><span class="it">domande frequenti</span><span class="en">frequently asked questions</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/PROMPT_LIBRARY.md" target="_blank" rel="noopener noreferrer">PROMPT_LIBRARY.md</a></span><span class="r-value"><span class="it">libreria prompt</span><span class="en">prompt library</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/RULES.md" target="_blank" rel="noopener noreferrer">RULES.md</a></span><span class="r-value"><span class="it">regole di generazione H3</span><span class="en">H3 generation rules</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3><span class="it">Tecnica</span><span class="en">Technical</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/API.md" target="_blank" rel="noopener noreferrer">API.md</a></span><span class="r-value"><span class="it">contratto REST/WebSocket</span><span class="en">REST/WebSocket contract</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/ARCHITECTURE.md" target="_blank" rel="noopener noreferrer">ARCHITECTURE.md</a></span><span class="r-value"><span class="it">componenti e flusso</span><span class="en">components and flow</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/MODELS.md" target="_blank" rel="noopener noreferrer">MODELS.md</a></span><span class="r-value"><span class="it">inventario modelli su M:</span><span class="en">model inventory on M:</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/DEPLOYMENT.md" target="_blank" rel="noopener noreferrer">DEPLOYMENT.md</a></span><span class="r-value"><span class="it">bootstrap e troubleshooting</span><span class="en">bootstrap and troubleshooting</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3><span class="it">Build &amp; Rilascio</span><span class="en">Build &amp; Release</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/INSTALLER.md" target="_blank" rel="noopener noreferrer">INSTALLER.md</a></span><span class="r-value"><span class="it">pacchetto e installer</span><span class="en">package and installer</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/BUILD.md" target="_blank" rel="noopener noreferrer">BUILD.md</a></span><span class="r-value"><span class="it">build locale e wheelhouse</span><span class="en">local build and wheelhouse</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/RELEASE.md" target="_blank" rel="noopener noreferrer">RELEASE.md</a></span><span class="r-value"><span class="it">processo di rilascio</span><span class="en">release process</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3><span class="it">Governo</span><span class="en">Governance</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/docs/DECISIONS.md" target="_blank" rel="noopener noreferrer">DECISIONS.md</a></span><span class="r-value"><span class="it">decisioni architetturali (ADR)</span><span class="en">architectural decisions (ADR)</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/THIRD-PARTY-NOTICES.txt" target="_blank" rel="noopener noreferrer">THIRD-PARTY-NOTICES.txt</a></span><span class="r-value"><span class="it">licenze terze parti</span><span class="en">third-party licenses</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">CONTRIBUTING.md</a></span><span class="r-value"><span class="it">come contribuire</span><span class="en">how to contribute</span></span></div>
+          <div class="row"><span class="r-label"><a href="https://github.com/marcoand75/MinimaxH3-Studio/blob/main/SECURITY.md" target="_blank" rel="noopener noreferrer">SECURITY.md</a></span><span class="r-value"><span class="it">sicurezza</span><span class="en">security</span></span></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>MiniMax H3 Studio — <span data-i18n="footer.site">Sito di progetto</span>. <span data-i18n="footer.built">Sito statico bilingue. Analytics GA4/GTM con IP anonimizzato.</span></span>
+    <span><a href="https://marcoand75.github.io/" class="pill"><span class="it">← marcoand75.github.io</span><span class="en">← marcoand75.github.io</span></a> <a href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Codice sorgente</span></a> <span class="pill">MIT</span></span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

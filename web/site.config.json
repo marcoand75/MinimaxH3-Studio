@@ -1,0 +1,10 @@
+{
+  "site": {
+    "name": "minimax-h3-studio",
+    "url": "https://marcoand75.github.io/MinimaxH3-Studio/"
+  },
+  "analytics": {
+    "gtm": "GTM-MOCK000",
+    "ga4": "G-MOCK000000"
+  }
+}

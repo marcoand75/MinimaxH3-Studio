@@ -1,13 +1,10 @@
-name: Docs (GitHub Pages)
+name: Site (GitHub Pages)
 
 on:
   push:
     branches: [main]
     paths:
-      - "docs/**"
-      - "mkdocs.yml"
-      - "README.md"
-      - "README.en.md"
+      - "web/**"
   workflow_dispatch:
 
 permissions:
@@ -21,28 +18,17 @@ concurrency:
 
 jobs:
   build:
-    name: Build mkdocs site
+    name: Build static site
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install mkdocs
-        run: pip install mkdocs mkdocs-material
-
-      - name: Build site
-        run: mkdocs build --strict
-
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: web
 
   deploy:
     name: Deploy to GitHub Pages

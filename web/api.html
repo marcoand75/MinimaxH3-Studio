@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="api.title">API REST & WebSocket — MiniMax H3 Studio</title>
+<meta name="description" data-i18n-description="api.meta" content="Riferimento API di MiniMax H3 Studio: endpoint REST per motore, modelli, generazione, job e config, più WebSocket per eventi real-time. OpenAPI su /docs.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/api.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MiniMax H3 Studio">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="API REST & WebSocket — MiniMax H3 Studio">
+<meta property="og:description" content="Endpoint REST per motore, modelli, generazione, job e config, più WebSocket per eventi real-time. OpenAPI su /docs.">
+<meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/api.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="API REST & WebSocket — MiniMax H3 Studio">
+<meta name="twitter:description" content="Endpoint REST per motore, modelli, generazione, job e config, più WebSocket per eventi real-time.">
+<script src="assets/theme-init.js"></script>
+<!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
+<!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MOCK000"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="ai">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="MiniMax H3 Studio — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">MiniMax<span class="accent">H3</span> Studio</span>
+    </a>
+    <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub">
+      <span class="it">← Sito principale</span><span class="en">← Main site</span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+      <a href="download.html" class="nav-link" data-i18n="nav.download">Download</a>
+      <div class="nav-group" data-nav-group>
+        <a href="api.html" class="nav-link nav-group-link active" aria-current="page" data-i18n="nav.tecnica">Tecnica</a>
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-label="Mostra sottovoci" data-i18n-attr="aria-label:nav.openSub" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="nav-dropdown" role="menu">
+          <a href="api.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
+          <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
+          <a href="models.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
+        </div>
+      </div>
+      <a href="install.html" class="nav-link" data-i18n="nav.install">Installazione</a>
+      <a href="docs.html" class="nav-link" data-i18n="nav.docs">Documentazione</a>
+      <a href="https://github.com/marcoand75/MinimaxH3-Studio" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <section class="hero wrap reveal">
+    <div>
+      <span class="hero-kicker"><span class="it">Riferimento API</span><span class="en">API reference</span></span>
+      <h1>REST <span class="accent">&amp;</span> WebSocket</h1>
+      <p class="lead">
+        <span class="it">Il server espone un'API REST (FastAPI/OpenAPI) per controllare motore, modelli, generazione e job, più un WebSocket per la telemetria real-time. Il contratto completo è in <code>docs/API.md</code>.</span>
+        <span class="en">The server exposes a REST API (FastAPI/OpenAPI) to control engine, models, generation and jobs, plus a WebSocket for real-time telemetry. The full contract is in <code>docs/API.md</code>.</span>
+      </p>
+      <div class="chips">
+        <span class="chip is-teal">FastAPI</span>
+        <span class="chip is-cyan">OpenAPI /docs</span>
+        <span class="chip is-violet">WebSocket /ws/events</span>
+        <span class="chip">SQLite WAL</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ENDPOINT REST ===== -->
+  <section id="rest" class="wrap">
+    <div class="section-head reveal">
+      <div><h2><span class="it">Endpoint REST</span><span class="en">REST endpoints</span></h2></div>
+      <p class="section-lead"><span class="it">Raggruppati per area: motore, modelli, generazione, job, output, config e filesystem.</span><span class="en">Grouped by area: engine, models, generation, jobs, outputs, config and filesystem.</span></p>
+    </div>
+
+    <div class="grid g2 reveal-stagger">
+      <article class="card">
+        <h3><span class="it">Motore</span><span class="en">Engine</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/engine/status</code></span><span class="r-value"><span class="it">stato + telemetria GPU/VRAM/RAM</span><span class="en">status + GPU/VRAM/RAM telemetry</span></span></div>
+          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/engine/start|stop|restart</code></span><span class="r-value"><span class="it">ciclo di vita motore</span><span class="en">engine lifecycle</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3><span class="it">Modelli</span><span class="en">Models</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/models/unload</code></span><span class="r-value"><span class="it">scarica pesi, mantiene server</span><span class="en">frees weights, keeps server</span></span></div>
+          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/models/preload</code></span><span class="r-value"><span class="it">pre-carica UNet/CLIP/VAE in VRAM</span><span class="en">preloads UNet/CLIP/VAE into VRAM</span></span></div>
+          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span>/<span class="chip is-violet">PUT</span> <code>/models/assets</code></span><span class="r-value"><span class="it">percorsi singoli file</span><span class="en">single-file paths</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3><span class="it">Generazione</span><span class="en">Generation</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/generate</code></span><span class="r-value"><span class="it">job asincrono (202), 1..9 ref</span><span class="en">async job (202), 1..9 refs</span></span></div>
+          <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/generate/sync</code></span><span class="r-value"><span class="it">job sincrono (payload o MP4)</span><span class="en">sync job (payload or MP4)</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3><span class="it">Job &amp; Output</span><span class="en">Jobs &amp; Output</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/jobs</code> · <code>/jobs/{id}</code></span><span class="r-value"><span class="it">coda e stato job</span><span class="en">queue and job state</span></span></div>
+          <div class="row"><span class="r-label"><span class="chip is-violet">DELETE</span> <code>/jobs/{id}</code></span><span class="r-value"><span class="it">rimuove o interrompe</span><span class="en">removes or interrupts</span></span></div>
+          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/outputs/{filename}</code></span><span class="r-value"><span class="it">download/stream MP4</span><span class="en">download/stream MP4</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3><span class="it">Config &amp; Filesystem</span><span class="en">Config &amp; Filesystem</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span>/<span class="chip is-violet">PATCH</span> <code>/config</code></span><span class="r-value"><span class="it">config completa / patch</span><span class="en">full config / patch</span></span></div>
+          <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/fs/browse</code></span><span class="r-value"><span class="it">esplorazione directory</span><span class="en">directory browsing</span></span></div>
+        </div>
+      </article>
+      <article class="card">
+        <h3><span class="it">WebSocket</span><span class="en">WebSocket</span></h3>
+        <div class="rows">
+          <div class="row"><span class="r-label"><span class="chip is-violet">WS</span> <code>/ws/events</code></span><span class="r-value"><span class="it">telemetria 2s, log, progresso</span><span class="en">2s telemetry, logs, progress</span></span></div>
+        </div>
+      </article>
+    </div>
+    <div class="note reveal"><span class="it">Base URL: <code>http://127.0.0.1:8000</code>. Documentazione interattiva e schema OpenAPI su <code>/docs</code>.</span><span class="en">Base URL: <code>http://127.0.0.1:8000</code>. Interactive docs and OpenAPI schema at <code>/docs</code>.</span></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>MiniMax H3 Studio — <span data-i18n="footer.site">Sito di progetto</span>. <span data-i18n="footer.built">Sito statico bilingue. Analytics GA4/GTM con IP anonimizzato.</span></span>
+    <span><a href="https://marcoand75.github.io/" class="pill"><span class="it">← marcoand75.github.io</span><span class="en">← marcoand75.github.io</span></a> <a href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Codice sorgente</span></a> <span class="pill">MIT</span></span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>
