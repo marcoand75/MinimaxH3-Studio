@@ -20,8 +20,17 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 - Nuova icona favicon SVG con gradiente, testo H3, anello accent, sparkle animate.
 - Navigazione aggiornata: menu Tecnica ora include API, Architettura, Modelli, Motore, ComfyUI, Modello H3.
 - Dizionario i18n esteso: +150 chiavi per ComfyUI, H3 Model, Engine seealso, flow steps, download steps, install details.
+- Rifacimento completo del sito (v4): `web/assets/style.css` riscritto come design system moderno (token chiaro/scuro, componenti unificati — hero, card, step, tab, table, callout, topo, lightbox —, animazioni reveal/hover, focus-visible WCAG AA, `prefers-reduced-motion`, stampa). Homepage riorganizzata come hub chiaro: hero, 4 statistiche animate, "Perché in locale", 6 passi con screenshot, "Dentro l'app", "Dentro il cofano" con i 3 link tecnici, FAQ, CTA finale. Breadcrumb su 10 pagine, `data-section` contestuale, nav attiva per pagina.
+- Aggiornato `web/sitemap.xml` con le 10 pagine pubbliche; aggiunti `og:image`/`twitter:image` con path assoluto su tutte le pagine.
 
 ### Risolto — 2026-12-17
+
+- Sito: ripristinato il testo bilingue su tutte le pagine — mancavano le regole `html[lang="en"] .it` / `html[lang="it"] .en` nel CSS riscritto, quindi i contenuti `.it`/`.en` restavano invisibili e i titoli hero risultavano vuoti.
+- Sito: `site.js` non crashava più — `scroll-progress` era creato senza il `<span>` interno e il `TypeError` su `firstElementChild.style` bloccava `init()` prima di `applyLang()`, lasciando l'intera pagina senza traduzioni. Ora ogni `init*` è eseguito in `try/catch` isolato e `applyLang()`/`applyTheme()` partono per primi.
+- Sito: dropdown del menu "Tecnica" di nuovo visibile — il CSS si basava su `.nav-dropdown.open` mentre `site.js` applica `.is-open` al `.nav-group`.
+- Sito: ripristinate le classi CSS `.hero-face-wrap`, `.dark-screen`, `.fit-contain`, `.fit-top`, gradiente sui titoli hero, header `.is-scrolled`, separatori di sezione e l'intero blocco lightbox (zoom immagini con focus trap, navigazione tastiera e swipe).
+- Sito: aggiunte 68 chiavi i18n IT/EN per la nuova homepage (hero, badge, "Perché in locale", "Dentro il cofano", "Dentro l'app"), allineate le chiavi `steps`/`why` esistenti e corretti i titoli hero bilingui (prima il testo italiano e inglese convergevano sulla stessa chiave e si duplicavano).
+- Sito: gli screenshot WebP in `web/assets/img/` erano **untracked**: il sito pubblicato avrebbe avuto tutte le immagini rotte. Ora sono versionati (17 file, ~800 KB).
 
 - Step 116: documentazione dell'assistente AI completata in tutte le sedi — help interno dell'app, guide per vista, API, architettura, FAQ, guida utente, indici e README — e le descrizioni AI delle reference ora sopravvivono al salvataggio del progetto e al reload dallo storico.
   - `app/ui/index.html`: nuova sezione «Assistente AI» nella guida rapida in-app, con i 7 punti operativi (attivazione, Vision in libreria, descrizione nello slot, composizione e miglioramento del prompt, contesto passato all'AI, ripristino dei prompt di sistema);
