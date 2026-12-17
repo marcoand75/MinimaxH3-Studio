@@ -26,52 +26,12 @@
     "settings": {
       "it": "Configurazione",
       "en": "Settings"
-    },
-    "engine": {
-      "it": "Motore",
-      "en": "Engine"
-    },
-    "assets": {
-      "it": "Modelli",
-      "en": "Models"
-    },
-    "setup": {
-      "it": "Setup",
-      "en": "Setup"
-    },
-    "about": {
-      "it": "Info",
-      "en": "About"
     }
   },
   "top": {
-    "engine_ready": {
-      "it": "Motore attivo",
-      "en": "Engine ready"
-    },
-    "engine_start": {
-      "it": "Avvio in corso",
-      "en": "Starting"
-    },
-    "engine_error": {
-      "it": "Errore",
-      "en": "Error"
-    },
     "engine_stopped": {
       "it": "Fermo",
       "en": "Stopped"
-    },
-    "queue": {
-      "it": "Coda",
-      "en": "Queue"
-    },
-    "vram": {
-      "it": "VRAM",
-      "en": "VRAM"
-    },
-    "ram": {
-      "it": "RAM",
-      "en": "RAM"
     },
     "refresh": {
       "it": "Aggiorna",
@@ -88,10 +48,6 @@
     "lang": {
       "it": "Lingua",
       "en": "Language"
-    },
-    "engine_starting": {
-      "it": "Avvio in corso",
-      "en": "Starting"
     },
     "font_size": {
       "it": "Dimensione testo",
@@ -116,10 +72,6 @@
     "font_xl": {
       "it": "Testo molto grande",
       "en": "Very large text"
-    },
-    "tasks": {
-      "it": "Download & Task",
-      "en": "Downloads & Tasks"
     }
   },
   "steps": {
@@ -206,14 +158,6 @@
     "prev": {
       "it": "Indietro",
       "en": "Back"
-    },
-    "next": {
-      "it": "Avanti",
-      "en": "Next"
-    },
-    "done": {
-      "it": "Fatto",
-      "en": "Done"
     }
   },
   "blocker": {
@@ -347,14 +291,6 @@
       "it": "Nessun file caricato",
       "en": "No file uploaded"
     },
-    "m3_audio_music_note": {
-      "it": "Audio reference attivo: musica non-diegetica disabilitata",
-      "en": "Audio reference active: non-diegetic music disabled"
-    },
-    "m4_budget": {
-      "it": "Seleziona durata e budget massimo di tagli:",
-      "en": "Select duration and max shot budget:"
-    },
     "m4_shots": {
       "it": "max {n} shot",
       "en": "max {n} shots"
@@ -378,8 +314,8 @@
   },
   "quality": {
     "title": {
-      "it": "4 · Qualità e durata",
-      "en": "4 · Quality and duration"
+      "it": "4 · Parametri",
+      "en": "4 · Settings"
     },
     "desc": {
       "it": "Imposta risoluzione, passi di campionamento, durata e stile prima della generazione.",
@@ -411,10 +347,6 @@
       "it": "Steps",
       "en": "Steps"
     },
-    "steps_h": {
-      "it": "Passi di campionamento",
-      "en": "Sampling steps"
-    },
     "duration": {
       "it": "Durata (s)",
       "en": "Duration (s)"
@@ -431,10 +363,6 @@
       "it": "Megapixel",
       "en": "Megapixels"
     },
-    "mp_h": {
-      "it": "Risoluzione totale",
-      "en": "Total resolution"
-    },
     "seed": {
       "it": "Seed",
       "en": "Seed"
@@ -447,18 +375,6 @@
       "it": "Anteprima",
       "en": "Preview"
     },
-    "preview_on": {
-      "it": "☑ Live ~300 px",
-      "en": "☑ Live ~300 px"
-    },
-    "preview_off": {
-      "it": "☐ Live ~300 px",
-      "en": "☐ Live ~300 px"
-    },
-    "preview_h": {
-      "it": "Frame a ~300 px durante i passi",
-      "en": "Frames at ~300 px during steps"
-    },
     "preview_seq": {
       "it": "Sequenza frame anteprima",
       "en": "Preview frame sequence"
@@ -470,10 +386,6 @@
     "preview_seq_n": {
       "it": "Ultimi {n} step",
       "en": "Last {n} steps"
-    },
-    "preview_method": {
-      "it": "Metodo anteprima",
-      "en": "Preview method"
     },
     "preview_m_latent2rgb": {
       "it": "Veloce (Latent2RGB)",
@@ -491,10 +403,6 @@
       "it": "Step {s}/{t}",
       "en": "Step {s}/{t}"
     },
-    "preview_method_h": {
-      "it": "Il cambio metodo riavvia il motore",
-      "en": "Changing method restarts the engine"
-    },
     "fmt_916": {
       "it": "9:16 Verticale",
       "en": "9:16 Vertical"
@@ -507,22 +415,6 @@
       "it": "1:1 Quadrato",
       "en": "1:1 Square"
     },
-    "mp_fast": {
-      "it": "0.3 (Fast)",
-      "en": "0.3 (Fast)"
-    },
-    "mp_def": {
-      "it": "0.4 (Default)",
-      "en": "0.4 (Default)"
-    },
-    "mp_med": {
-      "it": "0.6 (Medium)",
-      "en": "0.6 (Medium)"
-    },
-    "mp_max": {
-      "it": "0.98 (Max)",
-      "en": "0.98 (Max)"
-    },
     "turbo_warn": {
       "it": "Build NF4/full: LoRA auto-disattivata",
       "en": "NF4/full build: LoRA auto-disabled"
@@ -532,10 +424,6 @@
       "en": "Turbo = faster"
     },
     "profile_vram": {
-      "it": "VRAM consigliata",
-      "en": "Recommended VRAM"
-    },
-    "vram_hint": {
       "it": "VRAM consigliata",
       "en": "Recommended VRAM"
     },
@@ -675,10 +563,6 @@
       "it": "SuperDraft (4)",
       "en": "SuperDraft (4)"
     },
-    "mp_superdraft": {
-      "it": "0.2 (SuperDraft)",
-      "en": "0.2 (SuperDraft)"
-    },
     "vae": {
       "it": "Video VAE",
       "en": "Video VAE"
@@ -801,18 +685,6 @@
     }
   },
   "images": {
-    "title": {
-      "it": "2 · Immagini di riferimento",
-      "en": "2 · Reference images"
-    },
-    "add": {
-      "it": "+ Aggiungi",
-      "en": "+ Add"
-    },
-    "template": {
-      "it": "Modello di scena (determina i ruoli disponibili)",
-      "en": "Scene model (defines available roles)"
-    },
     "empty": {
       "it": "Carica almeno 1 immagine e assegna il ruolo.",
       "en": "Upload at least 1 image and assign its role."
@@ -842,46 +714,6 @@
     "title": {
       "it": "Prompt",
       "en": "Prompt"
-    },
-    "presets": {
-      "it": "Prompt pronti",
-      "en": "Ready prompts"
-    },
-    "camera": {
-      "it": "Camera",
-      "en": "Camera"
-    },
-    "light": {
-      "it": "Luce",
-      "en": "Lighting"
-    },
-    "music": {
-      "it": "Musica",
-      "en": "Music"
-    },
-    "scene": {
-      "it": "Uso scena",
-      "en": "Scene usage"
-    },
-    "keep": {
-      "it": "Conservazione personaggio",
-      "en": "Character preservation"
-    },
-    "text": {
-      "it": "Testo a schermo",
-      "en": "On-screen text"
-    },
-    "text_ph": {
-      "it": "es. IL FUTURO È ORA",
-      "en": "e.g. THE FUTURE IS NOW"
-    },
-    "extra": {
-      "it": "Note extra (in inglese)",
-      "en": "Extra notes (English)"
-    },
-    "extra_ph": {
-      "it": "es. pioggia, riflessi",
-      "en": "e.g. rain, reflections"
     },
     "compose": {
       "it": "▶ Componi prompt dai parametri",
@@ -931,10 +763,6 @@
       "it": "Carica almeno un'immagine",
       "en": "Upload at least one image"
     },
-    "label": {
-      "it": "Prompt (inglese, regole MiniMax H3)",
-      "en": "Prompt (English, MiniMax H3 rules)"
-    },
     "counters": {
       "it": "{chars} caratteri · {lines} righe",
       "en": "{chars} characters · {lines} lines"
@@ -949,10 +777,6 @@
       "it": "Tier",
       "en": "Tier"
     },
-    "media": {
-      "it": "Immagini",
-      "en": "Images"
-    },
     "modifier": {
       "it": "Modificatore ambiente",
       "en": "Environment modifier"
@@ -960,22 +784,6 @@
     "model": {
       "it": "Modello",
       "en": "Model"
-    },
-    "duration": {
-      "it": "Durata",
-      "en": "Duration"
-    },
-    "format": {
-      "it": "Formato",
-      "en": "Format"
-    },
-    "images": {
-      "it": "Immagini",
-      "en": "Images"
-    },
-    "style": {
-      "it": "Stile visivo",
-      "en": "Visual style"
     },
     "action": {
       "it": "Azione",
@@ -1060,37 +868,9 @@
     "avatar": {
       "it": "Avatar / Sfondo",
       "en": "Avatar / Backdrop"
-    },
-    "flow_input": {
-      "it": "Input & Tier",
-      "en": "Input & Tier"
-    },
-    "flow_modifiers": {
-      "it": "Regia & Modificatori",
-      "en": "Direction & Modifiers"
-    },
-    "flow_direction": {
-      "it": "Stile & Avatar",
-      "en": "Style & Avatar"
-    },
-    "flow_output": {
-      "it": "Output & Prompt",
-      "en": "Output & Prompt"
-    },
-    "prompt_chars": {
-      "it": "{n} car.",
-      "en": "{n} chars"
     }
   },
   "gen": {
-    "start": {
-      "it": "Genera Video + Audio Stereo",
-      "en": "Generate Video + Stereo Audio"
-    },
-    "sending": {
-      "it": "Invio...",
-      "en": "Submitting..."
-    },
     "execute": {
       "it": "▶ Esegui generazione",
       "en": "▶ Run generation"
@@ -1182,36 +962,6 @@
       "en": "Are you sure you want to cancel this queued/running job?"
     }
   },
-  "job_status": {
-    "running": {
-      "it": "in esecuzione",
-      "en": "running"
-    },
-    "queued": {
-      "it": "in coda",
-      "en": "queued"
-    },
-    "completed": {
-      "it": "completato",
-      "en": "completed"
-    },
-    "failed": {
-      "it": "errore",
-      "en": "failed"
-    },
-    "cancelled": {
-      "it": "annullato",
-      "en": "cancelled"
-    },
-    "cancel": {
-      "it": "Annulla job",
-      "en": "Cancel job"
-    },
-    "interrupted": {
-      "it": "Interrotto",
-      "en": "Interrupted"
-    }
-  },
   "flow": {
     "title": {
       "it": "Workflow in esecuzione",
@@ -1237,21 +987,9 @@
       "it": "Output",
       "en": "Output"
     },
-    "prep": {
-      "it": "Preparazione…",
-      "en": "Preparing…"
-    },
     "waiting": {
       "it": "In attesa nella coda",
       "en": "Waiting in queue"
-    },
-    "done": {
-      "it": "Completato",
-      "en": "Completed"
-    },
-    "error": {
-      "it": "Errore",
-      "en": "Error"
     },
     "no_samples": {
       "it": "Nessun campione risorsa",
@@ -1260,14 +998,6 @@
     "no_nodes": {
       "it": "Nessun nodo eseguito",
       "en": "No executed nodes"
-    },
-    "job_label": {
-      "it": "Job attivo",
-      "en": "Active job"
-    },
-    "blocks": {
-      "it": "blocchi step",
-      "en": "step blocks"
     }
   },
   "summary": {
@@ -1279,21 +1009,9 @@
       "it": "VRAM ora",
       "en": "VRAM now"
     },
-    "vram_peak": {
-      "it": "VRAM picco",
-      "en": "VRAM peak"
-    },
     "ram_now": {
       "it": "RAM ora",
       "en": "RAM now"
-    },
-    "ram_peak": {
-      "it": "RAM picco",
-      "en": "RAM peak"
-    },
-    "samples": {
-      "it": "campioni",
-      "en": "samples"
     },
     "legend_vram": {
       "it": "VRAM",
@@ -1302,14 +1020,6 @@
     "legend_ram": {
       "it": "RAM",
       "en": "RAM"
-    },
-    "empty": {
-      "it": "Nessun dato: avvia una generazione",
-      "en": "No data: start a generation"
-    },
-    "samples_n": {
-      "it": "Campioni per nodo",
-      "en": "Samples per node"
     },
     "live": {
       "it": "LIVE",
@@ -1349,10 +1059,6 @@
       "it": "Stato",
       "en": "Status"
     },
-    "col_date": {
-      "it": "Data",
-      "en": "Date"
-    },
     "col_created": {
       "it": "Creazione",
       "en": "Created"
@@ -1364,10 +1070,6 @@
     "col_project": {
       "it": "Progetto",
       "en": "Project"
-    },
-    "col_dur": {
-      "it": "Durata",
-      "en": "Duration"
     },
     "col_video_dur": {
       "it": "Durata video",
@@ -1401,10 +1103,6 @@
       "it": "Immagini di riferimento non più disponibili",
       "en": "Reference images no longer available"
     },
-    "interrupted": {
-      "it": "interrotto",
-      "en": "interrupted"
-    },
     "delete": {
       "it": "Elimina job",
       "en": "Delete job"
@@ -1425,10 +1123,6 @@
       "it": "Eliminare definitivamente questo task dallo storico?",
       "en": "Permanently delete this task from history?"
     },
-    "confirm_del_one": {
-      "it": "Eliminare definitivamente questo job dallo storico?",
-      "en": "Permanently delete this job from history?"
-    },
     "download": {
       "it": "Scarica MP4",
       "en": "Download MP4"
@@ -1440,10 +1134,6 @@
     "close_preview": {
       "it": "Chiudi anteprima",
       "en": "Close preview"
-    },
-    "select_all": {
-      "it": "Seleziona tutto",
-      "en": "Select all"
     },
     "delete_selected": {
       "it": "Elimina selezionati",
@@ -1563,14 +1253,6 @@
       "it": "Cartella progetti aperta in Esplora Risorse",
       "en": "Projects folder opened in Explorer"
     },
-    "manager_title": {
-      "it": "Progetti salvati",
-      "en": "Saved projects"
-    },
-    "manager_hint": {
-      "it": "Ogni progetto salva immagini, risorse M3, titolazioni, tier e parametri.",
-      "en": "Each project bundles images, M3 assets, titles, tier and settings."
-    },
     "empty": {
       "it": "Nessun progetto salvato. Configura il lavoro e clicca Salva in alto.",
       "en": "No saved projects yet. Configure your work and click Save above."
@@ -1639,29 +1321,21 @@
       "it": "Il progetto corrente non è salvato. Vuoi salvarlo prima di caricare un altro progetto?",
       "en": "The current project is unsaved. Do you want to save it before loading another project?"
     },
-    "confirm_unsaved": {
-      "it": "Il progetto corrente non è salvato. Vuoi continuarne uno senza salvare?",
-      "en": "The current project is unsaved. Do you want to continue without saving?"
-    },
-    "save_before_load": {
-      "it": "Salva prima di caricare",
-      "en": "Save before loading"
-    },
-    "skip_save": {
-      "it": "Non salvare",
-      "en": "Don't save"
-    },
-    "saving": {
-      "it": "Salvataggio in corso…",
-      "en": "Saving…"
-    },
     "save_failed": {
       "it": "Salvataggio fallito.",
       "en": "Save failed."
     },
     "name_required": {
-      "it": "Assegna un nome al progetto nella barra in alto, poi riprova.",
-      "en": "Assign a project name in the top bar, then try again."
+      "it": "Assegna un nome al progetto per continuare.",
+      "en": "Name your project to continue."
+    },
+    "name_modal_title": {
+      "it": "Assegna un nome al progetto",
+      "en": "Name your project"
+    },
+    "name_modal_hint": {
+      "it": "Il progetto corrente non è ancora salvato. Serve un nome per procedere.",
+      "en": "Your current project is not saved yet. A name is required to continue."
     }
   },
   "engine": {
@@ -1819,10 +1493,6 @@
       "it": "API Key",
       "en": "API key"
     },
-    "apikey_h": {
-      "it": "vuota = LAN libera",
-      "en": "empty = open LAN"
-    },
     "save_all": {
       "it": "Salva configurazione",
       "en": "Save configuration"
@@ -1852,10 +1522,6 @@
     "title": {
       "it": "Setup guidato & download",
       "en": "Guided setup & downloads"
-    },
-    "desc": {
-      "it": "Verifica o scarica i file mancanti con resume HTTP e controllo integrità.",
-      "en": "Verify or download missing files with HTTP resume and integrity checks."
     },
     "download": {
       "it": "Scarica",
@@ -1933,10 +1599,6 @@
         "Zero-duplication model linking via hardlink/symlink from existing library"
       ]
     },
-    "runtime_title": {
-      "it": "Stato istanza",
-      "en": "Instance status"
-    },
     "app_ver": {
       "it": "Versione App",
       "en": "App Version"
@@ -1948,10 +1610,6 @@
     "engine_label": {
       "it": "Motore",
       "en": "Engine"
-    },
-    "profile_label": {
-      "it": "Profilo attivo",
-      "en": "Active profile"
     },
     "docs": {
       "it": "Documentazione integrata",
@@ -2016,10 +1674,6 @@
         "en": "README (EN)"
       }
     ],
-    "version": {
-      "it": "Versione",
-      "en": "Version"
-    },
     "license": {
       "it": "Licenza",
       "en": "License"
@@ -2167,17 +1821,9 @@
     }
   },
   "monitor": {
-    "title": {
-      "it": "Monitor risorse",
-      "en": "Resource monitor"
-    },
     "live": {
       "it": "LIVE",
       "en": "LIVE"
-    },
-    "chart_aria": {
-      "it": "Grafico consumo VRAM e RAM durante l'esecuzione",
-      "en": "VRAM and RAM consumption during execution"
     }
   },
   "output": {
@@ -2192,14 +1838,6 @@
     "ready_hint": {
       "it": "Pronto per avviare il job.",
       "en": "Ready to start the job."
-    },
-    "live_preview": {
-      "it": "Anteprima live del job",
-      "en": "Live job preview"
-    },
-    "need_img": {
-      "it": "Carica almeno 1 immagine nello Step 2.",
-      "en": "Upload at least 1 image in Step 2."
     }
   },
   "a11y": {

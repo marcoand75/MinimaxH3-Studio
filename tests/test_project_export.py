@@ -116,6 +116,43 @@ class ProjectExportTest(unittest.TestCase):
         self.assertEqual([a["slot"] for a in saved["assets"]], [0, 1])
         self.assertEqual([a["role"] for a in saved["assets"]], ["character", "scene"])
 
+    def test_export_skips_hidden_and_system_files(self) -> None:
+        """I file nascosti o di sistema non fanno parte dell'archivio."""
+        project = self.store.save_project(self.payload)
+        pdir = self.store._proj_dir(project["id"])
+        (pdir / ".gitignore").write_text("ignorato\n", encoding="utf-8")
+        (pdir / "Thumbs.db").write_bytes(b"binario")
+        _, data = self.store.export_zip(project["id"])
+        with zipfile.ZipFile(io.BytesIO(data), "r") as zf:
+            names = zf.namelist()
+        self.assertIn("project.json", names)
+        self.assertNotIn(".gitignore", names)
+        self.assertNotIn("Thumbs.db", names)
+
+    def test_import_legacy_archive_restores_slot(self) -> None:
+        """Un archivio legacy senza ``slot`` viene riparato in import.
+
+        Senza questo, le reference tornerebbero sugli slot sbagliati al reload
+        del progetto importato e il selettore della libreria mostrerebbe la
+        categoria sbagliata (scene al posto di props).
+        """
+        legacy = {
+            "name": "Progetto Legacy",
+            "tier": "T1_subject_environment",
+            "studio": {"pb": {"roles": {}}, "genForm": {}, "modifiers": {}},
+            "ref_images": [
+                {"name": "soggetto.png", "role": "character", "data": PNG_1PX, "rel_path": ""},
+                {"name": "scena.png", "role": "scene", "data": PNG_1PX, "rel_path": ""},
+            ],
+            "m3_assets": [],
+        }
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+            zf.writestr("project.json", json.dumps(legacy))
+        imported = self.store.import_zip(buf.getvalue())
+        self.assertEqual([a["slot"] for a in imported["assets"]], [0, 1])
+        self.assertEqual([a["role"] for a in imported["assets"]], ["character", "scene"])
+
 
 if __name__ == "__main__":
     unittest.main()

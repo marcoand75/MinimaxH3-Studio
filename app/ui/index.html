@@ -728,6 +728,23 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 </footer>
 </div>
 <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+<!-- Dialog di naming: vive fuori dal main per essere raggiungibile da qualsiasi
+     vista. Il box inline del nome sta solo nello Studio, quindi dal progetto o
+     dallo storico il flusso di salvataggio andava in stallo con un messaggio
+     che non indicava dove agire. -->
+<div class="modal" id="name-modal" hidden>
+<div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="name-modal-title" style="max-width:460px;width:92vw">
+<div class="modal-header"><h3 class="modal-title" id="name-modal-title" data-i18n="projects.name_modal_title">Assegna un nome al progetto</h3><button class="modal-close" id="name-modal-x" type="button" aria-label="Chiudi">&times;</button></div>
+<div class="modal-body">
+<p class="hint" data-i18n="projects.name_modal_hint">Il progetto corrente non è ancora salvato. Serve un nome per procedere.</p>
+<input type="text" id="name-modal-input" class="fld" data-i18n-ph="projects.name_ph" placeholder="Nome progetto (es. Reel Prodotto Estate)"/>
+</div>
+<div class="modal-actions" style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+<button type="button" class="btn btn-primary" id="name-modal-confirm" data-i18n="projects.save">Salva e continua</button>
+<button type="button" class="btn btn-secondary" id="name-modal-cancel" data-i18n="about.close">Annulla</button>
+</div>
+</div>
+</div>
 <div class="modal" id="console-modal" hidden>
 <div class="modal-card" role="dialog" aria-modal="true" style="max-width:900px;width:92vw">
 <div class="modal-header"><h3 class="modal-title" data-i18n="engine.console">Console motore (real-time)</h3><div style="display:flex;gap:6px;align-items:center"><button id="e-copy" type="button" class="btn-ghost-sm">📋 Copia log</button><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button><button class="modal-close" id="console-close" type="button" aria-label="Chiudi">&times;</button></div></div>
@@ -857,7 +874,9 @@ rules:{text_encoder_device:'cpu',attention_backend:'sage',reserve_vram:0.9,ref_r
 };
 var ws=null;
 function apiHeaders(){ return state.config.network&&state.config.network.api_key?{'X-API-Key':state.config.network.api_key}:{}; }
-async function api(path,opts){ var h=Object.assign({'Content-Type':'application/json'},apiHeaders(),opts&&opts.headers||{}); var resp=await fetch(path,Object.assign({headers:h},opts)); var bodyPromise=null; function readBody(){ if(!bodyPromise) bodyPromise=resp.text(); return bodyPromise; } return { ok:resp.ok, status:resp.status, headers:resp.headers, json:function(){ return readBody().then(function(b){ try{ return JSON.parse(b); }catch(e){ return {}; } }); }, text:function(){ return readBody(); }, blob:function(){ return resp.blob(); } }; }
+// Il body della risposta e monouso: json()/text() e blob() non possono essere
+// letti insieme (il secondo throw "Body has already been consumed").
+async function api(path,opts){ var h=Object.assign({'Content-Type':'application/json'},apiHeaders(),opts&&opts.headers||{}); var resp=await fetch(path,Object.assign({headers:h},opts)); var bodyPromise=null; var blobPromise=null; function readBody(){ if(!bodyPromise) bodyPromise=resp.text(); return bodyPromise; } function readBlob(){ if(!blobPromise) blobPromise=resp.blob(); return blobPromise; } return { ok:resp.ok, status:resp.status, headers:resp.headers, json:function(){ return readBody().then(function(b){ try{ return JSON.parse(b); }catch(e){ return {}; } }); }, text:function(){ return readBody(); }, blob:function(){ return readBlob(); } }; }
 function notify(msg,type){ type=type||'info'; var el=document.createElement('div'); el.className='toast '+(type==='error'?'error':'info'); el.setAttribute('role',type==='error'?'alert':'status'); el.innerHTML='<span>'+esc(msg)+'</span><button class="close" type="button" aria-label="'+esc(t('about.close'))+'">&times;</button>'; el.querySelector('.close').onclick=function(){ el.remove(); }; document.getElementById('toast-container').appendChild(el); setTimeout(function(){ el.remove(); },4000); }
 // t() restituisce la chiave quando la traduzione manca: tOr() fornisce un fallback reale.
 function tOr(key,fallback){ var v=t(key); return (v===key||v==null||v==='')?fallback:v; }
@@ -1527,6 +1546,35 @@ async function cancelJob(id,confirmKey){ if(!confirm(t(confirmKey||'queue.confir
 async function deleteJob(id,confirmKey){ if(!confirm(t(confirmKey||'history.confirm_delete_task'))) return; var r=await api('/api/v1/jobs/'+id,{method:'DELETE'}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } await loadHistory(); await loadQueue(); }
 // Esegui: riesegui il job re-inoltandolo al motore restando sulla schermata storico.
 async function rerunJob(id){ var r=await api('/api/v1/jobs/'+id+'/rerun',{method:'POST'}); var d=await r.json(); if(!r.ok){ notify(d.detail?.message||d.detail||t('history.rerun_err'),'error'); return; } state.activeJob={job_id:d.job_id,status:'queued',progress_pct:0}; notify(t('history.rerun_ok')); await loadQueue(); await loadHistory(); }
+// Dialog di naming del progetto: chiede il nome quando il progetto non ne ha uno.
+// Restituisce una promessa risolta con il nome inserito, o null se annullato.
+var h3NamePending=null;
+function h3AskProjectName(){
+  var modal=document.getElementById('name-modal'), inp=document.getElementById('name-modal-input');
+  if(!modal||!inp) return Promise.resolve(null);
+  if(h3NamePending) return h3NamePending;
+  var current=(state.currentProject&&state.currentProject.name)||'';
+  inp.value=current;
+  modal.hidden=false;
+  setTimeout(function(){ inp.focus(); inp.select(); },30);
+  h3NamePending=new Promise(function(resolve){
+    function close(result){ modal.hidden=true; h3NamePending=null; resolve(result); }
+    function confirmName(){
+      var v=(inp.value||'').trim();
+      if(!v){ notify(t('projects.name_required'),'info'); inp.focus(); return; }
+      close(v);
+    }
+    var btn=document.getElementById('name-modal-confirm');
+    var cancel=document.getElementById('name-modal-cancel');
+    var x=document.getElementById('name-modal-x');
+    if(btn) btn.onclick=confirmName;
+    if(cancel) cancel.onclick=function(){ close(null); };
+    if(x) x.onclick=function(){ close(null); };
+    modal.onclick=function(ev){ if(ev.target===modal) close(null); };
+    inp.onkeydown=function(ev){ if(ev.key==='Enter'){ ev.preventDefault(); confirmName(); } };
+  });
+  return h3NamePending;
+}
 // Carica: se il progetto corrente non è salvato chiede conferma prima di sovrascriverlo.
 // Se il job è associato a un progetto già salvato, lo apre prima di ripristinare lo studio.
 async function loadJob(id){
@@ -1535,7 +1583,15 @@ async function loadJob(id){
     if(doSave){
       var saved=await saveCurrentProject();
       if(saved===false){ notify(t('projects.save_failed'),'error'); return; }
-      if(saved==='needs-name'){ notify(t('projects.name_required'),'info'); return; }
+      if(saved==='needs-name'){
+        // Il box inline sta solo nello Studio: dalla pagina storico/progetti
+        // l'utente non poteva completare il salvataggio. Il dialog è globale.
+        var name=await h3AskProjectName();
+        if(!name) return;
+        saved=await saveCurrentProject(name);
+        if(saved===false){ notify(t('projects.save_failed'),'error'); return; }
+        if(saved==='needs-name'){ notify(t('projects.name_required'),'info'); return; }
+      }
     }
   }
   var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; }
@@ -3285,7 +3341,23 @@ async function saveCurrentProject(nameOverride, saveAsNew){
   await loadProjects();
   return true;
 }
+// Apertura progetto: se il progetto corrente ha modifiche non salvate, chiede
+// conferma prima di sovrascriverlo.
 async function openProject(pid){
+  if(state.projectDirty){
+    var doSave=confirm(t('projects.confirm_overwrite'));
+    if(doSave){
+      var saved=await saveCurrentProject();
+      if(saved===false){ notify(t('projects.save_failed'),'error'); return; }
+      if(saved==='needs-name'){
+        var name=await h3AskProjectName();
+        if(!name) return;
+        saved=await saveCurrentProject(name);
+        if(saved===false){ notify(t('projects.save_failed'),'error'); return; }
+        if(saved==='needs-name'){ notify(t('projects.name_required'),'info'); return; }
+      }
+    }
+  }
   var r=await api('/api/v1/projects/'+encodeURIComponent(pid));
   if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
   var d=await r.json();
@@ -3381,7 +3453,9 @@ async function importProjectFile(file){
   if(!resp.ok){ notify(t('about.doc_error'),'error'); return; }
   var d=await resp.json();
   await loadProjects();
-  if(d.project&&d.project.id) await openProject(d.project.id);
+  // Il progetto appena importato sostituisce il corrente: nessuna conferma
+  // di sovrascrittura (l'utente ha gia' scelto di importare).
+  if(d.project&&d.project.id){ var wasDirty=state.projectDirty; state.projectDirty=false; await openProject(d.project.id); if(!wasDirty) state.projectDirty=false; }
 }
 async function loadLibrary(){
   try{
@@ -3967,7 +4041,7 @@ async function init(){
     studioView.addEventListener('change',function(){ state.projectDirty=true; });
   }
   var urlTheme=new URLSearchParams(location.search).get('theme'); if(urlTheme) setTheme(urlTheme);
-  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ ['picker-modal','console-modal','tasks-modal','frame-zoom-modal','help-modal'].forEach(function(mid){ var el=document.getElementById(mid); if(el&&!el.hidden) el.hidden=true; }); var pf=document.getElementById('f-prompt'); if(pf&&pf.classList.contains('pe-fullscreen')){ pf.classList.remove('pe-fullscreen'); pf.style.minHeight='140px'; } }});
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape'){ ['picker-modal','console-modal','tasks-modal','frame-zoom-modal','help-modal','name-modal'].forEach(function(mid){ var el=document.getElementById(mid); if(el&&!el.hidden){ if(mid==='name-modal'&&h3NamePending){ var c=document.getElementById('name-modal-cancel'); if(c) c.click(); } else el.hidden=true; } }); var pf=document.getElementById('f-prompt'); if(pf&&pf.classList.contains('pe-fullscreen')){ pf.classList.remove('pe-fullscreen'); pf.style.minHeight='140px'; } }});
   var pickerModal=document.getElementById('picker-modal'); if(pickerModal){ pickerModal.addEventListener('click',function(ev){ if(ev.target===pickerModal) pickerModal.hidden=true; }); }
   var consoleModal=document.getElementById('console-modal'); if(consoleModal){ consoleModal.addEventListener('click',function(ev){ if(ev.target===consoleModal) consoleModal.hidden=true; }); }
   var tasksModal=document.getElementById('tasks-modal'); if(tasksModal){ tasksModal.addEventListener('click',function(ev){ if(ev.target===tasksModal) tasksModal.hidden=true; }); }

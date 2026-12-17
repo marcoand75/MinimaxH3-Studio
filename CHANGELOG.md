@@ -6,7 +6,24 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
-### Risolto — 2026-12-16
+### Risolto — 2026-12-17
+
+- Step 114: review di sicurezza e qualità su export/import progetti, splash desktop e flusso di caricamento. Corretti i casi in cui l'utente restava bloccato o vedeva dati incoerenti.
+  - `app/ui/index.html`: nuovo dialog di naming del progetto (`#name-modal`), fuori da `#view-studio` e quindi raggiungibile da Studio, Progetti e Storico. Prima il box per il nome esisteva solo nello Studio: dal Storico la richiesta di conferma terminava con un avviso («assegna un nome nella barra in alto») senza alcun modo per completare l'operazione. Il dialog restituisce il nome inserito e il flusso di caricamento riprende automaticamente;
+  - `app/ui/index.html`: `api()` non riusa più il body della risposta: `text()`/`json()` e `blob()` ora usano promise separati. In precedenza l'export .zip poteva fallire con «body has already been consumed» perché la risposta veniva letta come testo e poi come blob;
+  - `app/ui/index.html`: `openProject()` chiede conferma prima di sovrascrivere un progetto con modifiche non salvate, come già faceva `loadJob()`. L'importazione di un archivio non chiede la conferma (l'utente ha già scelto di importare);
+  - `app/desktop.py`: lo splash desktop è servito via HTTP (`/splash`) invece che con `NavigateToString`. L'origine `about:blank` non può leggere `localStorage`, quindi il tema e la lingua salvati dall'utente non venivano applicati e lo splash restava sempre scuro;
+  - `app/desktop.py`: splash e menu adottano i token tipografici e di ombra del design system (`--fs-2xs`…`--fs-xl`, `--shadow-glow`, `--accent-cyan-soft`), con variante chiara completa e animazioni ridotte già rispettate;
+  - `app/projects.py`: l'export esclude i file nascosti e di sistema (`.gitignore`, `Thumbs.db`, `desktop.ini`, `.DS_Store`) che non fanno parte del progetto;
+  - `app/projects.py`: l'import normalizza gli archivi legacy (`ref_images` con immagini inline) nel formato `assets`, ricostruisce lo `slot` mancante e converte le immagini inline in file sotto `assets/`. Senza questa normalizzazione le reference tornavano sugli slot sbagliati al reload e il selettore della libreria mostrava la categoria sbagliata (scene al posto di props);
+  - `app/main.py`: nuova rotta `GET /splash` che espone la splash desktop sulla stessa origine del menu;
+  - `app/ui/static/i18n.json`: rimosse 89 chiavi non più referenziate (deadweight); il messaggio `projects.name_required` non rimanda più alla barra in alto ma al dialog di naming; nuove chiavi `projects.name_modal_title` e `projects.name_modal_hint`;
+  - `app/ui/static/i18n.json` / `app/ui/index.html`: il titolo del pannello step 4 ora è «4 · Parametri», coerente con lo stepper;
+  - `docs/RULES.md`: il riferimento al profilo qualità punta al passo 4 (Parametri), non al vecchio passo 1;
+  - `tests/test_history_ui.js`: regressioni 34.x (dialog di naming, conferma su progetto dirty, import senza conferma) e 35.x (ogni chiave i18n referenziata nel markup esiste nel dizionario); aggiornati i test 28.2 e 33.6 al nuovo comportamento;
+  - `tests/test_project_export.py`: nuove regressioni per l'esclusione dei file di sistema e per il ripristino degli slot negli archivi legacy;
+  - `tests/test_desktop_splash.py`: nuove regressioni per la rotta `/splash` e per il caricamento della finestra via URL;
+  - `tests/test_dialog_and_api_ui.js`: nuovo file con 18 regressioni eseguite sul codice reale estratto dal markup — 13 scenari del dialog di naming (apertura, trim, annullamento, nome vuoto con notifica, precompilazione, richieste concorrenti, Enter, backdrop, X) e 5 sulla lettura monouso del body in `api()` (`json()`/`text()`/`blob()` non si consumano a vicenda).
 
 - Step 113: documentazione utente completa con screenshot (tema chiaro), sito di documentazione navigabile e pannello di guida in-app.
   - `docs/guide/`: nuove pagine per sezione con screenshot — `index.md` (panoramica), `studio.md` (flusso 6 step), `projects.md`, `library.md`, `history.md`, `settings.md`;

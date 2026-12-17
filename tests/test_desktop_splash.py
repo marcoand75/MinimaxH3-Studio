@@ -7,7 +7,9 @@ salvati dall'utente.
 from __future__ import annotations
 
 import unittest
+from pathlib import Path
 
+import app.desktop as app_desktop
 from app.desktop import MENU_HTML, SPLASH_CSS, SPLASH_HTML
 
 
@@ -72,6 +74,25 @@ class DesktopSplashTest(unittest.TestCase):
         for name, html in (("splash", SPLASH_HTML), ("menu", MENU_HTML)):
             with self.subTest(page=name):
                 self.assertIn("prefers-reduced-motion: reduce", html)
+
+    def test_splash_is_served_over_http(self) -> None:
+        """Lo splash deve essere servito via HTTP, non con NavigateToString.
+
+        Con ``html=SPLASH_HTML`` pywebview usa l'origine ``about:blank``, dove
+        ``localStorage`` non e' accessibile: il tema e la lingua salvati
+        dall'utente non venivano applicati e lo splash restava sempre scuro.
+        """
+        from app.main import app
+
+        routes = {getattr(r, "path", "") for r in app.routes}
+        self.assertIn("/splash", routes)
+
+    def test_desktop_window_loads_splash_from_url(self) -> None:
+        """La finestra desktop carica lo splash via URL (stessa origine del menu)."""
+        source = Path(app_desktop.__file__).read_text(encoding="utf-8")
+        self.assertIn('splash_url = f"http://127.0.0.1:{port}/splash"', source)
+        self.assertIn("url=splash_url,", source)
+        self.assertNotIn("html=SPLASH_HTML,", source)
 
 
 if __name__ == "__main__":

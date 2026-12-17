@@ -30,6 +30,54 @@ def _slugify(text: str) -> str:
     return s[:32] or "proj"
 
 
+# File di sistema o nascosti che non fanno parte del progetto esportato.
+_IGNORED_ARTIFACTS = {"thumbs.db", "desktop.ini", ".ds_store"}
+
+
+def _is_ignored_artifact(rel_path: Path) -> bool:
+    """True se il percorso relativo e' un file nascosto o di sistema."""
+    if any(part.startswith(".") for part in rel_path.parts):
+        return True
+    return rel_path.name.lower() in _IGNORED_ARTIFACTS
+
+
+def _legacy_refs_to_assets(refs: List[Dict[str, Any]], assets_dir: Path) -> List[Dict[str, Any]]:
+    """Converte le ``ref_images`` di un archivio legacy nel formato ``assets``.
+
+    Le immagini inline (data URL) diventano file in ``assets/``; quelle gia'
+    presenti come ``rel_path`` vengono solo referenziate.
+    """
+    assets: List[Dict[str, Any]] = []
+    for idx, ref in enumerate(refs or []):
+        if not isinstance(ref, dict):
+            continue
+        data_url = str(ref.get("data") or "")
+        rel_path = str(ref.get("rel_path") or "")
+        if data_url.startswith("data:") and ";base64," in data_url:
+            try:
+                raw_bytes, ext = _decode_data_url(data_url)
+            except ValueError:
+                continue
+            dest_name = f"ref_{idx}_{uuid.uuid4().hex[:6]}{ext}"
+            (assets_dir / dest_name).write_bytes(raw_bytes)
+            rel_path = f"assets/{dest_name}"
+        elif not rel_path:
+            continue
+        try:
+            slot = int(ref.get("slot"))
+        except (TypeError, ValueError):
+            slot = idx
+        assets.append(
+            {
+                "slot": slot,
+                "role": str(ref.get("role") or "character"),
+                "filename": str(ref.get("name") or f"ref_{idx}.png"),
+                "rel_path": rel_path,
+            }
+        )
+    return assets
+
+
 def _decode_data_url(data_url: str) -> tuple[bytes, str]:
     """Decodifica una data URL base64 restituendo (bytes, estensione)."""
     if not data_url.startswith("data:") or ";base64," not in data_url:
@@ -259,7 +307,7 @@ class ProjectStore:
         buf = io.BytesIO()
         with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
             for item in pdir.rglob("*"):
-                if item.is_file():
+                if item.is_file() and not _is_ignored_artifact(item.relative_to(pdir)):
                     zf.write(item, item.relative_to(pdir).as_posix())
         return f"mmh3s-{slug}.zip", buf.getvalue()
 
@@ -288,6 +336,22 @@ class ProjectStore:
             meta["id"] = new_id
             meta["created_at"] = now
             meta["updated_at"] = now
+            # Gli archivi legacy usano "ref_images" (immagini inline) e non hanno
+            # il campo "slot". Senza la normalizzazione le reference tornerebbero
+            # sugli slot sbagliati al reload (ruoli e categoria della libreria
+            # disallineati) e le immagini inline non sarebbero raggiungibili.
+            legacy_refs = meta.pop("ref_images", None)
+            if legacy_refs and not meta.get("assets"):
+                meta["assets"] = _legacy_refs_to_assets(legacy_refs, assets_dir)
+            # Gli asset senza "slot" (indice compatto) vengono riparati: e' l'unica
+            # posizione affidabile in quel formato.
+            for idx, asset in enumerate(meta.get("assets") or []):
+                if not isinstance(asset, dict):
+                    continue
+                try:
+                    int(asset.get("slot"))
+                except (TypeError, ValueError):
+                    asset["slot"] = idx
             (pdir / "project.json").write_text(
                 json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
             )

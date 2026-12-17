@@ -308,7 +308,7 @@ check("27.5 i18n projects.exported_ok completo IT/EN", !!i18nGet(i18n, "projects
 // 28. Export .zip: il body non deve essere consumato prima di blob()
 //     (prima api() faceva resp.text() e poi resp.blob() -> "body already read").
 check("28.1 api() legge il body in modo lazy", html.indexOf("function readBody(){ if(!bodyPromise) bodyPromise=resp.text(); return bodyPromise; }") >= 0);
-check("28.2 blob() non riusa il body letto come testo", html.indexOf("blob:function(){ return resp.blob(); }") >= 0);
+check("28.2 blob() usa un body separato da text()/json()", html.indexOf("function readBlob(){ if(!blobPromise) blobPromise=resp.blob(); return blobPromise; }") >= 0 && html.indexOf("blob:function(){ return readBlob(); }") >= 0);
 check("28.3 handler export protetto da try/catch con notifica di errore", html.indexOf("catch(e){") >= 0 && html.indexOf("notify(msg+(e&&e.message?(' ('+e.message+')'):''),'error');") >= 0);
 check("28.4 handler export disabilita il bottone durante il download", html.indexOf("btn.disabled=true;") >= 0 && html.indexOf("btn.disabled=false;") >= 0);
 check("28.5 handler export usa tOr() per i fallback reali", html.indexOf("tOr('projects.export_failed'") >= 0 && html.indexOf("tOr('projects.exporting'") >= 0);
@@ -355,12 +355,34 @@ check("33.2 il modal di guida è presente (role=dialog)", html.indexOf('id="help
 check("33.3 il modal elenca i 6 passaggi", (html.match(/help\.step[1-6]_desc/g) || []).length === 6);
 check("33.4 il modal elenca le 5 viste", (html.match(/help\.view_[a-z]+_desc/g) || []).length === 5);
 check("33.5 il modal ha un link alla documentazione completa", html.indexOf("help-full-docs") >= 0);
-check("33.6 il modal si chiude con Escape", html.indexOf("'help-modal'") >= 0 && html.indexOf("['picker-modal','console-modal','tasks-modal','frame-zoom-modal','help-modal']") >= 0);
+check("33.6 il modal si chiude con Escape", html.indexOf("'help-modal'") >= 0 && html.indexOf("'frame-zoom-modal','help-modal','name-modal'") >= 0);
 check("33.7 il modal si chiude cliccando il backdrop", html.indexOf("helpModal.addEventListener('click'") >= 0);
 ["help.title", "help.full_docs", "help.workflow_title", "help.views_title", "help.tips_title"].forEach((key, index) => {
   const entry = i18nGet(i18n, key);
   check(`33.${index + 8} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
 });
+
+// 34. Dialog di naming del progetto: raggiungibile da qualsiasi vista, il box
+//     inline del nome sta solo nello Studio e lasciava in stallo lo storico.
+check("34.1 il dialog di naming esiste con role=dialog", html.indexOf('id="name-modal"') >= 0 && html.indexOf('aria-labelledby="name-modal-title"') >= 0);
+check("34.2 il dialog ha un campo per il nome", html.indexOf('id="name-modal-input"') >= 0);
+check("34.3 il dialog ha i pulsanti conferma e annulla", html.indexOf('id="name-modal-confirm"') >= 0 && html.indexOf('id="name-modal-cancel"') >= 0);
+check("34.4 il dialog sta fuori da #view-studio (visibile da ogni vista)", html.indexOf('id="view-studio"') < html.indexOf('id="name-modal"'));
+check("34.5 esiste l'helper h3AskProjectName()", html.indexOf("function h3AskProjectName(){") >= 0);
+check("34.6 loadJob usa il dialog quando il nome manca", html.indexOf("var name=await h3AskProjectName();") >= 0 && html.indexOf("saved=await saveCurrentProject(name);") >= 0);
+check("34.7 openProject chiede conferma se il progetto è dirty", html.indexOf("async function openProject(pid){") >= 0 && html.indexOf("if(state.projectDirty){") >= 0);
+check("34.8 l'import non chiede la conferma di sovrascrittura", html.indexOf("state.projectDirty=false; await openProject(d.project.id);") >= 0);
+check("34.9 il dialog si chiude con Escape", html.indexOf("'help-modal','name-modal'") >= 0);
+["projects.name_modal_title", "projects.name_modal_hint"].forEach((key, index) => {
+  const entry = i18nGet(i18n, key);
+  check(`34.${index + 10} i18n ${key} completo IT/EN`, !!entry && typeof entry.it === "string" && entry.it.length > 0 && typeof entry.en === "string" && entry.en.length > 0);
+});
+
+// 35. Nessuna chiave i18n referenziata nel markup deve mancare nel dizionario.
+const markupKeys = new Set();
+for (const m of html.matchAll(/data-i18n(?:-ph|-aria)?="([^"]+)"/g)) markupKeys.add(m[1]);
+const missing = [...markupKeys].filter((k) => !i18nGet(i18n, k));
+check("35.1 tutte le chiavi i18n del markup esistono nel dizionario" + (missing.length ? " (mancano: " + missing.join(", ") + ")" : ""), missing.length === 0);
 
 console.log("RISULTATO:", passed, "PASS,", failed, "FAIL");
 process.exit(failed ? 1 : 0);

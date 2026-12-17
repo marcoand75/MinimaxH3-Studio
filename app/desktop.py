@@ -63,28 +63,39 @@ SPLASH_CSS = """
     --text-muted:#64748b; --accent-primary:#6366f1; --accent-cyan:#06b6d4;
     --accent-grad:linear-gradient(135deg,#6366f1 0%,#06b6d4 100%);
     --radius-lg:14px; --radius-pill:9999px; --shadow-card:0 6px 22px -6px rgba(0,0,0,.55);
+    --text-on-accent:#ffffff; --shadow-glow:0 0 22px -4px rgba(99,102,241,.45);
+    --accent-cyan-soft:rgba(6,182,212,.12); --accent-cyan-line:rgba(6,182,212,.22);
     --font-sans:"Inter","Segoe UI",system-ui,sans-serif;
     --font-mono:"JetBrains Mono","Fira Code",ui-monospace,monospace;
+    --fs-scale:1;
+    --fs-2xs:calc(10px * var(--fs-scale));
+    --fs-xs:calc(11px * var(--fs-scale));
+    --fs-sm:calc(12px * var(--fs-scale));
+    --fs-md:calc(13px * var(--fs-scale));
+    --fs-lg:calc(14.5px * var(--fs-scale));
+    --fs-xl:calc(17px * var(--fs-scale));
   }
   [data-theme="light"] {
     --bg-canvas:#f4f6fa; --bg-surface-1:#ffffff; --bg-surface-2:#eef2f7; --bg-surface-3:#e2e8f0;
     --border-default:rgba(15,23,42,.16); --text-primary:#0f172a; --text-secondary:#475569;
     --text-muted:#64748b; --accent-primary:#4f46e5; --accent-cyan:#0891b2;
     --shadow-card:0 6px 22px -6px rgba(15,23,42,.18);
+    --shadow-glow:0 8px 20px -6px rgba(79,70,229,.32);
+    --accent-cyan-soft:rgba(8,145,178,.10); --accent-cyan-line:rgba(8,145,178,.20);
   }
   * { box-sizing:border-box; }
   html,body { height:100%; margin:0; display:flex; align-items:center; justify-content:center;
     font-family:var(--font-sans); background:var(--bg-canvas); color:var(--text-primary); }
   .box { text-align:center; padding:32px; }
-  .title { font-size:17px; font-weight:800; margin-top:14px; letter-spacing:.01em; }
-  .sub { font-size:12px; color:var(--text-secondary); margin-top:4px; }
+  .title { font-size:var(--fs-xl); font-weight:800; margin-top:14px; letter-spacing:.01em; }
+  .sub { font-size:var(--fs-sm); color:var(--text-secondary); margin-top:4px; }
   .ver { display:inline-block; margin-top:10px; padding:2px 9px; border-radius:var(--radius-pill);
-    font-family:var(--font-mono); font-size:10px; color:var(--accent-cyan);
-    background:rgba(6,182,212,.12); border:1px solid rgba(6,182,212,.22); }
+    font-family:var(--font-mono); font-size:var(--fs-2xs); color:var(--accent-cyan);
+    background:var(--accent-cyan-soft); border:1px solid var(--accent-cyan-line); }
   .bar { width:240px; height:4px; border-radius:99px; background:var(--bg-surface-3); margin:20px auto 0; overflow:hidden; }
   .bar > div { height:100%; width:38%; border-radius:99px; background:var(--accent-grad);
     animation:slide 1.1s ease-in-out infinite; }
-  .status { font-size:10px; color:var(--text-muted); margin-top:10px; font-family:var(--font-mono); }
+  .status { font-size:var(--fs-2xs); color:var(--text-muted); margin-top:10px; font-family:var(--font-mono); }
   @keyframes slide { 0%{transform:translateX(-110%)} 100%{transform:translateX(300%)} }
   @media (prefers-reduced-motion: reduce) { .bar > div { animation:none; width:100%; } }
 """
@@ -126,14 +137,16 @@ MENU_HTML = f"""<!DOCTYPE html>
   .actions {{ margin-top:20px; display:flex; flex-direction:column; gap:10px; }}
   .row {{ display:flex; align-items:center; justify-content:center; gap:10px; width:100%; height:44px;
     border-radius:10px; border:1px solid var(--border-default); background:var(--bg-surface-3);
-    color:var(--text-primary); font-size:13px; font-weight:700; cursor:pointer;
+    color:var(--text-primary); font-size:var(--fs-md); font-weight:700; cursor:pointer;
     transition:transform .12s ease, filter .15s, border-color .15s; text-decoration:none; }}
   .row:hover {{ filter:brightness(1.12); border-color:var(--accent-primary); transform:translateY(-1px); }}
   .row:active {{ transform:translateY(0); }}
-  .row.primary {{ background:var(--accent-grad); border-color:transparent; color:#fff;
-    box-shadow:0 0 22px -4px rgba(99,102,241,.45); }}
-  .hint {{ font-size:11px; color:var(--text-secondary); margin-top:16px; line-height:1.55; }}
-  @media (prefers-reduced-motion: reduce) {{ .row {{ transition:none }} .row:hover {{ transform:none }} }}
+  .row.primary {{ background:var(--accent-grad); border-color:transparent; color:var(--text-on-accent);
+    box-shadow:var(--shadow-glow); }}
+  .hint {{ font-size:var(--fs-xs); color:var(--text-secondary); margin-top:16px; line-height:1.55; }}
+  @media (prefers-reduced-motion: reduce) {{
+    .row {{ transition:none }} .row:hover {{ transform:none; filter:none }}
+  }}
 </style></head>
 <body><div class="card">
   {LOGO_SVG}
@@ -339,6 +352,10 @@ def main(argv: Optional[list] = None) -> int:
         #    NB: distruggere/ricreare finestre rompe WebView2 (E_ABORT) e
         #    window.close() da JS è ignorato, quindi si riusa la stessa finestra.
         menu_url = f"http://127.0.0.1:{port}/menu"
+        # Lo splash e' servito via HTTP: con NavigateToString l'origine about:blank
+        # non puo' leggere il localStorage, quindi il tema e la lingua salvati
+        # dall'app non venivano applicati (splash sempre scuro).
+        splash_url = f"http://127.0.0.1:{port}/splash"
 
         def _open_menu(win, delay: float = 2.2):
             time.sleep(delay)
@@ -353,7 +370,7 @@ def main(argv: Optional[list] = None) -> int:
 
         window = webview.create_window(
             "MiniMax H3 Studio",
-            html=SPLASH_HTML,
+            url=splash_url,
             width=1180,
             height=800,
             resizable=True,

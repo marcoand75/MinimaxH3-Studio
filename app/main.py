@@ -1719,6 +1719,15 @@ async def models_scan_folder(payload: Dict[str, Any]):
 
 
 # --- menu desktop nativo (app/desktop.py: splash + scelta Inizia/Configura) ---
+# Lo splash viene servito via HTTP (non con NavigateToString): l'origine about:blank
+# non puo' leggere il localStorage del tema e della lingua salvati dall'app.
+@app.get("/splash", response_class=HTMLResponse)
+async def ui_splash():
+    from app.desktop import SPLASH_HTML
+
+    return HTMLResponse(SPLASH_HTML)
+
+
 @app.get("/menu", response_class=HTMLResponse)
 async def ui_menu():
     from app.desktop import MENU_HTML

@@ -34,7 +34,7 @@ Queste regole sono **fisse nel motore** (config `rules` + `vram_tiers`) e selezi
 ## Come si applicano nella UI
 
 1. Tab **Motore → Regole di generazione**: text encoder (CPU/auto), attention backend, reserve VRAM, resize reference + max megapixel; **Salva regole e riavvia motore**.
-2. Tab **Studio → 1 Qualità**: il profilo selezionato mostra VRAM consigliata e limiti (ref/frame); i limiti vengono applicati al job (`max_refs`, `max_frames`).
+2. Tab **Studio → 4 Parametri**: il profilo selezionato mostra VRAM consigliata e limiti (ref/frame); i limiti vengono applicati al job (`max_refs`, `max_frames`).
 3. Il resize delle reference è automatico e limitato al max del profilo.
 
 ## Stato verifica GGUF (2026-12-06)
