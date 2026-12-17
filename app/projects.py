@@ -222,6 +222,9 @@ class ProjectStore:
                     "role": role,
                     "filename": fname,
                     "rel_path": rel_path,
+                    # Descrizione AI della reference: entra nel prompt composto,
+                    # quindi deve sopravvivere alla chiusura del progetto.
+                    "description": str(ref.get("description") or "").strip(),
                 }
             )
 

@@ -67,6 +67,19 @@ Details in [docs/MODELS.md](docs/MODELS.md).
 
 Full contract: [docs/API.md](docs/API.md).
 
+## AI assistant (optional)
+
+Disabled by default. Enable **AIMODE** in Settings and configure an
+OpenAI-compatible provider (Ollama, OpenAI, LM Studio, vLLM) with a chat model
+and, for image descriptions, a vision model. The AI then describes photos with
+the vision model and improves single fields or the complete prompt, always
+receiving the full scene context (setting, camera, lights, style, music,
+action, dialogue and the description of every reference with its role) so the
+generated text never contradicts the content passed to the generator.
+
+Guides: [docs/guide/index.md](docs/guide/index.md) ·
+[docs/FAQ.md](docs/FAQ.md#assistente-ai)
+
 ## License
 
 Orchestrator code: **MIT** (see [LICENSE](LICENSE)). Third-party components and

@@ -115,6 +115,7 @@ Contratto completo: `docs/API.md`.
 | --- | --- |
 | [`docs/INSTALLER.md`](docs/INSTALLER.md) | pacchetto portable, installer, aggiornamento incrementale, percorsi |
 | [`docs/USER_GUIDE.md`](docs/USER_GUIDE.md) | guida utente completa (IT) |
+| [`docs/guide/index.md`](docs/guide/index.md) | guida per vista con screenshot: Studio, Progetti, Libreria, Storico, Configurazione, assistente AI |
 | [`docs/PROMPT_LIBRARY.md`](docs/PROMPT_LIBRARY.md) | libreria parametrica di testi e prompt |
 | [`docs/RULES.md`](docs/RULES.md) | regole di generazione H3 (Ref2VA, CPU text encoder, SageAttention, resize ref, fasce VRAM) |
 | [`docs/FAQ.md`](docs/FAQ.md) | domande frequenti |

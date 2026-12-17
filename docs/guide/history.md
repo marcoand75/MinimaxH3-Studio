@@ -36,6 +36,9 @@ Le colonne sono ordinabili (clic sull'intestazione).
 per la generazione. Se il progetto corrente ha modifiche non salvate, l'app
 chiede se salvarlo prima di procedere.
 
+Le **descrizioni AI** delle immagini di riferimento vengono ripristinate insieme
+alle immagini: il prompt composto torna identico a quello del job originale.
+
 **Esegui** riaccoda il job senza cambiare schermata: la lista si aggiorna e
 resti sullo storico.
 

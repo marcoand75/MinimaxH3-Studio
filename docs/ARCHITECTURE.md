@@ -44,6 +44,61 @@
 4. Telemetria GPU/VRAM/RAM (`telemetry.py`, campione ogni 2s), log motore e progresso job/download
    sono trasmessi su `/ws/events`.
 
+## Flusso dell'assistente AI (AIMODE)
+
+L'AI è un **componente client-side assistito dal backend**: l'UI decide *quando* e
+*cosa* inviare, il backend proxy verso il provider OpenAI-compatible.
+
+```
+UI (index.html)
+  │
+  ├─ h3AiContext()  ──────────────► contesto strutturato della scena
+  │                                  tier, uso scena, camera, luci, stile,
+  │                                  musica, azione, dialogo, overlay, titoli,
+  │                                  + reference[] con ruolo/nome/descrizione
+  │
+  ├─ POST /api/v1/ai/describe-image ──► app/ai_client.py: describe_image()
+  │                                      → provider.vision_model
+  │                                      ↳ descrizione SALVATA PER FOTO
+  │                                        (resource_library: img.description)
+  │                                        ↳ finisce in buildComposedPrompt()
+  │                                          → subject_definitions → prompt
+  │
+  ├─ POST /api/v1/ai/enhance ─────────► app/ai_client.py: enhance_text()
+  │                                      → provider.chat_model
+  │                                      (contesto in blocchi separati)
+  │
+  ├─ POST /api/v1/ai/compose-prompt ───► app/ai_client.py: compose_prompt()
+  │                                      → provider.chat_model
+  │                                      (spec con chiavi top-level esplicite)
+  │
+  └─ POST /api/v1/ai/mermaid ─────────► provider.chat_model
+```
+
+### Invarianti
+
+1. **Il contesto è obbligatorio.** Ogni chiamata generativa porta con sé il contesto
+   della scena: senza, l'AI produce testo incoerente con i contenuti da generare.
+   Le eccezioni sono le 4 endpoint generative, che rispondono `400` se
+   `ai.aimode` è disattivato.
+2. **La descrizione è per-foto, non per-item.** Un item con N foto ha N
+   descrizioni: quando lo slot cambia foto, la descrizione cambia con essa.
+3. **Il prompt composto non viene sovrascritto.** `state.promptEdited = true` dopo
+   una modifica manuale o un enhance AI: `renderStepPanels()` smette di
+   ricalcolare il prompt da template.
+4. **I prompt di sistema sono persistiti.** Il config su disco conserva le
+   istruzioni salvate; i default aggiornati non le sovrascrivono. Il pulsante
+   «Ripristina default prompt» le riporta alle istruzioni correnti
+   (`GET /api/v1/ai/default-prompts`).
+
+### Componenti
+
+- `app/ai_client.py` — client OpenAI-compatible: `chat_completion()`,
+  `describe_image()`, `enhance_text()`, `compose_prompt()`, `list_models()`.
+- `app/config.py` — `AIConfig` (provider, `aimode`) e `AIPromptsConfig` (istruzioni
+  di sistema).
+- `app/resource_library.py` — persiste `description` per immagine.
+
 ## Lifecycle del motore
 
 - `start`: verifica `engine/ComfyUI/main.py`, lancia il processo con

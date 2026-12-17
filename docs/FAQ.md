@@ -70,6 +70,41 @@ Cause tipiche: 0 reference o più di 9 (ne servono da 1 a 9), prompt vuoto,
 riferimento non decodificabile. Il messaggio d'errore riporta il nodo ComfyUI
 interessato.
 
+## Assistente AI
+
+**Non vedo i pulsanti ✨ (Migliora prompt, Descrivi).**
+L'AI è disattivata per impostazione predefinita. In Configurazione attiva
+«Attiva AIMODE», configura un provider e salva. Con l'opzione spenta i pulsanti
+sono nascosti e le endpoint generative rispondono `400`.
+
+**Quale provider posso usare?**
+Qualsiasi API OpenAI-compatible: Ollama in locale (`http://localhost:11434/v1`),
+OpenAI, LM Studio, vLLM. Servono un **Chat Model** (compone e migliora i testi) e
+per la descrizione delle immagini un **Vision Model**. Nei provider locali la
+API Key può restare vuota.
+
+**«Testa connessione» funziona anche con AIMODE disattivato.**
+Sì, per progetto: quel pulsante serve proprio a configurare il provider, quindi
+non è soggetto alla guardia. Le endpoint che generano contenuto lo sono.
+
+**Le descrizioni AI cambiano il prompt ogni volta?**
+No. La descrizione salvata per foto è quella che finisce nel prompt accanto al
+ruolo. Cambiando foto nello slot cambia la descrizione usata; il prompt composto
+non viene ricalcolato da solo dopo una modifica manuale o un enhance AI.
+
+**Ho aggiornato l'app ma l'AI migliora il testo come prima.**
+I prompt di sistema sono salvati nel config su disco e non vengono aggiornati
+automaticamente. In Configurazione → «Ripristina default prompt» e poi «Salva».
+
+**Quanto costa (in tempo) la descrizione automatica?**
+Una chiamata al vision model per foto. Con tre foto in un item, tre chiamate in
+sequenza. Il pulsante segnala quante descrizioni hanno avuto successo.
+
+**L'AI può inventare cose che non ci sono nelle immagini?**
+I prompt di sistema impongono di descrivere solo ciò che è visibile e di non
+contraddire il contesto ricevuto (scena, setting, azione, dialogo). Non è una
+garanzia assoluta: per i dettagli critici conviene rileggere il testo generato.
+
 ## Sviluppo e rilascio
 
 **Dove sta la versione?**

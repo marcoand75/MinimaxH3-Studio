@@ -40,6 +40,21 @@ class ProjectExportTest(unittest.TestCase):
     def tearDown(self) -> None:
         self._tmp.cleanup()
 
+    def test_asset_description_is_persisted(self) -> None:
+        """La descrizione AI della reference sopravvive al salvataggio.
+
+        La descrizione entra nel prompt composto: perderla al reload cambierebbe
+        il prompt finale senza che l'utente abbia toccato nulla.
+        """
+        payload = json.loads(json.dumps(self.payload))
+        payload["ref_images"][0]["description"] = "uomo con occhiali neri e polo scura"
+        project = self.store.save_project(payload)
+        got = self.store.get_project(project["id"])
+        descriptions = {a["filename"]: a.get("description", "") for a in got["assets"]}
+        self.assertEqual(
+            descriptions.get("soggetto.png"), "uomo con occhiali neri e polo scura"
+        )
+
     def test_export_uses_mmh3s_project_name(self) -> None:
         """Il file esportato si chiama mmh3s-<slug-progetto>.zip."""
         project = self.store.save_project(self.payload)

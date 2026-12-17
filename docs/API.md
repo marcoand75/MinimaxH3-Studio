@@ -107,6 +107,70 @@ Con `preview.enabled = true` in `config.json` (o toggle nella UI) il motore vien
 durante i passi: l'orchestratore li inoltra come eventi `preview` e la UI li mostra nel pannello
 di avanzamento. Il riavvio del motore applica il flag.
 
+## D. Assistente AI (AIMODE)
+
+Le endpoint generative richiedono `ai.aimode = true` in `config.json`; se è disattivato
+rispondono `400`. `/api/v1/ai/test` è l'eccezione: resta disponibile perché serve a
+configurare il provider iniziale.
+
+| Metodo | Endpoint | Descrizione |
+| --- | --- | --- |
+| `GET` | `/api/v1/ai/default-prompts` | prompt di sistema di default (Vision, Enhance, Director, Mermaid) |
+| `POST` | `/api/v1/ai/test` | verifica la raggiungibilità del provider e elenca i modelli |
+| `POST` | `/api/v1/ai/describe-image` | descrive una foto con il vision model |
+| `POST` | `/api/v1/ai/enhance` | migliora un campo di testo o il prompt completo |
+| `POST` | `/api/v1/ai/compose-prompt` | compone il prompt Ref2VA a 6 sezioni |
+| `POST` | `/api/v1/ai/mermaid` | genera il diagramma Mermaid del flusso |
+
+### Body `DescribeImageRequest`
+
+```json
+{
+  "image": "data:image/jpeg;base64,...",
+  "role": "character"
+}
+```
+
+La risposta contiene `description`: la descrizione della singola foto. Nell'app viene
+salvata **per immagine** nella libreria e finisce nel prompt accanto al ruolo.
+
+### Body `EnhanceRequest`
+
+```json
+{
+  "text": "testo da migliorare",
+  "kind": "action",
+  "context": "T1_subject_environment\nscene.use: reference\n..."
+}
+```
+
+`kind` è `action`, `speech`, `extra`, `description` o `prompt`. Il `context` è il
+contesto strutturato della scena: tier, uso scena, camera, luci, stile, musica,
+azione, dialogo, overlay, titoli e l'elenco delle reference con ruolo, nome e
+descrizione. `kind = "prompt"` opera sul prompt completo e usa un budget di token
+maggiore.
+
+### Body `ComposePromptRequest`
+
+```json
+{
+  "spec": {
+    "tier": "T1_subject_environment",
+    "scene": {"use": "reference", "camera": "push_in", "lighting": "volumetric", "style": "live_action", "music": "ambient"},
+    "action": "walks forward",
+    "extra_notes": "",
+    "spoken_dialogue": "",
+    "text_overlay": "",
+    "title_tracks": [],
+    "current_prompt": "...",
+    "refs": [{"index": 1, "role": "character", "name": "marco.png", "description": "..."}]
+  }
+}
+```
+
+Le chiavi top-level sono esplicite; `pb` completo è comunque incluso per
+compatibilità.
+
 ## Errori
 
 - `400` body non valido o file modello con header invalido (`PUT /models/assets`).

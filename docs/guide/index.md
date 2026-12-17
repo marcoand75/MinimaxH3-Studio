@@ -24,6 +24,20 @@ con la navigazione in alto: **Studio**, **Progetti**, **Libreria**, **Storico**,
 | [Storico](history.md) | job passati, ricarica, riesegui, elimina |
 | [Configurazione](settings.md) | hardware, motore, AI Assistant, percorsi, aggiornamenti |
 
+## Assistente AI (opzionale)
+
+L'assistente AI è disattivato per impostazione predefinita e si attiva in
+Configurazione con «Attiva AIMODE». Con l'opzione attiva compaiono i pulsanti
+✨ che descrivono le immagini con il vision model e migliorano i testi e il
+prompt, ricevendo il contesto completo della scena.
+
+| Cosa | Dove | Guida |
+| --- | --- | --- |
+| Configurare il provider e i prompt di sistema | Configurazione | [Configurazione](settings.md#ai-assistant-aimode) |
+| Descrivere le foto di un prop o una scena | Libreria | [Libreria](library.md#descrizioni-automatiche-con-ai-vision) |
+| Descrivere una foto caricata dal disco | Studio, passo 2 | [Studio](studio.md) |
+| Comporre o migliorare il prompt finale | Studio, passo 4 | [Studio](studio.md) |
+
 ## Flusso rapido
 
 1. **Avvia** l'app (`start.bat` o dal menu Start/desktop).

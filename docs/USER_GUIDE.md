@@ -64,6 +64,36 @@ I passaggi completati restano cliccabili: puoi cambiare ruoli o parametri senza
 ricominciare. Le guide dettagliate per ciascuna vista sono in
 [`docs/guide/`](guide/index.md) con screenshot.
 
+### Assistente AI (opzionale)
+
+L'assistente AI è **disattivato per impostazione predefinita**. Si attiva in
+Configurazione con «Attiva AIMODE» e richiede un provider OpenAI-compatible
+(Ollama in locale, OpenAI, LM Studio, vLLM) con un Chat Model e, per la
+descrizione delle immagini, un Vision Model.
+
+Quando è attivo compaiono questi pulsanti:
+
+| Dove | Pulsante | Cosa fa |
+| --- | --- | --- |
+| Libreria | **✨ Descrivi da foto (Vision)** | descrive **ogni foto** della risorsa; il badge **AI ✓** segnala le foto descritte |
+| Libreria | **✨ Migliora** | riscrive la descrizione dell'item in modo più preciso |
+| Studio, slot | **✨ Descrivi** | descrive la foto caricata dal disco e la inserisce nel prompt |
+| Studio, prompt | **🤖 Componi con AI** | ricompone il prompt da scena, azione, setting e descrizioni |
+| Studio, prompt | **✨ Migliora prompt** | migliora il prompt già composto mantenendo le 6 sezioni, i tag `<Picture N>` e il dialogo `<d>…</d>` |
+| Studio, campi | **✨ Migliora** (azione/dialogo/extra) | migliora quei singoli campi |
+
+Tutte le chiamate ricevono il **contesto completo** della scena — uso scena,
+camera, luci, stile, musica, azione, dialogo, testo sovrapposto, titoli e le
+descrizioni di ogni immagine con il suo ruolo — così i testi generati non
+contraddicono i contenuti che verranno effettivamente prodotti.
+
+Le descrizioni sono salvate **per singola foto**: passando alla seconda foto di
+un item con le frecce ‹ ›, lo slot continua a usare la descrizione della foto
+selezionata.
+
+I prompt di sistema sono personalizzabili in Configurazione; «Ripristina
+default prompt» li riporta alle istruzioni correnti dell'applicazione.
+
 ### Storico job
 
 Il tab **Storico** elenca tutti i job (stato, data, durata, modello, numero immagini) con azioni:

@@ -12,6 +12,7 @@ const i18n = JSON.parse(
 const css = fs.readFileSync(
   path.join(__dirname, "..", "app", "ui", "static", "design-system.css"), "utf8"
 );
+const projectsPy = fs.readFileSync(path.join(__dirname, "..", "app", "projects.py"), "utf8");
 
 let passed = 0;
 let failed = 0;
@@ -166,6 +167,15 @@ const composed = composeSandbox.buildComposedPrompt(libReal, {
 });
 check("37.52 la descrizione Vision del personaggio è nel prompt finale", composed.includes("uomo 35 anni con occhiali neri"));
 check("37.53 la descrizione Vision della scena è nel prompt finale", composed.includes("studio moderno con banco in legno"));
+
+// --- Persistenza delle descrizioni AI -----------------------------------------
+// La descrizione di una reference entra nel prompt composto: se non viene
+// salvata con il progetto (o con il job), riaprendo cambia il prompt.
+check("37.59 il salvataggio del progetto include la description", html.indexOf("description: img.libDesc||''") >= 0);
+check("37.60 l'apertura del progetto ripristina la description", html.indexOf("libDesc:a.description||''") >= 0);
+check("37.61 gli overrides del job salvano le descrizioni", html.indexOf("ref_descriptions:ordered.map") >= 0);
+check("37.62 il caricamento dallo storico ripristina le descrizioni", html.indexOf("libDesc:descList[si]||''") >= 0);
+check("37.63 il backend projects salva la description negli asset", /"description":\s*str\(ref\.get\("description"\)/.test(projectsPy));
 
 // --- Ripristino dei prompt di sistema -----------------------------------------
 // Il config salvato su disco conserva i prompt vecchi: senza un modo per

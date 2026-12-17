@@ -15,6 +15,7 @@ principale è nel repository su
 | vuoi capire **come è fatto** | [Architettura](ARCHITECTURE.md) |
 | ti servono i **modelli** | [Modelli e libreria M:](MODELS.md) |
 | pubblichi su GitHub | [Build](BUILD.md), [Release](RELEASE.md) |
+| vuoi usare l'**assistente AI** (descrizioni foto, prompt) | [Guida AI](guide/index.md#assistente-ai-opzionale), [FAQ AI](FAQ.md#assistente-ai) |
 | hai un problema | [FAQ](FAQ.md), [Deployment](DEPLOYMENT.md) |
 | vuoi sapere **perché** una scelta | [Decisioni architetturali](DECISIONS.md) |
 
@@ -28,5 +29,6 @@ nativo:
 - REST API e WebSocket per automazioni (n8n, script, app);
 - puntamento diretto dei modelli alla libreria `M:` (nessuna copia);
 - ottimizzazioni VRAM per GPU 8 GB (H3-Optimizations, Turbo LoRA);
+- assistente AI opzionale (AIMODE): descrive le immagini e migliora i prompt con il contesto completo della scena;
 - setup portatile con aggiornamento incrementale che preserva i dati utente;
 - licenza MIT per il codice, attribuzioni verificate per le terze parti.

@@ -13,6 +13,10 @@ titolazioni, tier e parametri) riapribili in un clic.
 - il **tier** e tutti i **parametri** di generazione;
 - il **prompt** composto.
 
+Le **descrizioni AI** delle immagini di riferimento vengono salvate con
+l'immagine: riaprendo il progetto il prompt composto torna identico, senza
+rigenerare le descrizioni.
+
 ## Azioni
 
 | Azione | Effetto |

@@ -23,6 +23,23 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Risolto — 2026-12-17
 
+- Step 116: documentazione dell'assistente AI completata in tutte le sedi — help interno dell'app, guide per vista, API, architettura, FAQ, guida utente, indici e README — e le descrizioni AI delle reference ora sopravvivono al salvataggio del progetto e al reload dallo storico.
+  - `app/ui/index.html`: nuova sezione «Assistente AI» nella guida rapida in-app, con i 7 punti operativi (attivazione, Vision in libreria, descrizione nello slot, composizione e miglioramento del prompt, contesto passato all'AI, ripristino dei prompt di sistema);
+  - `app/ui/static/i18n.json`: 7 nuove chiavi `help.ai_*` (IT/EN);
+  - `app/ui/index.html`: le descrizioni AI delle reference ora vengono **salvate con il progetto** (`description` negli `ref_images`) e **ripristinate** all'apertura (`libDesc` per asset). Prima riaprendo un progetto il prompt composto veniva ricomposto senza le descrizioni delle immagini, cambiando il testo finale senza che l'utente avesse toccato nulla;
+  - `app/ui/index.html`: gli `overrides` del job ora salvano `ref_descriptions`, allineate all'ordine di invio come `ref_roles` e `ref_slots`, e il caricamento dallo storico le ripristina — il prompt ricaricato è identico a quello originale;
+  - `app/projects.py`: gli asset del progetto salvano il campo `description`;
+  - `docs/API.md`: nuova sezione «D. Assistente AI (AIMODE)» con le 6 endpoint, i body `DescribeImageRequest` / `EnhanceRequest` / `ComposePromptRequest` e la regola della guardia `aimode` (con l'eccezione di `/ai/test`);
+  - `docs/ARCHITECTURE.md`: nuovo «Flusso dell'assistente AI» con diagramma UI → endpoint → `ai_client.py` → provider, le 4 invarianti (contesto obbligatorio, descrizione per-foto, prompt non sovrascritto, prompt di sistema persistiti) e i componenti;
+  - `docs/FAQ.md`: nuova sezione «Assistente AI» con 6 domande frequenti (pulsanti non visibili, provider supportati, diagnostica con AIMODE spento, stabilità del prompt, prompt di sistema vecchi dopo l'aggiornamento, costo in tempo, possibilità di invenzioni);
+  - `docs/USER_GUIDE.md`: nuova sezione «Assistente AI (opzionale)» con la tabella dei 6 pulsanti e del loro comportamento;
+  - `docs/guide/index.md`: nuova sezione «Assistente AI (opzionale)» con la mappa di dove trovare ogni funzione;
+  - `docs/guide/projects.md`, `docs/guide/history.md`: documentata la persistenza delle descrizioni AI nel progetto e nel job;
+  - `docs/index.md`: rimandi alla guida AI e voce nell'elenco delle funzionalità;
+  - `README.md`, `README.en.md`: rimando alla guida per vista e sezione dedicata all'assistente AI (IT/EN);
+  - `tests/test_ai_ui.js`: 5 nuove regressioni sulla persistenza delle descrizioni (salvataggio progetto, apertura progetto, overrides del job, reload dallo storico, backend);
+  - `tests/test_project_export.py`: nuova regressione `test_asset_description_is_persisted` — la descrizione AI della reference sopravvive al salvataggio.
+
 - Step 115: integrazione AI verificata e completata. L'AI riceve ora il contesto completo della scena e le descrizioni delle immagini, così i testi generati combaciano con i contenuti effettivamente passati al generatore. Tutto subordinato all'opzione «Attiva AIMODE» nei Settings.
   - `app/ui/index.html`: nuovo helper `h3AiContext()` che compone il contesto condiviso da tutte le chiamate AI — tier, template, uso della scena, camera, luci, stile, musica, azione, note extra, dialogo, testo sovrapposto, titoli e l'elenco delle immagini di riferimento con ruolo, nome e descrizione. Prima `aiEnhanceField()` passava solo l'ID del tier (`context: state.tier`), quindi l'AI migliorava il testo alla cieca;
   - `app/ui/index.html`: `aiEnhanceField()` usa ora il contesto completo; `aiComposePrompt()` invia uno spec con chiavi in chiaro (`scene`, `action`, `extra_notes`, `spoken_dialogue`, `text_overlay`, `title_tracks`, `current_prompt`) oltre al blob `pb`, così il modello non deve indovinare la struttura;

@@ -822,6 +822,17 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
       <li data-i18n="help.tip_unsaved">Se modifichi un progetto non salvato, l'app chiede se salvarlo prima di caricare un job.</li>
     </ul>
   </div>
+  <div class="help-section">
+    <div class="help-section-title" data-i18n="help.ai_title">Assistente AI</div>
+    <ul class="help-list">
+      <li data-i18n="help.ai_enable">L'AI si attiva in Configurazione con «Attiva AIMODE». Disattivato, i pulsanti ✨ sono nascosti.</li>
+      <li data-i18n="help.ai_describe">In Libreria, «✨ Descrivi da foto» descrive ogni foto con il modello vision. Il badge AI ✓ segnala le foto descritte.</li>
+      <li data-i18n="help.ai_slot">Nello slot di un'immagine caricata dal disco, «✨ Descrivi» genera la descrizione della foto.</li>
+      <li data-i18n="help.ai_prompt">Nell'editor del prompt, «🤖 Componi con AI» ricompone il prompt, «✨ Migliora prompt» lo migliora mantenendo sezioni, tag e dialogo.</li>
+      <li data-i18n="help.ai_context">All'AI arrivano scena, camera, luci, stile, musica, azione, dialogo e le descrizioni delle immagini: i testi generati non contraddicono i contenuti passati.</li>
+      <li data-i18n="help.ai_reset">I prompt di sistema sono personalizzabili: «Ripristina default prompt» li riporta alle istruzioni correnti.</li>
+    </ul>
+  </div>
 </div>
 </div>
 </div>
@@ -1507,6 +1518,7 @@ async function submitGeneration(){
         // possono tornare al loro slot invece che alle posizioni riordinate.
         ref_roles:ordered.map(function(it){ return it.roleId; }),
         ref_slots:ordered.map(function(it){ return it.origIdx; }),
+        ref_descriptions:ordered.map(function(it){ return (it.img&&it.img.libDesc)||''; }),
         modifiers:h3ModifierPayload(state.modifiers),
         style:state.pb.style,
         camera:state.pb.camera,
@@ -1609,6 +1621,7 @@ var frs=document.getElementById('f-ref-size'); if(frs) frs.value=state.genForm.r
 var stagedList=j.staged_images||[];
 var roleList=Array.isArray(o.ref_roles)?o.ref_roles:[];
 var slotList=Array.isArray(o.ref_slots)?o.ref_slots:[];
+var descList=Array.isArray(o.ref_descriptions)?o.ref_descriptions:[];
 var restoredRoles={};
 if(slotList.length===stagedList.length){
   // Ordine di invio noto: ripristiniamo ogni reference nel suo slot di origine.
@@ -1616,13 +1629,13 @@ if(slotList.length===stagedList.length){
   for(var si=0;si<stagedList.length;si++){
     var slotIdx=parseInt(slotList[si],10);
     if(isNaN(slotIdx)||slotIdx<0) slotIdx=si;
-    state.refImages[slotIdx]={preview:'/api/v1/inputs/'+encodeURIComponent(stagedList[si]),data:null,name:stagedList[si]};
+    state.refImages[slotIdx]={preview:'/api/v1/inputs/'+encodeURIComponent(stagedList[si]),data:null,name:stagedList[si],libDesc:descList[si]||''};
     if(roleList[si]) restoredRoles[slotIdx]=roleList[si];
   }
   state.pb.roles=restoredRoles;
 }else{
   // Storico precedente a ref_slots: ripristino posizionale (ordine di invio).
-  state.refImages=[]; for(var f of stagedList){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(f),data:null,name:f}); }
+  state.refImages=[]; for(var fi=0;fi<stagedList.length;fi++){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(stagedList[fi]),data:null,name:stagedList[fi],libDesc:descList[fi]||''}); }
   if(roleList.length){ var posRoles={}; for(var ri=0;ri<roleList.length;ri++){ posRoles[ri]=roleList[ri]; } state.pb.roles=posRoles; }
 }
 // I ruoli ripristinati sono scelte esplicite: il cambio di tier li conserva.
@@ -3438,7 +3451,10 @@ async function saveCurrentProject(nameOverride, saveAsNew){
       name: img.name||('ref_'+idx+'.png'),
       role: (state.pb.roles&&state.pb.roles[idx])||'character',
       data: (img.data&&img.data.indexOf('data:')===0)?img.data:'',
-      rel_path: img.rel_path||''
+      rel_path: img.rel_path||'',
+      // Descrizione AI della reference: senza, riaprendo il progetto il prompt
+      // verrebbe ricomposto senza le descrizioni delle immagini.
+      description: img.libDesc||''
     };
   }).filter(Boolean);
   var m3Assets=[];
@@ -3538,14 +3554,14 @@ async function openProject(pid){
       var a=p.assets[i];
       var dataUrl=a.url?await h3UrlToDataUrl(a.url).catch(function(){return '';}):'';
       var slotIdx=(assetSlots[i]>=0)?assetSlots[i]:i;
-      loadedRefs[slotIdx]={preview:dataUrl||a.url||'',data:dataUrl,name:a.filename||('ref_'+slotIdx+'.png'),rel_path:a.rel_path||''};
+      loadedRefs[slotIdx]={preview:dataUrl||a.url||'',data:dataUrl,name:a.filename||('ref_'+slotIdx+'.png'),rel_path:a.rel_path||'',libDesc:a.description||''};
       restoredRoles[slotIdx]=a.role||'character';
     }
   }else{
     for(var i=0;i<(p.assets||[]).length;i++){
       var a=p.assets[i];
       var dataUrl=a.url?await h3UrlToDataUrl(a.url).catch(function(){return '';}):'';
-      loadedRefs.push({preview:dataUrl||a.url||'',data:dataUrl,name:a.filename||('ref_'+i+'.png'),rel_path:a.rel_path||''});
+      loadedRefs.push({preview:dataUrl||a.url||'',data:dataUrl,name:a.filename||('ref_'+i+'.png'),rel_path:a.rel_path||'',libDesc:a.description||''});
       restoredRoles[i]=a.role||'character';
     }
   }

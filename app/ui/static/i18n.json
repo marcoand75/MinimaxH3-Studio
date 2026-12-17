@@ -2084,6 +2084,34 @@
     "tip_unsaved": {
       "it": "Se modifichi un progetto non salvato, l'app chiede se salvarlo prima di caricare un job.",
       "en": "If you modify an unsaved project, the app asks whether to save it before loading a job."
+    },
+    "ai_title": {
+      "it": "Assistente AI",
+      "en": "AI Assistant"
+    },
+    "ai_enable": {
+      "it": "L'AI si attiva in Configurazione con «Attiva AIMODE». Disattivato, i pulsanti ✨ sono nascosti.",
+      "en": "The AI is enabled in Settings with \"Enable AIMODE\". When off, the ✨ buttons are hidden."
+    },
+    "ai_describe": {
+      "it": "In Libreria, «✨ Descrivi da foto» descrive ogni foto con il modello vision. Il badge AI ✓ segnala le foto descritte.",
+      "en": "In the Library, \"✨ Describe from photo\" describes every photo with the vision model. The AI ✓ badge marks described photos."
+    },
+    "ai_slot": {
+      "it": "Nello slot di un'immagine caricata dal disco, «✨ Descrivi» genera la descrizione della foto.",
+      "en": "In the slot of an image loaded from disk, \"✨ Describe\" generates the photo description."
+    },
+    "ai_prompt": {
+      "it": "Nell'editor del prompt, «🤖 Componi con AI» ricompone il prompt, «✨ Migliora prompt» lo migliora mantenendo sezioni, tag e dialogo.",
+      "en": "In the prompt editor, \"🤖 Compose with AI\" rebuilds the prompt, \"✨ Enhance prompt\" improves it keeping sections, tags and dialogue."
+    },
+    "ai_context": {
+      "it": "All'AI arrivano scena, camera, luci, stile, musica, azione, dialogo e le descrizioni delle immagini: i testi generati non contraddicono i contenuti passati.",
+      "en": "The AI receives scene, camera, lights, style, music, action, dialogue and image descriptions: generated texts never contradict the content passed in."
+    },
+    "ai_reset": {
+      "it": "I prompt di sistema sono personalizzabili: «Ripristina default prompt» li riporta alle istruzioni correnti.",
+      "en": "System prompts are customizable: \"Reset default prompts\" restores the current instructions."
     }
   }
 }
