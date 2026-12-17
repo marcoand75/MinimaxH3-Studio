@@ -14,7 +14,7 @@
 <meta property="og:title" content="Modelli — MiniMax H3 Studio">
 <meta property="og:description" content="I 5 slot modello: UNet, Text Encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M: e aggiornamento a caldo.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/models.html">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Modelli — MiniMax H3 Studio">
 <meta name="twitter:description" content="I 5 slot modello: UNet, Text Encoder, VAE video, VAE audio e Turbo LoRA, con puntamento diretto alla libreria M:.">
 <script src="assets/theme-init.js"></script>
@@ -56,6 +56,8 @@
           <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
           <a href="models.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
           <a href="engine.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.engine">Motore</span><small>Cofano</small></a>
+          <a href="comfyui.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.comfyui">ComfyUI</span><small>Workflow</small></a>
+          <a href="h3model.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.h3model">Modello H3</span><small>Generativo</small></a>
         </div>
       </div>
       <a href="install.html" class="nav-link" data-i18n="nav.install">Installazione</a>
@@ -76,121 +78,150 @@
 <main id="main-content">
 
   <!-- ===== HERO ===== -->
-  <section class="hero wrap reveal">
-    <div>
-      <span class="hero-kicker" data-i18n="models.kicker"></span>
-      <h1>5 <span class="accent">slot modello</span></h1>
-      <p class="lead big reveal" data-i18n="models.lead"></p>
-      <div class="chips reveal">
-        <span class="chip is-teal">Safetensors</span>
-        <span class="chip is-cyan">GGUF</span>
-        <span class="chip is-violet">Zero copia</span>
-        <span class="chip">Hot update</span>
-      </div>
+  <section class="tech-hero wrap reveal">
+    <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="models.kicker"></span></div>
+    <h1 class="hero-title">5 <span class="accent">slot modello</span></h1>
+    <p class="hero-subtitle" data-i18n="models.lead"></p>
+    <div class="tech-badges" style="justify-content:center">
+      <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg>Safetensors</span>
+      <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>GGUF</span>
+      <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Zero copia</span>
+      <span class="tech-badge is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>Hot update</span>
     </div>
   </section>
 
   <!-- ===== INTRO BIG ===== -->
-  <section class="wrap reveal-stagger">
-    <p class="hl-para reveal"><b><span class="it">Ogni slot punta a un singolo file della libreria modelli su <code>M:</code> — nessun duplicato, solo puntamento diretto.</span><span class="en">Each slot points to a single file in the model library on <code>M:</code> — no duplication, direct pointing only.</span></b></p>
-    <p class="hl-para reveal"><span class="it">Gli slot sono modificabili a caldo da UI/API: cambi modello senza reinstallare nulla.</span><span class="en">Slots are hot-updatable from UI/API: change model without reinstalling anything.</span></p>
+  <section class="section-lg wrap reveal-stagger">
+    <div class="highlight-box reveal">
+      <h3><span class="it">Ogni slot punta a un singolo file della libreria modelli su <code>M:</code> — nessun duplicato, solo puntamento diretto.</span><span class="en">Each slot points to a single file in the model library on <code>M:</code> — no duplication, direct pointing only.</span></h3>
+      <p><span class="it">Gli slot sono modificabili a caldo da UI/API: cambi modello senza reinstallare nulla.</span><span class="en">Slots are hot-updatable from UI/API: change model without reinstalling anything.</span></p>
+    </div>
   </section>
 
   <!-- ===== SLOTS ===== -->
-  <section id="slot" class="wrap reveal-stagger">
+  <section id="slot" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="models.slots.title"></h2>
-      </div>
+      <h2 data-i18n="models.slots.title"></h2>
       <p class="section-lead reveal" data-i18n="models.slots.lead"></p>
     </div>
-    <div class="grid g2 reveal-stagger">
-      <article class="card">
-        <h3 class="mono">unet_model</h3>
+    <div class="model-grid reveal-stagger">
+      <article class="model-card">
+        <div class="model-header">
+          <div class="model-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+          <div>
+            <div class="model-name">unet_model</div>
+            <div class="model-role"><span class="it">Diffusione principale</span><span class="en">Main diffusion</span></div>
+          </div>
+        </div>
         <p><span class="it">Modello di diffusione principale (pruned int8 convrot). Trasforma il rumore in frame video.</span><span class="en">Main diffusion model (pruned int8 convrot). Turns noise into video frames.</span></p>
-        <div class="rows">
-          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">minimax_h3_ref2va_pruned_int8_convrot.safetensors</span></div>
-          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">UNETLoader</span> <span class="small">#127</span></span></div>
-        </div>
-        <div class="chips" style="margin-top:12px"><a class="chip is-sec-b" href="https://huggingface.co/minimax-ai/minimax-h3-ref2va-unet" target="_blank" rel="noopener noreferrer" data-i18n="models.hf.unet">UNet su Hugging Face</a></div>
+        <code class="model-file">minimax_h3_ref2va_pruned_int8_convrot.safetensors</code>
+        <span class="model-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> UNETLoader #127 / <span class="kw is-sec-b">UnetLoaderGGUF</span></span>
+        <a class="link-card" href="https://huggingface.co/minimax-ai/minimax-h3-ref2va-unet" target="_blank" rel="noopener noreferrer" style="margin-top:12px">
+          <div class="link-content"><span class="link-title" data-i18n="models.hf.unet">UNet su Hugging Face</span><span class="link-desc"><span class="it">diffusion model</span><span class="en">diffusion model</span></span></div>
+          <span class="pill">→</span>
+        </a>
       </article>
-      <article class="card">
-        <h3 class="mono">text_encoder</h3>
+      <article class="model-card">
+        <div class="model-header">
+          <div class="model-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <div>
+            <div class="model-name">text_encoder</div>
+            <div class="model-role"><span class="it">Qwen3-VL 32B nvfp4 AWQ</span><span class="en">Qwen3-VL 32B nvfp4 AWQ</span></div>
+          </div>
+        </div>
         <p><span class="it">Encoder testuale Qwen3-VL 32B (nvfp4 awq). Capisce il prompt in italiano e inglese.</span><span class="en">Qwen3-VL 32B text encoder (nvfp4 awq). Understands prompts in Italian and English.</span></p>
-        <div class="rows">
-          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors</span></div>
-          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">CLIPLoader</span> <span class="small">#128</span></span></div>
-        </div>
-        <div class="chips" style="margin-top:12px"><a class="chip is-sec-b" href="https://huggingface.co/minimax-ai/qwen3vl-32b-minimax-h3" target="_blank" rel="noopener noreferrer" data-i18n="models.hf.textenc">Text Encoder su Hugging Face</a></div>
+        <code class="model-file">qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors</code>
+        <span class="model-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/></svg> CLIPLoader #128 / <span class="kw is-sec-b">CLIPLoaderGGUF</span></span>
+        <a class="link-card" href="https://huggingface.co/minimax-ai/qwen3vl-32b-minimax-h3" target="_blank" rel="noopener noreferrer" style="margin-top:12px">
+          <div class="link-content"><span class="link-title" data-i18n="models.hf.textenc">Text Encoder su Hugging Face</span><span class="link-desc"><span class="it">Qwen3-VL 32B</span><span class="en">Qwen3-VL 32B</span></span></div>
+          <span class="pill">→</span>
+        </a>
       </article>
-      <article class="card">
-        <h3 class="mono">video_vae</h3>
+      <article class="model-card">
+        <div class="model-header">
+          <div class="model-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 17v2a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-2"/><path d="M9 7h10"/></svg></div>
+          <div>
+            <div class="model-name">video_vae</div>
+            <div class="model-role"><span class="it">Video VAE fp16</span><span class="en">Video VAE fp16</span></div>
+          </div>
+        </div>
         <p><span class="it">VAE per il video (fp16). Decodifica e codifica i frame generati.</span><span class="en">Video VAE (fp16). Encodes and decodes generated frames.</span></p>
-        <div class="rows">
-          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">minimax_h3_video_vae_fp16.safetensors</span></div>
-          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">VAELoader</span> <span class="small">#119</span></span></div>
-        </div>
-        <div class="chips" style="margin-top:12px"><a class="chip is-sec-b" href="https://huggingface.co/minimax-ai/minimax-h3-video-vae" target="_blank" rel="noopener noreferrer" data-i18n="models.hf.video">Video VAE su Hugging Face</a></div>
+        <code class="model-file">minimax_h3_video_vae_fp16.safetensors</code>
+        <span class="model-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> VAELoader #119</span>
+        <a class="link-card" href="https://huggingface.co/minimax-ai/minimax-h3-video-vae" target="_blank" rel="noopener noreferrer" style="margin-top:12px">
+          <div class="link-content"><span class="link-title" data-i18n="models.hf.video">Video VAE su Hugging Face</span><span class="link-desc"><span class="it">video</span><span class="en">video</span></span></div>
+          <span class="pill">→</span>
+        </a>
       </article>
-      <article class="card">
-        <h3 class="mono">audio_vae</h3>
+      <article class="model-card">
+        <div class="model-header">
+          <div class="model-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><path d="M18 16a4 4 0 0 0-8 0"/></svg></div>
+          <div>
+            <div class="model-name">audio_vae</div>
+            <div class="model-role"><span class="it">Audio VAE fp32 stereo</span><span class="en">Stereo Audio VAE fp32</span></div>
+          </div>
+        </div>
         <p><span class="it">VAE per l'audio stereo (fp32). Genera musica, dialoghi ed effetti sincronizzati.</span><span class="en">Stereo audio VAE (fp32). Generates music, dialogue and synced sound effects.</span></p>
-        <div class="rows">
-          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">minimax_h3_audio_vae_fp32.safetensors</span></div>
-          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">VAELoader</span> <span class="small">#120</span></span></div>
-        </div>
-        <div class="chips" style="margin-top:12px"><a class="chip is-sec-b" href="https://huggingface.co/minimax-ai/minimax-h3-audio-vae" target="_blank" rel="noopener noreferrer" data-i18n="models.hf.audio">Audio VAE su Hugging Face</a></div>
+        <code class="model-file">minimax_h3_audio_vae_fp32.safetensors</code>
+        <span class="model-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> VAELoader #120</span>
+        <a class="link-card" href="https://huggingface.co/minimax-ai/minimax-h3-audio-vae" target="_blank" rel="noopener noreferrer" style="margin-top:12px">
+          <div class="link-content"><span class="link-title" data-i18n="models.hf.audio">Audio VAE su Hugging Face</span><span class="link-desc"><span class="it">stereo</span><span class="en">stereo</span></span></div>
+          <span class="pill">→</span>
+        </a>
       </article>
-      <article class="card">
-        <h3 class="mono">turbo_lora</h3>
-        <p><span class="it">LoRA turbo a 8 step per la generazione veloce. Riduce i tempi senza perdere qualità.</span><span class="en">8-step turbo LoRA for fast generation. Cuts generation time without losing quality.</span></p>
-        <div class="rows">
-          <div class="row"><span class="r-label" data-i18n="models.file"></span><span class="r-value mono">minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors</span></div>
-          <div class="row"><span class="r-label" data-i18n="models.node"></span><span class="r-value"><span class="chip is-teal">LoraLoaderModelOnly</span> <span class="small">#145</span></span></div>
+      <article class="model-card">
+        <div class="model-header">
+          <div class="model-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div>
+          <div>
+            <div class="model-name">turbo_lora</div>
+            <div class="model-role"><span class="it">8-step Turbo LoRA bf16</span><span class="en">8-step Turbo LoRA bf16</span></div>
+          </div>
         </div>
-        <div class="chips" style="margin-top:12px"><a class="chip is-sec-b" href="https://huggingface.co/minimax-ai/minimax-h3-turbo-lora-8step" target="_blank" rel="noopener noreferrer" data-i18n="models.hf.lora">Turbo LoRA su Hugging Face</a></div>
+        <p><span class="it">LoRA turbo a 8 step per la generazione veloce. Riduce i tempi senza perdere qualità.</span><span class="en">8-step turbo LoRA for fast generation. Cuts generation time without losing quality.</span></p>
+        <code class="model-file">minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors</code>
+        <span class="model-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg> LoraLoaderModelOnly #145</span>
+        <a class="link-card" href="https://huggingface.co/minimax-ai/minimax-h3-turbo-lora-8step" target="_blank" rel="noopener noreferrer" style="margin-top:12px">
+          <div class="link-content"><span class="link-title" data-i18n="models.hf.lora">Turbo LoRA su Hugging Face</span><span class="link-desc"><span class="it">8-step</span><span class="en">8-step</span></span></div>
+          <span class="pill">→</span>
+        </a>
       </article>
     </div>
   </section>
 
   <!-- ===== HUGGING FACE ===== -->
-  <section id="hf" class="wrap reveal-stagger">
+  <section id="hf" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="models.hf.title"></h2>
-      </div>
+      <h2 data-i18n="models.hf.title"></h2>
       <p class="section-lead reveal" data-i18n="models.hf.text"></p>
     </div>
     <div class="link-grid reveal">
       <a class="link-card" href="https://huggingface.co/minimax-ai/minimax-h3-ref2va-unet" target="_blank" rel="noopener noreferrer">
-        <span><b>UNet</b><br><span class="small" data-i18n="models.hf.unet">diffusion model</span></span>
+        <div class="link-content"><span class="link-title"><b>UNet</b></span><span class="link-desc" data-i18n="models.hf.unet">diffusion model</span></div>
         <span class="pill">→</span>
       </a>
       <a class="link-card" href="https://huggingface.co/minimax-ai/qwen3vl-32b-minimax-h3" target="_blank" rel="noopener noreferrer">
-        <span><b>Text Encoder</b><br><span class="small" data-i18n="models.hf.textenc">Qwen3-VL 32B</span></span>
+        <div class="link-content"><span class="link-title"><b>Text Encoder</b></span><span class="link-desc" data-i18n="models.hf.textenc">Qwen3-VL 32B</span></div>
         <span class="pill">→</span>
       </a>
       <a class="link-card" href="https://huggingface.co/minimax-ai/minimax-h3-video-vae" target="_blank" rel="noopener noreferrer">
-        <span><b>Video VAE</b><br><span class="small" data-i18n="models.hf.video">video</span></span>
+        <div class="link-content"><span class="link-title"><b>Video VAE</b></span><span class="link-desc" data-i18n="models.hf.video">video</span></div>
         <span class="pill">→</span>
       </a>
       <a class="link-card" href="https://huggingface.co/minimax-ai/minimax-h3-audio-vae" target="_blank" rel="noopener noreferrer">
-        <span><b>Audio VAE</b><br><span class="small" data-i18n="models.hf.audio">stereo</span></span>
+        <div class="link-content"><span class="link-title"><b>Audio VAE</b></span><span class="link-desc" data-i18n="models.hf.audio">stereo</span></div>
         <span class="pill">→</span>
       </a>
       <a class="link-card" href="https://huggingface.co/minimax-ai/minimax-h3-turbo-lora-8step" target="_blank" rel="noopener noreferrer">
-        <span><b>Turbo LoRA</b><br><span class="small" data-i18n="models.hf.lora">8-step</span></span>
+        <div class="link-content"><span class="link-title"><b>Turbo LoRA</b></span><span class="link-desc" data-i18n="models.hf.lora">8-step</span></div>
         <span class="pill">→</span>
       </a>
     </div>
   </section>
 
   <!-- ===== LORA EXTRA + AGE GATE ===== -->
-  <section id="lora" class="wrap reveal-stagger">
+  <section id="lora" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="models.lora.title"></h2>
-      </div>
+      <h2 data-i18n="models.lora.title"></h2>
       <p class="section-lead reveal" data-i18n="models.lora.text"></p>
     </div>
     <div class="agegate-wrap reveal" id="agegate">
@@ -198,49 +229,54 @@
       <p data-i18n="models.agegate.text"></p>
       <button class="btn primary agegate-btn" id="agegateBtn" data-i18n="models.agegate.btn">Ho più di 18 anni — mostra elenco</button>
     </div>
-    <div class="grid g3 reveal-stagger" id="loraList" hidden>
-      <article class="card">
+    <div class="feature-grid reveal-stagger" id="loraList" hidden>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg></div>
         <h3>LoRA Anime</h3>
         <p><span class="it">Stile anime giapponese, personaggi espressivi, colori saturi.</span><span class="en">Japanese anime style, expressive characters, saturated colors.</span></p>
-        <div class="chips"><span class="chip is-sec-b">Community</span></div>
+        <div class="feature-tags"><span class="chip is-sec-b">Community</span></div>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg></div>
         <h3>LoRA Realistico</h3>
         <p><span class="it">Aspetto fotografico, pelle naturale, luce cinematografica.</span><span class="en">Photographic look, natural skin, cinematic lighting.</span></p>
-        <div class="chips"><span class="chip is-sec-b">Community</span></div>
+        <div class="feature-tags"><span class="chip is-sec-b">Community</span></div>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg></div>
         <h3>LoRA Stile 3D</h3>
         <p><span class="it">Render 3D, personaggi in stile Pixar, materiali plastici.</span><span class="en">3D render, Pixar-style characters, plastic materials.</span></p>
-        <div class="chips"><span class="chip is-sec-b">Community</span></div>
+        <div class="feature-tags"><span class="chip is-sec-b">Community</span></div>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
         <h3>LoRA Personaggio</h3>
         <p><span class="it">Personaggio coerente su più frame e più video.</span><span class="en">Consistent character across frames and videos.</span></p>
-        <div class="chips"><span class="chip is-sec-b">Community</span></div>
+        <div class="feature-tags"><span class="chip is-sec-b">Community</span></div>
       </article>
     </div>
     <div class="note reveal"><span data-i18n="models.lora.extra"></span></div>
   </section>
 
   <!-- ===== CONVENZIONI ===== -->
-  <section id="conv" class="wrap reveal-stagger">
+  <section id="conv" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="models.conv.title"></h2>
-      </div>
+      <h2 data-i18n="models.conv.title"></h2>
       <p class="section-lead reveal" data-i18n="models.conv.lead"></p>
     </div>
-    <div class="grid g3 reveal-stagger">
-      <article class="card">
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg></div>
         <h3><span class="it">GGUF</span><span class="en">GGUF</span></h3>
         <p data-i18n="models.gguf.text"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
         <h3><span class="it">Aggiornamento a caldo</span><span class="en">Hot update</span></h3>
         <p data-i18n="models.hot.text"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <h3><span class="it">Libreria M:</span><span class="en">M: library</span></h3>
         <p data-i18n="models.lib.text"></p>
       </article>

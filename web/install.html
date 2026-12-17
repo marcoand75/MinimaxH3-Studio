@@ -14,7 +14,7 @@
 <meta property="og:title" content="Installazione — MiniMax H3 Studio">
 <meta property="og:description" content="Pacchetto portable, setup guidato, venv isolato, wheelhouse offline e aggiornamento incrementale.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/install.html">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Installazione — MiniMax H3 Studio">
 <meta name="twitter:description" content="Pacchetto portable, setup guidato, venv isolato, wheelhouse offline e aggiornamento incrementale.">
 <script src="assets/theme-init.js"></script>
@@ -55,6 +55,9 @@
           <a href="api.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
           <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
           <a href="models.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
+          <a href="engine.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.engine">Motore</span><small>Cofano</small></a>
+          <a href="comfyui.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.comfyui">ComfyUI</span><small>Workflow</small></a>
+          <a href="h3model.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.h3model">Modello H3</span><small>Generativo</small></a>
         </div>
       </div>
       <a href="install.html" class="nav-link active" aria-current="page" data-i18n="nav.install">Installazione</a>
@@ -75,74 +78,125 @@
 <main id="main-content">
 
   <!-- ===== HERO INSTALL ===== -->
-  <section class="hero wrap reveal">
-    <div>
-      <span class="hero-kicker" data-i18n="install.kicker"></span>
-      <h1>Installazione<span class="accent">.</span></h1>
-      <p class="lead" data-i18n="install.hero.lead"></p>
+  <section class="tech-hero wrap reveal">
+    <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg><span data-i18n="install.kicker"></span></div>
+    <h1 class="hero-title">Installazione<span class="accent">.</span></h1>
+    <p class="hero-subtitle" data-i18n="install.hero.lead"></p>
+    <div class="tech-badges" style="justify-content:center">
+      <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg>Portable</span>
+      <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Guided</span>
+      <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Isolated venv</span>
+      <span class="tech-badge is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>Incremental</span>
     </div>
   </section>
 
   <!-- ===== PASSI ===== -->
-  <section id="passi" class="wrap reveal-stagger">
+  <section id="passi" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="install.steps.title"></h2>
-      </div>
+      <h2 data-i18n="install.steps.title"></h2>
       <p class="section-lead reveal" data-i18n="install.steps.lead"></p>
     </div>
-    <div class="process reveal">
-      <div class="process-step">
-        <div><h3 data-i18n="install.step1.title"></h3><p data-i18n="install.step1.text"></p></div>
-      </div>
-      <div class="process-step">
-        <div><h3 data-i18n="install.step2.title"></h3><p data-i18n="install.step2.text"></p></div>
-      </div>
-      <div class="process-step">
-        <div><h3 data-i18n="install.step3.title"></h3><p data-i18n="install.step3.text"></p></div>
-      </div>
-      <div class="process-step">
-        <div><h3 data-i18n="install.step4.title"></h3><p data-i18n="install.step4.text"></p></div>
-      </div>
-      <div class="process-step">
-        <div><h3 data-i18n="install.step5.title"></h3><p data-i18n="install.step5.text"></p></div>
-      </div>
+    <div class="step-grid reveal-stagger">
+      <article class="step-card">
+        <div class="step-number">1</div>
+        <h3 data-i18n="install.step1.title"></h3>
+        <p data-i18n="install.step1.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">2</div>
+        <h3 data-i18n="install.step2.title"></h3>
+        <p data-i18n="install.step2.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">3</div>
+        <h3 data-i18n="install.step3.title"></h3>
+        <p data-i18n="install.step3.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">4</div>
+        <h3 data-i18n="install.step4.title"></h3>
+        <p data-i18n="install.step4.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">5</div>
+        <h3 data-i18n="install.step5.title"></h3>
+        <p data-i18n="install.step5.text"></p>
+      </article>
     </div>
   </section>
 
   <!-- ===== REQUISITI ===== -->
-  <section id="requisiti" class="wrap reveal-stagger">
+  <section id="requisiti" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="install.req.title"></h2>
-      </div>
+      <h2 data-i18n="install.req.title"></h2>
       <p class="section-lead reveal" data-i18n="install.req.lead"></p>
     </div>
-    <div class="grid g2 reveal-stagger">
-      <article class="card">
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <h3><span class="it">Requisiti</span><span class="en">Requirements</span></h3>
-        <div class="rows">
+        <div class="rows" style="margin-top:16px">
           <div class="row"><span class="r-label" data-i18n="install.req.sys"></span><span class="r-value mono" data-i18n="install.req.sys.val"></span></div>
           <div class="row"><span class="r-label" data-i18n="install.req.gpu"></span><span class="r-value" data-i18n="install.req.gpu.val"></span></div>
           <div class="row"><span class="r-label" data-i18n="install.req.python"></span><span class="r-value"><span data-i18n="install.req.python.val"></span> <span class="small"><span data-i18n="install.req.python.note"></span></span></span></div>
           <div class="row"><span class="r-label" data-i18n="install.req.models"></span><span class="r-value" data-i18n="install.req.models.val"></span></div>
         </div>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
         <h3><span class="it">Aggiornamento incrementale</span><span class="en">Incremental update</span></h3>
         <p data-i18n="install.inc.text"></p>
-        <div class="chips">
-          <span class="chip is-teal"><span class="it">solo file cambiati</span><span class="en">changed files only</span></span>
-          <span class="chip is-cyan"><span class="it">backup config.json</span><span class="en">config backup</span></span>
-          <span class="chip is-violet"><span class="it">dati preservati</span><span class="en">data preserved</span></span>
+        <div class="feature-tags" style="margin-top:16px">
+          <span class="kw is-teal"><span class="it">solo file cambiati</span><span class="en">changed files only</span></span>
+          <span class="kw is-cyan"><span class="it">backup config.json</span><span class="en">config backup</span></span>
+          <span class="kw is-violet"><span class="it">dati preservati</span><span class="en">data preserved</span></span>
         </div>
       </article>
     </div>
-    <div class="cta reveal" style="margin-top:24px;justify-content:center">
+    <div class="cta reveal" style="margin-top:32px;justify-content:center">
       <a class="btn primary" href="#" data-i18n="install.quick">Avvio rapido</a>
       <a class="btn ghost" href="download.html" data-i18n="download.repo">Scarica</a>
     </div>
-    <div class="note reveal" style="margin-top:16px"><span data-i18n="install.details"></span></div>
+    <div class="note reveal" style="margin-top:20px"><span data-i18n="install.details"></span></div>
+  </section>
+
+  <!-- ===== COSA FA IL SETUP (DETTAGLIO) ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2><span class="it">Cosa fa il setup in dettaglio</span><span class="en">What setup does in detail</span></h2>
+    </div>
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg></div>
+        <h3><span class="it">Rileva libreria M:</span><span class="en">Detects M: library</span></h3>
+        <p><span class="it">Scansiona la directory modelli, hash check sui 5 file, precompila config.json.</span><span class="en">Scans model directory, hash checks 5 files, pre-fills config.json.</span></p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg></div>
+        <h3><span class="it">Venv isolato</span><span class="en">Isolated venv</span></h3>
+        <p><span class="it">Crea ambiente Python dedicato, niente conflitti con sistema o altri progetti.</span><span class="en">Creates dedicated Python environment, no conflicts with system or other projects.</span></p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+        <h3><span class="it">Wheelhouse offline</span><span class="en">Offline wheelhouse</span></h3>
+        <p><span class="it">Dipendenze pre-scaricate: installa anche senza Internet (torch, torchvision, xformers, ecc.).</span><span class="en">Pre-downloaded deps: installs even without Internet (torch, torchvision, xformers, etc.).</span></p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3><span class="it">Bootstrap ComfyUI</span><span class="en">Bootstrap ComfyUI</span></h3>
+        <p><span class="it">Scarica Mini-ComfyUI, installa H3-Optimizations, MiniMax H3 Nodes, GGUF Loaders, Manager.</span><span class="en">Downloads Mini-ComfyUI, installs H3-Optimizations, MiniMax H3 Nodes, GGUF Loaders, Manager.</span></p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 10h.01M15 10h.01M12 14h.01M12 18h.01M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg></div>
+        <h3><span class="it">Windows Job Object</span><span class="en">Windows Job Object</span></h3>
+        <p><span class="it">Supervisor lega ComfyUI al Job Object: chiusura app = terminazione pulita garantita.</span><span class="en">Supervisor binds ComfyUI to Job Object: app close = guaranteed clean termination.</span></p>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3><span class="it">Browser auto-open</span><span class="en">Browser auto-open</span></h3>
+        <p><span class="it">start.bat apre <code>http://127.0.0.1:8000</code>. Primo avvio = Setup Wizard, poi Dashboard.</span><span class="en">start.bat opens <code>http://127.0.0.1:8000</code>. First launch = Setup Wizard, then Dashboard.</span></p>
+      </article>
+    </div>
   </section>
 
 </main>

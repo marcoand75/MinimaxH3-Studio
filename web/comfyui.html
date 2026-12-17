@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="comfyui.title">ComfyUI — Il motore sotto il cofano</title>
+<meta name="description" data-i18n-description="comfyui.meta" content="ComfyUI headless: il motore di workflow più potente e usato nella community AI locale. Nodi, grafi, modelli, custom nodes e perché MiniMax H3 Studio lo usa in modalità headless.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/comfyui.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MiniMax H3 Studio">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="ComfyUI — Il motore sotto il cofano">
+<meta property="og:description" content="ComfyUI headless: il motore di workflow più potente e usato nella community AI locale. Nodi, grafi, modelli, custom nodes.">
+<meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/comfyui.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ComfyUI — Il motore sotto il cofano">
+<meta name="twitter:description" content="ComfyUI headless: il motore di workflow più potente e usato nella community AI locale.">
+<script src="assets/theme-init.js"></script>
+<!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
+<!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MOCK000"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="ai">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="MiniMax H3 Studio — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">MiniMax<span class="accent">H3</span> Studio</span>
+    </a>
+    <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub">
+      <span class="it">← Sito principale</span><span class="en">← Main site</span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+      <a href="download.html" class="nav-link" data-i18n="nav.download">Download</a>
+      <div class="nav-group" data-nav-group>
+        <a href="api.html" class="nav-link nav-group-link active" aria-current="page" data-i18n="nav.tecnica">Tecnica</a>
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-label="Mostra sottovoci" data-i18n-attr="aria-label:nav.openSub" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="nav-dropdown" role="menu">
+          <a href="api.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
+          <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
+          <a href="models.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
+          <a href="engine.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.engine">Motore</span><small>Cofano</small></a>
+          <a href="comfyui.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.comfyui">ComfyUI</span><small>Workflow</small></a>
+          <a href="h3model.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.h3model">Modello H3</span><small>Generativo</small></a>
+        </div>
+      </div>
+      <a href="install.html" class="nav-link" data-i18n="nav.install">Installazione</a>
+      <a href="docs.html" class="nav-link" data-i18n="nav.docs">Documentazione</a>
+      <a href="https://github.com/marcoand75/MinimaxH3-Studio" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <!-- ===== TECH HERO ===== -->
+  <section class="tech-hero wrap reveal">
+    <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg><span data-i18n="comfyui.kicker"></span></div>
+    <h1 class="hero-title" data-i18n="comfyui.hero.title"></h1>
+    <p class="hero-subtitle" data-i18n="comfyui.hero.lead"></p>
+    <div class="tech-badges" style="justify-content:center">
+      <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Headless</span>
+      <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>Node-based</span>
+      <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>Open Source</span>
+      <span class="tech-badge is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Produzione</span>
+    </div>
+  </section>
+
+  <!-- ===== COSA È COMFYUI ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="comfyui.what.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="comfyui.what.text"></p>
+    </div>
+    <div class="highlight-box reveal">
+      <h3><span data-i18n="comfyui.what.title"></span></h3>
+      <p><span class="it"><b>ComfyUI</b> non è un modello AI. È il <b>motore</b> che ti permette di collegare modelli diversi, processare dati e produrre output (immagini, video, audio, 3D) attraverso una logica a grafi. È <b>open source</b> (GPL-3.0), scritto in Python, e gira in locale sul tuo computer.</span><span class="en"><b>ComfyUI</b> is not an AI model. It's the <b>engine</b> that lets you connect different models, process data and produce output (images, video, audio, 3D) through graph logic. It's <b>open source</b> (GPL-3.0), written in Python, and runs locally on your computer.</span></p>
+      <p><span class="it">Pensalo come <b>un linguaggio visuale per l'AI generativa</b>: invece di scrivere codice, colleghi nodi con cavi. Ogni nodo ha ingressi e uscite; i cavi passano dati (latenti, condizionamenti, immagini, tensori). Il risultato è un <b>workflow</b> — un file JSON che puoi salvare, condividere, versionare e riutilizzare.</span><span class="en">Think of it as <b>a visual language for generative AI</b>: instead of writing code, you connect nodes with wires. Each node has inputs and outputs; wires pass data (latents, conditioning, images, tensors). The result is a <b>workflow</b> — a JSON file you can save, share, version and reuse.</span></p>
+    </div>
+  </section>
+
+  <!-- ===== PERCHÉ HEADLESS ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="comfyui.headless.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="comfyui.headless.text"></p>
+    </div>
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3><span class="it">Avvio rapido</span><span class="en">Fast startup</span></h3>
+        <p><span class="it">Senza UI grafica, ComfyUI headless parte in secondi. Niente caricamento di interfaccia, niente renderer WebGL.</span><span class="en">Without GUI, ComfyUI headless starts in seconds. No UI loading, no WebGL renderer.</span></p>
+        <div class="feature-tags"><span class="kw">headless</span><span class="kw is-sec-b">API-first</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></div>
+        <h3><span class="it">Basso overhead</span><span class="en">Low overhead</span></h3>
+        <p><span class="it">Meno memoria RAM/VRAM usata per l'interfaccia = più memoria per i modelli e la generazione.</span><span class="en">Less RAM/VRAM used for interface = more memory for models and generation.</span></p>
+        <div class="feature-tags"><span class="kw">VRAM</span><span class="kw is-sec-b">RAM</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3><span class="it">Controllo API</span><span class="en">API control</span></h3>
+        <p><span class="it">Tutto via REST/WebSocket: invio workflow, monitoraggio progresso, telemetria VRAM, gestione modelli.</span><span class="en">All via REST/WebSocket: submit workflow, monitor progress, VRAM telemetry, model management.</span></p>
+        <div class="feature-tags"><span class="kw">REST</span><span class="kw is-sec-b">WebSocket</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 10h.01M15 10h.01M12 14h.01M12 18h.01M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg></div>
+        <h3><span class="it">Shutdown pulito</span><span class="en">Clean shutdown</span></h3>
+        <p><span class="it">Windows Job Object garantisce che il processo ComfyUI termini completamente alla chiusura dell'app.</span><span class="en">Windows Job Object ensures ComfyUI process terminates completely on app close.</span></p>
+        <div class="feature-tags"><span class="kw">Job Object</span><span class="kw is-sec-b">Windows</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== WORKFLOW ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="comfyui.workflow.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="comfyui.workflow.text"></p>
+    </div>
+    <div class="compare-table reveal">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="it">Componente</span><span class="en">Component</span></th>
+            <th><span class="it">Nel workflow Ref2VA</span><span class="en">In Ref2VA workflow</span></th>
+            <th><span class="it">Nodo ComfyUI</span><span class="en">ComfyUI Node</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Modello diffusione</b></td>
+            <td><span class="it">UNet pruned int8 convrot</span><span class="en">UNet pruned int8 convrot</span></td>
+            <td><span class="kw">UNETLoader</span> / <span class="kw is-sec-b">UnetLoaderGGUF</span></td>
+          </tr>
+          <tr>
+            <td><b>Text Encoder</b></td>
+            <td><span class="it">Qwen3-VL 32B nvfp4 AWQ</span><span class="en">Qwen3-VL 32B nvfp4 AWQ</span></td>
+            <td><span class="kw">CLIPLoader</span> / <span class="kw is-sec-b">CLIPLoaderGGUF</span></td>
+          </tr>
+          <tr>
+            <td><b>Video VAE</b></td>
+            <td><span class="it">fp16, decode/encode frame</span><span class="en">fp16, decode/encode frames</span></td>
+            <td><span class="kw">VAELoader</span></td>
+          </tr>
+          <tr>
+            <td><b>Audio VAE</b></td>
+            <td><span class="it">fp32, stereo audio nativo</span><span class="en">fp32, native stereo audio</span></td>
+            <td><span class="kw">VAELoader</span></td>
+          </tr>
+          <tr>
+            <td><b>Turbo LoRA</b></td>
+            <td><span class="it">8-step, bf16</span><span class="en">8-step, bf16</span></td>
+            <td><span class="kw">LoraLoaderModelOnly</span></td>
+          </tr>
+          <tr>
+            <td><b>Reference Image</b></td>
+            <td><span class="it">1..9 immagini con ruoli</span><span class="en">1..9 images with roles</span></td>
+            <td><span class="kw">MiniMaxH3ReferenceToVideo</span></td>
+          </tr>
+          <tr>
+            <td><b>Sampler</b></td>
+            <td><span class="it">SageAttention / FlashAttn</span><span class="en">SageAttention / FlashAttn</span></td>
+            <td><span class="kw">KSampler</span> (custom H3)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== NODI ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="comfyui.nodes.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="comfyui.nodes.text"></p>
+    </div>
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <h3><span class="it">Loaders</span><span class="en">Loaders</span></h3>
+        <p><span class="it">UNETLoader, CLIPLoader, VAELoader, LoraLoader, ControlNetLoader, UnetLoaderGGUF, CLIPLoaderGGUF.</span><span class="en">UNETLoader, CLIPLoader, VAELoader, LoraLoader, ControlNetLoader, UnetLoaderGGUF, CLIPLoaderGGUF.</span></p>
+        <div class="feature-tags"><span class="kw">Safetensors</span><span class="kw is-sec-b">GGUF</span><span class="kw">ControlNet</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+        <h3><span class="it">Samplers</span><span class="en">Samplers</span></h3>
+        <p><span class="it">Euler, Euler a, DPM++ 2M, DPM++ SDE, UniPC, DDIM, LCM. Custom per H3: SageAttention sampler.</span><span class="en">Euler, Euler a, DPM++ 2M, DPM++ SDE, UniPC, DDIM, LCM. Custom for H3: SageAttention sampler.</span></p>
+        <div class="feature-tags"><span class="kw">DPM++</span><span class="kw is-sec-b">SageAttn</span><span class="kw">UniPC</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3><span class="it">Conditioning</span><span class="en">Conditioning</span></h3>
+        <p><span class="it">CLIPTextEncode, T5TextEncode, AttentionCouple, ConditioningCombine, ConditioningSetArea.</span><span class="en">CLIPTextEncode, T5TextEncode, AttentionCouple, ConditioningCombine, ConditioningSetArea.</span></p>
+        <div class="feature-tags"><span class="kw">CLIP</span><span class="kw is-sec-b">T5</span><span class="kw">Attention</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3><span class="it">Video / Audio</span><span class="en">Video / Audio</span></h3>
+        <p><span class="it">SVD, AnimateDiff, MiniMax H3 Ref2VA, RVC, Bark, AudioLDM, MiniMax H3 Audio VAE.</span><span class="en">SVD, AnimateDiff, MiniMax H3 Ref2VA, RVC, Bark, AudioLDM, MiniMax H3 Audio VAE.</span></p>
+        <div class="feature-tags"><span class="kw">MiniMax H3</span><span class="kw is-sec-b">SVD</span><span class="kw">AnimateDiff</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== MODELLI IN COMFYUI ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="comfyui.models.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="comfyui.models.text"></p>
+    </div>
+    <div class="highlight-box reveal">
+      <h3><span class="it">Architetture supportate</span><span class="en">Supported architectures</span></h3>
+      <p><span class="it"><b>Stable Diffusion</b>: 1.5, 2.1, XL, 3, Turbo, LCM<br><b>Flux</b>: Schnell, Dev, Schnell-GGUF<br><b>MiniMax H3</b>: Ref2VA, FL2VA, T2VA (nativo + GGUF)<br><b>Hunyuan Video</b>, <b>LTX Video</b>, <b>Wan</b>, <b>CogVideoX</b>, <b>Pyramid Flow</b><br><b>Audio</b>: RVC, Bark, AudioLDM, MusicGen, MiniMax H3 Audio VAE</span><span class="en"><b>Stable Diffusion</b>: 1.5, 2.1, XL, 3, Turbo, LCM<br><b>Flux</b>: Schnell, Dev, Schnell-GGUF<br><b>MiniMax H3</b>: Ref2VA, FL2VA, T2VA (native + GGUF)<br><b>Hunyuan Video</b>, <b>LTX Video</b>, <b>Wan</b>, <b>CogVideoX</b>, <b>Pyramid Flow</b><br><b>Audio</b>: RVC, Bark, AudioLDM, MusicGen, MiniMax H3 Audio VAE</span></p>
+    </div>
+  </section>
+
+  <!-- ===== CUSTOM NODES ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="comfyui.custom.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="comfyui.custom.text"></p>
+    </div>
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+        <h3><span class="it">H3-Optimizations</span><span class="en">H3-Optimizations</span></h3>
+        <p><span class="it">SageAttention, FlashAttention, CPU offload, VRAM residency limiter, attention slicing. Essenziale per 8 GB VRAM.</span><span class="en">SageAttention, FlashAttention, CPU offload, VRAM residency limiter, attention slicing. Essential for 8 GB VRAM.</span></p>
+        <div class="feature-tags"><span class="kw is-sec-b">VRAM</span><span class="kw">SageAttn</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3><span class="it">MiniMax H3 Nodes</span><span class="en">MiniMax H3 Nodes</span></h3>
+        <p><span class="it">Nodo nativo <code>MiniMaxH3ReferenceToVideo</code> con input Autogrow per 1..9 reference. Output video + audio stereo.</span><span class="en">Native <code>MiniMaxH3ReferenceToVideo</code> node with Autogrow input for 1..9 references. Video + stereo audio output.</span></p>
+        <div class="feature-tags"><span class="kw">Ref2VA</span><span class="kw is-sec-b">Audio</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg></div>
+        <h3><span class="it">GGUF Loaders</span><span class="en">GGUF Loaders</span></h3>
+        <p><span class="it"><code>UnetLoaderGGUF</code>, <code>CLIPLoaderGGUF</code>. Caricano modelli quantizzati (Q4_K_M, Q5_K_M, Q8_0, BF16) risparmiando VRAM.</span><span class="en"><code>UnetLoaderGGUF</code>, <code>CLIPLoaderGGUF</code>. Load quantized models (Q4_K_M, Q5_K_M, Q8_0, BF16) saving VRAM.</span></p>
+        <div class="feature-tags"><span class="kw">Q4_K_M</span><span class="kw is-sec-b">Q8_0</span><span class="kw">BF16</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3><span class="it">ComfyUI-Manager</span><span class="en">ComfyUI-Manager</span></h3>
+        <p><span class="it">Gestore custom nodes integrato: installa, aggiorna, disabilita nodi con un click. Preinstallato nel setup.</span><span class="en">Integrated custom node manager: install, update, disable nodes in one click. Preinstalled in setup.</span></p>
+        <div class="feature-tags"><span class="kw">Manager</span><span class="kw is-sec-b">Auto-update</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== PERCHÈ IL PIÙ USATO ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="comfyui.power.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="comfyui.power.text"></p>
+    </div>
+    <div class="cta-section reveal">
+      <h3><span class="it">Tutto questo, pronto all'uso in MiniMax H3 Studio</span><span class="en">All this, ready-to-use in MiniMax H3 Studio</span></h3>
+      <p><span class="it">Non devi installare ComfyUI, cercare nodi, configurare workflow. Il setup fa tutto: scarica i pesi, preinstalla i custom nodes, costruisce il grafo Ref2VA. Tu apri lo Studio e generi.</span><span class="en">You don't install ComfyUI, hunt for nodes, configure workflows. Setup does it all: downloads weights, preinstalls custom nodes, builds the Ref2VA graph. You open Studio and generate.</span></p>
+      <div class="cta">
+        <a class="btn primary" href="download.html" data-i18n="download.btn.portable">Scarica MiniMax H3 Studio</a>
+        <a class="btn ghost" href="engine.html" data-i18n="nav.engine">Vedi il motore completo</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== INTEGRAZIONE ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="comfyui.integration.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="comfyui.integration.text"></p>
+    </div>
+    <div class="step-grid reveal-stagger">
+      <article class="step-card">
+        <div class="step-number">1</div>
+        <h3><span class="it">Rileva modelli</span><span class="en">Detect models</span></h3>
+        <p><span class="it">Scannerizza M: per i 5 file pesi, hash check, precompila config.json.</span><span class="en">Scans M: for 5 weight files, hash check, pre-fills config.json.</span></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">2</div>
+        <h3><span class="it">Avvia motore</span><span class="en">Start engine</span></h3>
+        <p><span class="it">Supervisor lancia ComfyUI headless + Windows Job Object.</span><span class="en">Supervisor launches headless ComfyUI + Windows Job Object.</span></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">3</div>
+        <h3><span class="it">Costruisci grafo</span><span class="en">Build graph</span></h3>
+        <p><span class="it">workflow_builder muta JSON base: inietta reference, LoRA, parametri.</span><span class="en">workflow_builder mutates base JSON: injects references, LoRA, params.</span></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">4</div>
+        <h3><span class="it">Esegui &amp; Monitora</span><span class="en">Run &amp; Monitor</span></h3>
+        <p><span class="it">POST /prompt, WebSocket progresso, telemetria VRAM 2s, output MP4.</span><span class="en">POST /prompt, WebSocket progress, VRAM telemetry 2s, MP4 output.</span></p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== LINK ESTERNI ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2><span class="it">Risorse ufficiali</span><span class="en">Official resources</span></h2>
+    </div>
+    <div class="link-grid reveal-stagger">
+      <a class="link-card" href="https://github.com/Comfy-Org/ComfyUI" target="_blank" rel="noopener noreferrer">
+        <div class="link-content"><span class="link-title">ComfyUI su GitHub</span><span class="link-desc">Repository ufficiale (Comfy-Org/ComfyUI)</span></div>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="https://docs.comfy.org/" target="_blank" rel="noopener noreferrer">
+        <div class="link-content"><span class="link-title">Documentazione ComfyUI</span><span class="link-desc">Guide, nodi, workflow, API reference</span></div>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="https://github.com/Comfy-Org/ComfyUI-Manager" target="_blank" rel="noopener noreferrer">
+        <div class="link-content"><span class="link-title">ComfyUI Manager</span><span class="link-desc">Gestore custom nodes (ltdrdata/ComfyUI-Manager)</span></div>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="https://docs.comfy.org/tutorials/video/minimax/minimax-h3-native" target="_blank" rel="noopener noreferrer">
+        <div class="link-content"><span class="link-title">Tutorial MiniMax H3 nativo</span><span class="link-desc">Workflow Ref2VA su docs.comfy.org</span></div>
+        <span class="pill">→</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>MiniMax H3 Studio — <span data-i18n="footer.site">Sito di progetto</span>. <span data-i18n="footer.built">Sito statico bilingue. Analytics GA4/GTM con IP anonimizzato.</span></span>
+    <span><a href="https://marcoand75.github.io/" class="pill"><span class="it">← marcoand75.github.io</span><span class="en">← marcoand75.github.io</span></a> <a href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Codice sorgente</span></a> <span class="pill">MIT</span></span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

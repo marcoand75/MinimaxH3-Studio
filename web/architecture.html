@@ -14,7 +14,7 @@
 <meta property="og:title" content="Architettura — MiniMax H3 Studio">
 <meta property="og:description" content="Componenti del server, flusso dati, pipeline e porte esposte.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/architecture.html">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Architettura — MiniMax H3 Studio">
 <meta name="twitter:description" content="Componenti del server, flusso dati, pipeline e porte esposte.">
 <script src="assets/theme-init.js"></script>
@@ -55,6 +55,9 @@
           <a href="api.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
           <a href="architecture.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
           <a href="models.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
+          <a href="engine.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.engine">Motore</span><small>Cofano</small></a>
+          <a href="comfyui.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.comfyui">ComfyUI</span><small>Workflow</small></a>
+          <a href="h3model.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.h3model">Modello H3</span><small>Generativo</small></a>
         </div>
       </div>
       <a href="install.html" class="nav-link" data-i18n="nav.install">Installazione</a>
@@ -75,60 +78,72 @@
 <main id="main-content">
 
   <!-- ===== HERO ===== -->
-  <section class="hero wrap reveal">
-    <div>
-      <span class="hero-kicker" data-i18n="arch.kicker"></span>
-      <h1>Architettura<span class="accent">.</span></h1>
-      <p class="lead" data-i18n="arch.meta"></p>
+  <section class="tech-hero wrap reveal">
+    <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg><span data-i18n="arch.kicker"></span></div>
+    <h1 class="hero-title">Architettura<span class="accent">.</span></h1>
+    <p class="hero-subtitle" data-i18n="arch.meta"></p>
+    <div class="tech-badges" style="justify-content:center">
+      <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>FastAPI</span>
+      <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>ComfyUI Headless</span>
+      <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>SQLite WAL</span>
+      <span class="tech-badge is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>pynvml/psutil</span>
     </div>
   </section>
 
   <!-- ===== COMPONENTI ===== -->
-  <section id="componenti" class="wrap reveal-stagger">
+  <section id="componenti" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="arch.components.title"></h2>
-      </div>
+      <h2 data-i18n="arch.components.title"></h2>
       <p class="section-lead reveal" data-i18n="arch.components.lead"></p>
     </div>
-    <div class="grid g3 reveal-stagger">
-      <article class="card">
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <h3 class="mono">main.py</h3>
         <p data-i18n="arch.comp.main"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg></div>
         <h3 class="mono">config.py</h3>
         <p data-i18n="arch.comp.config"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg></div>
         <h3 class="mono">asset_manager.py</h3>
         <p data-i18n="arch.comp.asset"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
         <h3 class="mono">installer_manager.py</h3>
         <p data-i18n="arch.comp.installer"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 10h.01M15 10h.01M12 14h.01M12 18h.01M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg></div>
         <h3 class="mono">supervisor.py</h3>
         <p data-i18n="arch.comp.supervisor"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
         <h3 class="mono">comfy_client.py</h3>
         <p data-i18n="arch.comp.comfy"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div>
         <h3 class="mono">workflow_builder.py</h3>
         <p data-i18n="arch.comp.workflow"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
         <h3 class="mono">job_queue.py</h3>
         <p data-i18n="arch.comp.jobqueue"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.84 12.25h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg></div>
         <h3 class="mono">telemetry.py</h3>
         <p data-i18n="arch.comp.telemetry"></p>
       </article>
-      <article class="card">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
         <h3 class="mono">bootstrap_engine.py</h3>
         <p data-i18n="arch.comp.bootstrap"></p>
       </article>
@@ -136,14 +151,12 @@
   </section>
 
   <!-- ===== TOPOLOGIA ===== -->
-  <section id="topologia" class="wrap reveal-stagger">
+  <section id="topologia" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="arch.topo.title"></h2>
-      </div>
+      <h2 data-i18n="arch.topo.title"></h2>
       <p class="section-lead reveal" data-i18n="arch.topo.lead"></p>
     </div>
-    <div class="diagram-box reveal">
+    <div class="highlight-box reveal">
       <div class="topo-grid">
         <div class="topo-node is-active">
           <div class="topo-layer">UI / API</div>
@@ -174,100 +187,118 @@
   </section>
 
   <!-- ===== FLUSSO DATI ===== -->
-  <section id="flusso" class="wrap reveal-stagger">
+  <section id="flusso" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="arch.flow.title"></h2>
-      </div>
+      <h2 data-i18n="arch.flow.title"></h2>
       <p class="section-lead reveal" data-i18n="arch.flow.lead"></p>
     </div>
-    <div class="pipeline-box reveal">
-      <div class="pipeline-stages">
-        <div class="pipeline-stage">
-          <span class="pipeline-stage-num">01</span>
-          <b data-i18n="arch.flow.step1.title">Input</b>
-          <p data-i18n="arch.flow.step1.text"></p>
-        </div>
-        <div class="pipeline-stage">
-          <span class="pipeline-stage-num">02</span>
-          <b data-i18n="arch.flow.step2.title">Coda</b>
-          <p data-i18n="arch.flow.step2.text"></p>
-        </div>
-        <div class="pipeline-stage">
-          <span class="pipeline-stage-num">03</span>
-          <b data-i18n="arch.flow.step3.title">Build</b>
-          <p data-i18n="arch.flow.step3.text"></p>
-        </div>
-        <div class="pipeline-stage">
-          <span class="pipeline-stage-num">04</span>
-          <b data-i18n="arch.flow.step4.title">Motore</b>
-          <p data-i18n="arch.flow.step4.text"></p>
-        </div>
-        <div class="pipeline-stage">
-          <span class="pipeline-stage-num">05</span>
-          <b data-i18n="arch.flow.step5.title">Output</b>
-          <p data-i18n="arch.flow.step5.text"></p>
-        </div>
-      </div>
+    <div class="step-grid reveal-stagger">
+      <article class="step-card">
+        <div class="step-number">01</div>
+        <h3 data-i18n="arch.flow.step1.title"></h3>
+        <p data-i18n="arch.flow.step1.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">02</div>
+        <h3 data-i18n="arch.flow.step2.title"></h3>
+        <p data-i18n="arch.flow.step2.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">03</div>
+        <h3 data-i18n="arch.flow.step3.title"></h3>
+        <p data-i18n="arch.flow.step3.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">04</div>
+        <h3 data-i18n="arch.flow.step4.title"></h3>
+        <p data-i18n="arch.flow.step4.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">05</div>
+        <h3 data-i18n="arch.flow.step5.title"></h3>
+        <p data-i18n="arch.flow.step5.text"></p>
+      </article>
     </div>
   </section>
 
   <!-- ===== LIFECYCLE ===== -->
-  <section id="lifecycle" class="wrap reveal-stagger">
+  <section id="lifecycle" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="arch.lifecycle.title"></h2>
-      </div>
+      <h2 data-i18n="arch.lifecycle.title"></h2>
       <p class="section-lead reveal" data-i18n="arch.lifecycle.lead"></p>
     </div>
-    <div class="process reveal">
-      <div class="process-step">
-        <div><h3 data-i18n="arch.lc.start.title"></h3><p data-i18n="arch.lc.start.text"></p></div>
-      </div>
-      <div class="process-step">
-        <div><h3 data-i18n="arch.lc.spawn.title"></h3><p data-i18n="arch.lc.spawn.text"></p></div>
-      </div>
-      <div class="process-step">
-        <div><h3 data-i18n="arch.lc.ready.title"></h3><p data-i18n="arch.lc.ready.text"></p></div>
-      </div>
-      <div class="process-step">
-        <div><h3 data-i18n="arch.lc.jobs.title"></h3><p data-i18n="arch.lc.jobs.text"></p></div>
-      </div>
-      <div class="process-step">
-        <div><h3 data-i18n="arch.lc.stop.title"></h3><p data-i18n="arch.lc.stop.text"></p></div>
-      </div>
+    <div class="step-grid reveal-stagger">
+      <article class="step-card">
+        <div class="step-number">1</div>
+        <h3 data-i18n="arch.lc.start.title"></h3>
+        <p data-i18n="arch.lc.start.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">2</div>
+        <h3 data-i18n="arch.lc.spawn.title"></h3>
+        <p data-i18n="arch.lc.spawn.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">3</div>
+        <h3 data-i18n="arch.lc.ready.title"></h3>
+        <p data-i18n="arch.lc.ready.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">4</div>
+        <h3 data-i18n="arch.lc.jobs.title"></h3>
+        <p data-i18n="arch.lc.jobs.text"></p>
+      </article>
+      <article class="step-card">
+        <div class="step-number">5</div>
+        <h3 data-i18n="arch.lc.stop.title"></h3>
+        <p data-i18n="arch.lc.stop.text"></p>
+      </article>
     </div>
   </section>
 
   <!-- ===== PORTE ===== -->
-  <section id="porte" class="wrap reveal-stagger">
+  <section id="porte" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="arch.ports.title"></h2>
-      </div>
+      <h2 data-i18n="arch.ports.title"></h2>
       <p class="section-lead reveal" data-i18n="arch.ports.lead"></p>
     </div>
-    <div class="scale-chart reveal">
-      <div class="scale-row">
-        <div class="scale-label"><b data-i18n="arch.webui"></b><span>Web UI + REST API</span></div>
-        <div class="scale-track"><div class="scale-fill" style="width:100%"></div></div>
-        <div class="scale-val">127.0.0.1:8000</div>
-      </div>
-      <div class="scale-row">
-        <div class="scale-label"><b data-i18n="arch.ws"></b><span>eventi real-time</span></div>
-        <div class="scale-track"><div class="scale-fill" style="width:80%"></div></div>
-        <div class="scale-val">/ws/events</div>
-      </div>
-      <div class="scale-row">
-        <div class="scale-label"><b data-i18n="arch.comfy"></b><span>ComfyUI interno</span></div>
-        <div class="scale-track"><div class="scale-fill" style="width:60%"></div></div>
-        <div class="scale-val" data-i18n="arch.comfy.val"></div>
-      </div>
-      <div class="scale-row">
-        <div class="scale-label"><b data-i18n="arch.loopback"></b><span>rete esterna esclusa</span></div>
-        <div class="scale-track"><div class="scale-fill" style="width:100%"></div></div>
-        <div class="scale-val">loopback</div>
-      </div>
+    <div class="compare-table reveal">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="it">Servizio</span><span class="en">Service</span></th>
+            <th><span class="it">Porta / Endpoint</span><span class="en">Port / Endpoint</span></th>
+            <th><span class="it">Descrizione</span><span class="en">Description</span></th>
+            <th><span class="it">Accesso</span><span class="en">Access</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b data-i18n="arch.webui"></b></td>
+            <td><code>127.0.0.1:8000</code></td>
+            <td><span class="it">Web UI + REST API + OpenAPI /docs</span><span class="en">Web UI + REST API + OpenAPI /docs</span></td>
+            <td><span class="kw is-teal">Loopback</span></td>
+          </tr>
+          <tr>
+            <td><b data-i18n="arch.ws"></b></td>
+            <td><code>/ws/events</code></td>
+            <td><span class="it">WebSocket eventi real-time (2s telemetry, log, progress)</span><span class="en">Real-time WebSocket events (2s telemetry, logs, progress)</span></td>
+            <td><span class="kw is-cyan">Loopback</span></td>
+          </tr>
+          <tr>
+            <td><b data-i18n="arch.comfy"></b></td>
+            <td><code>gestita dal supervisor</code></td>
+            <td><span class="it">ComfyUI interno headless (porta dinamica)</span><span class="en">Internal headless ComfyUI (dynamic port)</span></td>
+            <td><span class="kw is-violet">Solo interno</span></td>
+          </tr>
+          <tr>
+            <td><b data-i18n="arch.loopback"></b></td>
+            <td><code>127.0.0.0/8</code></td>
+            <td><span class="it">Tutto in loopback: zero esposizione rete esterna</span><span class="en">All loopback: zero external network exposure</span></td>
+            <td><span class="kw is-amber">Sicuro</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 

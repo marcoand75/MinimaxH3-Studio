@@ -14,7 +14,7 @@
 <meta property="og:title" content="API REST & WebSocket — MiniMax H3 Studio">
 <meta property="og:description" content="Endpoint REST per motore, modelli, generazione, job e configurazione, più WebSocket per eventi real-time.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/api.html">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="API REST & WebSocket — MiniMax H3 Studio">
 <meta name="twitter:description" content="Endpoint REST per motore, modelli, generazione, job e configurazione, più WebSocket per eventi real-time.">
 <script src="assets/theme-init.js"></script>
@@ -55,6 +55,9 @@
           <a href="api.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
           <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
           <a href="models.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
+          <a href="engine.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.engine">Motore</span><small>Cofano</small></a>
+          <a href="comfyui.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.comfyui">ComfyUI</span><small>Workflow</small></a>
+          <a href="h3model.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.h3model">Modello H3</span><small>Generativo</small></a>
         </div>
       </div>
       <a href="install.html" class="nav-link" data-i18n="nav.install">Installazione</a>
@@ -75,36 +78,35 @@
 <main id="main-content">
 
   <!-- ===== HERO API ===== -->
-  <section class="hero wrap reveal">
-    <div>
-      <span class="hero-kicker" data-i18n="api.kicker"></span>
-      <h1>REST <span class="accent">&amp;</span> WebSocket</h1>
-      <p class="lead" data-i18n="api.intro"></p>
-      <div class="chips">
-        <span class="chip is-teal">FastAPI</span>
-        <span class="chip is-cyan">OpenAPI /docs</span>
-        <span class="chip is-violet">WebSocket /ws/events</span>
-        <span class="chip">SQLite WAL</span>
-      </div>
+  <section class="tech-hero wrap reveal">
+    <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="api.kicker"></span></div>
+    <h1 class="hero-title">REST <span class="accent">&amp;</span> WebSocket</h1>
+    <p class="hero-subtitle" data-i18n="api.intro"></p>
+    <div class="tech-badges" style="justify-content:center">
+      <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>FastAPI</span>
+      <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>OpenAPI /docs</span>
+      <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>WebSocket</span>
+      <span class="tech-badge is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>SQLite WAL</span>
     </div>
   </section>
 
   <!-- ===== BASE URL ===== -->
-  <section id="base" class="wrap reveal-stagger">
-    <div class="card reveal">
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2><span class="it">Base URL</span><span class="en">Base URL</span></h2>
+    </div>
+    <div class="highlight-box reveal">
       <div class="rows">
         <div class="row"><span class="r-label" data-i18n="api.base"></span><span class="r-value mono" data-i18n="api.base.val"></span></div>
       </div>
-      <p class="note" style="margin-top:10px"><span data-i18n="api.openapi"></span></p>
+      <p style="margin-top:16px" data-i18n="api.openapi"></p>
     </div>
   </section>
 
   <!-- ===== ENDPOINT TABS ===== -->
-  <section id="rest" class="wrap reveal-stagger">
+  <section id="rest" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="api.rest.title"></h2>
-      </div>
+      <h2 data-i18n="api.rest.title"></h2>
       <p class="section-lead reveal" data-i18n="api.rest.lead"></p>
     </div>
     <div class="tab-bar reveal">
@@ -117,57 +119,202 @@
     </div>
 
     <div class="tab-panel active" id="panel-engine">
-      <div class="rows">
-        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/engine/status</code></span><span class="r-value" data-i18n="api.ep.engine.status"></span></div>
-        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/engine/start</code></span><span class="r-value" data-i18n="api.ep.engine.start"></span></div>
-        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/engine/stop</code></span><span class="r-value" data-i18n="api.ep.engine.stop"></span></div>
-        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/engine/restart</code></span><span class="r-value" data-i18n="api.ep.engine.restart"></span></div>
+      <div class="compare-table reveal">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="it">Metodo</span><span class="en">Method</span></th>
+              <th><span class="it">Endpoint</span><span class="en">Endpoint</span></th>
+              <th><span class="it">Descrizione</span><span class="en">Description</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tech-badge is-teal">GET</span></td>
+              <td><code>/api/v1/engine/status</code></td>
+              <td data-i18n="api.ep.engine.status"></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span></td>
+              <td><code>/api/v1/engine/start</code></td>
+              <td data-i18n="api.ep.engine.start"></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span></td>
+              <td><code>/api/v1/engine/stop</code></td>
+              <td data-i18n="api.ep.engine.stop"></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span></td>
+              <td><code>/api/v1/engine/restart</code></td>
+              <td data-i18n="api.ep.engine.restart"></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
     <div class="tab-panel" id="panel-models">
-      <div class="rows">
-        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/models/unload</code></span><span class="r-value" data-i18n="api.ep.models.unload"></span></div>
-        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/models/preload</code></span><span class="r-value" data-i18n="api.ep.models.preload"></span></div>
-        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span>/<span class="chip is-violet">PUT</span> <code>/api/v1/models/assets</code></span><span class="r-value" data-i18n="api.ep.models.assets"></span></div>
+      <div class="compare-table reveal">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="it">Metodo</span><span class="en">Method</span></th>
+              <th><span class="it">Endpoint</span><span class="en">Endpoint</span></th>
+              <th><span class="it">Descrizione</span><span class="en">Description</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span></td>
+              <td><code>/api/v1/models/unload</code></td>
+              <td data-i18n="api.ep.models.unload"></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span></td>
+              <td><code>/api/v1/models/preload</code></td>
+              <td data-i18n="api.ep.models.preload"></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-teal">GET</span> / <span class="tech-badge is-violet">PUT</span></td>
+              <td><code>/api/v1/models/assets</code></td>
+              <td data-i18n="api.ep.models.assets"></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
     <div class="tab-panel" id="panel-generate">
-      <div class="rows">
-        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/generate</code></span><span class="r-value" data-i18n="api.ep.generate.async"></span></div>
-        <div class="row"><span class="r-label"><span class="chip is-cyan">POST</span> <code>/api/v1/generate/sync</code></span><span class="r-value" data-i18n="api.ep.generate.sync"></span></div>
+      <div class="compare-table reveal">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="it">Metodo</span><span class="en">Method</span></th>
+              <th><span class="it">Endpoint</span><span class="en">Endpoint</span></th>
+              <th><span class="it">Descrizione</span><span class="en">Description</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span></td>
+              <td><code>/api/v1/generate</code></td>
+              <td data-i18n="api.ep.generate.async"></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span></td>
+              <td><code>/api/v1/generate/sync</code></td>
+              <td data-i18n="api.ep.generate.sync"></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
     <div class="tab-panel" id="panel-jobs">
-      <div class="rows">
-        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/jobs</code> · <code>/api/v1/jobs/{id}</code></span><span class="r-value" data-i18n="api.ep.jobs.list"></span></div>
-        <div class="row"><span class="r-label"><span class="chip is-violet">DELETE</span> <code>/api/v1/jobs/{id}</code></span><span class="r-value" data-i18n="api.ep.jobs.delete"></span></div>
+      <div class="compare-table reveal">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="it">Metodo</span><span class="en">Method</span></th>
+              <th><span class="it">Endpoint</span><span class="en">Endpoint</span></th>
+              <th><span class="it">Descrizione</span><span class="en">Description</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tech-badge is-teal">GET</span></td>
+              <td><code>/api/v1/jobs</code> · <code>/api/v1/jobs/{id}</code></td>
+              <td data-i18n="api.ep.jobs.list"></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-violet">DELETE</span></td>
+              <td><code>/api/v1/jobs/{id}</code></td>
+              <td data-i18n="api.ep.jobs.delete"></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
     <div class="tab-panel" id="panel-outputs">
-      <div class="rows">
-        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/outputs/{filename}</code></span><span class="r-value" data-i18n="api.ep.outputs"></span></div>
+      <div class="compare-table reveal">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="it">Metodo</span><span class="en">Method</span></th>
+              <th><span class="it">Endpoint</span><span class="en">Endpoint</span></th>
+              <th><span class="it">Descrizione</span><span class="en">Description</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tech-badge is-teal">GET</span></td>
+              <td><code>/api/v1/outputs/{filename}</code></td>
+              <td data-i18n="api.ep.outputs"></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
     <div class="tab-panel" id="panel-config">
-      <div class="rows">
-        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span>/<span class="chip is-violet">PATCH</span> <code>/api/v1/config</code></span><span class="r-value" data-i18n="api.ep.config"></span></div>
-        <div class="row"><span class="r-label"><span class="chip is-teal">GET</span> <code>/api/v1/fs/browse</code></span><span class="r-value" data-i18n="api.ep.fs"></span></div>
+      <div class="compare-table reveal">
+        <table>
+          <thead>
+            <tr>
+              <th><span class="it">Metodo</span><span class="en">Method</span></th>
+              <th><span class="it">Endpoint</span><span class="en">Endpoint</span></th>
+              <th><span class="it">Descrizione</span><span class="en">Description</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="tech-badge is-teal">GET</span> / <span class="tech-badge is-violet">PATCH</span></td>
+              <td><code>/api/v1/config</code></td>
+              <td data-i18n="api.ep.config"></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-teal">GET</span></td>
+              <td><code>/api/v1/fs/browse</code></td>
+              <td data-i18n="api.ep.fs"></td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </div>
   </section>
 
   <!-- ===== WEBSOCKET ===== -->
-  <section id="ws" class="wrap reveal-stagger">
+  <section id="ws" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
-      <div>
-        <h2 data-i18n="api.ws.title"></h2>
-      </div>
+      <h2 data-i18n="api.ws.title"></h2>
       <p class="section-lead reveal" data-i18n="api.ws.lead"></p>
     </div>
-    <div class="card reveal">
+    <div class="highlight-box reveal">
       <div class="rows">
-        <div class="row"><span class="r-label"><span class="chip is-violet">WS</span> <code>/ws/events</code></span><span class="r-value"><span class="it">telemetria 2s, log motore, progresso job/download</span><span class="en">2s telemetry, engine logs, job/download progress</span></span></div>
+        <div class="row"><span class="r-label"><span class="tech-badge is-violet">WS</span> <code>/ws/events</code></span><span class="r-value"><span class="it">telemetria 2s, log motore, progresso job/download</span><span class="en">2s telemetry, engine logs, job/download progress</span></span></div>
       </div>
+      <p style="margin-top:16px"><span class="it">Eventi tipici: <code>engine.status</code>, <code>job.progress</code>, <code>job.completed</code>, <code>job.failed</code>, <code>download.progress</code>, <code>log.line</code>.</span><span class="en">Typical events: <code>engine.status</code>, <code>job.progress</code>, <code>job.completed</code>, <code>job.failed</code>, <code>download.progress</code>, <code>log.line</code>.</span></p>
+    </div>
+  </section>
+
+  <!-- ===== ESEMPIO QUICK START ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2><span class="it">Quick Start: Genera un video</span><span class="en">Quick Start: Generate a video</span></h2>
+    </div>
+    <div class="highlight-box reveal">
+      <h3><span class="it">POST /api/v1/generate</span></h3>
+      <pre style="background:var(--bg);padding:16px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6;border:1px solid var(--line-2)"><code>{
+  "prompt": "A cinematic shot of a cat walking in neon rain, <d>Meow</d>",
+  "ref_images": {
+    "ref_image_0": "https://example.com/cat_ref.jpg"
+  },
+  "params": {
+    "model": "standard",
+    "quality": "high",
+    "format": "16:9",
+    "duration_sec": 5,
+    "seed": -1
+  }
+}</code></pre>
+      <p style="margin-top:16px"><span class="it">Risposta <code>202 Accepted</code> con <code>job_id</code>. Poll <code>GET /api/v1/jobs/{job_id}</code> o ascolta WebSocket per progresso.</span><span class="en">Response <code>202 Accepted</code> with <code>job_id</code>. Poll <code>GET /api/v1/jobs/{job_id}</code> or listen on WebSocket for progress.</span></p>
     </div>
   </section>
 

@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n-title="h3model.title">Modello MiniMax H3 — Il modello video-audio nativo</title>
+<meta name="description" data-i18n-description="h3model.meta" content="MiniMax H3: modello nativo text-to-video-and-audio, reference-to-video, first/last frame control. Architettura, varianti, licenza, capacità e perché è il cuore generativo di MiniMax H3 Studio.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/h3model.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MiniMax H3 Studio">
+<meta property="og:locale" content="it_IT">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="Modello MiniMax H3 — Il modello video-audio nativo">
+<meta property="og:description" content="MiniMax H3: modello nativo text-to-video-and-audio, reference-to-video, first/last frame control. Architettura, varianti, licenza, capacità.">
+<meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/h3model.html">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Modello MiniMax H3 — Il modello video-audio nativo">
+<meta name="twitter:description" content="MiniMax H3: video e audio nativi in un solo modello. Reference-to-video fino a 9 immagini, controlli cinematografici.">
+<script src="assets/theme-init.js"></script>
+<!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
+<!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
+<script>
+  window.dataLayer = window.dataLayer || [];
+  window.dataLayer.push({ 'gtm.start': new Date().getTime(), event: 'gtm.js' });
+</script>
+<script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MOCK000"></script>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body data-section="ai">
+<a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
+
+<header class="top" id="site-header">
+  <nav class="nav wrap" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav.label">
+    <a href="index.html" class="brand" aria-label="MiniMax H3 Studio — home">
+      <span class="brand-mark" aria-hidden="true"><span class="dot"></span></span>
+      <span class="brand-name">MiniMax<span class="accent">H3</span> Studio</span>
+    </a>
+    <a href="https://marcoand75.github.io/" class="nav-link nav-hub" data-i18n="nav.hub">
+      <span class="it">← Sito principale</span><span class="en">← Main site</span>
+    </a>
+    <button id="menuToggle" class="menu-toggle" type="button" aria-controls="navLinks" aria-expanded="false" aria-label="Apri il menu" title="Apri il menu" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      <span class="menu-label">Menu</span>
+    </button>
+    <div id="navLinks" class="nav-links">
+      <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
+      <a href="download.html" class="nav-link" data-i18n="nav.download">Download</a>
+      <div class="nav-group" data-nav-group>
+        <a href="api.html" class="nav-link nav-group-link active" aria-current="page" data-i18n="nav.tecnica">Tecnica</a>
+        <button class="nav-drop-btn" type="button" aria-expanded="false" aria-label="Mostra sottovoci" data-i18n-attr="aria-label:nav.openSub" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+        <div class="nav-dropdown" role="menu">
+          <a href="api.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
+          <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
+          <a href="models.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
+          <a href="engine.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.engine">Motore</span><small>Cofano</small></a>
+          <a href="comfyui.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.comfyui">ComfyUI</span><small>Workflow</small></a>
+          <a href="h3model.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.h3model">Modello H3</span><small>Generativo</small></a>
+        </div>
+      </div>
+      <a href="install.html" class="nav-link" data-i18n="nav.install">Installazione</a>
+      <a href="docs.html" class="nav-link" data-i18n="nav.docs">Documentazione</a>
+      <a href="https://github.com/marcoand75/MinimaxH3-Studio" class="nav-link" data-i18n="nav.github" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </div>
+    <div class="nav-actions">
+      <button id="langBtn" class="ctrl-btn lang-btn" type="button" aria-label="Passa all'inglese" title="Passa all'inglese" hidden>
+        <span data-lang-code="it" lang="it">IT</span><span class="lang-divider">/</span><span data-lang-code="en" lang="en">EN</span>
+      </button>
+      <button id="themeBtn" class="ctrl-btn theme-btn" type="button" aria-label="Attiva il tema chiaro" title="Attiva il tema chiaro" aria-pressed="false" hidden>
+        <span class="theme-icon" aria-hidden="true"></span><span class="theme-text">Scuro</span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+
+  <!-- ===== TECH HERO ===== -->
+  <section class="tech-hero wrap reveal">
+    <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="h3model.kicker"></span></div>
+    <h1 class="hero-title" data-i18n="h3model.hero.title"></h1>
+    <p class="hero-subtitle" data-i18n="h3model.hero.lead"></p>
+    <div class="tech-badges" style="justify-content:center">
+      <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 17v2a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-2"/><path d="M9 7h10"/><path d="M12 17v-8"/></svg>Joint Video+Audio</span>
+      <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Ref2V 9 Ref</span>
+      <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Camera Control</span>
+      <span class="tech-badge is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>Dialogue Sync</span>
+    </div>
+  </section>
+
+  <!-- ===== ARCHITETTURA UNIFICATA ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="h3model.arch.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="h3model.arch.text"></p>
+    </div>
+    <div class="highlight-box reveal">
+      <h3><span class="it">Perché cambia tutto</span><span class="en">Why this changes everything</span></h3>
+      <p><span class="it">I modelli video tradizionali generano solo pixel. L'audio va aggiunto dopo con modelli separati (MusicGen, Bark, RVC) e <b>sincronizzato a mano</b>. MiniMax H3 rompe questo paradigma: un <b>singolo transformer</b> produce <b>frame video</b> e <b>forme d'onda audio</b> nello stesso passaggio forward. Risultato: sincronizzazione perfetta, coerenza temporale, niente drift.</span><span class="en">Traditional video models only generate pixels. Audio must be added later with separate models (MusicGen, Bark, RVC) and <b>synced manually</b>. MiniMax H3 breaks this paradigm: a <b>single transformer</b> produces <b>video frames</b> and <b>audio waveforms</b> in the same forward pass. Result: perfect sync, temporal coherence, no drift.</span></p>
+    </div>
+  </section>
+
+  <!-- ===== CAPACITÀ CHIAVE ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="h3model.cap.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="h3model.cap.text"></p>
+    </div>
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 17v2a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-2"/><path d="M9 7h10"/><path d="M12 17v-8"/></svg></div>
+        <h3><span class="it">Text-to-Video + Audio</span><span class="en">Text-to-Video + Audio</span></h3>
+        <p><span class="it">Da solo prompt a clip completa con audio sincronizzato. Niente passaggi intermedi.</span><span class="en">From prompt to complete clip with synced audio. No intermediate steps.</span></p>
+        <div class="feature-tags"><span class="kw">T2VA</span><span class="kw is-sec-b">Sync</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3><span class="it">Reference-to-Video (Ref2V)</span><span class="en">Reference-to-Video (Ref2V)</span></h3>
+        <p><span class="it">Fino a 9 immagini di riferimento con ruoli: Personaggio, Scena, Oggetto. Coerenza garantita.</span><span class="en">Up to 9 reference images with roles: Character, Scene, Object. Consistency guaranteed.</span></p>
+        <div class="feature-tags"><span class="kw">1..9 Ref</span><span class="kw is-sec-b">Roles</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.84 12.25h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg></div>
+        <h3><span class="it">First / Last Frame</span><span class="en">First / Last Frame</span></h3>
+        <p><span class="it">Controllo preciso sul primo e ultimo frame. Ideale per transizioni e loop.</span><span class="en">Precise control over first and last frame. Ideal for transitions and loops.</span></p>
+        <div class="feature-tags"><span class="kw">FL2VA</span><span class="kw is-sec-b">Loop</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3><span class="it">Camera Control</span><span class="en">Camera Control</span></h3>
+        <p><span class="it">Push, static, orbit, zoom. Direzione cinematografica dal prompt.</span><span class="en">Push, static, orbit, zoom. Cinematic direction from prompt.</span></p>
+        <div class="feature-tags"><span class="kw">Push</span><span class="kw is-sec-b">Orbit</span><span class="kw">Zoom</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 11 12 15 8 11"/></svg></div>
+        <h3><span class="it">Style Transfer</span><span class="en">Style Transfer</span></h3>
+        <p><span class="it">Applica lo stile visivo di una reference a tutto il video.</span><span class="en">Apply visual style from a reference to the entire video.</span></p>
+        <div class="feature-tags"><span class="kw">Style</span><span class="kw is-sec-b">Transfer</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3><span class="it">Dialogue Sync</span><span class="en">Dialogue Sync</span></h3>
+        <p><span class="it">Tag <code>&lt;d&gt;</code> per parlato sincronizzato labiale. Il personaggio parla davvero.</span><span class="en"><code>&lt;d&gt;</code> tags for lip-synced speech. The character actually speaks.</span></p>
+        <div class="feature-tags"><span class="kw">&lt;d&gt;</span><span class="kw is-sec-b">Lip-sync</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== VARIANTI ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="h3model.variants.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="h3model.variants.text"></p>
+    </div>
+    <div class="compare-table reveal">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="it">Variante</span><span class="en">Variant</span></th>
+            <th><span class="it">Input</span><span class="en">Input</span></th>
+            <th><span class="it">Caso d'uso</span><span class="en">Use case</span></th>
+            <th><span class="it">In Studio</span><span class="en">In Studio</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>H3-Ref2VA</b></td>
+            <td><span class="it">0..9 reference image + prompt</span><span class="en">0..9 reference images + prompt</span></td>
+            <td><span class="it">Personaggio coerente, scena controllata, multi-riferimento</span><span class="en">Consistent character, controlled scene, multi-reference</span></td>
+            <td><span class="kw is-teal">Usata</span></td>
+          </tr>
+          <tr>
+            <td><b>H3-Base-FL2VA</b></td>
+            <td><span class="it">0, 1 o 2 immagini (first/last) + prompt</span><span class="en">0, 1 or 2 images (first/last) + prompt</span></td>
+            <td><span class="it">Text-to-video, Image-to-video, transizioni, loop</span><span class="en">Text-to-video, Image-to-video, transitions, loops</span></td>
+            <td><span class="kw is-cyan">Disponibile</span></td>
+          </tr>
+          <tr>
+            <td><b>H3-T2VA</b></td>
+            <td><span class="it">Solo prompt</span><span class="en">Prompt only</span></td>
+            <td><span class="it">Generazione pura da testo, concept art, ideazione</span><span class="en">Pure text-to-video, concept art, ideation</span></td>
+            <td><span class="kw is-violet">Disponibile</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- ===== LICENZA ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="h3model.license.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="h3model.license.text"></p>
+    </div>
+    <div class="highlight-box reveal">
+      <h3><span class="it">Dove scaricare i pesi</span><span class="en">Where to download weights</span></h3>
+      <p><span class="it">Tutti i pesi sono su <b>Hugging Face</b> nel repo ufficiale <b>MiniMaxAI/MiniMax-H3</b> (7k+ like, 13k+ follower). Licenza: <b>MiniMax H3 Community License Agreement</b>.</span><span class="en">All weights are on <b>Hugging Face</b> in the official <b>MiniMaxAI/MiniMax-H3</b> repo (7k+ likes, 13k+ followers). License: <b>MiniMax H3 Community License Agreement</b>.</span></p>
+      <div class="link-grid" style="margin-top:20px">
+        <a class="link-card" href="https://huggingface.co/MiniMaxAI/MiniMax-H3" target="_blank" rel="noopener noreferrer">
+          <div class="link-content"><span class="link-title">MiniMaxAI/MiniMax-H3 su Hugging Face</span><span class="link-desc">Repository ufficiale pesi e varianti</span></div>
+          <span class="pill">→</span>
+        </a>
+        <a class="link-card" href="https://github.com/MiniMax-AI/MiniMax-H3" target="_blank" rel="noopener noreferrer">
+          <div class="link-content"><span class="link-title">MiniMax-H3 su GitHub</span><span class="link-desc">Codice, documentazione, esempi (MiniMax-AI/MiniMax-H3)</span></div>
+          <span class="pill">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== QUANTIZZAZIONI GGUF ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="h3model.gguf.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="h3model.gguf.text"></p>
+    </div>
+    <div class="compare-table reveal">
+      <table>
+        <thead>
+          <tr>
+            <th><span class="it">Quantizzazione</span><span class="en">Quantization</span></th>
+            <th><span class="it">VRAM stimata (UNet)</span><span class="en">Est. VRAM (UNet)</span></th>
+            <th><span class="it">Qualità</span><span class="en">Quality</span></th>
+            <th><span class="it">Velocità</span><span class="en">Speed</span></th>
+            <th><span class="it">Uso consigliato</span><span class="en">Recommended for</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>BF16</b> (full precision)</td>
+            <td>~14-16 GB</td>
+            <td><span class="kw is-teal">Massima</span></td>
+            <td>Base</td>
+            <td><span class="it">GPU 16+ GB, qualità massima</span><span class="en">16+ GB GPU, max quality</span></td>
+          </tr>
+          <tr>
+            <td><b>Q8_0</b></td>
+            <td>~10-12 GB</td>
+            <td><span class="kw is-teal">Quasi lossless</span></td>
+            <td>+10%</td>
+            <td><span class="it">GPU 12+ GB, ottimo compromesso</span><span class="en">12+ GB GPU, great balance</span></td>
+          </tr>
+          <tr>
+            <td><b>Q5_K_M</b></td>
+            <td>~7-8 GB</td>
+            <td><span class="kw is-cyan">Molto alta</span></td>
+            <td>+25%</td>
+            <td><span class="kw is-amber"><span class="it">GPU 8 GB (consigliato)</span><span class="en">8 GB GPU (recommended)</span></span></td>
+          </tr>
+          <tr>
+            <td><b>Q4_K_M</b></td>
+            <td>~5-6 GB</td>
+            <td><span class="kw is-violet">Alta</span></td>
+            <td>+40%</td>
+            <td><span class="it">GPU 6 GB, generazione più lenta</span><span class="en">6 GB GPU, slower generation</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="callout-lg reveal">
+      <b><span class="it">Nota</span><span class="en">Note</span></b><br>
+      <span class="it">MiniMax H3 Studio supporta <b>nativamente</b> le quantizzazioni GGUF via <code>UnetLoaderGGUF</code> e <code>CLIPLoaderGGUF</code> (custom node ComfyUI-GGUF). Cambia file in config.json o da UI e il motore commuta automaticamente il loader. Nessuna ricompilazione, nessun riavvio del motore necessario.</span>
+      <span class="en">MiniMax H3 Studio supports <b>natively</b> GGUF quantizations via <code>UnetLoaderGGUF</code> and <code>CLIPLoaderGGUF</code> (ComfyUI-GGUF custom node). Change file in config.json or from UI and the engine auto-switches the loader. No recompilation, no engine restart needed.</span>
+    </div>
+  </section>
+
+  <!-- ===== OTTIMIZZAZIONI ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="h3model.optimization.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="h3model.optimization.text"></p>
+    </div>
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3><span class="it">H3-Optimizations</span><span class="en">H3-Optimizations</span></h3>
+        <p><span class="it">Custom node: SageAttention, FlashAttention, CPU offload, VRAM residency limiter, attention slicing. Abilita 8 GB VRAM.</span><span class="en">Custom node: SageAttention, FlashAttention, CPU offload, VRAM residency limiter, attention slicing. Enables 8 GB VRAM.</span></p>
+        <div class="feature-tags"><span class="kw is-sec-b">VRAM</span><span class="kw">SageAttn</span><span class="kw">FlashAttn</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></div>
+        <h3><span class="it">Turbo LoRA 8-step</span><span class="en">Turbo LoRA 8-step</span></h3>
+        <p><span class="it">Generazione in 8 step invece di 20-30. Qualità vicina all'originale. 3-4x più veloce.</span><span class="en">Generation in 8 steps instead of 20-30. Near-original quality. 3-4x faster.</span></p>
+        <div class="feature-tags"><span class="kw">8-step</span><span class="kw is-sec-b">Speed</span><span class="kw">LoRA</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3><span class="it">Int8 ConvRot / Pruned</span><span class="en">Int8 ConvRot / Pruned</span></h3>
+        <p><span class="it">UNet pruned con convoluzioni int8. Risparmia ~30% VRAM senza perdita percepibile.</span><span class="en">UNet pruned with int8 convolutions. Saves ~30% VRAM without perceived loss.</span></p>
+        <div class="feature-tags"><span class="kw">Int8</span><span class="kw is-sec-b">Pruned</span><span class="kw">ConvRot</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
+        <h3><span class="it">nvfp4 AWQ Text Encoder</span><span class="en">nvfp4 AWQ Text Encoder</span></h3>
+        <p><span class="it">Qwen3-VL 32B quantizzato 4-bit (nvfp4 AWQ). Text encoder leggero, stesso understanding.</span><span class="en">Qwen3-VL 32B quantized 4-bit (nvfp4 AWQ). Light text encoder, same understanding.</span></p>
+        <div class="feature-tags"><span class="kw">4-bit</span><span class="kw is-sec-b">AWQ</span><span class="kw">Qwen3-VL</span></div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== NEL TUO STUDIO ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="h3model.instudio.title"></h2>
+    </div>
+    <div class="content-block reveal">
+      <p data-i18n="h3model.instudio.text"></p>
+    </div>
+    <div class="cta-section reveal">
+      <h3><span class="it">Zero configurazione, pura creatività</span><span class="en">Zero config, pure creativity</span></h3>
+      <p><span class="it">Il setup di MiniMax H3 Studio scarica automaticamente i pesi su <code>M:</code>, precompila i 5 slot, installa <b>H3-Optimizations</b>, <b>MiniMax H3 Nodes</b>, <b>GGUF Loaders</b> e <b>ComfyUI-Manager</b>. Tu apri lo Studio, carichi le reference, scrivi il prompt, premi <b>Esegui</b>. MiniMax H3 fa il resto: video + audio stereo, sincronizzato, coerente.</span><span class="en">MiniMax H3 Studio setup auto-downloads weights to <code>M:</code>, pre-fills 5 slots, installs <b>H3-Optimizations</b>, <b>MiniMax H3 Nodes</b>, <b>GGUF Loaders</b> and <b>ComfyUI-Manager</b>. You open Studio, load references, write prompt, hit <b>Run</b>. MiniMax H3 does the rest: video + stereo audio, synchronized, consistent.</span></p>
+      <div class="cta">
+        <a class="btn primary" href="download.html" data-i18n="download.btn.portable">Scarica e inizia a creare</a>
+        <a class="btn ghost" href="models.html" data-i18n="nav.models">Vedi i 5 slot modello</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== LINK ESTERNI ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2><span class="it">Risorse ufficiali</span><span class="en">Official resources</span></h2>
+    </div>
+    <div class="link-grid reveal-stagger">
+      <a class="link-card" href="https://huggingface.co/MiniMaxAI/MiniMax-H3" target="_blank" rel="noopener noreferrer">
+        <div class="link-content"><span class="link-title">MiniMax-H3 su Hugging Face</span><span class="link-desc">Pesi, varianti, model card (MiniMaxAI/MiniMax-H3)</span></div>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="https://github.com/MiniMax-AI/MiniMax-H3" target="_blank" rel="noopener noreferrer">
+        <div class="link-content"><span class="link-title">MiniMax-H3 su GitHub</span><span class="link-desc">Codice sorgente, paper, esempi (MiniMax-AI/MiniMax-H3)</span></div>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="https://docs.comfy.org/tutorials/video/minimax/minimax-h3-native" target="_blank" rel="noopener noreferrer">
+        <div class="link-content"><span class="link-title">Tutorial ComfyUI nativo</span><span class="link-desc">Workflow Ref2VA su docs.comfy.org</span></div>
+        <span class="pill">→</span>
+      </a>
+      <a class="link-card" href="https://huggingface.co/unsloth/MiniMax-H3-GGUF" target="_blank" rel="noopener noreferrer">
+        <div class="link-content"><span class="link-title">Quantizzazioni GGUF (Unsloth)</span><span class="link-desc">Q4_K_M, Q5_K_M, Q8_0, BF16 per VRAM limitata</span></div>
+        <span class="pill">→</span>
+      </a>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="row wrap">
+    <span>MiniMax H3 Studio — <span data-i18n="footer.site">Sito di progetto</span>. <span data-i18n="footer.built">Sito statico bilingue. Analytics GA4/GTM con IP anonimizzato.</span></span>
+    <span><a href="https://marcoand75.github.io/" class="pill"><span class="it">← marcoand75.github.io</span><span class="en">← marcoand75.github.io</span></a> <a href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer"><span class="pill" data-i18n="footer.source">Codice sorgente</span></a> <span class="pill">MIT</span></span>
+  </div>
+</footer>
+
+<script src="assets/i18n.js" type="module"></script>
+<script src="assets/site.js" type="module"></script>
+</body>
+</html>

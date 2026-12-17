@@ -13,6 +13,13 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 - Aggiunto `web/models.html`: 5 slot modello con link Hugging Face (UNet, Text Encoder Qwen3-VL, Video/Audio VAE, Turbo LoRA), LoRA extra community dietro agegate 18+ (conferma obbligatoria), testo grande e parole chiave evidenziate.
 - Aggiunto `web/engine.html`: pagina "motore sotto il cofano" con Mini-ComfyUI headless, workflow Ref2VA, ottimizzazioni VRAM, audio stereo nativo, 5 modelli nel motore, perché è invisibile e super utilizzato. Font grandi e descrizioni semplici.
 - Aggiunto `nav.engine` al menu Tecnica e classe CSS `.big`, `.kw`, `.hl-para`, `.callout-lg`, `.agegate-wrap`.
+- Aggiunto `web/comfyui.html`: pagina dedicata a ComfyUI (motore di workflow più usato al mondo), nodi, workflow, modelli, custom nodes, perché headless, integrazione in MiniMax H3 Studio. Link ufficiali.
+- Aggiunto `web/h3model.html`: pagina dedicata al modello MiniMax H3 (joint video-audio nativo), architettura unificata, capacità (Ref2V 9 ref, first/last frame, camera, dialogue sync), varianti (H3-Ref2VA, FL2VA, T2VA), licenza, quantizzazioni GGUF (Q4/Q5/Q8/BF16), ottimizzazioni (H3-Optimizations, Turbo LoRA 8-step, Int8 ConvRot, nvfp4 AWQ). Link ufficiali.
+- Aggiornato `web/engine.html` con riferimenti incrociati a ComfyUI e H3 Model, tabella workflow Ref2VA 7 fasi, tabella VRAM per configurazione, feature grid audio stereo.
+- Rivisto design completo di tutte le pagine (11): hero gradient, badge, feature card con icone, step card con numeri, highlight box, compare table, cta-section, link card enhanced, tech badges, nuovi componenti CSS (.hero-gradient, .feature-grid, .step-grid, .model-grid, .stats-grid, .compare-table, .tech-badges, .cta-section, .highlight-box, .topo-grid).
+- Nuova icona favicon SVG con gradiente, testo H3, anello accent, sparkle animate.
+- Navigazione aggiornata: menu Tecnica ora include API, Architettura, Modelli, Motore, ComfyUI, Modello H3.
+- Dizionario i18n esteso: +150 chiavi per ComfyUI, H3 Model, Engine seealso, flow steps, download steps, install details.
 
 ### Risolto — 2026-12-17
 
