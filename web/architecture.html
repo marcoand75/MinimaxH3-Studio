@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MOCK000"></script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body data-section="ai">
+<body data-section="tech">
 <a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
 
 <header class="top" id="site-header">
@@ -53,7 +53,7 @@
         </button>
         <div class="nav-dropdown" role="menu">
           <a href="api.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
-          <a href="architecture.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
+          <a href="architecture.html" class="nav-sublink active" aria-current="page" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
           <a href="models.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
           <a href="engine.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.engine">Motore</span><small>Cofano</small></a>
           <a href="comfyui.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.comfyui">ComfyUI</span><small>Workflow</small></a>
@@ -77,6 +77,14 @@
 
 <main id="main-content">
 
+  <nav class="breadcrumb wrap" aria-label="Percorso di navigazione">
+    <a href="index.html" data-i18n="nav.home">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="api.html" data-i18n="nav.tecnica"></a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page" data-i18n="nav.arch"></span>
+  </nav>
+
   <!-- ===== HERO ===== -->
   <section class="tech-hero wrap reveal">
     <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg><span data-i18n="arch.kicker"></span></div>
@@ -87,66 +95,6 @@
       <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>ComfyUI Headless</span>
       <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg>SQLite WAL</span>
       <span class="tech-badge is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>pynvml/psutil</span>
-    </div>
-  </section>
-
-  <!-- ===== COMPONENTI ===== -->
-  <section id="componenti" class="section-lg wrap reveal-stagger">
-    <div class="section-head reveal">
-      <h2 data-i18n="arch.components.title"></h2>
-      <p class="section-lead reveal" data-i18n="arch.components.lead"></p>
-    </div>
-    <div class="feature-grid reveal-stagger">
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-        <h3 class="mono">main.py</h3>
-        <p data-i18n="arch.comp.main"></p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg></div>
-        <h3 class="mono">config.py</h3>
-        <p data-i18n="arch.comp.config"></p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg></div>
-        <h3 class="mono">asset_manager.py</h3>
-        <p data-i18n="arch.comp.asset"></p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
-        <h3 class="mono">installer_manager.py</h3>
-        <p data-i18n="arch.comp.installer"></p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 10h.01M15 10h.01M12 14h.01M12 18h.01M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg></div>
-        <h3 class="mono">supervisor.py</h3>
-        <p data-i18n="arch.comp.supervisor"></p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-        <h3 class="mono">comfy_client.py</h3>
-        <p data-i18n="arch.comp.comfy"></p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div>
-        <h3 class="mono">workflow_builder.py</h3>
-        <p data-i18n="arch.comp.workflow"></p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
-        <h3 class="mono">job_queue.py</h3>
-        <p data-i18n="arch.comp.jobqueue"></p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.84 12.25h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg></div>
-        <h3 class="mono">telemetry.py</h3>
-        <p data-i18n="arch.comp.telemetry"></p>
-      </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
-        <h3 class="mono">bootstrap_engine.py</h3>
-        <p data-i18n="arch.comp.bootstrap"></p>
-      </article>
     </div>
   </section>
 
@@ -186,6 +134,66 @@
     </div>
   </section>
 
+  <!-- ===== COMPONENTI ===== -->
+  <section id="componenti" class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2 data-i18n="arch.components.title"></h2>
+      <p class="section-lead reveal" data-i18n="arch.components.lead"></p>
+    </div>
+    <div class="feature-grid reveal-stagger">
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3 class="mono">main.py</h3>
+        <p data-i18n="arch.comp.main"></p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg></div>
+        <h3 class="mono">config.py</h3>
+        <p data-i18n="arch.comp.config"></p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg></div>
+        <h3 class="mono">asset_manager.py</h3>
+        <p data-i18n="arch.comp.asset"></p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3 class="mono">installer_manager.py</h3>
+        <p data-i18n="arch.comp.installer"></p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 10h.01M15 10h.01M12 14h.01M12 18h.01M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/></svg></div>
+        <h3 class="mono">supervisor.py</h3>
+        <p data-i18n="arch.comp.supervisor"></p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <h3 class="mono">comfy_client.py</h3>
+        <p data-i18n="arch.comp.comfy"></p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div>
+        <h3 class="mono">workflow_builder.py</h3>
+        <p data-i18n="arch.comp.workflow"></p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></div>
+        <h3 class="mono">job_queue.py</h3>
+        <p data-i18n="arch.comp.jobqueue"></p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18.84 12.25h.01M21 12c0 4.97-4.03 9-9 9s-9-4.03-9-9 4.03-9 9-9 9 4.03 9 9z"/></svg></div>
+        <h3 class="mono">telemetry.py</h3>
+        <p data-i18n="arch.comp.telemetry"></p>
+      </article>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3 class="mono">bootstrap_engine.py</h3>
+        <p data-i18n="arch.comp.bootstrap"></p>
+      </article>
+    </div>
+  </section>
+
   <!-- ===== FLUSSO DATI ===== -->
   <section id="flusso" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
@@ -193,28 +201,28 @@
       <p class="section-lead reveal" data-i18n="arch.flow.lead"></p>
     </div>
     <div class="step-grid reveal-stagger">
-      <article class="step-card">
-        <div class="step-number">01</div>
+      <article class="step-card reveal">
+        <span class="step-number">01</span>
         <h3 data-i18n="arch.flow.step1.title"></h3>
         <p data-i18n="arch.flow.step1.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">02</div>
+      <article class="step-card reveal">
+        <span class="step-number">02</span>
         <h3 data-i18n="arch.flow.step2.title"></h3>
         <p data-i18n="arch.flow.step2.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">03</div>
+      <article class="step-card reveal">
+        <span class="step-number">03</span>
         <h3 data-i18n="arch.flow.step3.title"></h3>
         <p data-i18n="arch.flow.step3.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">04</div>
+      <article class="step-card reveal">
+        <span class="step-number">04</span>
         <h3 data-i18n="arch.flow.step4.title"></h3>
         <p data-i18n="arch.flow.step4.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">05</div>
+      <article class="step-card reveal">
+        <span class="step-number">05</span>
         <h3 data-i18n="arch.flow.step5.title"></h3>
         <p data-i18n="arch.flow.step5.text"></p>
       </article>
@@ -228,28 +236,28 @@
       <p class="section-lead reveal" data-i18n="arch.lifecycle.lead"></p>
     </div>
     <div class="step-grid reveal-stagger">
-      <article class="step-card">
-        <div class="step-number">1</div>
+      <article class="step-card reveal">
+        <span class="step-number">1</span>
         <h3 data-i18n="arch.lc.start.title"></h3>
         <p data-i18n="arch.lc.start.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">2</div>
+      <article class="step-card reveal">
+        <span class="step-number">2</span>
         <h3 data-i18n="arch.lc.spawn.title"></h3>
         <p data-i18n="arch.lc.spawn.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">3</div>
+      <article class="step-card reveal">
+        <span class="step-number">3</span>
         <h3 data-i18n="arch.lc.ready.title"></h3>
         <p data-i18n="arch.lc.ready.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">4</div>
+      <article class="step-card reveal">
+        <span class="step-number">4</span>
         <h3 data-i18n="arch.lc.jobs.title"></h3>
         <p data-i18n="arch.lc.jobs.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">5</div>
+      <article class="step-card reveal">
+        <span class="step-number">5</span>
         <h3 data-i18n="arch.lc.stop.title"></h3>
         <p data-i18n="arch.lc.stop.text"></p>
       </article>
@@ -299,6 +307,33 @@
           </tr>
         </tbody>
       </table>
+    </div>
+  </section>
+
+  <!-- ===== ALTRE PAGINE TECNICHE ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2><span class="it">Altre pagine tecniche</span><span class="en">Other technical pages</span></h2>
+    </div>
+    <div class="feature-grid reveal-stagger">
+      <a class="feature-card reveal" href="api.html">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
+        <h3 data-i18n="nav.api"></h3>
+        <p><span class="it">Endpoint REST e WebSocket, esempi di chiamata.</span><span class="en">REST and WebSocket endpoints, call examples.</span></p>
+        <span class="pill"><span class="it">Vai →</span><span class="en">Go →</span></span>
+      </a>
+      <a class="feature-card reveal" href="engine.html">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3 data-i18n="nav.engine"></h3>
+        <p><span class="it">Il motore sotto il cofano, spiegato semplice.</span><span class="en">Engine under the hood, explained simply.</span></p>
+        <span class="pill"><span class="it">Vai →</span><span class="en">Go →</span></span>
+      </a>
+      <a class="feature-card reveal" href="models.html">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <h3 data-i18n="nav.models"></h3>
+        <p><span class="it">I 5 slot modello, link Hugging Face e LoRA extra.</span><span class="en">The 5 model slots, Hugging Face links and extra LoRAs.</span></p>
+        <span class="pill"><span class="it">Vai →</span><span class="en">Go →</span></span>
+      </a>
     </div>
   </section>
 

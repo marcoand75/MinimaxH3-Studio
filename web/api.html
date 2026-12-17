@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MOCK000"></script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body data-section="ai">
+<body data-section="tech">
 <a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
 
 <header class="top" id="site-header">
@@ -52,7 +52,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="nav-dropdown" role="menu">
-          <a href="api.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
+          <a href="api.html" class="nav-sublink active" aria-current="page" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
           <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
           <a href="models.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
           <a href="engine.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.engine">Motore</span><small>Cofano</small></a>
@@ -77,10 +77,18 @@
 
 <main id="main-content">
 
-  <!-- ===== HERO API ===== -->
+  <nav class="breadcrumb wrap" aria-label="Percorso di navigazione">
+    <a href="index.html" data-i18n="nav.home">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="api.html" data-i18n="nav.tecnica"></a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page" data-i18n="nav.api"></span>
+  </nav>
+
+  <!-- ===== HERO ===== -->
   <section class="tech-hero wrap reveal">
     <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="api.kicker"></span></div>
-    <h1 class="hero-title">REST <span class="accent">&amp;</span> WebSocket</h1>
+    <h1 class="hero-title">REST <span class="accent">&</span> WebSocket</h1>
     <p class="hero-subtitle" data-i18n="api.intro"></p>
     <div class="tech-badges" style="justify-content:center">
       <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>FastAPI</span>
@@ -115,7 +123,7 @@
       <button class="tab-btn" data-tab="generate" data-i18n="api.tabs.generate">Generazione</button>
       <button class="tab-btn" data-tab="jobs" data-i18n="api.tabs.jobs">Job</button>
       <button class="tab-btn" data-tab="outputs" data-i18n="api.tabs.outputs">Output</button>
-      <button class="tab-btn" data-tab="config" data-i18n="api.tabs.config">Config &amp; FS</button>
+      <button class="tab-btn" data-tab="config" data-i18n="api.tabs.config">Config & FS</button>
     </div>
 
     <div class="tab-panel active" id="panel-engine">
@@ -294,13 +302,13 @@
     </div>
   </section>
 
-  <!-- ===== ESEMPIO QUICK START ===== -->
+  <!-- ===== ESEMPIO ===== -->
   <section class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
       <h2><span class="it">Quick Start: Genera un video</span><span class="en">Quick Start: Generate a video</span></h2>
     </div>
     <div class="highlight-box reveal">
-      <h3><span class="it">POST /api/v1/generate</span></h3>
+      <h3>POST /api/v1/generate</h3>
       <pre style="background:var(--bg);padding:16px;border-radius:8px;overflow-x:auto;font-size:13px;line-height:1.6;border:1px solid var(--line-2)"><code>{
   "prompt": "A cinematic shot of a cat walking in neon rain, <d>Meow</d>",
   "ref_images": {
@@ -315,6 +323,33 @@
   }
 }</code></pre>
       <p style="margin-top:16px"><span class="it">Risposta <code>202 Accepted</code> con <code>job_id</code>. Poll <code>GET /api/v1/jobs/{job_id}</code> o ascolta WebSocket per progresso.</span><span class="en">Response <code>202 Accepted</code> with <code>job_id</code>. Poll <code>GET /api/v1/jobs/{job_id}</code> or listen on WebSocket for progress.</span></p>
+    </div>
+  </section>
+
+  <!-- ===== ALTRE PAGINE TECNICHE ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2><span class="it">Altre pagine tecniche</span><span class="en">Other technical pages</span></h2>
+    </div>
+    <div class="feature-grid reveal-stagger">
+      <a class="feature-card reveal" href="architecture.html">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div>
+        <h3 data-i18n="nav.arch"></h3>
+        <p><span class="it">Componenti, topologia, flusso dati e lifecycle del processo.</span><span class="en">Components, topology, data flow and process lifecycle.</span></p>
+        <span class="pill"><span class="it">Vai →</span><span class="en">Go →</span></span>
+      </a>
+      <a class="feature-card reveal" href="engine.html">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3 data-i18n="nav.engine"></h3>
+        <p><span class="it">Il motore sotto il cofano: Mini-ComfyUI headless, ref2va, audio stereo.</span><span class="en">Engine under the hood: headless Mini-ComfyUI, ref2va, stereo audio.</span></p>
+        <span class="pill"><span class="it">Vai →</span><span class="en">Go →</span></span>
+      </a>
+      <a class="feature-card reveal" href="models.html">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+        <h3 data-i18n="nav.models"></h3>
+        <p><span class="it">I 5 slot modello, link Hugging Face e LoRA extra.</span><span class="en">The 5 model slots, Hugging Face links and extra LoRAs.</span></p>
+        <span class="pill"><span class="it">Vai →</span><span class="en">Go →</span></span>
+      </a>
     </div>
   </section>
 

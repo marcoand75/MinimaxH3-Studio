@@ -78,19 +78,25 @@
 <main id="main-content">
 
   <!-- ===== HERO DOWNLOAD ===== -->
-  <section class="tech-hero wrap reveal" style="text-align:center">
+  <nav class="breadcrumb wrap" aria-label="Percorso di navigazione">
+    <a href="index.html" data-i18n="nav.home">Home</a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page" data-i18n="nav.download"></span>
+  </nav>
+
+  <section class="tech-hero wrap reveal">
     <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg><span data-i18n="download.kicker"></span></div>
     <h1 class="hero-title" data-i18n="download.hero.title"></h1>
     <p class="hero-subtitle" data-i18n="download.hero.lead"></p>
     <div class="cta" style="justify-content:center;gap:16px;margin-top:24px">
-      <a class="btn primary lg" href="#" aria-disabled="true" data-i18n="download.btn.portable">⬇ Pacchetto portable (.zip)</a>
-      <a class="btn lg" href="#" aria-disabled="true" data-i18n="download.btn.installer">⬇ Installer (.exe)</a>
+      <a class="btn primary lg" href="#" aria-disabled="true" data-i18n="download.btn.portable"></a>
+      <a class="btn lg" href="#" aria-disabled="true" data-i18n="download.btn.installer"></a>
     </div>
-    <div class="note reveal" style="margin-top:20px"><span data-i18n="download.note"></span></div>
+    <div class="note reveal" style="margin-top:20px;max-width:640px;margin-inline:auto"><span data-i18n="download.note"></span></div>
     <div class="tech-badges" style="justify-content:center;margin-top:24px">
       <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg>Portable</span>
       <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Installer</span>
-      <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>No links (private repo)</span>
+      <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span data-i18n="download.badge.pending"></span></span>
     </div>
   </section>
 
@@ -101,7 +107,7 @@
       <p class="section-lead reveal" data-i18n="download.req.lead"></p>
     </div>
     <div class="feature-grid reveal-stagger">
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <h3><span class="it">Requisiti di sistema</span><span class="en">System requirements</span></h3>
         <div class="rows" style="margin-top:16px">
@@ -111,7 +117,7 @@
           <div class="row"><span class="r-label" data-i18n="download.req.models"></span><span class="r-value" data-i18n="download.req.models.val"></span></div>
         </div>
       </article>
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg></div>
         <h3><span class="it">Contenuto del pacchetto</span><span class="en">Package contents</span></h3>
         <div class="rows" style="margin-top:16px">
@@ -119,39 +125,34 @@
           <div class="row"><span class="r-label" data-i18n="download.req.api"></span><span class="r-value mono" data-i18n="download.req.api.val"></span></div>
           <div class="row"><span class="r-label" data-i18n="download.req.ws"></span><span class="r-value mono" data-i18n="download.req.ws.val"></span></div>
           <div class="row"><span class="r-label"><span class="it">Setup guidato</span><span class="en">Guided setup</span></span><span class="r-value"><span class="it">Rileva M:, precompila slot, venv isolato, wheelhouse offline</span><span class="en">Detects M:, pre-fills slots, isolated venv, offline wheelhouse</span></span></div>
-          <div class="row"><span class="r-label"><span class="it">Aggiornamento incrementale</span><span class="en">Incremental update</span></span><span class="r-value"><span class="it">Solo file cambiati, backup config.json, dati preservati</span><span class="en">Only changed files, config backup, data preserved</span></span></div>
         </div>
       </article>
-    </div>
-    <div class="cta reveal" style="margin-top:32px;justify-content:center">
-      <a class="btn ghost" href="install.html" data-i18n="download.guide">Guida all'installazione</a>
-      <a class="btn ghost" href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer" data-i18n="download.repo">Repository GitHub</a>
     </div>
   </section>
 
   <!-- ===== COSA SUCCEDE DOPO IL DOWNLOAD ===== -->
-  <section class="section-lg wrap reveal-stagger">
+  <section id="dopo" class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">
       <h2><span class="it">Cosa succede dopo il download</span><span class="en">What happens after download</span></h2>
     </div>
     <div class="step-grid reveal-stagger">
-      <article class="step-card">
-        <div class="step-number">1</div>
+      <article class="step-card reveal">
+        <span class="step-number">1</span>
         <h3><span class="it">Estrai</span><span class="en">Extract</span></h3>
-        <p><span class="it">Click destro → Estrai tutto. Scegli una cartella (es. <code>D:\\MiniMaxH3</code>).</span><span class="en">Right-click → Extract All. Choose a folder (e.g. <code>D:\\MiniMaxH3</code>).</span></p>
+        <p><span class="it">Click destro → Estrai tutto. Scegli una cartella (es. <code>D:\MiniMaxH3</code>).</span><span class="en">Right-click → Extract All. Choose a folder (e.g. <code>D:\MiniMaxH3</code>).</span></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">2</div>
+      <article class="step-card reveal">
+        <span class="step-number">2</span>
         <h3><span class="it">Lancia Setup</span><span class="en">Run Setup</span></h3>
-        <p><span class="it"><code>setup\\Setup.ps1</code> (PowerShell, ExecutionPolicy Bypass). Rileva M:, modelli, GPU.</span><span class="en"><code>setup\\Setup.ps1</code> (PowerShell, ExecutionPolicy Bypass). Detects M:, models, GPU.</span></p>
+        <p><span class="it"><code>setup\Setup.ps1</code> (PowerShell, ExecutionPolicy Bypass). Rileva M:, modelli, GPU.</span><span class="en"><code>setup\Setup.ps1</code> (PowerShell, ExecutionPolicy Bypass). Detects M:, models, GPU.</span></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">3</div>
+      <article class="step-card reveal">
+        <span class="step-number">3</span>
         <h3><span class="it">Setup automatico</span><span class="en">Auto setup</span></h3>
         <p><span class="it">Crea venv, installa dipendenze (offline da wheelhouse), provisiona ComfyUI + custom nodes.</span><span class="en">Creates venv, installs deps (offline from wheelhouse), provisions ComfyUI + custom nodes.</span></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">4</div>
+      <article class="step-card reveal">
+        <span class="step-number">4</span>
         <h3><span class="it">Avvia</span><span class="en">Launch</span></h3>
         <p><span class="it"><code>start.bat</code> → browser apre <code>http://127.0.0.1:8000</code>. Primo avvio = Setup Wizard.</span><span class="en"><code>start.bat</code> → browser opens <code>http://127.0.0.1:8000</code>. First launch = Setup Wizard.</span></p>
       </article>
@@ -164,21 +165,33 @@
       <h2 data-i18n="faq.title"></h2>
     </div>
     <div class="feature-grid reveal-stagger">
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <h3 data-i18n="faq.card.offline.q"></h3>
         <p data-i18n="faq.card.offline.a"></p>
       </article>
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <h3 data-i18n="faq.card.vram.q"></h3>
         <p data-i18n="faq.card.vram.a"></p>
       </article>
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <h3 data-i18n="faq.card.privacy.q"></h3>
         <p data-i18n="faq.card.privacy.a"></p>
       </article>
+    </div>
+  </section>
+
+  <!-- ===== PROSSIMO PASSO ===== -->
+  <section class="section-lg wrap reveal">
+    <div class="cta-section">
+      <h2><span class="it">Serve una mano per l'installazione?</span><span class="en">Need a hand with installation?</span></h2>
+      <p><span class="it">La guida all'installazione copre requisiti, setup passo-passo e aggiornamento incrementale.</span><span class="en">The installation guide covers requirements, step-by-step setup and incremental update.</span></p>
+      <div class="cta">
+        <a class="btn primary lg" href="install.html" data-i18n="install.steps.title"></a>
+        <a class="btn ghost lg" href="engine.html"><span class="it">Scopri il motore</span><span class="en">Discover the engine</span></a>
+      </div>
     </div>
   </section>
 

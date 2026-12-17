@@ -373,7 +373,7 @@ function initNav() {
       if (menu.classList.contains('open') && !event.target.closest('#site-header')) setMenu(false);
     });
 
-    const desktopQuery = window.matchMedia('(min-width: 981px)');
+    const desktopQuery = window.matchMedia('(min-width: 861px)');
     desktopQuery.addEventListener('change', (event) => {
       if (event.matches) setMenu(false);
     });
@@ -725,7 +725,7 @@ function initScrollFX() {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
     if (progressBar && maxScroll > 0) {
       const ratio = Math.min(1, Math.max(0, scrollY / maxScroll));
-      progressBar.style.transform = `scaleX(${ratio})`;
+      progressBar.firstElementChild.style.width = `${ratio * 100}%`;
     }
     const showTop = scrollY > 420;
     if (topBtn.hidden === showTop) {

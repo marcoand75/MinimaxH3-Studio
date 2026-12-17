@@ -3,20 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title data-i18n-title="home.title">MiniMax H3 Studio — video AI locali sulla tua GPU</title>
-<meta name="description" data-i18n-description="home.meta" content="MiniMax H3 Studio genera video AI con audio stereo nativo in locale sulla tua GPU: Studio a 6 passi, fino a 9 reference image, REST API e WebSocket. Windows 10/11.">
+<title data-i18n-title="home.title">MiniMax H3 Studio — Video AI con audio, sul tuo PC</title>
+<meta name="description" data-i18n-description="home.meta" content="Genera video con audio stereo nativo in locale con MiniMax H3: 6 passi guidati, fino a 9 reference image, ottimizzato per GPU da 8 GB. Nessun cloud, la tua GPU al lavoro.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="canonical" href="https://marcoand75.github.io/MinimaxH3-Studio/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MiniMax H3 Studio">
 <meta property="og:locale" content="it_IT">
 <meta property="og:locale:alternate" content="en_US">
-<meta property="og:title" content="MiniMax H3 Studio — video AI locali sulla tua GPU">
-<meta property="og:description" content="MiniMax H3 Studio genera video AI con audio stereo nativo in locale sulla tua GPU: Studio a 6 passi, fino a 9 reference image, REST API e WebSocket.">
+<meta property="og:title" content="MiniMax H3 Studio — Video AI con audio, sul tuo PC">
+<meta property="og:description" content="Crea video con audio stereo nativo in locale: 6 passi guidati, fino a 9 reference image, ottimizzato per GPU da 8 GB.">
 <meta property="og:url" content="https://marcoand75.github.io/MinimaxH3-Studio/">
+<meta property="og:image" content="assets/img/00-boot-overlay.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="MiniMax H3 Studio — video AI locali sulla tua GPU">
-<meta name="twitter:description" content="MiniMax H3 Studio genera video AI con audio stereo nativo in locale sulla tua GPU: Studio a 6 passi, fino a 9 reference image, REST API e WebSocket.">
+<meta name="twitter:title" content="MiniMax H3 Studio — Video AI con audio, sul tuo PC">
+<meta name="twitter:description" content="Crea video con audio stereo nativo in locale: 6 passi guidati, fino a 9 reference image, ottimizzato per GPU da 8 GB.">
+<meta name="twitter:image" content="assets/img/00-boot-overlay.webp">
 <script src="assets/theme-init.js"></script>
 <!-- TODO analytics: sostituire GTM-MOCK000 / G-MOCK000000 con i container reali -->
 <!-- Google Tag Manager (GTM-MOCK000) + Analytics 4 (G-MOCK000000) -->
@@ -33,10 +35,11 @@
   "name": "MiniMax H3 Studio",
   "applicationCategory": "MultimediaApplication",
   "operatingSystem": "Windows 10/11",
+  "description": "Generazione video con audio stereo nativo, in locale, fino a 9 reference image.",
   "url": "https://marcoand75.github.io/MinimaxH3-Studio/",
-  "author": { "@type": "Person", "name": "Marco Andreacchio", "url": "https://marcoand75.github.io/" },
-  "sameAs": ["https://github.com/marcoand75/MinimaxH3-Studio"],
-  "keywords": ["AI video", "MiniMax H3", "ComfyUI", "local AI", "stereo audio", "reference-to-video"]
+  "author": {"@type": "Person", "name": "Marco Andreacchio", "url": "https://marcoand75.github.io/"},
+  "license": "https://opensource.org/licenses/MIT",
+  "sameAs": ["https://github.com/marcoand75/MinimaxH3-Studio"]
 }
 </script>
 </head>
@@ -91,260 +94,225 @@
 <main id="main-content">
 
   <!-- ===== HERO ===== -->
-  <section class="hero wrap reveal">
+  <section class="hero wrap reveal" id="top">
     <div>
-      <div class="hero-badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg><span data-i18n="home.kicker"></span></div>
-      <h1 class="hero-title">MiniMax<span class="accent"> H3 Studio</span></h1>
-      <p class="hero-subtitle" data-i18n="home.hero.lead"></p>
+      <span class="hero-kicker" data-i18n="home.kicker"></span>
+      <h1>
+        <span class="it" data-i18n="home.hero.title.h1a"></span><span class="en" data-i18n="home.hero.title.h1a"></span>
+        <span class="accent" data-i18n="home.hero.title.h1b"></span>
+        <span data-i18n="home.hero.title.h1c"></span>
+      </h1>
+      <p class="lead" data-i18n="home.hero.lead"></p>
       <div class="cta">
-        <a class="btn primary lg" href="download.html" data-i18n="home.hero.cta.download">Scarica</a>
-        <a class="btn ghost" href="#passi" data-i18n="home.hero.cta.steps">Vedi i 6 passi</a>
-        <a class="btn ghost" href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer" data-i18n="home.hero.cta.repo">Repository</a>
+        <a class="btn primary lg" href="download.html" data-i18n="home.cta.download"></a>
+        <a class="btn ghost lg" href="#steps" data-i18n="home.cta.steps"></a>
+        <a class="btn ghost lg" href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer" data-i18n="home.cta.repo"></a>
       </div>
-      <div class="tech-badges">
-        <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Windows 10/11</span>
-        <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>Python 3.12/3.13</span>
-        <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>AI Locale</span>
-        <span class="tech-badge is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>MIT</span>
+      <div class="tech-badges" style="margin-top:24px">
+        <span class="tech-badge is-teal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span data-i18n="home.badge.privacy"></span></span>
+        <span class="tech-badge is-cyan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n="home.badge.gpu"></span></span>
+        <span class="tech-badge is-violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span data-i18n="home.badge.audio"></span></span>
+        <span class="tech-badge is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/></svg><span data-i18n="home.badge.install"></span></span>
       </div>
     </div>
-    <div class="hero-face-wrap reveal" style="transition-delay:.15s">
-      <div class="hero-face-frame has-zoom is-zoomable">
-        <div class="zoom-badge" title="Ingrandisci"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></div>
-        <img src="assets/img/02-studio-step1.webp" alt="Schermata dello Studio: selezione del tipo di lavoro (tier)">
+    <div class="hero-face-wrap">
+      <div class="hero-face-frame">
+        <img src="assets/img/00-boot-overlay.webp" alt="MiniMax H3 Studio in avvio — interfaccia grafica del programma" width="1280" height="720" loading="eager" decoding="async">
       </div>
     </div>
   </section>
 
   <!-- ===== STATS ===== -->
-  <section class="wrap reveal-stagger">
-    <div class="stats-grid">
-      <div class="stat-card">
+  <section class="section wrap reveal-stagger" id="numeri">
+    <div class="stats-grid reveal-stagger">
+      <div class="stat-card reveal">
         <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-        <div class="stat-value" data-count="8" data-suffix=" GB">0</div>
-        <div class="stat-label" data-i18n="stats.gpu.label">GPU VRAM consigliata</div>
+        <b class="stat-value" data-stat data-count="8" data-suffix=" GB">0</b>
+        <span class="stat-label" data-i18n="stats.gpu.label"></span>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-        <div class="stat-value" data-count="9" data-stat>0</div>
-        <div class="stat-label" data-i18n="stats.refs.label">Reference image max</div>
+      <div class="stat-card reveal">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+        <b class="stat-value" data-stat data-count="9">0</b>
+        <span class="stat-label" data-i18n="stats.refs.label"></span>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/></svg></div>
-        <div class="stat-value" data-count="6" data-stat>0</div>
-        <div class="stat-label" data-i18n="stats.steps.label">Passi guidati</div>
+      <div class="stat-card reveal">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></div>
+        <b class="stat-value" data-stat data-count="6">0</b>
+        <span class="stat-label" data-i18n="stats.steps.label"></span>
       </div>
-      <div class="stat-card">
-        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><path d="M18 16a4 4 0 0 0-8 0"/></svg></div>
-        <div class="stat-value" data-count="2" data-suffix=" canali">0</div>
-        <div class="stat-label" data-i18n="stats.audio.label">Canali audio stereo</div>
+      <div class="stat-card reveal">
+        <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <b class="stat-value" data-stat data-count="2" data-suffix=" canali">0</b>
+        <span class="stat-label" data-i18n="stats.audio.label"></span>
       </div>
     </div>
   </section>
 
   <!-- ===== PERCHÉ IN LOCALE ===== -->
-  <section id="perche" class="section-lg wrap reveal-stagger">
+  <section class="section-lg wrap reveal-stagger" id="perche-locale">
     <div class="section-head reveal">
-      <h2 data-i18n="why.title"></h2>
-      <p class="section-lead reveal" data-i18n="why.lead"></p>
+      <h2 data-i18n="home.why.title"></h2>
+      <p class="section-lead reveal" data-i18n="home.why.lead"></p>
     </div>
     <div class="feature-grid reveal-stagger">
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
-        <h3 data-i18n="why.privacy.title"></h3>
-        <p data-i18n="why.privacy.text"></p>
-        <div class="feature-tags"><span class="kw">Zero upload</span><span class="kw is-sec-b">No cloud</span></div>
+        <h3 data-i18n="home.why.privacy.title"></h3>
+        <p data-i18n="home.why.privacy.text"></p>
+        <div class="feature-tags"><span class="kw is-sec-b" data-i18n="home.why.privacy.tag1"></span><span class="kw is-sec-b" data-i18n="home.why.privacy.tag2"></span></div>
       </article>
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
-        <h3 data-i18n="why.gpu.title"></h3>
-        <p data-i18n="why.gpu.text"></p>
-        <div class="feature-tags"><span class="kw">8 GB VRAM</span><span class="kw is-sec-b">H3-Optimizations</span></div>
+        <h3 data-i18n="home.why.gpu.title"></h3>
+        <p data-i18n="home.why.gpu.text"></p>
+        <div class="feature-tags"><span class="kw is-sec-b" data-i18n="home.why.gpu.tag1"></span><span class="kw is-sec-b" data-i18n="home.why.gpu.tag2"></span></div>
       </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><path d="M18 16a4 4 0 0 0-8 0"/></svg></div>
-        <h3 data-i18n="why.audio.title"></h3>
-        <p data-i18n="why.audio.text"></p>
-        <div class="feature-tags"><span class="kw">Stereo</span><span class="kw is-sec-b">Music + Dialogue</span></div>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <h3 data-i18n="home.why.audio.title"></h3>
+        <p data-i18n="home.why.audio.text"></p>
+        <div class="feature-tags"><span class="kw is-sec-b" data-i18n="home.why.audio.tag1"></span><span class="kw is-sec-b" data-i18n="home.why.audio.tag2"></span></div>
       </article>
-      <article class="feature-card">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 17v2a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2v-2"/><path d="M9 7h10"/></svg></div>
-        <h3 data-i18n="why.refs.title"></h3>
-        <p data-i18n="why.refs.text"></p>
-        <div class="feature-tags"><span class="kw">1..9 Ref</span><span class="kw is-sec-b">Roles</span></div>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+        <h3 data-i18n="home.why.refs.title"></h3>
+        <p data-i18n="home.why.refs.text"></p>
+        <div class="feature-tags"><span class="kw is-sec-b" data-i18n="home.why.refs.tag1"></span><span class="kw is-sec-b" data-i18n="home.why.refs.tag2"></span></div>
       </article>
-    </div>
-    <div class="cta reveal" style="margin-top:32px;justify-content:center">
-      <a class="btn ghost" href="architecture.html" data-i18n="why.cta">Scopri l'architettura</a>
-      <a class="btn primary" href="download.html" data-i18n="home.hero.cta.download">Scarica</a>
     </div>
   </section>
 
   <!-- ===== 6 PASSI ===== -->
-  <section id="passi" class="section-lg wrap reveal-stagger">
+  <section class="section-lg wrap reveal-stagger" id="steps">
     <div class="section-head reveal">
       <h2 data-i18n="steps.title"></h2>
       <p class="section-lead reveal" data-i18n="steps.lead"></p>
     </div>
     <div class="step-grid reveal-stagger">
-      <article class="step-card">
-        <div class="step-number">1</div>
-        <h3 data-i18n="step1.title"></h3>
-        <p data-i18n="step1.text"></p>
-        <figure class="step-image has-zoom is-zoomable"><img src="assets/img/02-studio-step1.webp" alt="Selezione del tier"><figcaption><span class="it">Selezione del tipo di lavoro</span><span class="en">Job type selection</span></figcaption></figure>
+      <article class="step-card reveal">
+        <span class="step-number">1</span>
+        <figure class="step-image"><img src="assets/img/02-studio-step1.webp" alt="Passo 1: tipo di lavoro e selezione modello" width="1280" height="720" loading="lazy" decoding="async"></figure>
+        <h3 data-i18n="steps.s1.title"></h3>
+        <p data-i18n="steps.s1.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">2</div>
-        <h3 data-i18n="step2.title"></h3>
-        <p data-i18n="step2.text"></p>
-        <figure class="step-image has-zoom is-zoomable"><img src="assets/img/04-studio-step2-immagini-caricate.webp" alt="Slot immagini con ruoli assegnati"><figcaption><span class="it">Slot con ruoli assegnati</span><span class="en">Slots with roles assigned</span></figcaption></figure>
+      <article class="step-card reveal">
+        <span class="step-number">2</span>
+        <figure class="step-image"><img src="assets/img/04-studio-step2-immagini-caricate.webp" alt="Passo 2: carica fino a 9 reference image con ruolo" width="1280" height="720" loading="lazy" decoding="async"></figure>
+        <h3 data-i18n="steps.s2.title"></h3>
+        <p data-i18n="steps.s2.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">3</div>
-        <h3 data-i18n="step3.title"></h3>
-        <p data-i18n="step3.text"></p>
-        <figure class="step-image has-zoom is-zoomable"><img src="assets/img/05-studio-step3-modificatori.webp" alt="Pannello modificatori M1-M4"><figcaption><span class="it">Modificatori M1–M4</span><span class="en">M1–M4 modifiers</span></figcaption></figure>
+      <article class="step-card reveal">
+        <span class="step-number">3</span>
+        <figure class="step-image"><img src="assets/img/05-studio-step3-modificatori.webp" alt="Passo 3: modificatori audio, camera e regole" width="1280" height="720" loading="lazy" decoding="async"></figure>
+        <h3 data-i18n="steps.s3.title"></h3>
+        <p data-i18n="steps.s3.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">4</div>
-        <h3 data-i18n="step4.title"></h3>
-        <p data-i18n="step4.text"></p>
-        <figure class="step-image has-zoom is-zoomable"><img src="assets/img/06-studio-step4-parametri.webp" alt="Pannello parametri"><figcaption><span class="it">Parametri di generazione</span><span class="en">Generation parameters</span></figcaption></figure>
+      <article class="step-card reveal">
+        <span class="step-number">4</span>
+        <figure class="step-image"><img src="assets/img/06-studio-step4-parametri.webp" alt="Passo 4: parametri di generazione (durata, seed, qualità)" width="1280" height="720" loading="lazy" decoding="async"></figure>
+        <h3 data-i18n="steps.s4.title"></h3>
+        <p data-i18n="steps.s4.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">5</div>
-        <h3 data-i18n="step5.title"></h3>
-        <p data-i18n="step5.text"></p>
-        <figure class="step-image has-zoom is-zoomable"><img src="assets/img/07-studio-step5-stile.webp" alt="Pannello stile"><figcaption><span class="it">Stile e regia</span><span class="en">Style &amp; direction</span></figcaption></figure>
+      <article class="step-card reveal">
+        <span class="step-number">5</span>
+        <figure class="step-image"><img src="assets/img/07-studio-step5-stile.webp" alt="Passo 5: stile e preset" width="1280" height="720" loading="lazy" decoding="async"></figure>
+        <h3 data-i18n="steps.s5.title"></h3>
+        <p data-i18n="steps.s5.text"></p>
       </article>
-      <article class="step-card">
-        <div class="step-number">6</div>
-        <h3 data-i18n="step6.title"></h3>
-        <p data-i18n="step6.text"></p>
-        <figure class="step-image has-zoom is-zoomable"><img src="assets/img/08-studio-step6-review.webp" alt="Review con diagramma del flusso"><figcaption><span class="it">Review e avvio generazione</span><span class="en">Review &amp; generation launch</span></figcaption></figure>
+      <article class="step-card reveal">
+        <span class="step-number">6</span>
+        <figure class="step-image"><img src="assets/img/08-studio-step6-review.webp" alt="Passo 6: revisione finale e generazione" width="1280" height="720" loading="lazy" decoding="async"></figure>
+        <h3 data-i18n="steps.s6.title"></h3>
+        <p data-i18n="steps.s6.text"></p>
       </article>
-    </div>
-    
-    <!-- Pipeline flow -->
-    <div class="flow-pipeline reveal-stagger" style="margin-top:40px">
-      <div class="flow-node"><div class="flow-idx">01</div><b data-i18n="engine.flow.step1.title">Input</b><span data-i18n="engine.flow.step1.text">Studio wizard / POST</span></div>
-      <div class="flow-node"><div class="flow-idx">02</div><b data-i18n="engine.flow.step2.title">Coda</b><span data-i18n="engine.flow.step2.text">Job FIFO SQLite</span></div>
-      <div class="flow-node"><div class="flow-idx">03</div><b data-i18n="engine.flow.step3.title">Build</b><span data-i18n="engine.flow.step3.text">Grafo + ref</span></div>
-      <div class="flow-node"><div class="flow-idx">04</div><b data-i18n="engine.flow.step4.title">Motore</b><span data-i18n="engine.flow.step4.text">Ref2VA + audio</span></div>
-      <div class="flow-node"><div class="flow-idx">05</div><b data-i18n="engine.flow.step5.title">Output</b><span data-i18n="engine.flow.step5.text">MP4 + WS</span></div>
-      <div class="flow-node"><div class="flow-idx">06</div><b>Telemetry</b><span>GPU/VRAM</span></div>
     </div>
   </section>
 
-  <!-- ===== APP SCREENSHOTS ===== -->
-  <section id="app-views" class="section-lg wrap reveal-stagger">
+  <!-- ===== DENTRO L'APP ===== -->
+  <section class="section-lg wrap reveal-stagger" id="app">
     <div class="section-head reveal">
-      <h2><span class="it">Dentro l'app</span><span class="en">Inside the app</span></h2>
-      <p class="section-lead reveal"><span class="it">Interfacce pulite, potenti, in italiano e inglese.</span><span class="en">Clean, powerful interfaces, in Italian and English.</span></p>
+      <h2 data-i18n="app.title"></h2>
+      <p class="section-lead reveal" data-i18n="app.lead"></p>
     </div>
     <div class="feature-grid reveal-stagger">
-      <article class="feature-card">
-        <div class="feature-icon has-zoom is-zoomable"><img src="assets/img/09-progetti.webp" alt="Dashboard progetti" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
-        <h3><span class="it">Progetti</span><span class="en">Projects</span></h3>
-        <p><span class="it">Gestisci tutti i tuoi progetti video in un'unica vista.</span><span class="en">Manage all your video projects in one view.</span></p>
-        <div class="feature-tags"><span class="kw">Dashboard</span></div>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></div>
+        <h3 data-i18n="app.projects.title"></h3>
+        <p data-i18n="app.projects.text"></p>
       </article>
-      <article class="feature-card">
-        <div class="feature-icon has-zoom is-zoomable"><img src="assets/img/10-libreria.webp" alt="Libreria modelli" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
-        <h3><span class="it">Libreria</span><span class="en">Library</span></h3>
-        <p><span class="it">Visualizza e gestisci i 5 slot modello con hash check.</span><span class="en">View and manage 5 model slots with hash check.</span></p>
-        <div class="feature-tags"><span class="kw">Modelli</span></div>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+        <h3 data-i18n="app.library.title"></h3>
+        <p data-i18n="app.library.text"></p>
       </article>
-      <article class="feature-card">
-        <div class="feature-icon has-zoom is-zoomable"><img src="assets/img/11-storico.webp" alt="Storico generazioni" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
-        <h3><span class="it">Storico</span><span class="en">History</span></h3>
-        <p><span class="it">Rivedi tutte le generazioni passate con parametri e output.</span><span class="en">Review all past generations with params and output.</span></p>
-        <div class="feature-tags"><span class="kw">Storico</span></div>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+        <h3 data-i18n="app.history.title"></h3>
+        <p data-i18n="app.history.text"></p>
       </article>
-      <article class="feature-card">
-        <div class="feature-icon has-zoom is-zoomable"><img src="assets/img/12-configurazione-hardware.webp" alt="Configurazione hardware" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
-        <h3><span class="it">Hardware</span><span class="en">Hardware</span></h3>
-        <p><span class="it">Monitoraggio GPU, VRAM, RAM in tempo reale.</span><span class="en">Real-time GPU, VRAM, RAM monitoring.</span></p>
-        <div class="feature-tags"><span class="kw">Telemetria</span></div>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></div>
+        <h3 data-i18n="app.settings.title"></h3>
+        <p data-i18n="app.settings.text"></p>
       </article>
-      <article class="feature-card">
-        <div class="feature-icon has-zoom is-zoomable"><img src="assets/img/13-config-motore.webp" alt="Configurazione motore" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
-        <h3><span class="it">Motore</span><span class="en">Engine</span></h3>
-        <p><span class="it">Avvia, ferma, riavvia ComfyUI headless con un click.</span><span class="en">Start, stop, restart headless ComfyUI in one click.</span></p>
-        <div class="feature-tags"><span class="kw">Controllo</span></div>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+        <h3 data-i18n="app.help.title"></h3>
+        <p data-i18n="app.help.text"></p>
       </article>
-      <article class="feature-card">
-        <div class="feature-icon has-zoom is-zoomable"><img src="assets/img/15-help-modal.webp" alt="Help modal" style="width:100%;height:100%;object-fit:cover;border-radius:10px;"></div>
-        <h3><span class="it">Aiuto</span><span class="en">Help</span></h3>
-        <p><span class="it">Documentazione integrata, shortcut, FAQ contestuali.</span><span class="en">Integrated docs, shortcuts, contextual FAQ.</span></p>
-        <div class="feature-tags"><span class="kw">Guida</span></div>
+      <article class="feature-card reveal">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <h3 data-i18n="app.setup.title"></h3>
+        <p data-i18n="app.setup.text"></p>
       </article>
     </div>
   </section>
 
-  <!-- ===== ECOSISTEMA ===== -->
-  <section id="ecosistema" class="section-lg wrap reveal">
+  <!-- ===== DENTRO IL COFANO (link motore) ===== -->
+  <section class="section-lg wrap reveal-stagger" id="cofano">
     <div class="section-head reveal">
-      <h2 data-i18n="eco.title"></h2>
-      <p class="section-lead reveal" data-i18n="eco.lead"></p>
+      <h2 data-i18n="home.cofano.title"></h2>
+      <p class="section-lead reveal" data-i18n="home.cofano.lead"></p>
     </div>
-    <div class="eco-hub-wrap reveal">
-      <div class="eco-center">
-        <div class="eco-center-id">
-          <span class="eco-node-dot"></span>
-          <div>
-            <strong data-i18n="eco.hub.title">marcoand75.github.io</strong>
-            <small data-i18n="eco.hub.text">Sito principale — hub dell'ecosistema</small>
-          </div>
-        </div>
-      </div>
-      <div class="eco-spokes">
-        <a class="eco-spoke" href="https://marcoand75.github.io/" target="_blank" rel="noopener noreferrer">
-          <div class="eco-spoke-head"><b>Sito principale</b></div>
-          <p>Hub dell'ecosistema di progetti AI locali.</p>
-          <div class="eco-spoke-foot"><span class="it">marcoand75.github.io</span><span class="en">marcoand75.github.io</span></div>
-        </a>
-        <a class="eco-spoke" href="download.html">
-          <div class="eco-spoke-head"><b>Download</b></div>
-          <p>Pacchetto portable e installer per Windows.</p>
-          <div class="eco-spoke-foot">download.html</div>
-        </a>
-        <a class="eco-spoke" href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer">
-          <div class="eco-spoke-head"><b>Repository</b></div>
-          <p>Codice sorgente e issue tracker.</p>
-          <div class="eco-spoke-foot">GitHub</div>
-        </a>
-        <a class="eco-spoke" href="comfyui.html">
-          <div class="eco-spoke-head"><b>ComfyUI</b></div>
-          <p>Il motore di workflow più usato al mondo.</p>
-          <div class="eco-spoke-foot">comfyui.html</div>
-        </a>
-        <a class="eco-spoke" href="h3model.html">
-          <div class="eco-spoke-head"><b>MiniMax H3</b></div>
-          <p>Il modello video-audio nativo.</p>
-          <div class="eco-spoke-foot">h3model.html</div>
-        </a>
-      </div>
+    <div class="feature-grid reveal-stagger">
+      <a class="feature-card reveal" href="engine.html">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+        <h3 data-i18n="home.cofano.engine.title"></h3>
+        <p data-i18n="home.cofano.engine.text"></p>
+        <span class="pill"><span class="it">Sotto il cofano →</span><span class="en">Under the hood →</span></span>
+      </a>
+      <a class="feature-card reveal" href="comfyui.html">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <h3 data-i18n="home.cofano.comfyui.title"></h3>
+        <p data-i18n="home.cofano.comfyui.text"></p>
+        <span class="pill"><span class="it">Il motore di workflow →</span><span class="en">The workflow engine →</span></span>
+      </a>
+      <a class="feature-card reveal" href="h3model.html">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg></div>
+        <h3 data-i18n="home.cofano.model.title"></h3>
+        <p data-i18n="home.cofano.model.text"></p>
+        <span class="pill"><span class="it">Il modello generativo →</span><span class="en">The generative model →</span></span>
+      </a>
     </div>
   </section>
 
-  <!-- ===== FAQ ===== -->
-  <section id="faq" class="section-lg wrap reveal-stagger">
+  <!-- ===== FAQ RAPIDA ===== -->
+  <section class="section-lg wrap reveal-stagger" id="faq">
     <div class="section-head reveal">
       <h2 data-i18n="faq.title"></h2>
     </div>
     <div class="feature-grid reveal-stagger">
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <h3 data-i18n="faq.card.offline.q"></h3>
         <p data-i18n="faq.card.offline.a"></p>
       </article>
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></div>
         <h3 data-i18n="faq.card.vram.q"></h3>
         <p data-i18n="faq.card.vram.a"></p>
       </article>
-      <article class="feature-card">
+      <article class="feature-card reveal">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
         <h3 data-i18n="faq.card.privacy.q"></h3>
         <p data-i18n="faq.card.privacy.a"></p>
@@ -353,12 +321,14 @@
   </section>
 
   <!-- ===== CTA FINALE ===== -->
-  <section class="cta-section reveal">
-    <h3><span class="it">Pronto a trasformare la tua GPU in uno studio video AI?</span><span class="en">Ready to turn your GPU into an AI video studio?</span></h3>
-    <p><span class="it">Scarica MiniMax H3 Studio, segui il setup guidato e genera il tuo primo video con audio stereo in pochi minuti.</span><span class="en">Download MiniMax H3 Studio, follow the guided setup and generate your first video with stereo audio in minutes.</span></p>
-    <div class="cta">
-      <a class="btn primary lg" href="download.html" data-i18n="home.hero.cta.download">Scarica ora</a>
-      <a class="btn ghost lg" href="https://github.com/marcoand75/MinimaxH3-Studio" target="_blank" rel="noopener noreferrer" data-i18n="home.hero.cta.repo">Vedi su GitHub</a>
+  <section class="section-lg wrap reveal">
+    <div class="cta-section">
+      <h2><span class="it" data-i18n="home.cta.final.title.it"></span><span class="en" data-i18n="home.cta.final.title.en"></span></h2>
+      <p><span class="it" data-i18n="home.cta.final.lead.it"></span><span class="en" data-i18n="home.cta.final.lead.en"></span></p>
+      <div class="cta">
+        <a class="btn primary lg" href="download.html" data-i18n="home.cta.download"></a>
+        <a class="btn ghost lg" href="install.html" data-i18n="nav.install"></a>
+      </div>
     </div>
   </section>
 
