@@ -702,6 +702,8 @@ function initScrollFX() {
     progressBar = document.createElement('div');
     progressBar.className = 'scroll-progress';
     progressBar.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('span');
+    progressBar.appendChild(fill);
     header.appendChild(progressBar);
   }
 
@@ -754,16 +756,26 @@ function initScrollFX() {
 }
 
 function init() {
-  initTabs();
-  initPipelines();
-  initFilters();
-  initNav();
-  initCounters();
-  initReveals();
-  initLightbox();
-  initScrollFX();
+  // applyLang/applyTheme per prime: impostano lingua e tema prima dei componenti.
   applyLang();
   applyTheme();
+  // Ogni init è isolato: un errore in un componente non deve bloccare gli altri.
+  [
+    initTabs,
+    initPipelines,
+    initFilters,
+    initNav,
+    initCounters,
+    initReveals,
+    initLightbox,
+    initScrollFX,
+  ].forEach((fn) => {
+    try {
+      fn();
+    } catch (error) {
+      console.error(`[H3Site] ${fn.name} failed:`, error);
+    }
+  });
 }
 
 if (document.readyState === 'loading') {

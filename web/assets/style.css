@@ -156,6 +156,11 @@ hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
 }
 
 /* ---------- 3. LAYOUT ----------------------------------------------------- */
+
+/* Spans bilingui: solo la lingua attiva è visibile */
+html[lang="en"] .it { display: none !important; }
+html[lang="it"] .en { display: none !important; }
+
 .wrap {
   width: 100%;
   max-width: var(--max);
@@ -165,6 +170,10 @@ hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
 
 .section { padding-block: clamp(48px, 8vw, 84px); }
 .section-lg { padding-block: clamp(64px, 10vw, 116px); }
+
+/* Separatori leggeri tra le sezioni */
+main > section { border-bottom: 1px solid color-mix(in srgb, var(--line) 72%, transparent); }
+main > section:last-of-type { border-bottom: 0; }
 
 .section-head { max-width: 720px; margin-bottom: clamp(24px, 4vw, 44px); }
 .section-head h2 {
@@ -220,6 +229,12 @@ hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: saturate(1.6) blur(12px);
   border-bottom: 1px solid var(--line);
+  transition: border-color var(--dur), box-shadow var(--dur), background var(--dur);
+}
+.top.is-scrolled {
+  border-bottom-color: var(--line-2);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.14);
+  background: color-mix(in srgb, var(--bg) 96%, transparent);
 }
 
 .nav {
@@ -325,6 +340,8 @@ hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
   transform: translateY(-8px);
   transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease), visibility var(--dur);
 }
+/* site.js applica .is-open al .nav-group e .open al menu mobile */
+.nav-group.is-open .nav-dropdown,
 .nav-dropdown.open {
   opacity: 1;
   visibility: visible;
@@ -836,6 +853,24 @@ hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
   letter-spacing: -0.03em;
   font-weight: 800;
 }
+/* Titolo hero con gradiente sulla parte accento e sulle righe bilingui */
+.hero h1 .accent,
+.hero h1 .it,
+.hero h1 .en {
+  background: linear-gradient(135deg, var(--sec-a) 0%, var(--sec-b) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-title .accent,
+.hero h1 .accent { color: var(--sec-a); }
+.hero-title .accent {
+  background: linear-gradient(135deg, var(--sec-a) 0%, var(--sec-b) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.accent { color: var(--sec-a); }
 .hero-title {
   margin: 16px 0 18px;
   font-size: clamp(30px, 5.4vw, 50px);
@@ -863,6 +898,7 @@ hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
 }
 .hero-badge svg { width: 15px; height: 15px; }
 
+.hero-face-wrap { position: relative; }
 .hero-face-frame {
   position: relative;
   border-radius: var(--radius-xl);
@@ -871,6 +907,10 @@ hr { border: none; border-top: 1px solid var(--line); margin: 40px 0; }
   background: var(--surface);
   box-shadow: var(--shadow-lg);
 }
+/* Screenshot in contenitori con sfondo scuro */
+.dark-screen { background: #0b0d13; padding: 8px; }
+.fit-contain { object-fit: contain; }
+.fit-top { object-fit: cover; object-position: top; }
 .hero-face-frame img { width: 100%; }
 .hero-face-frame::after {
   content: "";
@@ -1016,8 +1056,11 @@ footer a:hover { text-decoration: underline; }
     background: var(--surface-2);
     margin: 4px 0 4px 12px;
     display: none;
+    opacity: 1;
+    visibility: visible;
+    transform: none;
   }
-  .nav-dropdown.open { display: grid; }
+  .nav-group.is-open .nav-dropdown { display: grid; }
   .nav-drop-btn { display: grid !important; }
 }
 
@@ -1051,7 +1094,113 @@ footer a:hover { text-decoration: underline; }
   .back-to-top { transition: none; }
 }
 
-/* ---------- 10. COMPONENTI SPECIFICI (modelli, ecosistema, step) ---------- */
+/* ---------- 10. LIGHTBOX (zoom immagini) ---------- */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.lightbox[hidden] { display: none; }
+
+.lightbox-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(8, 10, 16, 0.92);
+  backdrop-filter: blur(6px);
+  animation: fadeIn var(--dur) var(--ease);
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.lightbox-panel {
+  position: relative;
+  z-index: 1;
+  max-width: min(1400px, 96vw);
+  max-height: 90vh;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  animation: fadeUp var(--dur) var(--ease);
+}
+.lightbox-image {
+  max-width: 100%;
+  max-height: 80vh;
+  margin-inline: auto;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-lg);
+  cursor: zoom-out;
+}
+.lightbox-panel.is-actual .lightbox-image {
+  max-width: none;
+  max-height: none;
+  width: auto;
+  height: auto;
+  cursor: zoom-out;
+}
+.lightbox-caption {
+  text-align: center;
+  font-size: 14px;
+  color: #c3c9d6;
+}
+
+.lightbox-controls {
+  position: absolute;
+  inset: auto 0 -56px 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+.lightbox-counter {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #c3c9d6;
+  font-variant-numeric: tabular-nums;
+}
+.lightbox-btn {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  color: #f0f2f7;
+  background: rgba(30, 36, 50, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background var(--dur), transform var(--dur) var(--ease);
+}
+.lightbox-btn:hover { background: rgba(52, 62, 84, 0.95); transform: scale(1.08); }
+.lightbox-btn svg { width: 20px; height: 20px; }
+.lightbox-close { position: absolute; top: -52px; right: 0; z-index: 2; }
+.lightbox-hint { display: none; }
+
+/* Badge zoom sulle immagini */
+.shot.has-zoom, .step-image.has-zoom { position: relative; }
+.zoom-badge {
+  position: absolute;
+  right: 10px;
+  bottom: 26px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  color: #fff;
+  background: rgba(20, 22, 29, 0.82);
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity var(--dur);
+  pointer-events: none;
+}
+.step-image .zoom-badge { bottom: 10px; }
+.shot:hover .zoom-badge, .step-image:hover .zoom-badge, img:focus-visible + .zoom-badge { opacity: 1; }
+.zoom-badge svg { width: 16px; height: 16px; }
+
+.is-zoomable { cursor: zoom-in; }
+
+/* ---------- 11. COMPONENTI SPECIFICI (modelli, ecosistema, step) ---------- */
 
 /* Content block generico (sezioni di testo) */
 .content-block {

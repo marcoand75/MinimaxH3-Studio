@@ -27,7 +27,7 @@
 <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-MOCK000"></script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
-<body data-section="ai">
+<body data-section="tech">
 <a class="skip-link" href="#main-content" data-i18n="nav.skip">Vai al contenuto</a>
 
 <header class="top" id="site-header">
@@ -47,14 +47,14 @@
       <a href="index.html" class="nav-link" data-i18n="nav.home">Home</a>
       <a href="download.html" class="nav-link" data-i18n="nav.download">Download</a>
       <div class="nav-group" data-nav-group>
-        <a href="api.html" class="nav-link nav-group-link" data-i18n="nav.tecnica">Tecnica</a>
+        <a href="api.html" class="nav-link nav-group-link active" aria-current="page" data-i18n="nav.tecnica">Tecnica</a>
         <button class="nav-drop-btn" type="button" aria-expanded="false" aria-label="Mostra sottovoci" data-i18n-attr="aria-label:nav.openSub" hidden>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
         <div class="nav-dropdown" role="menu">
           <a href="api.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.api">API</span><small>REST</small></a>
           <a href="architecture.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.arch">Architettura</span><small>Flow</small></a>
-          <a href="models.html" class="nav-sublink active" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
+          <a href="models.html" class="nav-sublink active" aria-current="page" role="menuitem"><span data-i18n="nav.models">Modelli</span><small>5 slot</small></a>
           <a href="engine.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.engine">Motore</span><small>Cofano</small></a>
           <a href="comfyui.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.comfyui">ComfyUI</span><small>Workflow</small></a>
           <a href="h3model.html" class="nav-sublink" role="menuitem"><span data-i18n="nav.h3model">Modello H3</span><small>Generativo</small></a>
@@ -76,6 +76,14 @@
 </header>
 
 <main id="main-content">
+
+  <nav class="breadcrumb wrap" aria-label="Percorso di navigazione">
+    <a href="index.html" data-i18n="nav.home">Home</a>
+    <span aria-hidden="true">/</span>
+    <a href="api.html" data-i18n="nav.tecnica"></a>
+    <span aria-hidden="true">/</span>
+    <span aria-current="page" data-i18n="nav.models"></span>
+  </nav>
 
   <!-- ===== HERO ===== -->
   <section class="tech-hero wrap reveal">
