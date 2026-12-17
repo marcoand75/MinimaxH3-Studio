@@ -1,4 +1,14 @@
 {
+  "ai": {
+    "enhance_prompt": {
+      "it": "✨ Migliora prompt",
+      "en": "✨ Enhance prompt"
+    },
+    "reset_prompts": {
+      "it": "Ripristina default prompt",
+      "en": "Reset default prompts"
+    }
+  },
   "app": {
     "name": "MiniMax H3 Studio",
     "subtitle": {
@@ -224,6 +234,10 @@
     "add": {
       "it": "+ Aggiungi immagine",
       "en": "+ Add image"
+    },
+    "describe_ai": {
+      "it": "✨ Descrivi",
+      "en": "✨ Describe"
     },
     "slot_subject": {
       "it": "Soggetto principale",

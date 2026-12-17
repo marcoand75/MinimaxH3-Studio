@@ -13,6 +13,28 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Risolto — 2026-12-17
 
+- Step 115: integrazione AI verificata e completata. L'AI riceve ora il contesto completo della scena e le descrizioni delle immagini, così i testi generati combaciano con i contenuti effettivamente passati al generatore. Tutto subordinato all'opzione «Attiva AIMODE» nei Settings.
+  - `app/ui/index.html`: nuovo helper `h3AiContext()` che compone il contesto condiviso da tutte le chiamate AI — tier, template, uso della scena, camera, luci, stile, musica, azione, note extra, dialogo, testo sovrapposto, titoli e l'elenco delle immagini di riferimento con ruolo, nome e descrizione. Prima `aiEnhanceField()` passava solo l'ID del tier (`context: state.tier`), quindi l'AI migliorava il testo alla cieca;
+  - `app/ui/index.html`: `aiEnhanceField()` usa ora il contesto completo; `aiComposePrompt()` invia uno spec con chiavi in chiaro (`scene`, `action`, `extra_notes`, `spoken_dialogue`, `text_overlay`, `title_tracks`, `current_prompt`) oltre al blob `pb`, così il modello non deve indovinare la struttura;
+  - `app/ui/index.html`: nuovo pulsante **✨ Migliora prompt** (`#pe-ai-enhance`) che migliora il prompt **già composto** — mantenendo le 6 sezioni obbligatorie, i tag `<Picture N>` e il dialogo `<d>…</d>` — e lo segna come modificato per non essere sovrascritto dalla ricomposizione automatica. Prima non esisteva alcun modo di migliorare il prompt finale;
+  - `app/ui/index.html`: `aiDescribeLibPhoto()` descrive con Vision **tutte** le foto della risorse, non solo la primaria, e salva la descrizione **per singola immagine**;
+  - `app/ui/index.html`: la descrizione per-foto viene propagata allo slot che usa quell'immagine e **segue il cambio foto** con le frecce ‹ › — prima restava quella della foto precedente;
+  - `app/ui/index.html`: il dettaglio dell'item di libreria viene caricato anche quando ha una sola immagine (serviva per la descrizione per-foto);
+  - `app/ui/index.html`: nuovo pulsante **✨ Descrivi** nello slot per le immagini caricate dal disco: la descrizione Vision entra nel prompt accanto al ruolo;
+  - `app/ui/index.html`: badge **AI ✓** sulla miniatura della foto descritta, in Libreria;
+  - `app/ui/index.html`: nuovo pulsante **Ripristina default prompt** nei Settings + `resetAIPrompts()`. Il config salvato su disco conserva i prompt di sistema vecchi, quindi i default aggiornati non si applicavano da soli a un utente già configurato;
+  - `app/resource_library.py`: le immagini dell'item salvano il campo `description` (descrizione AI della singola foto) accanto a `filename` e `rel_path`;
+  - `app/ai_client.py`: `enhance_text()` presenta il contesto in blocchi separati («Scene context» / «Text to improve») e usa 2000 token per un prompt completo contro 500 per un singolo campo;
+  - `app/ai_client.py`: `describe_image()` comunica al vision model che la descrizione finisce verbatim nel prompt e che si deve descrivere solo ciò che è visibile;
+  - `app/config.py`: i prompt di sistema di default ora impongono di non contraddire il contesto ricevuto, di preservare le 6 sezioni e i tag `<Picture N>` nel prompt completo, e di non inventare dettagli assenti dalla foto;
+  - `app/main.py`: nuova rotta `GET /api/v1/ai/default-prompts` che espone i prompt di default per il ripristino;
+  - `app/main.py`: il comportamento di `/api/v1/ai/test` (nessuna guardia AIMODE) è ora esplicitato: è la diagnostica usata per configurare il provider, quindi deve funzionare a modo disattivato;
+  - `app/ui/static/i18n.json`: nuove chiavi `ai.enhance_prompt`, `ai.reset_prompts`, `media.describe_ai` (IT/EN);
+  - `app/ui/static/design-system.css`: stili per il badge `AI ✓` delle foto descritte e per il pulsante «Descrivi» nello slot;
+  - `tests/test_ai_integration.py`: nuovo file con 12 regressioni — il contesto arriva all'AI, il vision model riceve il ruolo, il prompt completo ottiene più token, le 4 endpoint di contenuto rifiutano le chiamate con AIMODE disattivato mentre la diagnostica resta disponibile, i prompt di sistema impongono la fedeltà al contesto, l'endpoint dei default espone le istruzioni correnti;
+  - `tests/test_ai_ui.js`: nuovo file con 58 regressioni — il contesto contiene scena, setting, azione, dialogo e descrizioni delle immagini; il pulsante «Migliora prompt» esiste ed è cablato; la descrizione Vision finisce **misurata sul codice reale** nel prompt composto; il reset dei prompt di sistema è disponibile; badge e stili dedicati;
+  - `docs/guide/settings.md`, `docs/guide/library.md`, `docs/guide/studio.md`: sezioni su AIMODE, descrizioni per-foto in Libreria e pulsanti AI del prompt composto.
+
 - Step 114: review di sicurezza e qualità su export/import progetti, splash desktop e flusso di caricamento. Corretti i casi in cui l'utente restava bloccato o vedeva dati incoerenti.
   - `app/ui/index.html`: nuovo dialog di naming del progetto (`#name-modal`), fuori da `#view-studio` e quindi raggiungibile da Studio, Progetti e Storico. Prima il box per il nome esisteva solo nello Studio: dal Storico la richiesta di conferma terminava con un avviso («assegna un nome nella barra in alto») senza alcun modo per completare l'operazione. Il dialog restituisce il nome inserito e il flusso di caricamento riprende automaticamente;
   - `app/ui/index.html`: `api()` non riusa più il body della risposta: `text()`/`json()` e `blob()` ora usano promise separati. In precedenza l'export .zip poteva fallire con «body has already been consumed» perché la risposta veniva letta come testo e poi come blob;

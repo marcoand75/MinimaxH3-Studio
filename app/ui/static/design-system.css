@@ -1021,6 +1021,14 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
   color: var(--text-primary);
 }
 .media-slot-actions { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+/* Pulsante "Descrivi" nello slot: genera la descrizione AI della singola
+   immagine, che entra nel prompt come descrizione della reference. */
+.media-describe {
+  flex: 0 0 auto;
+  padding: 1px 6px;
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+}
 .slot-legend { margin-top: 10px; font-size: var(--fs-2xs); color: var(--text-muted); display: flex; gap: 12px; flex-wrap: wrap; }
 .slot-badge {
   display: inline-flex;
@@ -1714,6 +1722,20 @@ input.duration-card:read-only { color: var(--text-primary); }
   color: #fff;
   font-size: var(--fs-2xs);
   font-weight: 800;
+}
+/* Badge "AI": la foto ha una descrizione generata dall'AI Vision, che viene
+   usata nel prompt per lo slot che la usa. */
+.lib-img-desc-badge {
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--status-success, #10b981);
+  color: #fff;
+  font-size: var(--fs-2xs);
+  font-weight: 800;
+  cursor: help;
 }
 .lib-img-del {
   position: absolute;

@@ -168,7 +168,14 @@ class ResourceLibraryStore:
             else:
                 continue
             keep_files.add(Path(rel_path).name)
-            saved_imgs.append({"filename": fname, "rel_path": rel_path})
+            # Descrizione specifica della foto (generata dall'AI Vision): e' ciò
+            # che finisce nel prompt per lo slot che usa questa immagine. La
+            # description dell'item resta la descrizione complessiva.
+            saved_imgs.append({
+                "filename": fname,
+                "rel_path": rel_path,
+                "description": str(img.get("description") or "").strip(),
+            })
 
         if not saved_imgs:
             raise ValueError("Carica almeno un'immagine")

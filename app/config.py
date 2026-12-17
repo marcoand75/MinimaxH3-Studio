@@ -254,17 +254,26 @@ class AIPromptsConfig(BaseModel):
 
     vision_describe: str = (
         "You are a visual director for MiniMax H3 video generation. Describe the image concisely in English "
-        "(subject appearance, clothing, pose, key props, environment, lighting, colors). Return only the description."
+        "(subject appearance, clothing, pose, key props, environment, lighting, colors). "
+        "Describe only what is actually visible: never invent subjects or details that are not in the photo. "
+        "The description is used verbatim in the video prompt, so make it precise and self-contained. "
+        "Return only the description."
     )
     enhance_text: str = (
         "You are a prompt enhancer for MiniMax H3. Improve clarity, cinematic detail, and natural flow. "
         "If the field is spoken dialogue, keep the user's language and preserve any <chuckle>, <sighs>, <inhale>, <exhale>, <emm>, <whisper> tags. "
+        "The context below describes the actual scene (setting, camera, lighting, style, action, spoken dialogue) and the reference images with their descriptions: "
+        "use it so the improved text stays consistent with those contents and never contradicts them. "
+        "If the field is the complete H3 prompt, keep the 6 required sections in order and preserve every <Picture N> tag and any <d>...</d> dialogue. "
         "Return only the improved text without quotes or explanations."
     )
     compose_ref2va: str = (
         "You are an expert MiniMax H3 Ref2VA prompt director. Given the JSON specification and reference descriptions, "
         "output a complete English prompt with the exact 6 sections in order:\n"
         "subject_definitions:\nsummary:\nretention_analysis:\ndetailed_description:\noverall_soundscape:\nnon_diegetic_music:\n"
+        "The specification carries the scene (use, camera, lighting, style, music), the action, the extra notes, the spoken dialogue, "
+        "the text overlays, the title tracks and the reference images with their descriptions: describe exactly those contents, "
+        "never contradict them and never invent subjects that are not among the references. "
         "Use <Picture N> tags exactly as assigned, keep spoken dialogue inside <d>...</d>, and follow all timing/title/layout instructions."
     )
     mermaid_flow: str = (

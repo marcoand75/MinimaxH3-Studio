@@ -365,7 +365,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div class="titles-list" id="titles-list"></div>
 </details>
 <details class="advanced-panel step4-full"><summary><span class="queue-title" data-i18n="params.presets_title">Preset rapidi</span></summary><div id="presets" class="chiprow" style="margin-top:8px"></div></details>
-<div class="step4-full"><label for="f-prompt" data-i18n="params.prompt_preview">Prompt composto</label><p class="hint" data-i18n="params.prompt_auto_note">Il prompt viene generato automaticamente da template e impostazioni, ma puoi modificarlo liberamente.</p><div class="prompt-editor"><div class="pe-toolbar"><span class="pe-title" data-i18n="prompt.editor_title">prompt_template.h3</span><button id="btn-compose" class="btn-ghost-sm" type="button" data-i18n="params.recompose">Rigenera</button><button id="pe-ai-compose" class="ai-btn ai-only" type="button">🤖 Componi con AI</button><button id="pe-format" class="btn-ghost-sm" type="button" data-i18n="prompt.format">Formatta</button><button id="pe-copy" class="btn-ghost-sm" type="button" data-i18n="prompt.copy">Copia</button><button id="pe-validate" class="btn-ghost-sm" type="button" data-i18n="prompt.validate">Valida</button><button id="pe-expand" class="btn-ghost-sm" type="button" data-i18n="prompt.expand">Espandi</button><button id="pe-fullscreen" class="btn-ghost-sm" type="button" data-i18n="prompt.fullscreen">Schermo intero</button></div><textarea id="f-prompt" name="prompt" class="pe-area" rows="6"></textarea><div class="pe-footer"><span class="pe-status" id="pe-status" style="padding:0"></span><span class="pe-meta" id="pe-meta">0 · 0</span></div></div></div>
+<div class="step4-full"><label for="f-prompt" data-i18n="params.prompt_preview">Prompt composto</label><p class="hint" data-i18n="params.prompt_auto_note">Il prompt viene generato automaticamente da template e impostazioni, ma puoi modificarlo liberamente.</p><div class="prompt-editor"><div class="pe-toolbar"><span class="pe-title" data-i18n="prompt.editor_title">prompt_template.h3</span><button id="btn-compose" class="btn-ghost-sm" type="button" data-i18n="params.recompose">Rigenera</button><button id="pe-ai-compose" class="ai-btn ai-only" type="button">🤖 Componi con AI</button><button id="pe-ai-enhance" class="ai-btn ai-only" type="button" data-i18n="ai.enhance_prompt">✨ Migliora prompt</button><button id="pe-format" class="btn-ghost-sm" type="button" data-i18n="prompt.format">Formatta</button><button id="pe-copy" class="btn-ghost-sm" type="button" data-i18n="prompt.copy">Copia</button><button id="pe-validate" class="btn-ghost-sm" type="button" data-i18n="prompt.validate">Valida</button><button id="pe-expand" class="btn-ghost-sm" type="button" data-i18n="prompt.expand">Espandi</button><button id="pe-fullscreen" class="btn-ghost-sm" type="button" data-i18n="prompt.fullscreen">Schermo intero</button></div><textarea id="f-prompt" name="prompt" class="pe-area" rows="6"></textarea><div class="pe-footer"><span class="pe-status" id="pe-status" style="padding:0"></span><span class="pe-meta" id="pe-meta">0 · 0</span></div></div></div>
 </div>
 </div>
 <div id="step6" class="step-panel" hidden>
@@ -595,7 +595,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div class="settings-pane" id="set-pane-ai" hidden>
   <div class="app-card">
     <div class="ai-lbl-row"><h3 class="step-name">🤖 AI Mode &amp; Provider OpenAPI (OpenAI-compatible)</h3><label class="avatar-toggle-lbl"><input type="checkbox" id="e-aimode"/><span>Attiva AIMODE</span></label></div>
-    <p class="hint">Abilita i pulsanti di ottimizzazione testi, descrizione immagini (Vision), composizione prompt AI e diagramma Mermaid.</p>
+    <p class="hint">Abilita i pulsanti di ottimizzazione testi, descrizione immagini (Vision), composizione e miglioramento del prompt AI e diagramma Mermaid. Alle chiamate AI viene passato il contesto completo della scena (setting, camera, luci, stile, azione, dialogo e descrizioni delle immagini di riferimento), cosi' i testi generati combaciano con i contenuti che verranno effettivamente prodotti.</p>
     <div class="step4-grid" style="margin-top:8px">
       <div><label for="e-ai-active">Provider attivo</label><div style="display:flex;gap:6px"><select id="e-ai-active" class="fld"></select><button type="button" class="btn btn-secondary btn-sm" id="btn-ai-new">+</button><button type="button" class="btn btn-danger btn-sm" id="btn-ai-del">×</button></div></div>
       <div><label for="e-ai-name">Nome provider</label><input type="text" id="e-ai-name" class="fld" placeholder="Es. Ollama Locale / OpenAI"/></div>
@@ -609,6 +609,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
       <button type="button" class="btn btn-secondary btn-sm" id="btn-ai-test">🔌 Testa connessione &amp; carica modelli</button>
       <button type="button" class="btn btn-primary btn-sm" id="btn-ai-save">💾 Salva impostazioni AI</button>
       <span class="hint" id="ai-test-status" style="align-self:center"></span>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-ai-p-reset" data-i18n="ai.reset_prompts">Ripristina default prompt</button>
     </div>
     <details class="advanced-panel" style="margin-top:10px"><summary><span class="queue-title">Prompt di sistema LLM (istruzioni &amp; formati)</span></summary>
       <div class="step4-grid" style="margin-top:8px">
@@ -2274,7 +2275,7 @@ function renderMediaSlots(){
       +'<div class="media-slot-header"><span class="slot-num">'+slot.index+'</span><span class="slot-role">'+esc(slot.role)+'</span>'+(slot.required?'<span class="slot-required" title="Obbligatorio">*</span>':'')+'</div>'
       +roleSel
       +(hasImg
-        ?thumbHtml+'<div class="media-slot-actions"><span class="hint" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(hasImg.name||'image')+'</span><button class="media-del" type="button" data-idx="'+idx+'" aria-label="Rimuovi">&times;</button></div>'
+        ?thumbHtml+'<div class="media-slot-actions"><span class="hint" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(hasImg.name||'image')+'</span>'+(hasImg.libDesc?'':'<button type="button" class="ai-btn ai-only media-describe" data-describe-idx="'+idx+'" data-i18n="media.describe_ai">✨ Descrivi</button>')+'<button class="media-del" type="button" data-idx="'+idx+'" aria-label="Rimuovi">&times;</button></div>'
         :'<button type="button" class="media-add" data-pick-idx="'+slot.index+'"><span data-i18n="media.add">'+esc(t('media.add'))+'</span></button><input type="file" id="media-input-'+slot.index+'" accept="image/*" class="sr-file"/>')
       +libPick
       +'</div>';
@@ -2300,29 +2301,34 @@ function renderMediaSlots(){
       var parts=val.split('|'), cat=parts[0], iid=parts[1], idx=parseInt(sel.dataset.libIdx,10);
       var item=state.libraryItems.find(function(x){ return x.category===cat && x.id===iid; });
       if(!item||!item.thumbnail_url) return;
-      var libImages=[], libNames=[], libIndex=0;
-      if(Number(item.image_count||0)>1){
-        try{
-          var dr=await api('/api/v1/library/'+encodeURIComponent(cat)+'/'+encodeURIComponent(iid));
-          if(dr&&dr.ok){
-            var dj=await dr.json();
-            var det=dj.item||{};
-            var imgs=det.images||[];
-            for(var ii=0;ii<imgs.length;ii++){
-              var one=imgs[ii];
-              if(!one||!one.url) continue;
-              if(det.primary_image&&one.rel_path===det.primary_image) libIndex=libImages.length;
-              libImages.push(one.url);
-              libNames.push(one.filename||'');
-            }
+      var libImages=[], libNames=[], libDescs=[], libIndex=0;
+      // Il dettaglio serve sempre: contiene la descrizione AI della singola
+      // foto, anche quando l'item ha una sola immagine.
+      try{
+        var dr=await api('/api/v1/library/'+encodeURIComponent(cat)+'/'+encodeURIComponent(iid));
+        if(dr&&dr.ok){
+          var dj=await dr.json();
+          var det=dj.item||{};
+          var imgs=det.images||[];
+          for(var ii=0;ii<imgs.length;ii++){
+            var one=imgs[ii];
+            if(!one||!one.url) continue;
+            if(det.primary_image&&one.rel_path===det.primary_image) libIndex=libImages.length;
+            libImages.push(one.url);
+            libNames.push(one.filename||'');
+            // Descrizione AI della singola foto: segue la foto scelta.
+            libDescs.push(one.description||'');
           }
-        }catch(e){ libImages=[]; libNames=[]; libIndex=0; }
-      }
+        }
+      }catch(e){ libImages=[]; libNames=[]; libDescs=[]; libIndex=0; }
       var startUrl=libImages[libIndex]||item.thumbnail_url;
       var dataUrl=await h3UrlToDataUrl(startUrl).catch(function(){return '';});
       if(!dataUrl) return;
       var dispName=(libImages.length>1&&libNames[libIndex])?(item.name+' · '+libNames[libIndex]):(item.name+'.png');
-      state.refImages[idx]={preview:dataUrl,data:dataUrl,name:dispName,libDesc:item.description||'',libName:item.name,libImages:libImages,libNames:libNames,libImageIdx:libIndex};
+      // La descrizione per-foto (AI Vision) ha la precedenza: descrive proprio
+      // l'immagine inserita nello slot. La description dell'item e' il fallback.
+      var slotDesc=(libDescs[libIndex]||item.description||'');
+      state.refImages[idx]={preview:dataUrl,data:dataUrl,name:dispName,libDesc:slotDesc,libName:item.name,libImages:libImages,libNames:libNames,libDescs:libDescs,libImageIdx:libIndex};
       var slotDef=slots.filter(function(s){ return s.index-1===idx; })[0];
       if(!state.pb.roles[idx]&&slotDef) state.pb.roles[idx]=h3SlotRoleId(lib,slotDef);
       // Il ruolo dello slot resta quello deciso dall'utente (o il default del
@@ -2345,6 +2351,9 @@ function renderMediaSlots(){
       if(!dataUrl) return;
       im.preview=dataUrl; im.data=dataUrl; im.libImageIdx=n;
       if(im.libNames&&im.libNames[n]) im.name=(im.libName||'')+' · '+im.libNames[n];
+      // La descrizione segue la foto: senza questo lo slot continuava a
+      // portare nel prompt la descrizione della foto precedente.
+      if(im.libDescs&&im.libDescs.length) im.libDesc=im.libDescs[n]||'';
       state.promptEdited=false;
       renderMediaSlots();
       renderStepPanels();
@@ -2355,6 +2364,9 @@ function renderMediaSlots(){
       var inp=document.getElementById('media-input-'+btn.dataset.pickIdx);
       if(inp) inp.click();
     };
+  });
+  wrap.querySelectorAll('[data-describe-idx]').forEach(function(btn){
+    btn.onclick=function(){ aiDescribeSlot(parseInt(btn.dataset.describeIdx,10),this); };
   });
   slots.forEach(function(slot){
     var input=document.getElementById('media-input-'+slot.index);
@@ -2671,6 +2683,21 @@ async function saveAIConfig(){
   renderAIForm();
   notify('Impostazioni AI salvate');
 }
+// Ripristina i prompt di sistema alle istruzioni correnti: il config salvato
+// su disco conserva i prompt vecchi, quindi i default aggiornati non si
+// applicherebbero da soli a un utente gia' configurato.
+async function resetAIPrompts(btn){
+  var r=await api('/api/v1/ai/default-prompts');
+  if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+  var p=(await r.json()).prompts||{};
+  var map={ 'e-ai-p-vision':'vision_describe', 'e-ai-p-enhance':'enhance_text', 'e-ai-p-compose':'compose_ref2va', 'e-ai-p-mermaid':'mermaid_flow' };
+  Object.keys(map).forEach(function(elId){
+    var el=document.getElementById(elId);
+    if(el && p[map[elId]]) el.value=p[map[elId]];
+  });
+  if(btn) btn.disabled=false;
+  notify('Prompt di sistema ripristinati: salva per applicarli');
+}
 async function testAIConfig(){
   var st=document.getElementById('ai-test-status'); if(st) st.textContent='Test in corso...';
   var r=await api('/api/v1/ai/test',{method:'POST',body:JSON.stringify({
@@ -2683,40 +2710,154 @@ async function testAIConfig(){
   if(dl) dl.innerHTML=(d.models||[]).map(function(m){ return '<option value="'+esc(m)+'"></option>'; }).join('');
   if(st) st.textContent='OK · '+(d.models||[]).length+' modelli trovati';
 }
+// Contesto condiviso dalle chiamate AI: oltre al testo da migliorare, all'AI
+// arrivano scena, descrizioni delle immagini, azione e setting. Senza questo
+// l'AI migliorava il testo alla cieca e il risultato non combaciava con i
+// contenuti effettivamente passati al generatore.
+function h3AiContext(extra){
+  var pb=state.pb||{}, parts=[];
+  parts.push('tier: '+(state.tier||'n/d'));
+  parts.push('template: '+(pb.template||'n/d'));
+  parts.push('scene use: '+(pb.sceneUse||'n/d'));
+  parts.push('camera: '+(pb.camera||'n/d'));
+  parts.push('lighting: '+(pb.lighting||'n/d'));
+  parts.push('style: '+(pb.style||'n/d'));
+  parts.push('music: '+(pb.music||'n/d'));
+  if(pb.action) parts.push('action: '+pb.action);
+  if(pb.extra) parts.push('extra notes: '+pb.extra);
+  if(pb.speechText) parts.push('spoken dialogue: '+pb.speechText);
+  if(pb.textOverlay) parts.push('text overlay: '+pb.textOverlay);
+  if((pb.titleTracks||[]).length) parts.push('title tracks: '+pb.titleTracks.length);
+  // Descrizioni delle reference: sono cio' che il modello deve combinare.
+  var refs=(state.refImages||[]).map(function(img,i){
+    if(!img) return null;
+    return 'image '+(i+1)+' ('+((state.pb.roles&&state.pb.roles[i])||'reference')+')'
+      +(img.name?': '+img.name:'')
+      +(img.libDesc?': '+img.libDesc:'');
+  }).filter(Boolean);
+  if(refs.length) parts.push('reference images:\n- '+refs.join('\n- '));
+  if(extra) parts.push(String(extra));
+  return parts.join('\n');
+}
 async function aiEnhanceField(elId,kind,btn){
   var el=document.getElementById(elId); if(!el) return;
   var txt=(el.value||'').trim(); if(!txt){ notify('Scrivi prima un testo da migliorare','error'); return; }
   if(btn) btn.disabled=true;
   try{
-    var r=await api('/api/v1/ai/enhance',{method:'POST',body:JSON.stringify({text:txt,kind:kind,context:state.tier||''})});
+    var r=await api('/api/v1/ai/enhance',{method:'POST',body:JSON.stringify({text:txt,kind:kind,context:h3AiContext()})});
     if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
     var d=await r.json();
     if(d.text){ el.value=d.text; if(el.oninput) el.oninput(); notify('Testo ottimizzato con AI'); }
   }finally{ if(btn) btn.disabled=false; }
 }
-async function aiDescribeLibPhoto(btn){
-  var imgs=state.libForm.images||[];
-  var img=imgs[state.libForm.primary_index||0]||imgs[0];
-  if(!img){ notify('Carica prima almeno una foto','error'); return; }
-  var imgUrl=img.data||img.preview||img.url||'';
-  if(imgUrl && imgUrl.indexOf('data:')!==0) imgUrl=await h3UrlToDataUrl(imgUrl).catch(function(){return '';});
-  if(!imgUrl) return;
+// Descrive con Vision l'immagine di uno slot e salva la descrizione: entra
+// nel prompt finale come descrizione della reference.
+async function aiDescribeSlot(idx,btn){
+  var img=state.refImages[idx];
+  if(!img||!img.data){ notify('Seleziona prima un\'immagine','error'); return; }
   if(btn) btn.disabled=true;
   try{
-    var r=await api('/api/v1/ai/describe-image',{method:'POST',body:JSON.stringify({image:imgUrl,role:state.libCat})});
+    var r=await api('/api/v1/ai/describe-image',{method:'POST',body:JSON.stringify({
+      image:img.data,
+      role:(state.pb.roles&&state.pb.roles[idx])||'reference'
+    })});
     if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
     var d=await r.json();
-    var ld=document.getElementById('lib-desc'); if(ld && d.description){ ld.value=d.description; notify('Descrizione generata con Vision'); }
+    if(d.description){
+      img.libDesc=d.description;
+      state.promptEdited=false;
+      renderMediaSlots();
+      renderStepPanels();
+      notify('Immagine descritta con AI');
+    }
+  }finally{ if(btn) btn.disabled=false; }
+}
+// Migliora il prompt gia' composto, passando all'AI il contesto completo
+// (scena, descrizioni immagini, azione, setting) cosi' il risultato combacia
+// con i contenuti che verranno effettivamente generati.
+async function aiEnhancePrompt(btn){
+  var fp=document.getElementById('f-prompt'); if(!fp) return;
+  var txt=(fp.value||state.genForm.prompt||'').trim();
+  if(!txt){ notify('Il prompt e\' vuoto: componilo o scrivilo prima','error'); return; }
+  if(btn) btn.disabled=true;
+  try{
+    var r=await api('/api/v1/ai/enhance',{method:'POST',body:JSON.stringify({
+      text:txt,
+      kind:'prompt',
+      context:h3AiContext('The text to improve is the complete MiniMax H3 prompt. Preserve the 6 required sections (subject_definitions, summary, retention_analysis, detailed_description, overall_soundscape, non_diegetic_music) in order, keep every <Picture N> tag and any <d>...</d> dialogue intact, and make the descriptions match the reference images and the action and setting described above.')
+    })});
+    if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
+    var d=await r.json();
+    if(d.text){
+      state.genForm.prompt=d.text;
+      state.promptEdited=true;
+      fp.value=d.text;
+      if(fp.oninput) fp.oninput();
+      updatePromptMeta();
+      notify('Prompt migliorato con AI');
+    }
+  }finally{ if(btn) btn.disabled=false; }
+}
+// Descrive con Vision ogni foto della risorsa: la descrizione viene salvata
+// per singola immagine, cosi' lo slot che usa quella foto porta nel prompt
+// la descrizione corretta (non quella della foto primaria).
+async function aiDescribeLibPhoto(btn){
+  var imgs=state.libForm.images||[];
+  if(!imgs.length){ notify('Carica prima almeno una foto','error'); return; }
+  if(btn) btn.disabled=true;
+  try{
+    var descs=[], failed=0;
+    for(var i=0;i<imgs.length;i++){
+      var imgUrl=imgs[i].data||imgs[i].preview||imgs[i].url||'';
+      if(imgUrl && imgUrl.indexOf('data:')!==0) imgUrl=await h3UrlToDataUrl(imgUrl).catch(function(){return '';});
+      if(!imgUrl){ failed++; continue; }
+      try{
+        var r=await api('/api/v1/ai/describe-image',{method:'POST',body:JSON.stringify({image:imgUrl,role:state.libCat})});
+        if(!r.ok){ failed++; continue; }
+        var d=await r.json();
+        if(!d.description){ failed++; continue; }
+        descs.push(d.description);
+        if(imgs[i]) imgs[i].description=d.description;
+      }catch(e){ failed++; }
+    }
+    if(descs.length){
+      // La descrizione complessiva dell'item e' l'unione di quelle per-foto.
+      var joined=descs.join(' / ');
+      state.libForm.description=joined;
+      var ld=document.getElementById('lib-desc'); if(ld) ld.value=joined;
+      renderLibraryFormMedia();
+      notify('Descrizione generata con Vision ('+descs.length+(failed?'/'+(descs.length+failed):'')+' foto)');
+    }else{
+      notify('Descrizione AI non riuscita','error');
+    }
   }finally{ if(btn) btn.disabled=false; }
 }
 async function aiComposePrompt(btn){
   if(btn) btn.disabled=true;
   try{
-    var spec={tier:state.tier,pb:state.pb,modifiers:state.modifiers,duration_sec:state.genForm.duration_sec,refs:(state.refImages||[]).map(function(r,i){return r?{index:i+1,role:(state.pb.roles&&state.pb.roles[i])||'character',name:r.name,description:r.libDesc||''}:null;}).filter(Boolean)};
+    var pb=state.pb||{};
+    // Spec con chiavi in chiaro: il modello deve poter combinare scena,
+    // descrizioni delle immagini, azione e setting senza indovinare la
+    // struttura di state.pb.
+    var spec={
+      tier:state.tier,
+      template:pb.template,
+      scene:{use:pb.sceneUse,camera:pb.camera,lighting:pb.lighting,style:pb.style,music:pb.music},
+      action:pb.action||'',
+      extra_notes:pb.extra||'',
+      spoken_dialogue:pb.speechText||'',
+      text_overlay:pb.textOverlay||'',
+      title_tracks:pb.titleTracks||[],
+      modifiers:state.modifiers,
+      duration_sec:state.genForm.duration_sec,
+      current_prompt:state.genForm.prompt||'',
+      refs:(state.refImages||[]).map(function(r,i){return r?{index:i+1,role:(state.pb.roles&&state.pb.roles[i])||'character',name:r.name,description:r.libDesc||''}:null;}).filter(Boolean),
+      pb:state.pb
+    };
     var r=await api('/api/v1/ai/compose-prompt',{method:'POST',body:JSON.stringify({spec:spec})});
     if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
     var d=await r.json();
-    if(d.prompt){ state.genForm.prompt=d.prompt; state.promptEdited=true; var fp=document.getElementById('f-prompt'); if(fp) fp.value=d.prompt; updatePromptMeta(); notify('Prompt composto con AI'); }
+    if(d.prompt){ state.genForm.prompt=d.prompt; state.promptEdited=true; var fp=document.getElementById('f-prompt'); if(fp){ fp.value=d.prompt; if(fp.oninput) fp.oninput(); } updatePromptMeta(); notify('Prompt composto con AI'); }
   }finally{ if(btn) btn.disabled=false; }
 }
 async function aiGenerateMermaid(btn){
@@ -3477,7 +3618,10 @@ function renderLibraryFormMedia(){
   if(strip){
     strip.innerHTML=(state.libForm.images||[]).map(function(img,idx){
       var isP=(idx===state.libForm.primary_index);
-      return '<div class="lib-img-item'+(isP?' primary':'')+'" data-limg="'+idx+'"><img src="'+esc(img.preview||img.url||img.data)+'" alt=""/>'+(isP?'<span class="lib-img-badge">★ Primaria</span>':'')+'<button type="button" class="lib-img-del" data-ldel="'+idx+'">×</button></div>';
+      // Badge con la descrizione AI della singola foto: e' il testo che
+      // finisce nel prompt per lo slot che usa questa immagine.
+      var hasDesc=!!(img.description||'').trim();
+      return '<div class="lib-img-item'+(isP?' primary':'')+'" data-limg="'+idx+'"><img src="'+esc(img.preview||img.url||img.data)+'" alt=""/>'+(isP?'<span class="lib-img-badge">★ Primaria</span>':'')+(hasDesc?'<span class="lib-img-desc-badge" title="'+esc(img.description)+'">AI ✓</span>':'')+'<button type="button" class="lib-img-del" data-ldel="'+idx+'">×</button></div>';
     }).join('');
     strip.querySelectorAll('[data-limg]').forEach(function(el){
       el.onclick=function(ev){ if(ev.target.dataset.ldel!==undefined) return; state.libForm.primary_index=parseInt(el.dataset.limg,10); renderLibraryFormMedia(); };
@@ -3515,7 +3659,9 @@ async function editLibraryItem(cat, id){
   var it=(await r.json()).item;
   var pIdx=0;
   (it.images||[]).forEach(function(im,i){ if(im.rel_path===it.primary_image) pIdx=i; });
-  state.libForm={id:it.id, name:it.name||'', description:it.description||'', images:(it.images||[]).map(function(im){ return {filename:im.filename, rel_path:im.rel_path, preview:im.url}; }), primary_index:pIdx, audio:it.audio||null};
+  // description per-foto: la descrizione Vision della singola immagine, che
+  // finisce nel prompt dello slot che usa quella foto.
+  state.libForm={id:it.id, name:it.name||'', description:it.description||'', images:(it.images||[]).map(function(im){ return {filename:im.filename, rel_path:im.rel_path, preview:im.url, description:im.description||''}; }), primary_index:pIdx, audio:it.audio||null};
   var ln=document.getElementById('lib-name'); if(ln) ln.value=state.libForm.name;
   var ld=document.getElementById('lib-desc'); if(ld) ld.value=state.libForm.description;
   renderLibraryFormMedia();
@@ -4200,6 +4346,7 @@ async function init(){
     safeOn('btn-save-rules','onclick',saveRules);
     safeOn('btn-ai-save','onclick',saveAIConfig);
     safeOn('btn-ai-test','onclick',testAIConfig);
+    safeOn('btn-ai-p-reset','onclick',function(){ resetAIPrompts(this); });
     safeOn('e-aimode','onchange',function(){ saveAIConfig(); });
     safeOn('e-ai-active','onchange',function(){ var ai=h3AiCfg(); ai.active_provider_id=this.value; state.config.ai=ai; renderAIForm(); });
     safeOn('btn-ai-new','onclick',function(){ var ai=h3AiCfg(); var nid='prov_'+Date.now().toString(36); ai.providers.push({id:nid,name:'Nuovo Provider',base_url:'https://api.openai.com/v1',api_key:'',chat_model:'gpt-4o-mini',vision_model:'gpt-4o',timeout_sec:60}); ai.active_provider_id=nid; state.config.ai=ai; renderAIForm(); });
@@ -4208,6 +4355,7 @@ async function init(){
     safeOn('btn-ai-speech','onclick',function(){ aiEnhanceField('f-speech','speech',this); });
     safeOn('btn-ai-extra','onclick',function(){ aiEnhanceField('f-extra','extra',this); });
     safeOn('pe-ai-compose','onclick',function(){ aiComposePrompt(this); });
+    safeOn('pe-ai-enhance','onclick',function(){ aiEnhancePrompt(this); });
     safeOn('btn-rv-mermaid','onclick',function(){ aiGenerateMermaid(this); });
     safeOn('btn-rv-mermaid-copy','onclick',function(){
       var codeEl=document.getElementById('rv-mermaid-code');

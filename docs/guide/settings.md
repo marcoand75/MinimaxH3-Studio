@@ -32,6 +32,41 @@ Controlla il ciclo di vita del motore Mini-ComfyUI e le regole di generazione:
 Configura l'assistente AI che compone il prompt a partire dalle immagini e dai
 parametri.
 
+**L'opzione è disattivata per impostazione predefinita.** Quando **Attiva AIMODE**
+è spento, i pulsanti con l'icona ✨ sono nascosti e le endpoint che generano
+contenuto rispondono con un errore. La diagnostica «Testa connessione» resta
+comunque disponibile: serve proprio a configurare il provider iniziale.
+
+### Provider
+
+Ogni provider è OpenAI-compatible (Ollama in locale, OpenAI, LM Studio,
+vLLM, ecc.). Si configurano:
+
+| Campo | Uso |
+|---|---|
+| **Base URL** | endpoint OpenAPI, es. `http://localhost:11434/v1` |
+| **API Key** | facoltativa per i provider locali |
+| **Chat Model** | usato per comporre e migliorare i testi |
+| **Vision Model** | usato per descrivere le immagini |
+
+Dopo aver scelto un modello, **Testa connessione** verifica la raggiungibilità
+e carica l'elenco dei modelli disponibili.
+
+### Prompt di sistema
+
+Le istruzioni inviate all'AI sono personalizzabili (Vision, Enhance, Prompt
+Director, Mermaid). **Ripristina default prompt** le riporta alle istruzioni
+correnti dell'applicazione: i prompt salvati su disco non vengono aggiornati
+automaticamente quando l'app introduce istruzioni migliori.
+
+:::tip Contesto passato all'AI
+Oltre al testo da migliorare, all'AI arrivano **setting, camera, luci, stile,
+musica, uso della scena, azione, dialogo, testo sovrapposto, titoli e le
+descrizioni di ogni immagine di riferimento** con il suo ruolo. I prompt di
+sistema impongono all'AI di non contraddire questi contenuti, così il risultato
+combacia con ciò che verrà effettivamente generato.
+:::
+
 ## Percorsi, Slot & Rete
 
 Scanner della cartella modelli, file per slot (con validazione degli header),

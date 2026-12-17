@@ -34,3 +34,29 @@ Questa corrispondenza resta corretta anche dopo:
 
 Le immagini della libreria sono riferimenti: non vengono copiate negli slot, ma
 collegate al file sorgente.
+
+## Descrizioni automatiche con AI Vision
+
+Con **Attiva AIMODE** attivo (vedi [Configurazione](settings.md#ai-assistant-aimode))
+compaiono due pulsanti ✨ accanto al campo descrizione:
+
+| Pulsante | Cosa fa |
+|---|---|
+| **✨ Descrivi da foto (Vision)** | descrive **ogni foto** della risorsa con il modello vision |
+| **✨ Migliora** | riscrive la descrizione esistente in modo più cinematico e preciso |
+
+Ogni foto descritta riceve un badge **AI ✓**: la descrizione è salvata **per
+singola immagine**, non solo sull'item.
+
+:::tip Perché la descrizione è per-foto
+Un oggetto con tre foto ha tre descrizioni diverse. Quando inserisci l'item in
+uno slot e poi passi alla seconda foto con le frecce ‹ ›, lo slot continua a
+usare la descrizione della foto selezionata. È la descrizione che finisce nel
+prompt finale, accanto al ruolo dell'immagine.
+:::
+
+:::note
+Le chiamate Vision partono una per foto: con più immagini la richiesta richiede
+altrettanto tempo. Le descrizioni non riuscite vengono segnalate nel messaggio
+di conferma.
+:::

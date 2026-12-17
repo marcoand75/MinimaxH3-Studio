@@ -1137,6 +1137,19 @@ def _get_ai_provider(provider_id: Optional[str] = None) -> dict:
     raise HTTPException(status_code=400, detail="Nessun provider AI configurato")
 
 
+# I prompt di sistema di default servono a ripristinare le istruzioni correnti:
+# il config salvato su disco conserva i prompt vecchi, quindi i default aggiornati
+# non si applicherebbero da soli a un utente gia' configurato.
+@app.get("/api/v1/ai/default-prompts", dependencies=[Depends(verify_api_key)])
+async def ai_default_prompts():
+    from app.config import AIPromptsConfig
+
+    return {"prompts": AIPromptsConfig().model_dump()}
+
+
+# Diagnostica del provider: non richiede AIMODE attivo perche' serve proprio a
+# configurarlo (il pulsante "Testa connessione" resta visibile anche a modo
+# disattivato). Le endpoint che generano contenuto hanno invece la guardia.
 @app.post("/api/v1/ai/test", dependencies=[Depends(verify_api_key)])
 async def ai_test_provider(payload: Dict[str, Any]):
     from app.ai_client import list_models

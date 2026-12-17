@@ -48,6 +48,11 @@ I ruoli vengono **riallineati al loro slot** anche dopo un reload dallo storico
 o dall'apertura di un progetto: lo slot "Scena" mostra sempre le scene, lo slot
 "Oggetto" sempre gli oggetti.
 
+Con **Attiva AIMODE** attivo, lo slot di un'immagine caricata dal disco mostra
+il pulsante **✨ Descrivi**: il modello vision descrive la foto e la
+descrizione entra nel prompt accanto al ruolo, come le descrizioni prodotte
+in Libreria.
+
 ## Passaggio 3 — Modificatori
 
 I modificatori M1-M4 controllano come il motore tratta le reference:
@@ -65,6 +70,27 @@ Modello (Standard/Fast/Ultra), qualità (draft/full/turbo), formato (9:16,
 16:9, 1:1), durata, megapixel, seed e preset di qualità.
 
 ![Parametri](../UI/screenshots/06-studio-step4-parametri.png)
+
+### Prompt composto e pulsanti AI
+
+Il prompt è generato automaticamente da template e impostazioni e resta
+modificabile a mano. Con **Attiva AIMODE** attivo compaiono due pulsanti ✨ nella
+barra dell'editor:
+
+| Pulsante | Cosa fa |
+|---|---|
+| **🤖 Componi con AI** | ricompone il prompt da zero a partire da scena, azione, setting e descrizioni delle immagini |
+| **✨ Migliora prompt** | migliora il prompt **già composto**, mantenendone le 6 sezioni, i tag `<Picture N>` e il dialogo `<d>…</d>` |
+
+Entrambi ricevono il contesto completo della scena: setting, camera, luci,
+stile, musica, uso della scena, azione, dialogo, testo sovrapposto, titoli e
+la descrizione di ogni immagine di riferimento con il suo ruolo. L'AI viene
+istruito a non contraddurre questi contenuti.
+
+:::tip
+Il pulsante **✨ Migliora** accanto a «Descrizione azione», «Testo parlato» e
+«Dettagli extra» migliora quei singoli campi, con lo stesso contesto.
+:::
 
 ## Passaggio 5 — Stile
 

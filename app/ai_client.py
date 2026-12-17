@@ -84,7 +84,14 @@ async def describe_image(
         {
             "role": "user",
             "content": [
-                {"type": "text", "text": f"Role in video: {role_hint}. Describe concisely in English for MiniMax H3 video generation."},
+                {
+                    "type": "text",
+                    "text": (
+                        f"Role in video: {role_hint}. Describe concisely in English for MiniMax H3 video generation. "
+                        "This description is used verbatim in the video prompt: describe only what is visible in this photo, "
+                        "precisely and self-containedly."
+                    ),
+                },
                 {"type": "image_url", "image_url": {"url": image_data_url}},
             ],
         },
@@ -109,18 +116,30 @@ async def enhance_text(
 ) -> str:
     """Migliora/espande un testo utente (azione, dialogo, descrizione, extra)."""
     model = provider.get("chat_model") or provider.get("vision_model") or ""
-    user_msg = f"Field type: {kind}\nContext: {context}\nOriginal text:\n{text}"
+    # Il contesto arriva gia' strutturato (scena, setting, azione, descrizioni
+    # delle immagini): viene presentato in blocchi separati cosi' il modello
+    # distingue il testo da migliorare dai dati di riferimento.
+    user_msg = (
+        f"Field type: {kind}\n"
+        f"--- Scene context (must stay consistent with the improved text) ---\n"
+        f"{context or '(no additional context provided)'}\n"
+        f"--- Text to improve ---\n{text}\n"
+        f"--- End ---\n"
+        "Return only the improved text."
+    )
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_msg},
     ]
+    # Un prompt completo H3 richiede piu' token dei singoli campi.
+    max_tokens = 2000 if kind == "prompt" else 500
     return await chat_completion(
         provider.get("base_url", ""),
         provider.get("api_key", ""),
         model,
         messages,
         temperature=0.5,
-        max_tokens=500,
+        max_tokens=max_tokens,
         timeout_sec=float(provider.get("timeout_sec") or 60.0),
     )
 
