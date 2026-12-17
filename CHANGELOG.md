@@ -10,6 +10,9 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 - Sito di progetto statico bilingue (IT/EN) in `web/`, conforme a `SITE_STANDARD.md` v2.1: homepage user-oriented (potenziale GPU + 6 passi + screenshot Studio), pagina download con pulsanti release (link da definire), pagine tecniche (API, architettura, modelli), installazione e indice documentazione. Analytics mock (`GTM-MOCK000`/`G-MOCK000000`) da sostituire con i container reali. `.github/workflows/pages.yml` ora pubblica `web/` su GitHub Pages.
 - Migliorato sito (v2): componenti dinamici (stats animati, tabs API/docs, pipeline, diagramma topologia, scale-chart porte, process lifecycle), eco-map, FAQ, grafica moderna (hero ampio, badge, chips, card hover, lightbox su screenshot), dizionario i18n esteso IT/EN. Tutte le pagine verificate in browser: i18n completo, immagini caricate, nav/lang/theme funzionanti.
+- Aggiunto `web/models.html`: 5 slot modello con link Hugging Face (UNet, Text Encoder Qwen3-VL, Video/Audio VAE, Turbo LoRA), LoRA extra community dietro agegate 18+ (conferma obbligatoria), testo grande e parole chiave evidenziate.
+- Aggiunto `web/engine.html`: pagina "motore sotto il cofano" con Mini-ComfyUI headless, workflow Ref2VA, ottimizzazioni VRAM, audio stereo nativo, 5 modelli nel motore, perché è invisibile e super utilizzato. Font grandi e descrizioni semplici.
+- Aggiunto `nav.engine` al menu Tecnica e classe CSS `.big`, `.kw`, `.hl-para`, `.callout-lg`, `.agegate-wrap`.
 
 ### Risolto — 2026-12-17
 
