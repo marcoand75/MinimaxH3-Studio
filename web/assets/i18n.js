@@ -43,8 +43,8 @@ const DICT = {
     "stats.refs.value": "1..9",
     "stats.steps.label": "Passi guidati",
     "stats.steps.value": "6",
-    "stats.audio.label": "Audio stereo nativo",
-    "stats.audio.value": "Sì",
+    "stats.audio.label": "Canali audio",
+    "stats.audio.value": "2",
 
     /* Why local */
     "why.title": "Perché in locale, sulla tua GPU",
@@ -350,8 +350,8 @@ const DICT = {
     "stats.refs.value": "1..9",
     "stats.steps.label": "Guided steps",
     "stats.steps.value": "6",
-    "stats.audio.label": "Native stereo audio",
-    "stats.audio.value": "Yes",
+    "stats.audio.label": "Audio channels",
+    "stats.audio.value": "2",
 
     /* Why local */
     "why.title": "Why local, on your GPU",
