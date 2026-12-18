@@ -1300,6 +1300,9 @@ function buildComposedPrompt(lib,params){
   });
 
   var out=['subject_definitions:'];
+  if(params.genForm&&params.genForm.arch_mode==='char_swap'){
+    out.push('* video_1: <Video 1> source clip motion, framing, and original audio.');
+  }
   for(var i=0;i<n;i++){
     var rId=ordered[i].roleId;
     var role=rolesLib[rId]||{definition:rId};
@@ -3346,19 +3349,20 @@ function renderHistoryDetailHtml(j){
   }
   var ppUrl=j.postprocessed_url||'';
   var ppCfg=j.postprocess_config||{};
-  var ppBadge=(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?ppCfg.upscale_mode:'')+(ppCfg.rife_mode&&ppCfg.rife_mode!=='none'?' · '+ppCfg.rife_mode:'');
+  var ppBadge=(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?ppCfg.upscale_mode:'')+(ppCfg.rife_mode&&ppCfg.rife_mode!=='none'?(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?' · ':'')+ppCfg.rife_mode:'');
   var ppHtml='';
   if(ppUrl){
     ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processato ('+esc(ppBadge||'Enhanced')+')</span><a class="btn btn-secondary btn-sm" href="'+esc(ppUrl)+'" download>⬇ Scarica Enhanced</a></div><video src="'+esc(ppUrl)+'" controls muted playsinline preload="metadata"></video></div>';
   }else if(j.postprocess_status==='running'){
-    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>⏳ Post-Processing in corso...</span></div><p class="hint" style="padding:16px">Upscale / RIFE in esecuzione con VRAM dedicata.</p></div>';
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>⏳ Post-Processing in corso...</span>'+(ppBadge?'<span class="badge">'+esc(ppBadge)+'</span>':'')+'</div><p class="hint" style="margin:4px 0">Upscale / RIFE in esecuzione con VRAM dedicata (il video originale è già salvo).</p></div>';
   }else{
-    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processing On-Demand</span></div><div style="display:flex;flex-direction:column;gap:8px;padding:12px"><select class="fld" id="pp-up-'+esc(j.job_id)+'"><option value="fast_2x">Upscale Fast 2x (RealESRGAN)</option><option value="relayvsr_2x">AI Video 2x (RelayVSR)</option><option value="none">Nessun Upscale</option></select><select class="fld" id="pp-rife-'+esc(j.job_id)+'"><option value="2x_48fps">RIFE 2x (48 fps)</option><option value="60fps">RIFE (60 fps)</option><option value="none">Mantieni 24 fps</option></select><button type="button" class="btn btn-primary btn-sm" data-act="run-postprocess" data-id="'+esc(j.job_id)+'">✨ Applica Upscale / RIFE</button></div></div>';
+    var failNote=(j.postprocess_status==='failed')?'<div class="hint" style="color:var(--status-danger)">⚠ Ultimo Pass 2 fallito (originale salvo). Puoi riprovare qui sotto:</div>':'';
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processing On-Demand</span></div><div style="display:flex;flex-direction:column;gap:8px;padding:4px 0">'+failNote+'<select class="fld" id="pp-up-'+esc(j.job_id)+'"><option value="fast_2x">Upscale Fast 2x (RealESRGAN)</option><option value="relayvsr_2x">AI Video 2x (RelayVSR)</option><option value="none">Nessun Upscale</option></select><select class="fld" id="pp-rife-'+esc(j.job_id)+'"><option value="2x_48fps">RIFE 2x (48 fps)</option><option value="60fps">RIFE (60 fps)</option><option value="none">Mantieni 24 fps</option></select><button type="button" class="btn btn-primary btn-sm" data-act="run-postprocess" data-id="'+esc(j.job_id)+'">✨ Applica Upscale / RIFE</button></div></div>';
   }
-  var videosGrid='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">'
-    +'<div class="history-preview-box"><div class="history-preview-head"><span>🎬 Originale · '+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><a class="btn btn-secondary btn-sm" href="/api/v1/jobs/'+esc(j.job_id)+'/export" download>📦 ZIP</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls muted playsinline preload="metadata"></video><div class="frame-extract-bar"><button type="button" class="btn btn-secondary btn-sm" data-act="extract-frames" data-id="'+esc(j.job_id)+'">🎞️ '+esc(t('history.extract_frames'))+'</button></div>'+renderJobFramesHtml(j.job_id)+'</div>'
+  var videosGrid='<div class="history-dual-videos">'
+    +'<div class="history-preview-box"><div class="history-preview-head"><span>🎬 Originale · '+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><a class="btn btn-secondary btn-sm" href="/api/v1/jobs/'+esc(j.job_id)+'/export" download>📦 ZIP</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls muted playsinline preload="metadata"></video><div class="frame-extract-bar"><button type="button" class="btn btn-secondary btn-sm" data-act="extract-frames" data-id="'+esc(j.job_id)+'">🎞️ '+esc(t('history.extract_frames'))+'</button></div>'+renderJobFramesHtml(j.job_id)+'</div>'
     +ppHtml+'</div>';
-  return '<div class="history-detail-grid">'+videosGrid+sideHtml+'</div>';
+  return '<div class="history-detail-grid is-dual">'+videosGrid+sideHtml+'</div>';
 }
 function openFrameZoom(url,label){
   var m=document.getElementById('frame-zoom-modal'), img=document.getElementById('frame-zoom-img'), ttl=document.getElementById('frame-zoom-title');
