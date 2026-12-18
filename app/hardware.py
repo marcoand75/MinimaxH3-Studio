@@ -45,7 +45,7 @@ def _detect_gpu_info() -> Dict[str, Any]:
     except Exception:
         pass
 
-    return {"gpu_name": "Nessuna GPU NVIDIA rilevata", "vram_gb": 0.0, "cuda_available": False}
+    return {"gpu_name": "Nessuna GPU NVIDIA rilevata", "gpu_name_en": "No NVIDIA GPU detected", "vram_gb": 0.0, "cuda_available": False}
 
 
 def detect_hardware_profile() -> Dict[str, Any]:
@@ -62,27 +62,32 @@ def detect_hardware_profile() -> Dict[str, Any]:
         rec_vae = "int8"
         low_vram = False
         summary = "GPU CUDA non rilevata: verificare driver/PyTorch CUDA."
+        summary_en = "CUDA GPU not detected: verify NVIDIA driver / CUDA PyTorch."
     elif vram <= 6.5:
         tier = "6gb"
         rec_unet = "standard"
         rec_vae = "int8"
         low_vram = False
         summary = f"GPU {vram} GB (tier 6 GB): Standard INT8 ConvRot + DynamicVRAM + VAE INT8 Tiled + Turbo 8-step."
+        summary_en = f"GPU {vram} GB (6 GB tier): Standard INT8 ConvRot + DynamicVRAM + INT8 Tiled VAE + 8-step Turbo."
     elif vram <= 11.5:
         tier = "8gb"
         rec_unet = "standard"
         rec_vae = "int8"
         low_vram = False
         summary = f"GPU {vram} GB (tier 8 GB): Standard INT8 ConvRot + DynamicVRAM + VAE INT8 Tiled + Turbo 8-step."
+        summary_en = f"GPU {vram} GB (8 GB tier): Standard INT8 ConvRot + DynamicVRAM + INT8 Tiled VAE + 8-step Turbo."
     else:
         tier = "16gb"
         rec_unet = "standard"
         rec_vae = "fp16"
         low_vram = False
         summary = f"GPU {vram} GB (tier 16+ GB): Standard INT8 ConvRot + VAE INT8/FP16 fino a 1344x768."
+        summary_en = f"GPU {vram} GB (16+ GB tier): Standard INT8 ConvRot + INT8/FP16 VAE up to 1344x768."
 
     return {
         "gpu_name": gpu["gpu_name"],
+        "gpu_name_en": gpu.get("gpu_name_en") or gpu["gpu_name"],
         "vram_gb": vram,
         "cuda_available": gpu["cuda_available"],
         "ram_gb": ram_gb,
@@ -94,6 +99,7 @@ def detect_hardware_profile() -> Dict[str, Any]:
             "video_vae": rec_vae,
             "low_vram_mode": low_vram,
             "summary": summary,
+            "summary_en": summary_en,
         },
     }
 

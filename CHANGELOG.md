@@ -4,6 +4,17 @@ Tutte le modifiche rilevanti a questo progetto sono documentate in questo file.
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
+## [1.3.2] — 2026-12-18
+
+### Aggiunto & Risolto
+
+- **Copertura multilingua completa IT/EN su tutta la UI e i cataloghi ([app/ui/index.html](app/ui/index.html), [app/ui/static/i18n.json](app/ui/static/i18n.json), [app/data/prompt_library.json](app/data/prompt_library.json), [app/models_catalog.json](app/models_catalog.json), [app/hardware.py](app/hardware.py)):**
+  - Tradotti dinamicamente al cambio lingua tutti i menu a tendina di Studio (camera, luce, musica, stile visivo, uso scena, layout/modalità/inquadratura/sfondo Avatar, selettori frame `17n+5` e preview TAESD), template, preset, flag di identità, modificatori M1–M4 e relative note di vincolo.
+  - Tradotti i nomi/descrizioni dei bundle hardware, slot modello, Text Encoder, VAE, 13 Enhancer LoRA, toast AI Assistant, messaggi di blocco/errore, modali, esportazione progetti, dettagli Storico e intera vista **Libreria Risorse** (`#view-library`).
+- **Verifica automatica aggiornamenti GitHub & Notifica in-app ([app/ui/index.html](app/ui/index.html), [app/ui/static/i18n.json](app/ui/static/i18n.json)):**
+  - Controllo automatico non bloccante all'avvio sulle GitHub Releases (con toggle dedicabile in **Configurazione → Aggiornamenti & Info**).
+  - Toast interattivo con azioni rapide (**Scarica e Installa** / **Apri Config**), badge di notifica su tab Configurazione e sottotab Info, barra di avanzamento localizzata IT/EN e link diretto alle Release GitHub.
+
 ## [1.3.1] — 2026-12-18
 
 ### Aggiunto & Risolto

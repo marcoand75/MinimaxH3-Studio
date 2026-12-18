@@ -1,5 +1,5 @@
 {
-  "version": "1.3.1",
+  "version": "1.3.2",
   "updated": "2026-12-18",
   "description": "Libreria parametrica espansa per la composizione dei prompt MiniMax H3 (Ref2VA). Tutti i testi sono modificabili senza toccare il codice: la UI legge questo file via GET /api/v1/prompt-library.",
   "sources": [
@@ -90,46 +90,55 @@
   "cameras": {
     "static": {
       "label": "Statica",
+      "label_en": "Static",
       "shot": "static locked-off shot",
       "movement": "The camera remains completely still."
     },
     "push": {
       "label": "Push-in lento",
+      "label_en": "Slow push-in",
       "shot": "medium shot",
       "movement": "The camera slowly pushes in toward the subject."
     },
     "pull": {
       "label": "Pull-out lento",
+      "label_en": "Slow pull-out",
       "shot": "medium-wide shot",
       "movement": "The camera slowly pulls back to reveal more of the surrounding space."
     },
     "pan": {
       "label": "Panoramica",
+      "label_en": "Pan",
       "shot": "wide shot",
       "movement": "The camera pans smoothly from left to right."
     },
     "tilt": {
       "label": "Tilt verticale",
+      "label_en": "Vertical tilt",
       "shot": "full shot",
       "movement": "The camera tilts smoothly along the vertical axis across the subject and frame."
     },
     "orbit": {
       "label": "Orbita",
+      "label_en": "Orbit",
       "shot": "medium-wide shot",
       "movement": "The camera orbits slowly around the subject."
     },
     "handheld": {
       "label": "Handheld",
+      "label_en": "Handheld",
       "shot": "medium close-up",
       "movement": "The camera follows the action with subtle handheld motion."
     },
     "tracking": {
       "label": "Tracking",
+      "label_en": "Tracking",
       "shot": "full shot",
       "movement": "The camera tracks the subject laterally at a steady pace."
     },
     "dolly_zoom": {
       "label": "Dolly zoom",
+      "label_en": "Dolly zoom",
       "shot": "medium close-up",
       "movement": "The camera dollies while adjusting focal length for a dramatic perspective shift."
     }
@@ -137,80 +146,97 @@
   "lightings": {
     "natural": {
       "label": "Luce naturale",
+      "label_en": "Natural light",
       "text": "Natural soft daylight with gentle shadows."
     },
     "volumetric": {
       "label": "Volumetrica",
+      "label_en": "Volumetric",
       "text": "Volumetric lighting with visible light shafts and soft atmospheric haze."
     },
     "neon": {
       "label": "Neon",
+      "label_en": "Neon",
       "text": "Neon rim lighting with a saturated cyberpunk colour palette."
     },
     "sunset": {
       "label": "Golden hour",
+      "label_en": "Golden hour",
       "text": "Warm golden-hour sunlight with long soft shadows."
     },
     "blue_hour": {
       "label": "Blue hour",
+      "label_en": "Blue hour",
       "text": "Cool twilight blue-hour light balanced with warm practical highlights."
     },
     "studio": {
       "label": "Studio",
+      "label_en": "Studio",
       "text": "Clean studio lighting with soft key and fill illumination."
     },
     "chiaroscuro": {
       "label": "Chiaroscuro",
+      "label_en": "Chiaroscuro",
       "text": "High-contrast chiaroscuro lighting with deep shadows and focused highlights."
     },
     "moonlight": {
       "label": "Luna",
+      "label_en": "Moonlight",
       "text": "Cool moonlight with deep blue shadows."
     }
   },
   "musics": {
     "none": {
       "label": "Nessuna musica",
+      "label_en": "No music",
       "score": "N/A",
       "soundscape": "Clear environmental sound effects and stereo spatial audio."
     },
     "ambient": {
       "label": "Ambient",
+      "label_en": "Ambient",
       "score": "A slow ambient pad with sustained synth layers and no percussion.",
       "soundscape": "Soft environmental ambience and stereo spatial audio."
     },
     "cinematic": {
       "label": "Orchestrale",
+      "label_en": "Orchestral",
       "score": "A cinematic orchestral score at a slow tempo, with sustained strings swelling gently before fading out.",
       "soundscape": "Layered environmental soundscape with stereo spatial audio."
     },
     "electronic": {
       "label": "Elettronica",
+      "label_en": "Electronic",
       "score": "A driving electronic track at a steady tempo, with a low sub pulse and crisp percussion.",
       "soundscape": "Urban environmental sound effects and stereo spatial audio."
     },
     "synthwave": {
       "label": "Synthwave",
+      "label_en": "Synthwave",
       "score": "A retro synthwave track at a mid tempo, with analog arpeggios and gated snare hits.",
       "soundscape": "Night city ambience and stereo spatial audio."
     },
     "lofi": {
       "label": "Lo-fi",
+      "label_en": "Lo-fi",
       "score": "A mellow lo-fi beat at a slow tempo, with warm vinyl crackle and soft drums.",
       "soundscape": "Mellow room ambience and stereo spatial audio."
     },
     "jazz": {
       "label": "Jazz",
+      "label_en": "Jazz",
       "score": "A smooth jazz trio at a slow tempo, with brushed drums and upright bass.",
       "soundscape": "Warm room ambience and stereo spatial audio."
     },
     "acoustic": {
       "label": "Acustica",
+      "label_en": "Acoustic",
       "score": "A warm acoustic guitar arrangement at a gentle tempo with subtle room resonance.",
       "soundscape": "Natural outdoor ambience and stereo spatial audio."
     },
     "rock": {
       "label": "Rock",
+      "label_en": "Rock",
       "score": "An energetic rock track at a fast tempo, with distorted guitars and driving drums.",
       "soundscape": "Energetic environmental sound effects and stereo spatial audio."
     }
@@ -218,34 +244,42 @@
   "styles": {
     "live_action": {
       "label": "Live-action cinematografico",
+      "label_en": "Cinematic live-action",
       "text": "Live-action, cinematic"
     },
     "photoreal": {
       "label": "Fotorealistico",
+      "label_en": "Photorealistic",
       "text": "Photorealistic, natural skin texture, high dynamic range, sharp focus falloff"
     },
     "anime": {
       "label": "Anime / 2D",
+      "label_en": "Anime / 2D",
       "text": "Anime-inspired 2D animation, cel-shaded, expressive linework, saturated palette"
     },
     "documentary": {
       "label": "Documentaristico",
+      "label_en": "Documentary",
       "text": "Documentary realism, natural available light, observational handheld framing, true-to-life colour"
     },
     "film_noir": {
       "label": "Film noir",
+      "label_en": "Film noir",
       "text": "Film noir, high-contrast chiaroscuro, moody shadows, venetian blind highlights"
     },
     "vintage_analog": {
       "label": "Analogico vintage",
+      "label_en": "Vintage analog",
       "text": "Vintage analog film look, soft grain, muted palette, slight halation and gate weave"
     },
     "cgi_3d": {
       "label": "CGI 3D",
+      "label_en": "3D CGI",
       "text": "High-end 3D CGI render, physically based materials, subsurface scattering, cinematic depth of field"
     },
     "watercolor": {
       "label": "Acquarello",
+      "label_en": "Watercolour",
       "text": "Watercolour illustration, soft washes, visible paper texture, gentle ink outlines"
     }
   },
@@ -265,7 +299,9 @@
     {
       "id": "character_scene",
       "name": "Personaggio + scena",
+      "name_en": "Character + scene",
       "desc": "Soggetto in un ambiente",
+      "desc_en": "Subject in an environment",
       "roles": [
         "character",
         "scene"
@@ -277,7 +313,9 @@
     {
       "id": "two_characters",
       "name": "Due personaggi",
+      "name_en": "Two characters",
       "desc": "Personaggio 1 + Personaggio 2 in scena",
+      "desc_en": "Character 1 + Character 2 in scene",
       "roles": [
         "character",
         "character2",
@@ -290,7 +328,9 @@
     {
       "id": "outfit_transfer",
       "name": "Abiti/accessori",
+      "name_en": "Outfit / accessories",
       "desc": "Trasferisci il look da #2",
+      "desc_en": "Transfer look from #2",
       "roles": [
         "character",
         "outfit",
@@ -303,7 +343,9 @@
     {
       "id": "style_transfer",
       "name": "Trasferimento stile",
+      "name_en": "Style transfer",
       "desc": "Applica lo stile visivo di riferimento",
+      "desc_en": "Apply reference visual style",
       "roles": [
         "character",
         "style",
@@ -316,7 +358,9 @@
     {
       "id": "identity",
       "name": "Identità protetta",
+      "name_en": "Protected identity",
       "desc": "Stesso volto, nuovo contesto",
+      "desc_en": "Same face, new context",
       "roles": [
         "character",
         "scene"
@@ -328,7 +372,9 @@
     {
       "id": "portrait",
       "name": "Ritratto cinematico",
+      "name_en": "Cinematic portrait",
       "desc": "Primo piano espressivo",
+      "desc_en": "Expressive close-up",
       "roles": [
         "character"
       ],
@@ -339,7 +385,9 @@
     {
       "id": "action",
       "name": "Azione dinamica",
+      "name_en": "Dynamic action",
       "desc": "Movimento e camera",
+      "desc_en": "Motion and camera movement",
       "roles": [
         "character",
         "scene"
@@ -351,7 +399,9 @@
     {
       "id": "product",
       "name": "Prodotto",
+      "name_en": "Product",
       "desc": "Oggetto in evidenza",
+      "desc_en": "Highlighted object",
       "roles": [
         "prop",
         "scene"
@@ -363,7 +413,9 @@
     {
       "id": "talking_avatar",
       "name": "Avatar parlante (Lip-Sync)",
+      "name_en": "Talking Avatar (Lip-Sync)",
       "desc": "Foto singolo soggetto che parla in camera con script sincronizzato",
+      "desc_en": "Single subject photo speaking to camera with synced script",
       "roles": [
         "character"
       ],
@@ -374,7 +426,9 @@
     {
       "id": "avatar_reel",
       "name": "Avatar Reel / TikTok",
+      "name_en": "Avatar Reel / TikTok",
       "desc": "Avatar in primo piano con contenuto/prodotto e scena stile social",
+      "desc_en": "Foreground avatar with product/content and social backdrop",
       "roles": [
         "character",
         "prop"
@@ -386,7 +440,9 @@
     {
       "id": "avatar_duo",
       "name": "Doppio Avatar / Intervista",
+      "name_en": "Duo Avatar / Interview",
       "desc": "Due personaggi parlanti in dialogo o intervista podcast",
+      "desc_en": "Two speaking characters in dialogue or podcast interview",
       "roles": [
         "character",
         "character2"
@@ -398,7 +454,9 @@
     {
       "id": "animated_slideshow",
       "name": "Presentazione animata (Multi-Slide)",
+      "name_en": "Animated Slideshow (Multi-Slide)",
       "desc": "Trasforma 2-6 immagini in una presentazione fluida con transizioni e voce opzionale",
+      "desc_en": "Turns 2–6 images into a smooth presentation with transitions and optional voice",
       "roles": [
         "prop"
       ],
@@ -409,7 +467,9 @@
     {
       "id": "tech_spec_promo",
       "name": "Scheda tecnica / Specs Promo",
+      "name_en": "Tech Spec Sheet / Promo",
       "desc": "Video promo prodotto/app con focus su dettagli e titolazioni specifiche a tempo",
+      "desc_en": "Product/app promo video highlighting key details with timed title callouts",
       "roles": [
         "prop"
       ],
@@ -421,72 +481,100 @@
   "presets": [
     {
       "name": "Caverna bioluminescente",
+      "name_en": "Bioluminescent Cave",
       "desc": "Personaggio #1 in ambiente #2",
+      "desc_en": "Character #1 in environment #2",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1> inside <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium shot frames <Picture 1> in <Picture 2>. The camera slowly pushes in toward the subject. The action unfolds continuously and naturally.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: A slow ambient pad with sustained synth layers and no percussion."
     },
     {
       "name": "Ritratto neon",
+      "name_en": "Neon Portrait",
       "desc": "Primo piano con luci al neon",
+      "desc_en": "Close-up with neon lighting",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Cinematic close-up portrait of <Picture 1> with shallow depth of field.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium close-up frames <Picture 1> with a shallow depth of field. Neon rim lighting with a saturated cyberpunk colour palette. The camera follows the action with subtle handheld motion. The action unfolds continuously and naturally.\n\noverall_soundscape: Urban environmental sound effects and stereo spatial audio.\n\nnon_diegetic_music: N/A"
     },
     {
       "name": "Azione in 2 shot",
+      "name_en": "2-Shot Action",
       "desc": "Due inquadrature dinamiche",
+      "desc_en": "Two dynamic shots",
       "text": "subject_definitions:\n* image_1: <Picture 1> primary character reference.\n* image_2: <Picture 2> environment reference.\n\nsummary: Two-shot action sequence of <Picture 1> moving through <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, full shot frames <Picture 1> in motion inside <Picture 2>. The camera tracks the subject laterally at a steady pace. The action unfolds continuously and naturally.\n\noverall_soundscape: Urban environmental sound effects and stereo spatial audio.\n\nnon_diegetic_music: A driving electronic track at a steady tempo, with a low sub pulse and crisp percussion."
     },
     {
       "name": "Trasferimento abiti",
+      "name_en": "Outfit Transfer",
       "desc": "Look da #2 sul personaggio #1",
+      "desc_en": "Look from #2 on character #1",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> clothing and accessories reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Dress <Picture 1> with the clothing and accessories of <Picture 2> inside <Picture 3>, keeping pose and framing natural.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: partially_preserved — Transfer garments and accessories onto the subject while preserving cut, fabric texture, and fit.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium-wide shot frames <Picture 1> wearing the outfit of <Picture 2> in <Picture 3>. The camera orbits slowly around the subject. The action unfolds continuously and naturally.\n\noverall_soundscape: Warm room ambience and stereo spatial audio.\n\nnon_diegetic_music: A smooth jazz trio at a slow tempo, with brushed drums and upright bass."
     },
     {
       "name": "Dialogo tra due soggetti",
+      "name_en": "Two-Subject Dialogue",
       "desc": "Personaggio #1 e #2 in scena",
+      "desc_en": "Characters #1 and #2 in scene",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> Subject 2, second character reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Cinematic scene with <Picture 1> and <Picture 2> inside <Picture 3>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 2 consistent with the reference.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium shot frames <Picture 1> and <Picture 2> inside <Picture 3>. The camera slowly pushes in toward the subject. The action unfolds continuously and naturally.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: A cinematic orchestral score at a slow tempo, with sustained strings swelling gently before fading out."
     },
     {
       "name": "Vetrina prodotto",
+      "name_en": "Product Showcase",
       "desc": "Oggetto #1 valorizzato in scena #2",
+      "desc_en": "Object #1 highlighted in scene #2",
       "text": "subject_definitions:\n* image_1: <Picture 1> object and prop reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Commercial product shot of <Picture 1> within <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium-wide shot frames <Picture 1> in <Picture 2>. Clean studio lighting with soft key and fill illumination. The camera orbits slowly around the subject. The action unfolds continuously and naturally.\n\noverall_soundscape: Clear environmental sound effects and stereo spatial audio.\n\nnon_diegetic_music: N/A"
     },
     {
       "name": "Avatar parlante (Studio)",
+      "name_en": "Talking Avatar (Studio)",
       "desc": "Foto #1 che legge uno script in primo piano studio",
+      "desc_en": "Photo #1 reading a script in a studio close-up",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Talking avatar performance of <Picture 1> delivering spoken dialogue directly with natural lip-sync and facial expression.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the face and facial features consistent with the reference. Keep clothing and accessories consistent with the reference in cut and material.\n\ndetailed_description:\n[Shot 1] Photorealistic, natural skin texture, high dynamic range, sharp focus falloff, medium chest-up presenter shot frames <Picture 1>. The camera remains completely still. Clean studio lighting with soft key and fill illumination. Set against a clean, softly blurred neutral studio backdrop with subtle rim separation. The subject maintains confident direct eye contact with the camera, speaking clearly with natural blinking, micro-expressions, and accurate lip-sync. <Picture 1> speaks directly, saying: <d>Benvenuti in MiniMax H3 Studio: questa immagine prende vita con voce e movimenti naturali.</d>\n\noverall_soundscape: Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.\n\nnon_diegetic_music: N/A"
     },
     {
       "name": "Avatar podcast (Conversazionale)",
+      "name_en": "Podcast Avatar (Conversational)",
       "desc": "Presentatore caldo e naturale in studio podcast",
+      "desc_en": "Warm natural host in a podcast studio",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Talking avatar performance of <Picture 1> in a warm podcast studio delivering conversational speech.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n\ndetailed_description:\n[Shot 1] Documentary realism, natural available light, true-to-life colour, close-up head-and-shoulders framing frames <Picture 1>. The camera follows the action with subtle handheld motion. Set in a warm modern creator podcast studio with soft practical lights and shallow depth of field. The subject speaks in a warm, relaxed conversational manner with gentle head nods, expressive eyebrows, and natural lip-sync. <Picture 1> speaks directly, saying: <d>Oggi parliamo di come trasformare una semplice fotografia in una scena viva e credibile.</d>\n\noverall_soundscape: Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.\n\nnon_diegetic_music: N/A"
     },
     {
       "name": "Trasferimento stile anime",
+      "name_en": "Anime Style Transfer",
       "desc": "Soggetto #1 con resa visiva da riferimento stile #2",
+      "desc_en": "Subject #1 rendered in style reference #2",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> visual style reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Render <Picture 1> inside <Picture 3> adopting the visual style of <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: reference — Apply the visual style, film grain, and colour grading of the reference.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Anime-inspired 2D animation, cel-shaded, expressive linework, saturated palette, medium shot frames <Picture 1> in <Picture 3>. The camera slowly pushes in toward the subject. Apply only palette, texture, and rendering style from <Picture 2>; do not import subjects or objects from it. The action unfolds continuously and naturally.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: A slow ambient pad with sustained synth layers and no percussion."
     },
     {
       "name": "Sequenza narrativa 2 shot",
+      "name_en": "2-Shot Narrative Sequence",
       "desc": "Inquadratura ampia + stacco su primo piano a 00:05",
+      "desc_en": "Wide shot + cut to close-up at 00:05",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: Two-shot narrative sequence featuring <Picture 1> inside <Picture 2>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Live-action, cinematic, medium-wide shot frames <Picture 1> in <Picture 2>. The camera slowly pushes in toward the subject. Warm golden-hour sunlight with long soft shadows.\nAt 00:05.000, the camera cuts to a close-up of <Picture 1>.\n[Shot 2] Close-up frames <Picture 1> looking thoughtfully ahead with subtle wind movement.\n\noverall_soundscape: Natural outdoor ambience and stereo spatial audio.\n\nnon_diegetic_music: A cinematic orchestral score at a slow tempo, with sustained strings swelling gently before fading out."
     },
     {
       "name": "Avatar Reel TikTok (Prodotto)",
+      "name_en": "TikTok Reel Avatar (Product)",
       "desc": "Avatar #1 in primo piano che presenta prodotto #2 in scena #3",
+      "desc_en": "Foreground Avatar #1 showcasing product #2 in scene #3",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> object and prop reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Social reel presentation featuring <Picture 1> as foreground presenter showcasing <Picture 2> with natural lip-sync.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Photorealistic, natural skin texture, high dynamic range, medium chest-up presenter shot frames <Picture 1> in the foreground alongside <Picture 2> inside <Picture 3>. The camera remains completely still. The subject maintains confident direct eye contact with the camera, speaking clearly with natural lip-sync. <Picture 1> speaks directly, saying: <d>Scopri questo nuovo design compatto: pratico, elegante e pronto ogni giorno!</d>\n\noverall_soundscape: Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.\n\nnon_diegetic_music: N/A"
     },
     {
       "name": "Intervista Podcast (2 Avatar)",
+      "name_en": "Podcast Interview (2 Avatars)",
       "desc": "Due personaggi #1 e #2 in dialogo dentro studio #3",
+      "desc_en": "Two characters #1 and #2 talking in studio #3",
       "text": "subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n* image_2: <Picture 2> Subject 2, second character reference.\n* image_3: <Picture 3> environment and lighting reference.\n\nsummary: Conversational interview scene featuring <Picture 1> and <Picture 2> speaking naturally inside <Picture 3>.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 1 consistent with the reference.\n* <Picture 2>: fully_preserved — Keep the identity, face, hair, and body proportions of Subject 2 consistent with the reference.\n* <Picture 3>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Documentary realism, natural available light, medium shot frames <Picture 1> and <Picture 2> interacting naturally inside <Picture 3>. The camera slowly pushes in toward the subject. <Picture 1> speaks directly, saying: <d>Raccontaci come nasce questo progetto dal vivo!</d>\n\noverall_soundscape: Clear, natural spoken voice in clean room acoustics with accurate lip-sync and stereo spatial audio.\n\nnon_diegetic_music: N/A"
     },
     {
       "name": "Presentazione Animata (3 Slide)",
+      "name_en": "Animated Presentation (3 Slides)",
       "desc": "Sequenza temporizzata di 3 slide con transizioni fluide",
+      "desc_en": "Timed 3-slide sequence with smooth transitions",
       "text": "subject_definitions:\n* image_1: <Picture 1> object and prop reference.\n* image_2: <Picture 2> object and prop reference.\n* image_3: <Picture 3> object and prop reference.\n\nsummary: Dynamic animated presentation showcasing <Picture 1>, <Picture 2>, and <Picture 3> in sequential visual beats.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 2>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 3>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n\ndetailed_description:\n[Shot 1] Clean CGI 3D presentation, medium shot presents <Picture 1> clearly from 00:00.000 to 00:03.500. Smooth subtle push-in.\nAt 00:03.500, the view transitions cleanly to highlight <Picture 2>.\n[Shot 2] Medium shot presents <Picture 2> in crisp detail from 00:03.500 to 00:07.000.\nAt 00:07.000, the view transitions cleanly to highlight <Picture 3>.\n[Shot 3] Medium shot presents <Picture 3> clearly until 00:10.000.\n\noverall_soundscape: Clean modern presentation ambience and stereo spatial audio.\n\nnon_diegetic_music: A driving electronic track at a steady tempo, with a low sub pulse and crisp percussion."
     },
     {
       "name": "Scheda Tecnica / Specs Promo",
+      "name_en": "Tech Spec Sheet / Promo",
       "desc": "Prodotto #1 con titolazioni specifiche a tempo",
+      "desc_en": "Product #1 with timed spec callouts",
       "text": "subject_definitions:\n* image_1: <Picture 1> object and prop reference.\n* image_2: <Picture 2> environment and lighting reference.\n\nsummary: High-impact commercial tech spec showcase of <Picture 1> inside <Picture 2> highlighting key features and on-screen callouts.\n\nretention_analysis:\n* <Picture 1>: fully_preserved — Keep object geometry, colour, and surface materials consistent with the reference.\n* <Picture 2>: partially_preserved — Reuse the environment layout, colour palette, and lighting mood while adapting framing to the shot.\n\ndetailed_description:\n[Shot 1] Photorealistic commercial macro shot highlights <Picture 1> in <Picture 2>. Clean studio lighting with soft key and fill illumination. The camera orbits slowly around the subject.\nAt 00:01.000 to 00:04.500, display crisp on-screen title text reading \"4K OLED · 120Hz\" at lower-third.\nAt 00:05.000 to 00:09.000, display crisp on-screen title text reading \"AUTONOMIA 48H\" at lower-third.\n\noverall_soundscape: Crisp studio tech sound effects and stereo spatial audio.\n\nnon_diegetic_music: A driving electronic track at a steady tempo, with a low sub pulse and crisp percussion."
     }
   ],
@@ -494,18 +582,21 @@
     "identity_flags": {
       "face": {
         "label": "Volto",
+        "label_en": "Face",
         "short": "volto",
         "retention": "fully_preserved",
         "text": "Keep the face and facial features consistent with the reference."
       },
       "outfit": {
         "label": "Indumenti",
+        "label_en": "Outfit",
         "short": "indumenti",
         "retention": "partially_preserved",
         "text": "Keep clothing and accessories consistent with the reference in cut and material."
       },
       "body": {
         "label": "Corporatura",
+        "label_en": "Body build",
         "short": "corporatura",
         "retention": "fully_preserved",
         "text": "Keep body proportions and build consistent with the reference."
@@ -515,16 +606,19 @@
     "scene_usage": {
       "reference": {
         "label": "Riferimento/spunto",
+        "label_en": "Reference / inspiration",
         "retention": "reference",
         "text": "Use the scene as a visual reference and starting point; adapt environment details to the shot."
       },
       "preserve": {
         "label": "Conserva fedelmente",
+        "label_en": "Preserve faithfully",
         "retention": "fully_preserved",
         "text": "Keep the scene layout, palette, and lighting consistent with the reference."
       },
       "atmosphere": {
         "label": "Solo atmosfera",
+        "label_en": "Atmosphere only",
         "retention": "weak_reference",
         "text": "Borrow only the mood and colour atmosphere of the scene while adapting the setting."
       }
@@ -1468,7 +1562,8 @@
           "requires_min_pictures": 2
         }
       ],
-      "constraint_note": "Con first_frame/last_frame i tagli multipli sono bloccati per prevenire il drift d'identità."
+      "constraint_note": "Con first_frame/last_frame i tagli multipli sono bloccati per prevenire il drift d'identità.",
+      "constraint_note_en": "Multi-shot cuts are locked with first_frame/last_frame to prevent identity drift."
     },
     "M2_env_mode": {
       "id": "M2_env_mode",
@@ -1479,6 +1574,7 @@
       "mapping": [
         {
           "ui": "Atmosphere / spunto",
+          "ui_en": "Atmosphere / cue",
           "schema": "weak_reference",
           "desc": {
             "it": "Eredita solo palette e mood.",
@@ -1487,6 +1583,7 @@
         },
         {
           "ui": "Layout parziale",
+          "ui_en": "Partial layout",
           "schema": "partially_preserved",
           "desc": {
             "it": "Mantiene struttura generale, adatta prospettiva e luce al soggetto.",
@@ -1495,6 +1592,7 @@
         },
         {
           "ui": "Scena bloccata / face-person swap",
+          "ui_en": "Locked scene / character swap",
           "schema": "fully_preserved",
           "desc": {
             "it": "Congela arredi, camera e luci; sostituisce solo il soggetto.",
@@ -1502,7 +1600,8 @@
           }
         }
       ],
-      "constraint_note": "Con Scena bloccata il selettore Luce/Orario si blocca su \"Eredita dall'immagine N\" e disabilita override contraddittori."
+      "constraint_note": "Con Scena bloccata il selettore Luce/Orario si blocca su \"Eredita dall'immagine N\" e disabilita override contraddittori.",
+      "constraint_note_en": "With Locked Scene, Lighting locks to \"Inherit from image N\" and disables conflicting overrides."
     },
     "M3_audio_motion": {
       "id": "M3_audio_motion",
@@ -1532,7 +1631,8 @@
           ]
         }
       },
-      "constraint_note": "I riferimenti video/audio non occupano indici <Picture N>. Se audio_refs usa fully_copy/partially_copy, non_diegetic_music viene disabilitato o filtrato su none."
+      "constraint_note": "I riferimenti video/audio non occupano indici <Picture N>. Se audio_refs usa fully_copy/partially_copy, non_diegetic_music viene disabilitato o filtrato su none.",
+      "constraint_note_en": "Video/audio references do not consume <Picture N> indices. When audio_refs uses fully_copy/partially_copy, non_diegetic_music is set to none."
     },
     "M4_shot_budget": {
       "id": "M4_shot_budget",
@@ -1554,7 +1654,8 @@
           "max_shots": 4
         }
       ],
-      "constraint_note": "Validazione automatica: blocca tagli multipli se M1 != none."
+      "constraint_note": "Validazione automatica: blocca tagli multipli se M1 != none.",
+      "constraint_note_en": "Automatic validation: locks multi-shot cuts when M1 != none."
     }
   },
   "media_reference_slots": {

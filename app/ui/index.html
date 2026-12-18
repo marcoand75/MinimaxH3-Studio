@@ -15,6 +15,16 @@
 .title-main{font-weight:700;font-size: var(--fs-lg);line-height:1.1}
 .title-sub{font-size: var(--fs-xs);color:var(--app-text-muted);margin-top:1px}
 .version-chip{font-size: var(--fs-2xs);padding:.125rem .375rem;border-radius:.25rem;background:var(--app-surface-2);color:var(--app-text-muted);font-family:var(--font-mono)}
+.brand-credit{display:inline-flex;align-items:center;gap:.3rem;font-size: var(--fs-2xs);padding:.14rem .48rem;border-radius:var(--app-radius);background:var(--app-surface-2);border:1px solid var(--app-border);color:var(--app-text-muted);text-decoration:none;white-space:nowrap;font-family:var(--font-mono);transition:color .15s,border-color .15s,background .15s}
+.brand-credit:hover{color:var(--accent-primary);border-color:var(--accent-primary);background:var(--bg-surface-3)}
+.brand-gh-icon{width:12px;height:12px;flex-shrink:0;opacity:.85}
+.brand-credit-sep{opacity:.55}
+.nav-upd-dot{display:inline-block;margin-left:5px;padding:.05rem .38rem;border-radius:999px;background:var(--accent-primary);color:var(--text-on-accent,#fff);font-size: var(--fs-2xs);font-weight:700;vertical-align:middle}
+.upd-prog-wrap{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.upd-prog-bar{height:8px;background:var(--bg-surface-2);border-radius:999px;overflow:hidden;border:1px solid var(--app-border)}
+.upd-prog-fill{height:100%;width:0%;background:var(--accent-primary);transition:width .25s}
+.toast-actions{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+@media (max-width:720px){.brand-credit-repo{display:none}}
 .status-dot{width:7px;height:7px;border-radius:9999px}
 .status-ready{background:var(--app-success)}
 .status-starting{background:var(--app-warning);animation:pulse 1.5s infinite}
@@ -197,14 +207,14 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <body>
 <!-- Overlay di avvio: mostrato subito, nascosto solo quando i dati sono pronti.
      Inline e senza dipendenze: deve apparire prima del primo render dell'app. -->
-<div id="boot-overlay" role="status" aria-live="polite" aria-label="Caricamento in corso">
+<div id="boot-overlay" role="status" aria-live="polite" data-i18n-aria="ui2.boot_aria" aria-label="Caricamento in corso">
   <div class="boot-card">
     <img class="boot-logo" src="/static/icon.svg" alt="" width="76" height="76"/>
     <div class="boot-title">MiniMax H3 Studio</div>
-    <div class="boot-sub">Reference-to-Video &middot; Audio Stereo</div>
-    <div class="boot-ver" id="boot-ver">v1.3.1</div>
+    <div class="boot-sub" data-i18n="ui2.boot_sub">Reference-to-Video &middot; Audio Stereo</div>
+    <div class="boot-ver" id="boot-ver">v1.3.2</div>
     <div class="boot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="boot-bar"><div id="boot-fill"></div></div>
-    <div class="boot-status" id="boot-status">Avvio&hellip;</div>
+    <div class="boot-status" id="boot-status" data-i18n="ui2.boot_starting">Avvio&hellip;</div>
     <div class="boot-error" id="boot-error" role="alert"></div>
   </div>
 </div>
@@ -217,7 +227,11 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div class="title-main">MiniMax H3 Studio</div>
 <div class="title-sub" data-i18n="app.subtitle">Reference-to-Video · Audio Stereo</div>
 </div>
-<span class="version-chip" id="app-version">v1.3.1</span>
+<span class="version-chip" id="app-version">v1.3.2</span>
+<a class="brand-credit" href="https://github.com/marcoand75/MiniMaxH3-Studio" target="_blank" rel="noopener noreferrer" data-i18n-title="brand.repo_title" title="Autore: marcoand75 · Repository GitHub MiniMaxH3-Studio">
+<svg class="brand-gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+<span class="brand-credit-author">marcoand75</span><span class="brand-credit-sep">/</span><span class="brand-credit-repo">MiniMaxH3-Studio</span>
+</a>
 </div>
 <nav class="app-tabs" aria-label="Navigazione principale" data-i18n-aria="a11y.main_nav">
   <button class="tab-btn active" type="button" data-tab="studio" data-i18n="nav.studio" aria-current="page">Studio</button>
@@ -225,7 +239,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
   <button class="tab-btn" type="button" data-tab="library" data-i18n="nav.library">Libreria</button>
   <button class="tab-btn" type="button" data-tab="history" data-i18n="nav.history">Storico</button>
   <span class="nav-sep" aria-hidden="true"></span>
-  <button class="tab-btn tab-btn-settings" type="button" data-tab="settings" data-i18n="nav.settings">⚙️ Configurazione</button>
+  <button class="tab-btn tab-btn-settings" type="button" data-tab="settings"><span data-i18n="nav.settings">⚙️ Configurazione</span><span class="nav-upd-dot" id="nav-upd-badge" hidden></span></button>
 </nav>
 <div class="header-right">
 <div class="telemetry">
@@ -235,8 +249,8 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 </div>
 <div class="vram" id="vram-value">VRAM —/— MB</div>
 <div class="ram" id="ram-value">RAM — GB</div>
-<button type="button" id="btn-console-open" class="btn-ghost-sm" title="Console motore (real-time)" aria-label="Console motore">&gt;_</button>
-<button type="button" id="btn-tasks-open" class="btn-ghost-sm tasks-open-btn" title="Task e Download in corso" aria-label="Task e Download">&#8681; <span data-i18n="tasks.open_btn">Task &amp; Download</span> <span class="tasks-badge" id="tasks-badge" hidden>0</span></button>
+<button type="button" id="btn-console-open" class="btn-ghost-sm" data-i18n-title="ui2.console_title" data-i18n-aria="ui2.console_aria" title="Console motore (real-time)" aria-label="Console motore">&gt;_</button>
+<button type="button" id="btn-tasks-open" class="btn-ghost-sm tasks-open-btn" data-i18n-title="ui2.tasks_title" data-i18n-aria="tasks.open_btn" title="Task e Download in corso" aria-label="Task e Download">&#8681; <span data-i18n="tasks.open_btn">Task &amp; Download</span> <span class="tasks-badge" id="tasks-badge" hidden>0</span></button>
 </div>
 <span class="queue-count" id="queue-count" data-i18n-args="queue.count">0 in coda</span>
 <div class="font-scale-grp" id="font-scale-grp" role="group" data-i18n-aria="top.font_size" aria-label="Dimensione testo">
@@ -406,7 +420,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div class="res-meters">
 <div class="res-meter"><div class="res-meter-head"><span>CPU</span><span id="res-cpu-pct">—%</span></div><div class="res-meter-bar"><div id="res-cpu-bar" class="res-meter-fill cpu" style="width:0%"></div></div></div>
 <div class="res-meter"><div class="res-meter-head"><span>GPU</span><span id="res-gpu-pct">—%</span></div><div class="res-meter-bar"><div id="res-gpu-bar" class="res-meter-fill gpu" style="width:0%"></div></div></div>
-<div class="res-meter"><div class="res-meter-head"><span>Disco</span><span id="res-disk-val">0 MB/s</span></div><div class="res-meter-bar"><div id="res-disk-bar" class="res-meter-fill disk" style="width:0%"></div></div></div>
+<div class="res-meter"><div class="res-meter-head"><span data-i18n="ui2.disk">Disco</span><span id="res-disk-val">0 MB/s</span></div><div class="res-meter-bar"><div id="res-disk-bar" class="res-meter-fill disk" style="width:0%"></div></div></div>
 </div>
 </div>
 <div class="app-card monitor-card" id="flow-panel">
@@ -459,34 +473,34 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <section class="view" id="view-history" hidden>
 <div class="app-card">
 <div class="history-toolbar"><div><h3 class="step-name" data-i18n="history.title">Storico job</h3><p class="hint" data-i18n="history.desc">Ricarica un job nello Studio o rieseguilo.</p></div><div class="history-toolbar-actions"><button id="btn-history-del-sel" class="btn btn-danger btn-sm" type="button" hidden data-i18n="history.delete_selected">Elimina selezionati</button><button id="btn-history-refresh" class="btn btn-secondary" style="font-size: var(--fs-2xs)" data-i18n="top.refresh">↻ Aggiorna</button></div></div>
-<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col" class="hist-chk-col"><input type="checkbox" id="history-select-all" aria-label="Seleziona tutto"/></th><th scope="col" data-sort="id" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_id">ID</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="status" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_status">Stato</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="date" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_created">Creazione</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="finished" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_finished">Fine</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="project" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_project">Progetto</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="video_duration" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_video_dur">Durata video</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="total_time" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.total_time">Tempo elaborazione</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="model" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_model">Modello</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="images" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_imgs">Immagini</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-i18n="history.col_actions">Azioni</th></tr></thead><tbody id="history-tbody"></tbody></table></div>
+<div class="table-wrap"><table class="data-table"><thead><tr><th scope="col" class="hist-chk-col"><input type="checkbox" id="history-select-all" data-i18n-aria="ui2.select_all" aria-label="Seleziona tutto"/></th><th scope="col" data-sort="id" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_id">ID</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="status" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_status">Stato</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="date" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_created">Creazione</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="finished" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_finished">Fine</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="project" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_project">Progetto</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="video_duration" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_video_dur">Durata video</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="total_time" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.total_time">Tempo elaborazione</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="model" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_model">Modello</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-sort="images" aria-sort="none"><button type="button" class="table-sort"><span data-i18n="history.col_imgs">Immagini</span><span class="sort-indicator" aria-hidden="true">↕</span></button></th><th scope="col" data-i18n="history.col_actions">Azioni</th></tr></thead><tbody id="history-tbody"></tbody></table></div>
 <p class="history-empty" id="history-empty" data-i18n="history.empty">Nessun job nello storico.</p>
 </div>
 </section>
 <section class="view" id="view-library" hidden>
 <div class="app-card">
-<h3 class="step-name">Libreria Risorse (Avatar · Oggetti · Scene)</h3>
-<p class="hint">Salva personaggi, accessori/oggetti e scene con foto primaria, immagini multiple, audio e descrizione per riusarli nello Studio.</p>
+<h3 class="step-name" data-i18n="lib.title">Libreria Risorse (Avatar · Oggetti · Scene)</h3>
+<p class="hint" data-i18n="lib.desc">Salva personaggi, accessori/oggetti e scene con foto primaria, immagini multiple, audio e descrizione per riusarli nello Studio.</p>
 <div class="lib-subtabs" id="lib-subtabs">
-<button type="button" class="lib-subtab active" data-lib-cat="avatars">👤 Avatar</button>
-<button type="button" class="lib-subtab" data-lib-cat="props">🎒 Oggetti &amp; Accessori</button>
-<button type="button" class="lib-subtab" data-lib-cat="scenes">🏞️ Scene</button>
+<button type="button" class="lib-subtab active" data-lib-cat="avatars" data-i18n="lib.tab_avatars">👤 Avatar</button>
+<button type="button" class="lib-subtab" data-lib-cat="props" data-i18n="lib.tab_props">🎒 Oggetti &amp; Accessori</button>
+<button type="button" class="lib-subtab" data-lib-cat="scenes" data-i18n="lib.tab_scenes">🏞️ Scene</button>
 </div>
 <div class="lib-layout">
 <div class="lib-form-card">
 <div class="step4-grid">
-<div><label for="lib-name">Nome *</label><input type="text" id="lib-name" class="fld" placeholder="Es. Marco Presenter / Sneakers Bianche / Studio Moderno"/></div>
-<div><label for="lib-audio">Audio opzionale</label><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn btn-secondary btn-sm" id="btn-lib-audio">Carica audio</button><span class="hint" id="lib-audio-name">Nessuno</span><button type="button" class="btn btn-danger btn-sm" id="btn-lib-audio-del" hidden>×</button><input type="file" id="lib-audio-input" accept="audio/*" class="sr-file"/></div></div>
-<div style="grid-column:1/-1"><div class="ai-lbl-row"><label for="lib-desc">Descrizione (opzionale · integrata nel prompt)</label><div style="display:flex;gap:6px"><button type="button" class="ai-btn ai-only" id="btn-lib-ai-vision">✨ Descrivi da foto (Vision)</button><button type="button" class="ai-btn ai-only" id="btn-lib-ai-enhance">✨ Migliora</button></div></div><textarea id="lib-desc" class="fld" rows="2" placeholder="Es. Uomo 35 anni con occhiali neri e polo scura / Sneakers minimal in pelle bianca..."></textarea></div>
-<div style="grid-column:1/-1"><label>Immagini (clicca su una foto per impostarla come ★ Primaria)</label><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn btn-secondary btn-sm" id="btn-lib-imgs">+ Aggiungi foto</button><input type="file" id="lib-imgs-input" accept="image/*" multiple class="sr-file"/></div><div class="lib-img-strip" id="lib-img-strip"></div></div>
+<div><label for="lib-name" data-i18n="lib.name_lbl">Nome *</label><input type="text" id="lib-name" class="fld" data-i18n-ph="lib.name_ph" placeholder="Es. Marco Presenter / Sneakers Bianche / Studio Moderno"/></div>
+<div><label for="lib-audio" data-i18n="lib.audio_lbl">Audio opzionale</label><div style="display:flex;gap:6px;align-items:center"><button type="button" class="btn btn-secondary btn-sm" id="btn-lib-audio" data-i18n="lib.audio_btn">Carica audio</button><span class="hint" id="lib-audio-name" data-i18n="lib.audio_none">Nessuno</span><button type="button" class="btn btn-danger btn-sm" id="btn-lib-audio-del" hidden>×</button><input type="file" id="lib-audio-input" accept="audio/*" class="sr-file"/></div></div>
+<div style="grid-column:1/-1"><div class="ai-lbl-row"><label for="lib-desc" data-i18n="lib.desc_lbl">Descrizione (opzionale · integrata nel prompt)</label><div style="display:flex;gap:6px"><button type="button" class="ai-btn ai-only" id="btn-lib-ai-vision" data-i18n="lib.desc_vision">✨ Descrivi da foto (Vision)</button><button type="button" class="ai-btn ai-only" id="btn-lib-ai-enhance" data-i18n="lib.desc_enhance">✨ Migliora</button></div></div><textarea id="lib-desc" class="fld" rows="2" data-i18n-ph="lib.desc_ph" placeholder="Es. Uomo 35 anni con occhiali neri e polo scura / Sneakers minimal in pelle bianca..."></textarea></div>
+<div style="grid-column:1/-1"><label data-i18n="lib.imgs_lbl">Immagini (clicca su una foto per impostarla come ★ Primaria)</label><div style="display:flex;gap:8px;align-items:center"><button type="button" class="btn btn-secondary btn-sm" id="btn-lib-imgs" data-i18n="lib.imgs_add">+ Aggiungi foto</button><input type="file" id="lib-imgs-input" accept="image/*" multiple class="sr-file"/></div><div class="lib-img-strip" id="lib-img-strip"></div></div>
 </div>
 <div style="display:flex;gap:8px;margin-top:12px">
-<button type="button" class="btn btn-primary" id="btn-lib-save">Salva risorsa</button>
-<button type="button" class="btn btn-secondary" id="btn-lib-reset">Nuovo / Annulla</button>
+<button type="button" class="btn btn-primary" id="btn-lib-save" data-i18n="lib.save_btn">Salva risorsa</button>
+<button type="button" class="btn btn-secondary" id="btn-lib-reset" data-i18n="lib.reset_btn">Nuovo / Annulla</button>
 </div>
 </div>
 <div class="lib-right">
-<div class="lib-right-head"><input type="search" id="lib-search" class="fld" placeholder="🔍 Cerca per nome o descrizione..." aria-label="Cerca nella libreria"/><span class="badge" id="lib-count">0</span></div>
+<div class="lib-right-head"><input type="search" id="lib-search" class="fld" data-i18n-ph="lib.search_ph" data-i18n-aria="lib.search_aria" placeholder="🔍 Cerca per nome o descrizione..." aria-label="Cerca nella libreria"/><span class="badge" id="lib-count">0</span></div>
 <div class="lib-grid" id="lib-grid"></div>
 </div>
 </div>
@@ -498,7 +512,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
   <button type="button" class="settings-subtab" data-set="engine" data-i18n="settings.sub_engine">⚡ Motore &amp; VRAM</button>
   <button type="button" class="settings-subtab" data-set="ai" data-i18n="settings.sub_ai">🤖 AI Assistant (AIMODE)</button>
   <button type="button" class="settings-subtab" data-set="paths" data-i18n="settings.sub_paths">📂 Percorsi, Slot &amp; Rete</button>
-  <button type="button" class="settings-subtab" data-set="info" data-i18n="settings.sub_info">ℹ️ Aggiornamenti &amp; Info</button>
+  <button type="button" class="settings-subtab" data-set="info"><span data-i18n="settings.sub_info">ℹ️ Aggiornamenti &amp; Info</span><span class="nav-upd-dot" id="sub-upd-badge" hidden></span></button>
 </div>
 
 <div class="settings-pane" id="set-pane-hardware">
@@ -581,7 +595,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
       <button id="e-stop" class="btn btn-danger" data-i18n="engine.stop">Stop (Free 100%)</button>
       <button id="e-restart" class="btn" style="background:var(--app-warning);color:var(--text-on-accent)" data-i18n="engine.restart">Restart</button>
       <button id="e-unload" class="btn btn-primary" data-i18n="engine.unload">Unload Models</button>
-      <button id="e-preload" class="btn btn-secondary" data-i18n="engine.preload" style="display:none" title="Preload disabilitato">Preload</button>
+      <button id="e-preload" class="btn btn-secondary" data-i18n="engine.preload" style="display:none" data-i18n-title="ui2.preload_dis" title="Preload disabilitato">Preload</button>
     </div>
   </div>
   <div class="app-card">
@@ -722,13 +736,18 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
     <h3 class="step-name" data-i18n="upd.title">🔄 Versione &amp; Aggiornamenti (GitHub Releases)</h3>
     <p class="hint" data-i18n="upd.desc">Verifica nuove release su GitHub, visualizza le note di rilascio e aggiorna automaticamente preservando configurazione, modelli e progetti.</p>
     <div class="row-2" style="align-items:center;margin-top:10px">
-      <div><span class="hint" data-i18n="upd.installed_lbl">Versione installata:</span> <strong id="upd-current">—</strong> <span id="upd-badge" class="badge-pill" style="margin-left:8px" hidden></span></div>
+      <div>
+        <span class="hint" data-i18n="upd.installed_lbl">Versione installata:</span> <strong id="upd-current">—</strong> <span id="upd-badge" class="badge-pill" style="margin-left:8px" hidden></span>
+        <div style="margin-top:6px"><label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;text-transform:none;font-weight:500"><input type="checkbox" id="upd-auto-chk" checked/><span data-i18n="upd.auto_chk_lbl">Verifica automatica aggiornamenti all'avvio</span></label></div>
+      </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
-        <button type="button" id="btn-upd-check" class="btn btn-secondary btn-sm" data-i18n="upd.check_btn">🔍 Verifica aggiornamenti</button>
-        <button type="button" id="btn-upd-apply" class="btn btn-primary btn-sm" hidden data-i18n="upd.apply_btn">⬇️ Scarica e Aggiorna</button>
+        <a href="https://github.com/marcoand75/MiniMaxH3-Studio/releases" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm" id="btn-upd-github" data-i18n="upd.github_btn">🔗 GitHub Releases</a>
+        <button type="button" id="btn-upd-check" class="btn btn-secondary btn-sm" data-i18n="upd.check_btn">🔍 Verifica su GitHub</button>
+        <button type="button" id="btn-upd-apply" class="btn btn-primary btn-sm" hidden data-i18n="upd.apply_btn">⬇️ Scarica e Installa</button>
       </div>
     </div>
     <div id="upd-status" class="hint" style="margin-top:8px"></div>
+    <div id="upd-prog-wrap" class="upd-prog-wrap" hidden><div class="upd-prog-bar"><div id="upd-prog-fill" class="upd-prog-fill"></div></div></div>
     <pre id="upd-notes" class="ai-mermaid-code" style="margin-top:8px;max-height:180px;overflow:auto" hidden></pre>
   </div>
   <div class="app-card">
@@ -743,7 +762,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <footer class="footer">
 <span id="foot-engine">Engine stopped</span>
 <span id="foot-queue">Queue 0</span>
-<span class="ml-auto" id="foot-job">Pronto</span>
+<span class="ml-auto" id="foot-job" data-i18n="hist_pp.foot_ready">Pronto</span>
 </footer>
 </div>
 <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
@@ -753,7 +772,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
      che non indicava dove agire. -->
 <div class="modal" id="name-modal" hidden>
 <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="name-modal-title" style="max-width:460px;width:92vw">
-<div class="modal-header"><h3 class="modal-title" id="name-modal-title" data-i18n="projects.name_modal_title">Assegna un nome al progetto</h3><button class="modal-close" id="name-modal-x" type="button" aria-label="Chiudi">&times;</button></div>
+<div class="modal-header"><h3 class="modal-title" id="name-modal-title" data-i18n="projects.name_modal_title">Assegna un nome al progetto</h3><button class="modal-close" id="name-modal-x" type="button" data-i18n-aria="ui2.close_word" aria-label="Chiudi">&times;</button></div>
 <div class="modal-body">
 <p class="hint" data-i18n="projects.name_modal_hint">Il progetto corrente non è ancora salvato. Serve un nome per procedere.</p>
 <input type="text" id="name-modal-input" class="fld" data-i18n-ph="projects.name_ph" placeholder="Nome progetto (es. Reel Prodotto Estate)"/>
@@ -766,7 +785,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 </div>
 <div class="modal" id="console-modal" hidden>
 <div class="modal-card" role="dialog" aria-modal="true" style="max-width:900px;width:92vw">
-<div class="modal-header"><h3 class="modal-title" data-i18n="engine.console">Console motore (real-time)</h3><div style="display:flex;gap:6px;align-items:center"><button id="e-copy" type="button" class="btn-ghost-sm" data-i18n="adv.console_copy">📋 Copia log</button><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button><button class="modal-close" id="console-close" type="button" aria-label="Chiudi">&times;</button></div></div>
+<div class="modal-header"><h3 class="modal-title" data-i18n="engine.console">Console motore (real-time)</h3><div style="display:flex;gap:6px;align-items:center"><button id="e-copy" type="button" class="btn-ghost-sm" data-i18n="adv.console_copy">📋 Copia log</button><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button><button class="modal-close" id="console-close" type="button" data-i18n-aria="ui2.close_word" aria-label="Chiudi">&times;</button></div></div>
 <div class="modal-body"><div class="engine-console" id="engine-console" style="max-height:65vh;overflow:auto;user-select:text;-webkit-user-select:text"></div></div>
 </div>
 </div>
@@ -777,7 +796,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
   <div style="display:flex;gap:6px;align-items:center">
     <button id="btn-tasks-refresh" type="button" class="btn btn-secondary btn-sm" data-i18n="top.refresh">Aggiorna</button>
     <button id="btn-tasks-verify" type="button" class="btn btn-primary btn-sm" data-i18n="tasks.verify_btn">Verifica Integrità File</button>
-    <button class="modal-close" id="tasks-close" type="button" aria-label="Chiudi">&times;</button>
+    <button class="modal-close" id="tasks-close" type="button" data-i18n-aria="ui2.close_word" aria-label="Chiudi">&times;</button>
   </div>
 </div>
 <div class="modal-body">
@@ -807,7 +826,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
   <h3 class="modal-title" id="help-title" data-i18n="help.title">Guida rapida</h3>
   <div style="display:flex;gap:6px;align-items:center">
     <button id="help-full-docs" type="button" class="btn btn-secondary btn-sm" data-i18n="help.full_docs">Documentazione completa</button>
-    <button class="modal-close" id="help-close" type="button" aria-label="Chiudi">&times;</button>
+    <button class="modal-close" id="help-close" type="button" data-i18n-aria="ui2.close_word" aria-label="Chiudi">&times;</button>
   </div>
 </div>
 <div class="modal-body help-body">
@@ -882,10 +901,32 @@ function formatHistoryDateTime(ts,lang){ if(ts==null||ts==='') return '—'; var
 function historyProjectLabel(job){ if(!job) return '—'; var name=job.project_name?String(job.project_name).trim():''; if(name) return name; var id=job.project_id?String(job.project_id).trim():''; return id||'—'; }
 function historyActionForStatus(status){ if(status==='queued'||status==='running'||status==='upscaling') return {type:'cancel',labelKey:'history.cancel_execution',confirmKey:'history.confirm_cancel_execution'}; return {type:'delete',labelKey:'history.delete_task',confirmKey:'history.confirm_delete_task'}; }
 function h3GenerationProjectPayload(currentProject){ if(!currentProject) return {project_id:null,project_name:null}; return {project_id:currentProject.id||null,project_name:currentProject.name||null}; }
-function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(function(el){ var key=el.dataset.i18n; if(key){ el.textContent=t(key); } }); document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ var key=el.dataset.i18nPh; if(key){ el.placeholder=t(key); } }); document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ var key=el.dataset.i18nAria; if(key){ el.setAttribute('aria-label',t(key)); } }); }
+function h3L(obj,key){ if(!obj) return ''; return (LANG==='en'&&obj[key+'_en'])?obj[key+'_en']:(obj[key]||''); }
+function h3SyncFrameSelectLang(){
+  var unit=tOr('ui2.frames_unit','frame');
+  var defTag=tOr('ui2.frames_default_8gb','Default 8 GB');
+  var maxTag=tOr('ui2.frames_max','Max');
+  var fcsf=document.getElementById('f-cs-frames');
+  if(fcsf){
+    Array.from(fcsf.options||[]).forEach(function(opt){
+      var ov=parseInt(opt.value,10);
+      if(!ov) return;
+      var s=(ov/24).toFixed(2);
+      opt.textContent=ov+' '+unit+' (~'+s+'s'+(ov===124?' · '+defTag:(ov===345?' · '+maxTag:''))+')';
+    });
+  }
+  var fkjf=document.getElementById('f-kj-frames');
+  if(fkjf){
+    Array.from(fkjf.options||[]).forEach(function(opt){
+      var ov=parseInt(opt.value,10);
+      if(ov) opt.textContent=ov+' '+unit;
+    });
+  }
+}
+function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(function(el){ var key=el.dataset.i18n; if(key){ el.textContent=t(key); } }); document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ var key=el.dataset.i18nPh; if(key){ el.placeholder=t(key); } }); document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ var key=el.dataset.i18nAria; if(key){ el.setAttribute('aria-label',t(key)); } }); document.querySelectorAll('[data-i18n-title]').forEach(function(el){ var key=el.dataset.i18nTitle; if(key){ el.title=t(key); } }); }
 function setTheme(theme){ document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('h3-theme',theme); document.getElementById('btn-theme').textContent=theme==='dark'?'🌙':'☀️'; document.getElementById('btn-theme').dataset.i18nAria=theme==='dark'?'top.theme_dark':'top.theme_light'; var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim()); applyI18n(); if(typeof drawSpark==='function') drawSpark(); }
 function setFontScale(scale){ var s=String(scale||'1'); document.documentElement.style.setProperty('--fs-scale',s); localStorage.setItem('h3-font-scale',s); document.querySelectorAll('#font-scale-grp .font-scale-btn').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.scale===s?'true':'false'); }); }
-function setLang(lang){ LANG=lang; localStorage.setItem('h3-lang',lang); document.documentElement.setAttribute('lang',lang); var langBtn=document.getElementById('btn-lang'); if(langBtn) langBtn.textContent=lang==='it'?'EN':'IT'; applyI18n(); renderQualityCards(); renderAvatarSelects(); renderHeader(); renderStatusBar(); renderFlow(); renderQueue(); renderStepper(); renderStepPanels(); renderHistory(); renderAssets(); renderSetup(); renderAbout(); renderEngine(); renderProjectBar(); renderProjects(); if(state.catalog){ renderSetupCatalog(state.catalog); renderStep4Enhancers(state.catalog); } if(typeof applySmartPreset==='function'){ applySmartPreset(state.genForm.quality_preset); } if(typeof renderTasksModal==='function') renderTasksModal(); }
+function setLang(lang){ LANG=lang; localStorage.setItem('h3-lang',lang); document.documentElement.setAttribute('lang',lang); var langBtn=document.getElementById('btn-lang'); if(langBtn) langBtn.textContent=lang==='it'?'EN':'IT'; applyI18n(); if(typeof h3RefreshPromptLibLang==='function') h3RefreshPromptLibLang(); h3SyncFrameSelectLang(); renderQualityCards(); renderTemplates(); renderPresets(); renderIdentity(); renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); renderModifierGrid(); renderHeader(); renderStatusBar(); renderFlow(); renderQueue(); renderStepper(); renderStepPanels(); renderHistory(); renderAssets(); renderSetup(); renderAbout(); renderEngine(); renderProjectBar(); renderProjects(); renderLibrary(); if(state.catalog){ renderSetupCatalog(state.catalog); renderStep4Enhancers(state.catalog); } if(typeof applySmartPreset==='function'){ applySmartPreset(state.genForm.quality_preset); } if(typeof renderTasksModal==='function') renderTasksModal(); if(typeof renderUpdateInfoUI==='function') renderUpdateInfoUI(); }
 var state={
 tab:'studio', step:1, maxStep:1,
 status:{engine_status:'stopped',queue_size:0,telemetry:{}},
@@ -1041,7 +1082,7 @@ function h3StepBlockerReason(step){
     var tierDef=h3TierDef(state.promptLibrary,state.tier);
     if(!tierDef) return t('blocker.tier_missing');
     if(state.genForm&&state.genForm.arch_mode==='char_swap'&&!(state.sourceVideo&&state.sourceVideo.filename)){
-      return 'Carica il video sorgente (minimo 2.3 secondi) per Character Swap.';
+      return t('ui2.cs_min_dur');
     }
     var missing=(tierDef.slots||[]).filter(function(s){ return s.required&&!state.refImages[s.index-1]; });
     if(missing.length){
@@ -1075,7 +1116,7 @@ function h3StepBlockerReason(step){
   if(step===6){
     if(state.submitting) return t('blocker.submitting');
     if(!state.tier) return t('blocker.tier_missing');
-    if(state.genForm&&state.genForm.arch_mode==='char_swap'&&!(state.sourceVideo&&state.sourceVideo.filename)) return 'Carica il video sorgente per Character Swap.';
+    if(state.genForm&&state.genForm.arch_mode==='char_swap'&&!(state.sourceVideo&&state.sourceVideo.filename)) return t('ui2.cs_need_src');
     if(!state.refImages.some(Boolean)&&!h3AllowNoImg()) return t('blocker.images_missing');
     if(!h3DialogueReady()) return t('blocker.dialogue_missing');
     return '';
@@ -1257,7 +1298,7 @@ function h3ModifierPayload(modifiers){
 function buildComposedPrompt(lib,params){
   var ordered=h3OrderedRefs(params.refImages||[],params.pb.roles||{});
   var n=ordered.length;
-  if(n<1) throw new Error('Aggiungi almeno un\'immagine di riferimento.');
+  if(n<1) throw new Error(t('ui2.need_ref_img'));
 
   var rolesLib=lib.roles||{}, compose=lib.compose||{}, cameras=lib.cameras||{}, musics=lib.musics||{}, lightings=lib.lightings||{}, stylesLib=(lib.styles&&Object.keys(lib.styles).length)?lib.styles:H3_DEFAULT_STYLES, avatarSet=(lib.avatar_settings&&Object.keys(lib.avatar_settings).length)?lib.avatar_settings:H3_DEFAULT_AVATAR_SETTINGS;
   if(params.genForm&&params.genForm.arch_mode==='char_swap'){
@@ -1358,9 +1399,9 @@ function buildComposedPrompt(lib,params){
   });
   Object.keys(placeholders).forEach(function(key){
     if(H3_FILLED_PLACEHOLDERS[key]) return;
-    if(H3_KNOWN_ROLES.indexOf(key)<0) throw new Error('Placeholder sconosciuto nel template: {'+key+'} — correggi il template.');
+    if(H3_KNOWN_ROLES.indexOf(key)<0) throw new Error(((typeof t==='function'&&t('ui2.unknown_placeholder')!=='ui2.unknown_placeholder')?t('ui2.unknown_placeholder'):'Placeholder sconosciuto nel template: {key} — correggi il template.').replace('{key}','{'+key+'}'));
     if((tmpl.roles||[]).indexOf(key)>=0 && (!tags[key]||!tags[key].length)){
-      throw new Error('Ruolo obbligatorio del template mancante: {'+key+'} — assegna un\'immagine a questo ruolo (o correggi il template).');
+      throw new Error(((typeof t==='function'&&t('ui2.missing_tpl_role')!=='ui2.missing_tpl_role')?t('ui2.missing_tpl_role'):'Ruolo obbligatorio del template mancante: {role} — assegna un\'immagine a questo ruolo (o correggi il template).').replace('{role}','{'+key+'}'));
     }
   });
 
@@ -1540,7 +1581,7 @@ function buildComposedPrompt(lib,params){
   var prompt=out.join('\n').replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').replace(/\s+$/,'')+'\n';
   for(var s=0;s<H3_REQUIRED_SECTIONS.length;s++){
     if(prompt.indexOf(H3_REQUIRED_SECTIONS[s]+':')<0){
-      throw new Error('Sezione obbligatoria mancante nel prompt composto: '+H3_REQUIRED_SECTIONS[s]);
+      throw new Error(t('ui2.missing_section')+' '+H3_REQUIRED_SECTIONS[s]);
     }
   }
   return prompt;
@@ -1630,7 +1671,7 @@ async function submitGeneration(){
     };
     var r=await api('/api/v1/generate',{method:'POST',body:JSON.stringify(payload)});
     var jr=await r.json();
-    if(!r.ok){ notify(jr.detail||jr.message||'Errore avvio generazione','error'); return; }
+    if(!r.ok){ notify(jr.detail||jr.message||t('ui2.gen_start_err'),'error'); return; }
     state.activeJob={job_id:jr.job_id,status:'queued',progress_pct:0,step:0,total_steps:state.genForm.steps,started_at:null};
     state.previewImage=null;
     state.previewFrames=[]; state.previewSel=null; state.previewJobId=null;
@@ -1848,7 +1889,18 @@ function drawSpark(){ var c=document.getElementById('spark'); if(!c) return; var
 async function pollStatus(){ try{ var r=await api('/api/v1/engine/status'); if(r.ok){ state.status=await r.json(); renderHeader(); renderStatusBar(); } }catch(_){} }
 async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.config=await r.json(); loadCatalogUI(); var verTxt='v'+(state.config.app_version||'1.3.1'); document.getElementById('app-version').textContent=verTxt; var bv=document.getElementById('boot-ver'); if(bv) bv.textContent=verTxt; state.previewEnabled=!!(state.config.preview&&state.config.preview.enabled); if(state.config.rules){ state.rules=Object.assign({},state.rules,state.config.rules); state.rules.ref_resize=Object.assign({enabled:true,max_megapixels:1.0},state.config.rules.ref_resize||{}); }
 document.body.classList.toggle('aimode-on',!!(state.config.ai&&state.config.ai.aimode)); if(!state.config.setup_completed) setTab('settings','hardware'); fillModelSelect(); renderEngineForm(); renderAssetsForm(); renderSetup(); } }
-async function loadPromptLibrary(){ try{ var r=await api('/api/v1/prompt-library'); if(!r.ok) return; var lib=await r.json(); state.promptLibrary=lib; state.templates=lib.templates||[]; state.presets=lib.presets||[]; state.cameraOptions=Object.keys(lib.cameras||{}).map(function(id){return {id:id,label:lib.cameras[id].label};}); state.lightingOptions=Object.keys(lib.lightings||{}).map(function(id){return {id:id,label:lib.lightings[id].label};}); state.musicOptions=Object.keys(lib.musics||{}).map(function(id){return {id:id,label:lib.musics[id].label};}); var stylesSrc=(lib.styles&&Object.keys(lib.styles).length)?lib.styles:H3_DEFAULT_STYLES; state.styleOptions=Object.keys(stylesSrc).map(function(id){return {id:id,label:stylesSrc[id].label};}); var av=(lib.avatar_settings&&Object.keys(lib.avatar_settings).length)?lib.avatar_settings:H3_DEFAULT_AVATAR_SETTINGS; if(lib.tiers&&!lib.tiers.T5_talking_avatar) lib.tiers.T5_talking_avatar=H3_DEFAULT_T5_TIER; if(lib.templates&&!lib.templates.some(function(x){return x.id==='talking_avatar';})) lib.templates.push({id:'talking_avatar',name:'Avatar parlante (Lip-Sync)',desc:'Foto singolo soggetto che parla in camera con script sincronizzato',roles:['character'],summary:'Talking avatar performance of {character} delivering spoken dialogue directly with natural lip-sync and facial expression.',retention:'{character} is fully preserved in facial identity, hair, and attire.',shots:'{style}, {shot} frames {character}. {movement} {action}'}); var mapAv=function(obj){ return Object.keys(obj||{}).map(function(id){ var lbl=obj[id].label; return {id:id,label:(lbl&&typeof lbl==='object')?(lbl[LANG]||lbl.it||id):(lbl||id)}; }); }; state.avatarBgOptions=mapAv(av.backgrounds); state.avatarFramingOptions=mapAv(av.framings); state.avatarModeOptions=mapAv(av.modes); if(lib.compose&&lib.compose.identity_flags){ state.identityFlags=['face','outfit','body'].filter(function(id){return lib.compose.identity_flags[id];}).map(function(id){return {id:id,label:lib.compose.identity_flags[id].label};}); } if(lib.compose&&lib.compose.scene_usage){ state.sceneUsageOptions=Object.keys(lib.compose.scene_usage).map(function(id){return {id:id,label:lib.compose.scene_usage[id].label};}); } if(!state.genForm.prompt){ state.genForm.prompt='subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1>.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: N/A'; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; } renderStepPanels(); renderTemplates(); renderPresets(); renderIdentity(); renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); }catch(e){ console.error('loadPromptLibrary',e); } }
+function h3RefreshPromptLibLang(){
+  var lib=state.promptLibrary;
+  if(!lib) return;
+  state.cameraOptions=Object.keys(lib.cameras||{}).map(function(id){return {id:id,label:h3L(lib.cameras[id],'label')||id};});
+  state.lightingOptions=Object.keys(lib.lightings||{}).map(function(id){return {id:id,label:h3L(lib.lightings[id],'label')||id};});
+  state.musicOptions=Object.keys(lib.musics||{}).map(function(id){return {id:id,label:h3L(lib.musics[id],'label')||id};});
+  var stylesSrc=(lib.styles&&Object.keys(lib.styles).length)?lib.styles:H3_DEFAULT_STYLES;
+  state.styleOptions=Object.keys(stylesSrc).map(function(id){return {id:id,label:h3L(stylesSrc[id],'label')||id};});
+  if(lib.compose&&lib.compose.identity_flags){ state.identityFlags=['face','outfit','body'].filter(function(id){return lib.compose.identity_flags[id];}).map(function(id){return {id:id,label:h3L(lib.compose.identity_flags[id],'label')||id};}); }
+  if(lib.compose&&lib.compose.scene_usage){ state.sceneUsageOptions=Object.keys(lib.compose.scene_usage).map(function(id){return {id:id,label:h3L(lib.compose.scene_usage[id],'label')||id};}); }
+}
+async function loadPromptLibrary(){ try{ var r=await api('/api/v1/prompt-library'); if(!r.ok) return; var lib=await r.json(); state.promptLibrary=lib; state.templates=lib.templates||[]; state.presets=lib.presets||[]; h3RefreshPromptLibLang(); var av=(lib.avatar_settings&&Object.keys(lib.avatar_settings).length)?lib.avatar_settings:H3_DEFAULT_AVATAR_SETTINGS; if(lib.tiers&&!lib.tiers.T5_talking_avatar) lib.tiers.T5_talking_avatar=H3_DEFAULT_T5_TIER; if(lib.templates&&!lib.templates.some(function(x){return x.id==='talking_avatar';})) lib.templates.push({id:'talking_avatar',name:'Avatar parlante (Lip-Sync)',name_en:'Talking Avatar (Lip-Sync)',desc:'Foto singolo soggetto che parla in camera con script sincronizzato',desc_en:'Single-subject portrait speaking on camera with synced script',roles:['character'],summary:'Talking avatar performance of {character} delivering spoken dialogue directly with natural lip-sync and facial expression.',retention:'{character} is fully preserved in facial identity, hair, and attire.',shots:'{style}, {shot} frames {character}. {movement} {action}'}); var mapAv=function(obj){ return Object.keys(obj||{}).map(function(id){ var lbl=obj[id].label; return {id:id,label:(lbl&&typeof lbl==='object')?(lbl[LANG]||lbl.it||id):(lbl||id)}; }); }; state.avatarBgOptions=mapAv(av.backgrounds); state.avatarFramingOptions=mapAv(av.framings); state.avatarModeOptions=mapAv(av.modes); if(!state.genForm.prompt){ state.genForm.prompt='subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1>.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: N/A'; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; } h3SyncFrameSelectLang(); renderStepPanels(); renderTemplates(); renderPresets(); renderIdentity(); renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); }catch(e){ console.error('loadPromptLibrary',e); } }
 function fillModelSelect(){ var sel=document.getElementById('f-model'); if(!sel) return; var cur=sel.value; var profs=usableProfiles(); var html=profs.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.label)+(p.vram?' · VRAM '+p.vram:'')+'</option>'; }).join(''); sel.innerHTML=html; if(profs.find(function(p){return p.id===cur;})) sel.value=cur; document.getElementById('model-hint').textContent=profileHint(); }
 function renderStepper(){ var bar=document.getElementById('stepper'); if(!bar) return; bar.innerHTML=''; var steps=[{id:1,name:t('steps.1.name'),desc:t('steps.1.desc')},{id:2,name:t('steps.2.name'),desc:t('steps.2.desc')},{id:3,name:t('steps.3.name'),desc:t('steps.3.desc')},{id:4,name:t('steps.4.name'),desc:t('steps.4.desc')},{id:5,name:t('steps.5.name'),desc:t('steps.5.desc')},{id:6,name:t('steps.6.name'),desc:t('steps.6.desc')}]; for(var i=0;i<steps.length;i++){ var s=steps[i]; var done=s.id<state.step; var cur=s.id===state.step; var dis=s.id>state.maxStep; var wrap=document.createElement('div'); wrap.style.cssText='flex:1;display:flex;flex-direction:column;align-items:center;gap:.125rem;min-width:0'; var btn=document.createElement('button'); btn.type='button'; btn.disabled=dis; btn.dataset.state=done?'done':(cur?'current':'pending'); btn.onclick=(function(id){return function(){ if(id<=state.maxStep){ state.step=id; renderStepper(); renderStepPanels(); } };})(s.id); if(cur) btn.setAttribute('aria-current','step'); else btn.removeAttribute('aria-current'); var dot=document.createElement('span'); dot.className='step-dot'; dot.dataset.state=done?'done':(cur?'current':'pending'); dot.textContent=done?'✓':s.id; btn.appendChild(dot); var label=document.createElement('div'); label.className='step-label'; var name=document.createElement('span'); name.className='step-name'; name.textContent=s.name; var desc=document.createElement('span'); desc.className='step-desc'; desc.textContent=s.desc; label.appendChild(name); label.appendChild(desc); btn.appendChild(label); wrap.appendChild(btn); if(i<steps.length-1){ var line=document.createElement('div'); line.className='stepline '+(done?'done':''); line.style.flex='1'; wrap.appendChild(line); } bar.appendChild(wrap); } }
 function renderStyleSelect(){
@@ -1970,7 +2022,7 @@ function h3M1Label(val){
 function h3M2Label(val){
   var m2=state.promptLibrary&&state.promptLibrary.modifiers&&state.promptLibrary.modifiers.M2_env_mode;
   var m=m2&&m2.mapping&&m2.mapping.find(function(x){return x.schema===val;});
-  return m?m.ui:val;
+  return m?(h3L(m,'ui')||val):val;
 }
 function h3FrameCount(sec){
   var raw=Math.max(5,Math.round((Number(sec)||0)*24));
@@ -1989,7 +2041,7 @@ function buildFlowMermaid(lib,ctx){
   var tpl=(st.pb&&st.pb.template)||'';
   L.push('  subgraph SG1["1 · Input e Tier"]');
   refs.forEach(function(it,i){
-    var nm=(it.img&&it.img.name)?it.img.name:'immagine';
+    var nm=(it.img&&it.img.name)?it.img.name:t('ui2.img_sing');
     L.push('    R'+i+'["Picture '+(it.origIdx+1)+' · '+h3MmLabel(it.roleId)+' · '+h3MmLabel(nm)+'"]');
   });
   L.push('    T1["Tier: '+h3MmLabel(tierName)+' -> template '+h3MmLabel(tpl)+(refs.length?'':' (input: solo testo)')+'"]');
@@ -2021,8 +2073,9 @@ function buildFlowMermaid(lib,ctx){
   var gf=st.genForm||{};
   var qMode=gf.quality_mode||(gf.use_turbo_lora==='true'?'turbo':'full');
   var qLabel=qMode==='superdraft'?'SuperDraft 4 step':(qMode==='turbo'?'Turbo 8 step':'Full '+(gf.steps||20)+' step');
-  L.push('  '+next+' --> S1["Campionamento: modello '+h3MmLabel(gf.model_profile)+' · '+qLabel+' · scheduler '+h3MmLabel(gf.scheduler)+' · VAE '+h3MmLabel(gf.video_vae_mode)+' · '+(gf.megapixels!=null?gf.megapixels:'-')+' MP · seed '+gf.seed+'"]');
-  L.push('  S1 --> O1["Output: '+dur+' s ('+h3FrameCount(dur)+' frame @ 24 fps) · '+h3MmLabel(String(gf.aspect_ratio||'').split(' ')[0])+' · MP4 con audio stereo"]');
+  var flowSamp=((typeof t==='function'&&t('ui2.flow_sampling')!=='ui2.flow_sampling')?t('ui2.flow_sampling'):'Campionamento: modello');
+  L.push('  '+next+' --> S1["'+flowSamp+' '+h3MmLabel(gf.model_profile)+' · '+qLabel+' · scheduler '+h3MmLabel(gf.scheduler)+' · VAE '+h3MmLabel(gf.video_vae_mode)+' · '+(gf.megapixels!=null?gf.megapixels:'-')+' MP · seed '+gf.seed+'"]');
+  L.push('  S1 --> O1["Output: '+dur+' s ('+h3FrameCount(dur)+' '+t('ui2.frames_unit')+' @ 24 fps) · '+h3MmLabel(String(gf.aspect_ratio||'').split(' ')[0])+' · '+t('ui2.flow_out_suffix')+'"]');
   return L.join('\n');
 }
 function h3FlowIcon(name){
@@ -2124,7 +2177,7 @@ function renderFlowDiagram(){
   var outFeeders=state.pb.textOverlay?textFeeder(t('params.text'),state.pb.textOverlay):'';
   var out='<div class="flow-chips">'
     +h3FlowChip('Output',t('review.out_mp4'))
-    +h3FlowChip(t('params.duration'),dur+' s · '+frames+' frame')
+    +h3FlowChip(t('params.duration'),dur+' s · '+frames+' '+t('ui2.frames_unit'))
     +h3FlowChip(t('params.format'),fmtLbl)
     +'</div>';
   stages.push({icon:'play',title:t('review.stage_output'),feeders:outFeeders,body:out});
@@ -2351,9 +2404,9 @@ function renderMediaSlots(){
   var wrap=document.getElementById('media-slots'); if(!wrap) return;
   var lib=state.promptLibrary||{};
   var tierDef=h3TierDef(lib,state.tier);
-  if(!tierDef){ wrap.innerHTML='<p class="empty-hint">Seleziona prima un tier.</p>'; return; }
+  if(!tierDef){ wrap.innerHTML='<p class="empty-hint">'+esc(t('ui2.tier_first'))+'</p>'; return; }
   var baseSlots=tierDef.slots||[];
-  if(!baseSlots.length){ wrap.innerHTML='<p class="empty-hint">Nessun slot definito per questo tier.</p>'; return; }
+  if(!baseSlots.length){ wrap.innerHTML='<p class="empty-hint">'+esc(t('ui2.no_slots'))+'</p>'; return; }
   var maxPic=(tierDef.constraints&&tierDef.constraints.max_pictures)||baseSlots.length;
   var slots=baseSlots.slice();
   if(tierDef.dynamic_extra_slots){
@@ -2382,7 +2435,7 @@ function renderMediaSlots(){
     var roleSel='<select class="media-role" data-role-idx="'+idx+'" aria-label="'+esc(t('media.role_label'))+'">'+roleOpts.map(function(o){ return '<option value="'+esc(o.id)+'"'+(o.id===curRole?' selected':'')+'>'+esc(o.label)+'</option>'; }).join('')+'</select>';
     var wantCat=(curRole==='character'||curRole==='character2')?'avatars':(curRole==='scene'?'scenes':((curRole==='prop'||curRole==='outfit')?'props':null));
     var libOpts=(state.libraryItems||[]).filter(function(it){ return !wantCat||it.category===wantCat; });
-    var libPick=libOpts.length?'<select class="fld media-lib-pick" data-lib-idx="'+idx+'"><option value="">📚 Da Libreria...</option>'+libOpts.map(function(it){ return '<option value="'+esc(it.category+'|'+it.id)+'">'+esc(it.name)+(Number(it.image_count||0)>1?' ('+Number(it.image_count)+')':'')+'</option>'; }).join('')+'</select>':'';
+    var libPick=libOpts.length?'<select class="fld media-lib-pick" data-lib-idx="'+idx+'"><option value="">'+esc(t('ui2.pick_from_lib'))+'</option>'+libOpts.map(function(it){ return '<option value="'+esc(it.category+'|'+it.id)+'">'+esc(it.name)+(Number(it.image_count||0)>1?' ('+Number(it.image_count)+')':'')+'</option>'; }).join('')+'</select>':'';
     var thumbHtml=hasImg?'<img src="'+esc(hasImg.preview)+'" class="media-thumb" alt=""/>':'';
     var libImgs=(hasImg&&hasImg.libImages)||[];
     if(hasImg&&libImgs.length>1){
@@ -2394,7 +2447,7 @@ function renderMediaSlots(){
         +'</div>';
     }
     html+='<div class="media-slot'+(hasImg?' filled':'')+'">'
-      +'<div class="media-slot-header"><span class="slot-num">'+slot.index+'</span><span class="slot-role">'+esc(slot.role)+'</span>'+(slot.required?'<span class="slot-required" title="Obbligatorio">*</span>':'')+'</div>'
+      +'<div class="media-slot-header"><span class="slot-num">'+slot.index+'</span><span class="slot-role">'+esc(slot.role)+'</span>'+(slot.required?'<span class="slot-required" title="'+esc(t('ui2.required_word'))+'">*</span>':'')+'</div>'
       +roleSel
       +(hasImg
         ?thumbHtml+'<div class="media-slot-actions"><span class="hint" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(hasImg.name||'image')+'</span>'+(hasImg.libDesc?'':'<button type="button" class="ai-btn ai-only media-describe" data-describe-idx="'+idx+'" data-i18n="media.describe_ai">✨ Descrivi</button>')+'<button class="media-del" type="button" data-idx="'+idx+'" aria-label="Rimuovi">&times;</button></div>'
@@ -2574,7 +2627,7 @@ function renderModifierGrid(){
   var html='';
   var noteIcon='<svg class="modifier-note-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.7" r="0.95" fill="currentColor"/></svg>';
   if(m4 && compat.indexOf('M4_shot_budget')>=0){
-    html+='<div class="modifier-card modifier-card-primary"><h4 class="modifier-name">'+esc((m4.name&&m4.name[LANG])||(m4.name&&m4.name.it)||m4.id)+'</h4><p class="modifier-desc modifier-desc-strong">'+esc(t('modifier.m4_intro'))+'</p><p class="modifier-desc">'+esc(state.modifiers.m1!=='none'?t('modifier.m4_locked'):(m4.constraint_note||''))+'</p><div class="modifier-options">';
+    html+='<div class="modifier-card modifier-card-primary"><h4 class="modifier-name">'+esc((m4.name&&m4.name[LANG])||(m4.name&&m4.name.it)||m4.id)+'</h4><p class="modifier-desc modifier-desc-strong">'+esc(t('modifier.m4_intro'))+'</p><p class="modifier-desc">'+esc(state.modifiers.m1!=='none'?t('modifier.m4_locked'):h3L(m4,'constraint_note'))+'</p><div class="modifier-options">';
     (m4.budget||[]).forEach(function(b){
       var effMax=h3EffectiveMaxShots(lib,state.tier,b.duration_sec,state.modifiers.m1);
       var sel=Number(state.genForm.duration_sec)===Number(b.duration_sec)?' on':'';
@@ -2583,7 +2636,7 @@ function renderModifierGrid(){
     html+='</div></div>';
   }
   if(m1 && compat.indexOf('M1_keyframe')>=0){
-    html+='<div class="modifier-card"><h4 class="modifier-name">'+esc((m1.name&&m1.name[LANG])||(m1.name&&m1.name.it)||m1.id)+'</h4><p class="modifier-desc">'+esc(m1.constraint_note||'')+'</p><div class="modifier-note">'+noteIcon+'<span>'+esc(t('modifier.ref2va_note'))+'</span></div><div class="modifier-options">';
+    html+='<div class="modifier-card"><h4 class="modifier-name">'+esc((m1.name&&m1.name[LANG])||(m1.name&&m1.name.it)||m1.id)+'</h4><p class="modifier-desc">'+esc(h3L(m1,'constraint_note'))+'</p><div class="modifier-note">'+noteIcon+'<span>'+esc(t('modifier.ref2va_note'))+'</span></div><div class="modifier-options">';
     (m1.options||[]).forEach(function(opt){
       var sel=state.modifiers.m1===opt.value?' on':'';
       var dis=(opt.requires_min_pictures&&refCount<opt.requires_min_pictures)?' disabled title="'+esc(t('modifier.m1_need_2'))+'"':'';
@@ -2592,10 +2645,10 @@ function renderModifierGrid(){
     html+='</div></div>';
   }
   if(m2 && compat.indexOf('M2_env_mode')>=0){
-    html+='<div class="modifier-card"><h4 class="modifier-name">'+esc((m2.name&&m2.name[LANG])||(m2.name&&m2.name.it)||m2.id)+'</h4><p class="modifier-desc">'+esc(m2.constraint_note||'')+'</p><div class="modifier-options">';
+    html+='<div class="modifier-card"><h4 class="modifier-name">'+esc((m2.name&&m2.name[LANG])||(m2.name&&m2.name.it)||m2.id)+'</h4><p class="modifier-desc">'+esc(h3L(m2,'constraint_note'))+'</p><div class="modifier-options">';
     (m2.mapping||[]).forEach(function(map){
       var sel=state.modifiers.m2===map.schema?' on':'';
-      html+='<button class="modifier-opt'+sel+'" type="button" data-m2="'+esc(map.schema)+'"><span class="modifier-opt-dot">'+(sel?'✓':'○')+'</span><span class="modifier-opt-label">'+esc(map.ui)+'</span><span class="modifier-opt-desc">'+esc((map.desc&&map.desc[LANG])||(map.desc&&map.desc.it)||'')+'</span></button>';
+      html+='<button class="modifier-opt'+sel+'" type="button" data-m2="'+esc(map.schema)+'"><span class="modifier-opt-dot">'+(sel?'✓':'○')+'</span><span class="modifier-opt-label">'+esc(h3L(map,'ui'))+'</span><span class="modifier-opt-desc">'+esc((map.desc&&map.desc[LANG])||(map.desc&&map.desc.it)||'')+'</span></button>';
     });
     html+='</div></div>';
   }
@@ -2603,7 +2656,7 @@ function renderModifierGrid(){
     var m3Slots=m3.slots||{};
     var vList=(state.modifiers.m3&&state.modifiers.m3.video_refs)||[];
     var aList=(state.modifiers.m3&&state.modifiers.m3.audio_refs)||[];
-    html+='<div class="modifier-card modifier-wide"><h4 class="modifier-name">'+esc((m3.name&&m3.name[LANG])||(m3.name&&m3.name.it)||m3.id)+'</h4><p class="modifier-desc">'+esc(m3.constraint_note||'')+'</p><div class="m3-groups">'
+    html+='<div class="modifier-card modifier-wide"><h4 class="modifier-name">'+esc((m3.name&&m3.name[LANG])||(m3.name&&m3.name.it)||m3.id)+'</h4><p class="modifier-desc">'+esc(h3L(m3,'constraint_note'))+'</p><div class="m3-groups">'
       +h3M3Group('video',t('modifier.m3_video'),t('modifier.m3_add_video'),vList,(m3Slots.video_refs&&m3Slots.video_refs.allowed_retentions))
       +h3M3Group('audio',t('modifier.m3_audio'),t('modifier.m3_add_audio'),aList,(m3Slots.audio_refs&&m3Slots.audio_refs.allowed_retentions))
       +'</div></div>';
@@ -2685,9 +2738,9 @@ function renderModifierGrid(){
     };
   });
 }
-function renderTemplates(){ var wrap=document.getElementById('templates'); if(!wrap) return; var html=state.templates.map(function(tpl){ return '<button type="button" class="chip '+(state.pb.template===tpl.id?'on':'')+'" data-tpl="'+esc(tpl.id)+'"><div class="name">'+esc(t('templates.'+tpl.id+'.name')||tpl.name)+'</div><div class="desc">'+esc(t('templates.'+tpl.id+'.desc')||tpl.desc)+'</div></button>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('[data-tpl]').forEach(function(b){ b.onclick=function(){ state.pb.template=b.dataset.tpl; renderTemplates(); updateRolesForTemplate(); renderRefGrid(); renderStepPanels(); }; }); }
+function renderTemplates(){ var wrap=document.getElementById('templates'); if(!wrap) return; var html=state.templates.map(function(tpl){ return '<button type="button" class="chip '+(state.pb.template===tpl.id?'on':'')+'" data-tpl="'+esc(tpl.id)+'"><div class="name">'+esc(tOr('templates.'+tpl.id+'.name',h3L(tpl,'name')))+'</div><div class="desc">'+esc(tOr('templates.'+tpl.id+'.desc',h3L(tpl,'desc')))+'</div></button>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('[data-tpl]').forEach(function(b){ b.onclick=function(){ state.pb.template=b.dataset.tpl; renderTemplates(); updateRolesForTemplate(); renderRefGrid(); renderStepPanels(); }; }); }
 function updateRolesForTemplate(){ var tmpl=state.templates.find(function(t){return t.id===state.pb.template;}); var allowed=tmpl?tmpl.roles:['character','scene']; for(var i=0;i<state.refImages.length;i++){ if(!allowed.includes(state.pb.roles[i])) state.pb.roles[i]=allowed[i%allowed.length]; } }
-function renderPresets(){ var wrap=document.getElementById('presets'); if(!wrap) return; var html=state.presets.map(function(p){ return '<button type="button" class="chip presetbtn" data-preset="'+esc(p.name)+'"><div class="name">'+esc(p.name)+'</div><div class="desc">'+esc(p.desc||'')+'</div></button>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('[data-preset]').forEach(function(b){ b.onclick=function(){ var p=state.presets.find(function(x){return x.name===b.dataset.preset;}); if(p){ state.genForm.prompt=p.text; state.promptEdited=true; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; renderStepPanels(); notify(t('prompt.composed')); } }; }); }
+function renderPresets(){ var wrap=document.getElementById('presets'); if(!wrap) return; var html=state.presets.map(function(p){ return '<button type="button" class="chip presetbtn" data-preset="'+esc(p.name)+'"><div class="name">'+esc(h3L(p,'name'))+'</div><div class="desc">'+esc(h3L(p,'desc'))+'</div></button>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('[data-preset]').forEach(function(b){ b.onclick=function(){ var p=state.presets.find(function(x){return x.name===b.dataset.preset;}); if(p){ state.genForm.prompt=p.text; state.promptEdited=true; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; renderStepPanels(); notify(t('prompt.composed')); } }; }); }
 function renderIdentity(){ var wrap=document.getElementById('identity'); if(!wrap) return; var html=state.identityFlags.map(function(f){ return '<button type="button" class="chip '+(state.pb.preserve[f.id]?'on':'')+'" data-id="'+esc(f.id)+'">'+(state.pb.preserve[f.id]?'☑ ':'☐ ')+esc(f.label)+'</button>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('[data-id]').forEach(function(b){ b.onclick=function(){ var id=b.dataset.id; state.pb.preserve[id]=!state.pb.preserve[id]; renderIdentity(); }; }); }
 function fillSelect(id,options,current){ var sel=document.getElementById(id); if(!sel) return; sel.innerHTML=options.map(function(o){ return '<option value="'+esc(o.id)+'">'+esc(o.label)+'</option>'; }).join(''); var has=options.some(function(o){return o.id===current;}); sel.value=has?current:(options[0]?options[0].id:''); return sel.value; }
 function renderPromptSelects(){ if(!state.cameraOptions.length&&!state.promptLibrary) return; var tierDef=h3TierDef(state.promptLibrary,state.tier); var cams=state.cameraOptions; if(tierDef&&tierDef.constraints){ var allow=tierDef.constraints.allowed_cameras, dis=tierDef.constraints.disallowed_cameras; if(allow&&allow.length) cams=cams.filter(function(c){return allow.indexOf(c.id)>=0;}); else if(dis&&dis.length) cams=cams.filter(function(c){return dis.indexOf(c.id)<0;}); } state.pb.camera=fillSelect('f-camera',cams,state.pb.camera); state.pb.lighting=fillSelect('f-light',state.lightingOptions,state.pb.lighting); state.pb.music=fillSelect('f-music',state.musicOptions,state.pb.music); state.pb.sceneUse=fillSelect('f-scene',state.sceneUsageOptions,state.pb.sceneUse); }
@@ -2742,7 +2795,7 @@ function renderRefGrid(){
 async function loadAssets(){ try{ var r=await api('/api/v1/models/assets'); if(!r.ok) return; state.assetStatus=await r.json(); for(var k in state.assetStatus){ state.assetInputs[k]=state.assetStatus[k].path; } renderAssets(); fillModelSelect(); renderStepPanels(); }catch(e){ console.error('loadAssets',e); } }
 function assetSlots(){ var keys=Object.keys(state.assetStatus||{}); if(keys.length) return keys; return ['unet_model','text_encoder','video_vae','audio_vae','turbo_lora']; }
 var ASSET_SLOT_LABELS={unet_model:'UNet Standard (Ref2VA/FL2VA)',unet_model_fast:'UNet Compact W6A8',text_encoder:'Text Encoder Qwen3-VL',text_encoder_int4:'Text Encoder INT4 ConvRot',video_vae:'Video VAE',audio_vae:'Audio VAE',turbo_lora:'Turbo LoRA (8-step)',char_swap_unet:'Character Swap UNet GGUF (Q4_K_M · 14.3 GB)',char_swap_unet_int8:'Character Swap UNet INT8 (Opzionale · 21 GB)',upscale_fast_2x:'Upscale Fast 2x (RealESRGAN_x2plus · 64 MB)'};
-function renderAssets(){ var wrap=document.getElementById('assets-list'); if(!wrap) return; var slots=assetSlots(); var html=slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('assets.check'),format:'',link_mode:''}; var val=info.valid; var spec=(state.config&&state.config.model_assets&&state.config.model_assets[slot])||{}; var canDl=!val&&!!spec.source_url; var label=ASSET_SLOT_LABELS[slot]?ASSET_SLOT_LABELS[slot]+' ('+slot+')':slot; return '<div class="asset-slot"><div class="asset-slot-header"><span class="asset-slot-name">'+esc(label)+'</span><span class="asset-slot-status '+(val?'ok':'bad')+'">'+(val?'✓ ':'✗ ')+esc(info.message)+'</span></div><div class="asset-slot-meta">'+esc(info.format)+(info.link_mode?' · '+info.link_mode:'')+'</div><div class="asset-slot-row"><input type="text" class="fld" value="'+esc(state.assetInputs[slot]||'')+'" data-slot="'+esc(slot)+'" aria-label="'+esc(slot)+'"/><button class="btn btn-secondary" type="button" data-slot="'+esc(slot)+'" data-act="browse">'+esc(t('assets.browse'))+'</button><button class="btn btn-primary" type="button" data-slot="'+esc(slot)+'" data-act="apply">'+esc(t('assets.apply'))+'</button>'+(canDl?'<button class="btn btn-secondary" type="button" data-slot="'+esc(slot)+'" data-act="download">⬇ '+esc(t('setup.download'))+'</button>':'')+'</div></div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('input[data-slot]').forEach(function(i){ i.onchange=function(){ state.assetInputs[this.dataset.slot]=this.value; }; }); wrap.querySelectorAll('button[data-slot]').forEach(function(b){ var slot=b.dataset.slot; if(b.dataset.act==='browse'){ b.onclick=function(){ openFileBrowser(slot,state.assetInputs[slot]||'C:\\\\'); }; }else if(b.dataset.act==='download'){ b.onclick=function(){ triggerAssetDownload(slot); }; }else{ b.onclick=function(){ saveSingleAsset(slot); }; } }); renderAssetsForm(); }
+function renderAssets(){ var wrap=document.getElementById('assets-list'); if(!wrap) return; var slots=assetSlots(); var html=slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('assets.check'),format:'',link_mode:''}; var val=info.valid; var spec=(state.config&&state.config.model_assets&&state.config.model_assets[slot])||{}; var canDl=!val&&!!spec.source_url; var slotLbl=tOr('slots.'+slot, ASSET_SLOT_LABELS[slot]||''); var label=slotLbl?(slotLbl+' ('+slot+')'):slot; return '<div class="asset-slot"><div class="asset-slot-header"><span class="asset-slot-name">'+esc(label)+'</span><span class="asset-slot-status '+(val?'ok':'bad')+'">'+(val?'✓ ':'✗ ')+esc(info.message)+'</span></div><div class="asset-slot-meta">'+esc(info.format)+(info.link_mode?' · '+info.link_mode:'')+'</div><div class="asset-slot-row"><input type="text" class="fld" value="'+esc(state.assetInputs[slot]||'')+'" data-slot="'+esc(slot)+'" aria-label="'+esc(slot)+'"/><button class="btn btn-secondary" type="button" data-slot="'+esc(slot)+'" data-act="browse">'+esc(t('assets.browse'))+'</button><button class="btn btn-primary" type="button" data-slot="'+esc(slot)+'" data-act="apply">'+esc(t('assets.apply'))+'</button>'+(canDl?'<button class="btn btn-secondary" type="button" data-slot="'+esc(slot)+'" data-act="download">⬇ '+esc(t('setup.download'))+'</button>':'')+'</div></div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('input[data-slot]').forEach(function(i){ i.onchange=function(){ state.assetInputs[this.dataset.slot]=this.value; }; }); wrap.querySelectorAll('button[data-slot]').forEach(function(b){ var slot=b.dataset.slot; if(b.dataset.act==='browse'){ b.onclick=function(){ openFileBrowser(slot,state.assetInputs[slot]||'C:\\\\'); }; }else if(b.dataset.act==='download'){ b.onclick=function(){ triggerAssetDownload(slot); }; }else{ b.onclick=function(){ saveSingleAsset(slot); }; } }); renderAssetsForm(); }
 function renderAssetsForm(){ document.getElementById('a-temp').value=state.config.paths?.temp_download_dir||''; document.getElementById('a-out').value=state.config.paths?.output_dir||''; document.getElementById('a-port').value=state.config.network?.port||8000; document.getElementById('a-apikey').value=state.config.network?.api_key||''; }
 async function loadDownloads(){ try{ var r=await api('/api/v1/models/downloads'); if(!r.ok) return; var d=await r.json(); var tasks=d.downloads||{}; for(var tid in tasks){ var item=tasks[tid]; if(item&&item.label) state.downloads['dl_'+item.label]=item; } renderSetup(); }catch(_){} }
 async function saveSingleAsset(slot){ try{ var r=await api('/api/v1/models/assets',{method:'PUT',body:JSON.stringify({slot:slot,path:state.assetInputs[slot]})}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } await loadAssets(); notify(t('assets.saved')); }catch(e){ notify(e.message,'error'); } }
@@ -2829,7 +2882,7 @@ async function saveAIConfig(){
   if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
   state.config=await r.json();
   renderAIForm();
-  notify('Impostazioni AI salvate');
+  notify(t('ui2.ai_saved'));
 }
 // Ripristina i prompt di sistema alle istruzioni correnti: il config salvato
 // su disco conserva i prompt vecchi, quindi i default aggiornati non si
@@ -2844,19 +2897,19 @@ async function resetAIPrompts(btn){
     if(el && p[map[elId]]) el.value=p[map[elId]];
   });
   if(btn) btn.disabled=false;
-  notify('Prompt di sistema ripristinati: salva per applicarli');
+  notify(t('ui2.ai_prompts_reset'));
 }
 async function testAIConfig(){
-  var st=document.getElementById('ai-test-status'); if(st) st.textContent='Test in corso...';
+  var st=document.getElementById('ai-test-status'); if(st) st.textContent=t('ui2.ai_testing');
   var r=await api('/api/v1/ai/test',{method:'POST',body:JSON.stringify({
     base_url:(document.getElementById('e-ai-url')||{}).value||'',
     api_key:(document.getElementById('e-ai-key')||{}).value||''
   })});
-  if(!r.ok){ if(st) st.textContent='Errore connessione'; notify(await h3ApiErr(r),'error'); return; }
+  if(!r.ok){ if(st) st.textContent=t('ui2.ai_conn_err'); notify(await h3ApiErr(r),'error'); return; }
   var d=await r.json();
   var dl=document.getElementById('ai-models-datalist');
   if(dl) dl.innerHTML=(d.models||[]).map(function(m){ return '<option value="'+esc(m)+'"></option>'; }).join('');
-  if(st) st.textContent='OK · '+(d.models||[]).length+' modelli trovati';
+  if(st) st.textContent='OK · '+(d.models||[]).length+' '+t('ui2.ai_models_found');
 }
 // Contesto condiviso dalle chiamate AI: oltre al testo da migliorare, all'AI
 // arrivano scena, descrizioni delle immagini, azione e setting. Senza questo
@@ -2889,20 +2942,20 @@ function h3AiContext(extra){
 }
 async function aiEnhanceField(elId,kind,btn){
   var el=document.getElementById(elId); if(!el) return;
-  var txt=(el.value||'').trim(); if(!txt){ notify('Scrivi prima un testo da migliorare','error'); return; }
+  var txt=(el.value||'').trim(); if(!txt){ notify(t('ui2.ai_write_first'),'error'); return; }
   if(btn) btn.disabled=true;
   try{
     var r=await api('/api/v1/ai/enhance',{method:'POST',body:JSON.stringify({text:txt,kind:kind,context:h3AiContext()})});
     if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
     var d=await r.json();
-    if(d.text){ el.value=d.text; if(el.oninput) el.oninput(); notify('Testo ottimizzato con AI'); }
+    if(d.text){ el.value=d.text; if(el.oninput) el.oninput(); notify(t('ui2.ai_text_done')); }
   }finally{ if(btn) btn.disabled=false; }
 }
 // Descrive con Vision l'immagine di uno slot e salva la descrizione: entra
 // nel prompt finale come descrizione della reference.
 async function aiDescribeSlot(idx,btn){
   var img=state.refImages[idx];
-  if(!img||!img.data){ notify('Seleziona prima un\'immagine','error'); return; }
+  if(!img||!img.data){ notify(t('ui2.ai_pick_img'),'error'); return; }
   if(btn) btn.disabled=true;
   try{
     var r=await api('/api/v1/ai/describe-image',{method:'POST',body:JSON.stringify({
@@ -2916,7 +2969,7 @@ async function aiDescribeSlot(idx,btn){
       state.promptEdited=false;
       renderMediaSlots();
       renderStepPanels();
-      notify('Immagine descritta con AI');
+      notify(t('ui2.ai_img_done'));
     }
   }finally{ if(btn) btn.disabled=false; }
 }
@@ -2926,7 +2979,7 @@ async function aiDescribeSlot(idx,btn){
 async function aiEnhancePrompt(btn){
   var fp=document.getElementById('f-prompt'); if(!fp) return;
   var txt=(fp.value||state.genForm.prompt||'').trim();
-  if(!txt){ notify('Il prompt e\' vuoto: componilo o scrivilo prima','error'); return; }
+  if(!txt){ notify(t('ui2.ai_prompt_empty'),'error'); return; }
   if(btn) btn.disabled=true;
   try{
     var r=await api('/api/v1/ai/enhance',{method:'POST',body:JSON.stringify({
@@ -2942,7 +2995,7 @@ async function aiEnhancePrompt(btn){
       fp.value=d.text;
       if(fp.oninput) fp.oninput();
       updatePromptMeta();
-      notify('Prompt migliorato con AI');
+      notify(t('ui2.ai_prompt_done'));
     }
   }finally{ if(btn) btn.disabled=false; }
 }
@@ -2951,7 +3004,7 @@ async function aiEnhancePrompt(btn){
 // la descrizione corretta (non quella della foto primaria).
 async function aiDescribeLibPhoto(btn){
   var imgs=state.libForm.images||[];
-  if(!imgs.length){ notify('Carica prima almeno una foto','error'); return; }
+  if(!imgs.length){ notify(t('ui2.ai_upload_first'),'error'); return; }
   if(btn) btn.disabled=true;
   try{
     var descs=[], failed=0;
@@ -2974,9 +3027,9 @@ async function aiDescribeLibPhoto(btn){
       state.libForm.description=joined;
       var ld=document.getElementById('lib-desc'); if(ld) ld.value=joined;
       renderLibraryFormMedia();
-      notify('Descrizione generata con Vision ('+descs.length+(failed?'/'+(descs.length+failed):'')+' foto)');
+      notify(t('ui2.ai_vision_done')+' ('+descs.length+(failed?'/'+(descs.length+failed):'')+' '+t('lib.photos_count')+')');
     }else{
-      notify('Descrizione AI non riuscita','error');
+      notify(t('ui2.ai_vision_fail'),'error');
     }
   }finally{ if(btn) btn.disabled=false; }
 }
@@ -3009,7 +3062,7 @@ async function aiComposePrompt(btn){
     var r=await api('/api/v1/ai/compose-prompt',{method:'POST',body:JSON.stringify({spec:spec})});
     if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
     var d=await r.json();
-    if(d.prompt){ state.genForm.prompt=d.prompt; state.promptEdited=true; var fp=document.getElementById('f-prompt'); if(fp){ fp.value=d.prompt; if(fp.oninput) fp.oninput(); } updatePromptMeta(); notify('Prompt composto con AI'); }
+    if(d.prompt){ state.genForm.prompt=d.prompt; state.promptEdited=true; var fp=document.getElementById('f-prompt'); if(fp){ fp.value=d.prompt; if(fp.oninput) fp.oninput(); } updatePromptMeta(); notify(t('ui2.ai_compose_done')); }
   }finally{ if(btn) btn.disabled=false; }
 }
 async function aiGenerateMermaid(btn){
@@ -3026,7 +3079,50 @@ async function aiGenerateMermaid(btn){
     codeEl.textContent=d.mermaid||'';
   }finally{ if(btn) btn.disabled=false; }
 }
-var _updLatestInfo=null, _hwProfile=null, _scannedModels=[];
+var _updLatestInfo=null, _hwProfile=null, _scannedModels=[], _updNotifiedVer=null;
+function renderUpdateInfoUI(){
+  var d=_updLatestInfo;
+  if(!d||!d.ok) return;
+  var st=document.getElementById('upd-status'), notes=document.getElementById('upd-notes'),
+      badge=document.getElementById('upd-badge'), applyBtn=document.getElementById('btn-upd-apply'),
+      navB=document.getElementById('nav-upd-badge'), subB=document.getElementById('sub-upd-badge'),
+      ghBtn=document.getElementById('btn-upd-github');
+  if(ghBtn && d.html_url) ghBtn.href=d.html_url;
+  if(d.update_available){
+    if(badge){ badge.hidden=false; badge.textContent=t('upd.new_badge').replace('{v}',String(d.latest_version)); }
+    if(navB){ navB.hidden=false; navB.textContent='v'+String(d.latest_version); }
+    if(subB){ subB.hidden=false; subB.textContent='v'+String(d.latest_version); }
+    if(st) st.textContent=t('upd.avail').replace('{latest}',String(d.latest_version)).replace('{cur}',String(d.current_version));
+    if(notes && d.release_notes){ notes.hidden=false; notes.textContent=d.release_notes; }
+    if(applyBtn) applyBtn.hidden=false;
+  }else{
+    if(badge){ badge.hidden=false; badge.textContent=t('upd.uptodate_badge'); }
+    if(navB) navB.hidden=true;
+    if(subB) subB.hidden=true;
+    if(st) st.textContent=t('upd.uptodate').replace('{cur}',String(d.current_version));
+    if(applyBtn) applyBtn.hidden=true;
+  }
+}
+function h3NotifyUpdateToast(d){
+  if(!d||!d.update_available||_updNotifiedVer===d.latest_version) return;
+  _updNotifiedVer=d.latest_version;
+  var cont=document.getElementById('toast-container'); if(!cont) return;
+  var el=document.createElement('div');
+  el.className='toast info';
+  el.setAttribute('role','status');
+  var msg=t('upd.toast_avail').replace('{latest}',String(d.latest_version)).replace('{cur}',String(d.current_version));
+  el.innerHTML='<div style="flex:1"><div>'+esc(msg)+'</div><div class="toast-actions"><button type="button" class="btn btn-primary btn-sm" data-upd-now>'+esc(t('upd.toast_install'))+'</button><button type="button" class="btn btn-secondary btn-sm" data-upd-cfg>'+esc(t('upd.toast_details'))+'</button></div></div><button class="close" type="button" aria-label="'+esc(t('ui2.close_word'))+'">&times;</button>';
+  var cBtn=el.querySelector('.close'); if(cBtn) cBtn.onclick=function(){ el.remove(); };
+  var nowBtn=el.querySelector('[data-upd-now]'); if(nowBtn) nowBtn.onclick=function(){ el.remove(); setTab('settings','info'); applySystemUpdate(document.getElementById('btn-upd-apply')); };
+  var cfgBtn=el.querySelector('[data-upd-cfg]'); if(cfgBtn) cfgBtn.onclick=function(){ el.remove(); setTab('settings','info'); };
+  cont.appendChild(el);
+  setTimeout(function(){ if(el.parentNode) el.remove(); },14000);
+}
+async function h3AutoCheckUpdates(){
+  if(localStorage.getItem('h3-auto-update')==='false') return;
+  if(typeof navigator!=='undefined'&&navigator.onLine===false) return;
+  await checkSystemUpdates(null,true);
+}
 async function loadSystemVersion(){
   try{
     var r=await api('/api/v1/system/version');
@@ -3036,48 +3132,47 @@ async function loadSystemVersion(){
     if(el) el.textContent='v'+(d.version||'0.0.0');
   }catch(_){}
 }
-async function checkSystemUpdates(btn){
-  var st=document.getElementById('upd-status'), notes=document.getElementById('upd-notes'),
-      badge=document.getElementById('upd-badge'), applyBtn=document.getElementById('btn-upd-apply');
+async function checkSystemUpdates(btn,silent){
+  var st=document.getElementById('upd-status');
   if(btn) btn.disabled=true;
-  if(st) st.textContent=t('upd.checking');
+  if(!silent && st) st.textContent=t('upd.checking');
   try{
     var r=await api('/api/v1/system/updates');
     var d=await r.json();
     _updLatestInfo=d;
     if(!d.ok){
-      if(st) st.textContent=d.error||t('upd.err');
+      if(!silent && st) st.textContent=d.error||t('upd.err');
       return;
     }
-    if(d.update_available){
-      if(badge){ badge.hidden=false; badge.textContent=t('upd.new_badge').replace('{v}',String(d.latest_version)); }
-      if(st) st.textContent=t('upd.avail').replace('{latest}',String(d.latest_version)).replace('{cur}',String(d.current_version));
-      if(notes && d.release_notes){ notes.hidden=false; notes.textContent=d.release_notes; }
-      if(applyBtn) applyBtn.hidden=false;
-    }else{
-      if(badge){ badge.hidden=false; badge.textContent=t('upd.uptodate_badge'); }
-      if(st) st.textContent=t('upd.uptodate').replace('{cur}',String(d.current_version));
-      if(applyBtn) applyBtn.hidden=true;
-    }
+    renderUpdateInfoUI();
+    if(silent && d.update_available) h3NotifyUpdateToast(d);
+  }catch(_){
+    if(!silent && st) st.textContent=t('upd.err');
   }finally{ if(btn) btn.disabled=false; }
 }
 async function applySystemUpdate(btn){
-  var st=document.getElementById('upd-status');
+  var st=document.getElementById('upd-status'), pw=document.getElementById('upd-prog-wrap'), pf=document.getElementById('upd-prog-fill');
   if(btn) btn.disabled=true;
+  if(pw) pw.hidden=false;
+  if(pf) pf.style.width='4%';
   try{
     var payload=_updLatestInfo?{asset_url:_updLatestInfo.asset_url,target_version:_updLatestInfo.latest_version}:{};
     var r=await api('/api/v1/system/updates/apply',{method:'POST',body:JSON.stringify(payload)});
     var d=await r.json();
-    if(!d.started){ if(st) st.textContent=d.message||t('upd.start_err'); return; }
+    if(!d.started){ if(st) st.textContent=d.message||t('upd.start_err'); if(pw) pw.hidden=true; if(btn) btn.disabled=false; return; }
     var poll=setInterval(async function(){
       try{
         var sr=await api('/api/v1/system/updates/status');
         var sd=await sr.json();
-        if(st) st.textContent=(sd.message||sd.status)+' ('+(sd.progress||0)+'%)';
+        var pct=Math.min(100,Math.max(0,Number(sd.progress||0)));
+        if(pf) pf.style.width=pct+'%';
+        var stageTxt=sd.status==='downloading'?t('upd.stage_downloading'):(sd.status==='extracting'?t('upd.stage_extracting'):(sd.status==='applying'?t('upd.stage_applying'):(sd.status==='done'?t('upd.done_restart').replace('{v}',String(sd.target_version||(_updLatestInfo&&_updLatestInfo.latest_version)||'')):(sd.status==='error'?t('upd.err_prefix')+' '+(sd.error||sd.message||''):(sd.message||sd.status)))));
+        if(st) st.textContent=stageTxt+' ('+pct.toFixed(0)+'%)';
         if(sd.status==='done'||sd.status==='error'){
           clearInterval(poll);
-          if(btn) btn.disabled=false;
-          notify(sd.message||t('upd.done'), sd.status==='done'?'success':'error');
+          if(btn) btn.disabled=(sd.status==='done');
+          if(sd.status==='done'){ var navB=document.getElementById('nav-upd-badge'), subB=document.getElementById('sub-upd-badge'); if(navB) navB.hidden=true; if(subB) subB.hidden=true; }
+          notify(stageTxt, sd.status==='done'?'info':'error');
         }
       }catch(_){ clearInterval(poll); if(btn) btn.disabled=false; }
     },1200);
@@ -3090,7 +3185,7 @@ async function detectHardware(btn){
     var r=await api('/api/v1/system/hardware');
     if(!r.ok) return;
     _hwProfile=await r.json();
-    if(sum) sum.textContent=_hwProfile.gpu_name+' · RAM '+_hwProfile.ram_gb+' GB · '+t('hw.banner_free_disk')+' '+_hwProfile.disk_free_gb+' GB — '+(_hwProfile.recommendation&&_hwProfile.recommendation.summary||'');
+    if(sum) sum.textContent=h3L(_hwProfile,'gpu_name')+' · RAM '+_hwProfile.ram_gb+' GB · '+t('hw.banner_free_disk')+' '+_hwProfile.disk_free_gb+' GB — '+h3L(_hwProfile.recommendation,'summary');
     if(applyBtn) applyBtn.hidden=false;
     var inp=document.getElementById('scan-folder-path');
     if(inp && !inp.value && _hwProfile.portable_models_dir) inp.value=_hwProfile.portable_models_dir;
@@ -3149,8 +3244,8 @@ function renderAbout(){
   var specs=Array.isArray(t('about.specs_items'))?t('about.specs_items'):[];
   var rawDocs=(I18N&&I18N.about&&Array.isArray(I18N.about.docs_links))?I18N.about.docs_links:[];
   var docs=rawDocs.map(function(d){ return {file:d.file,label:d[LANG]||d.it||d.en||d.file}; });
-  var appVer=state.config.app_version||'1.3.1';
-  var libVer=lib.version||'1.3.1';
+  var appVer=state.config.app_version||'1.3.2';
+  var libVer=lib.version||'1.3.2';
   var engSt=t('top.engine_'+(state.status.engine_status||'stopped'));
   var html='<div class="about-shell">';
   html+='<div class="about-hero"><div class="about-hero-main"><div class="about-hero-icon">H3</div><div><h3 class="about-hero-title">'+esc(t('about.title'))+'</h3><p class="about-hero-sub">'+esc(t('about.intro'))+'</p></div></div>';
@@ -3366,8 +3461,8 @@ function renderHistoryDetailHtml(j){
   var res=o._resolved||{};
   var hasVid=!!j.output_url;
   var qm=o.quality_mode||(o.use_turbo_lora?'turbo':'full');
-  var presetLabels={draft:'Bozza Rapida (4 step)',balanced:'Bilanciato (8 step)',hq:'Alta Qualità (20 step)',cinema:'Cinema Master (28 step)'};
-  var qpLbl=(o.quality_preset&&presetLabels[o.quality_preset])?presetLabels[o.quality_preset]:(o.quality_preset===''?'Personalizzato':(o.quality_preset||'Personalizzato'));
+  var presetLabels={draft:t('ui2.preset_draft'),balanced:t('ui2.preset_balanced'),hq:t('ui2.preset_hq'),cinema:t('ui2.preset_cinema')};
+  var qpLbl=(o.quality_preset&&presetLabels[o.quality_preset])?presetLabels[o.quality_preset]:(o.quality_preset===''?t('ui2.preset_custom'):(o.quality_preset||t('ui2.preset_custom')));
   var effArch=res.arch||(o.arch_mode&&o.arch_mode!=='auto'?o.arch_mode:'ref2va');
   var archLbl=(effArch==='fl2va'?'FL2VA':(effArch==='char_swap'?'Character Swap':'Ref2VA'))+(o.arch_mode==='auto'?' (Auto)':'');
   var profId=o.model_profile||'standard';
@@ -3378,23 +3473,23 @@ function renderHistoryDetailHtml(j){
   var clipShown=res.clip_name?String(res.clip_name).split(/[\\/]/).pop():(o.text_encoder_path?String(o.text_encoder_path).split(/[\\/]/).pop():teModeLbl);
   var turboOn=(res.turbo_active!==undefined)?res.turbo_active:!!o.use_turbo_lora;
   var turboFile=res.turbo_lora||o.turbo_lora_path||'';
-  var loraLbl=!turboOn?(LANG==='it'?'Nessuna':'None'):(String(turboFile).indexOf('4step')>=0?'Turbo 4-step':'Turbo 8-step')+(turboFile?' · '+String(turboFile).split(/[\\/]/).pop():'');
+  var loraLbl=!turboOn?t('ui2.none_word'):(String(turboFile).indexOf('4step')>=0?'Turbo 4-step':'Turbo 8-step')+(turboFile?' · '+String(turboFile).split(/[\\/]/).pop():'');
   var vaeFile=res.video_vae||o.video_vae_path||'';
   var vae=(!vaeFile&&!o.video_vae_mode)?'Auto (tier)':(((vaeFile&&String(vaeFile).indexOf('int8')>=0)||o.video_vae_mode==='int8')?'INT8 (2.95 GB)':'FP16 (4.85 GB)');
   var stepsVal=res.steps||o.steps||20;
   var samplerTxt=(res.sampler||'res_multistep')+' / '+(res.scheduler||o.scheduler||'simple');
   var mpVal=res.megapixels||o.megapixels||'0.4';
   var arVal=String(res.aspect_ratio||o.aspect_ratio||'').split(' ')[0]||'—';
-  var framesTxt=res.frames?(' ('+res.frames+' frame)'):'';
-  var kjTxt=(res.kj_preview||o.enable_kj_preview)?('TAESD '+String(res.preview_frames||o.preview_frames||20)+'f'):(LANG==='it'?'Disattiva':'Off');
+  var framesTxt=res.frames?(' ('+res.frames+' '+t('ui2.frames_unit')+')'):'';
+  var kjTxt=(res.kj_preview||o.enable_kj_preview)?('TAESD '+String(res.preview_frames||o.preview_frames||20)+'f'):t('ui2.off_word');
   var mods=o.modifiers||{};
   var m3v=((mods.m3&&mods.m3.video_refs)||[]).length, m3a=((mods.m3&&mods.m3.audio_refs)||[]).length;
   var elapTxt='';
   if(j.finished_at&&j.started_at){ var ds=Math.max(1,Math.round(j.finished_at-j.started_at)); elapTxt=Math.floor(ds/60)+'m '+String(ds%60).padStart(2,'0')+'s'; }
   var shownDur=(effArch==='char_swap'&&(res.frames||o.frames))?(Math.round((Number(res.frames||o.frames)/24)*10)/10):(o.duration_sec||'—');
   var chips=[
-    ['Qualità', qpLbl],
-    ['Architettura', archLbl],
+    [t('ui2.chip_quality'), qpLbl],
+    [t('ui2.chip_arch'), archLbl],
     ['Tier', o.tier||'—'],
     [t('params.model'), unetShown],
     ['Text Encoder', clipShown],
@@ -3429,16 +3524,16 @@ function renderHistoryDetailHtml(j){
   var enhBadges=[];
   reqEnh.forEach(function(eid){
     var spec=catEnh.find(function(x){return x.id===eid;});
-    var lbl=spec?spec.ui_label:eid.replace(/_/g,' ');
+    var lbl=spec?h3L(spec,'ui_label'):eid.replace(/_/g,' ');
     var sub=spec?spec.filename:'';
     var matchedRes=spec?resEnh.find(function(r){ return String(r.lora||'').indexOf(spec.filename)>=0 || (spec.alt_filenames||[]).some(function(af){return String(r.lora||'').indexOf(af)>=0;}); }):null;
-    if(matchedRes) sub=String(matchedRes.lora).split(/[\\/]/).pop()+' (peso '+matchedRes.strength+')';
-    else if(resEnh.length) sub=(sub?sub+' · ':'')+'non applicata (incompatibile/mancante)';
+    if(matchedRes) sub=String(matchedRes.lora).split(/[\\/]/).pop()+' ('+t('ui2.enh_weight')+' '+matchedRes.strength+')';
+    else if(resEnh.length) sub=(sub?sub+' · ':'')+t('ui2.enh_not_applied');
     enhBadges.push('<span class="hist-enh-badge"><span class="hist-enh-badge-name">✨ '+esc(lbl)+'</span>'+(sub?'<span class="hist-enh-badge-sub">'+esc(sub)+'</span>':'')+'</span>');
   });
   if(!reqEnh.length&&resEnh.length){
     resEnh.forEach(function(r){
-      enhBadges.push('<span class="hist-enh-badge"><span class="hist-enh-badge-name">✨ '+esc(String(r.lora||'').split(/[\\/]/).pop())+'</span><span class="hist-enh-badge-sub">peso '+esc(String(r.strength))+'</span></span>');
+      enhBadges.push('<span class="hist-enh-badge"><span class="hist-enh-badge-name">✨ '+esc(String(r.lora||'').split(/[\\/]/).pop())+'</span><span class="hist-enh-badge-sub">'+t('ui2.enh_weight')+' '+esc(String(r.strength))+'</span></span>');
     });
   }
   var enhHtml='<div class="hist-panel-card"><h4 class="hist-panel-title">'+esc(t('history.enhancers_title'))+' ('+enhBadges.length+')</h4>'+(enhBadges.length?'<div class="hist-enh-list">'+enhBadges.join('')+'</div>':'<span class="hint">'+esc(t('history.enhancers_none'))+'</span>')+'</div>';
@@ -3459,7 +3554,7 @@ function renderHistoryDetailHtml(j){
   var titlesHtml=(overlayTxt||tracks.length)?'<div class="hist-panel-card"><h4 class="hist-panel-title">'+esc(t('history.overlay_title'))+'</h4>'+(overlayTxt?'<div class="hist-text-box" style="margin-bottom:6px">'+esc(overlayTxt)+'</div>':'')+tracks.map(function(tr){ return '<div class="hist-title-item"><strong>'+esc(String(tr.start||0)+'s – '+String(tr.end||0)+'s')+'</strong> ['+esc(tr.pos||'lower-third')+']: '+esc(tr.text)+'</div>'; }).join('')+'</div>':'';
 
   var shownPrompt=(res.final_prompt&&String(res.final_prompt).trim())||j.prompt||'';
-  var promptHtml=shownPrompt?'<div class="hist-panel-card"><details class="hist-prompt-details"><summary><span>'+esc(t('history.prompt_title'))+' ('+shownPrompt.length+' car.)</span></summary><div style="display:flex;justify-content:flex-end;margin-top:6px"><button type="button" class="btn-ghost-sm" data-act="copy-prompt" data-prompt="'+esc(shownPrompt)+'">📋 '+esc(t('prompt.copy'))+'</button></div><pre class="hist-prompt-pre">'+esc(shownPrompt)+'</pre></details></div>':'';
+  var promptHtml=shownPrompt?'<div class="hist-panel-card"><details class="hist-prompt-details"><summary><span>'+esc(t('history.prompt_title'))+' ('+shownPrompt.length+' '+esc(t('review.chars'))+')</span></summary><div style="display:flex;justify-content:flex-end;margin-top:6px"><button type="button" class="btn-ghost-sm" data-act="copy-prompt" data-prompt="'+esc(shownPrompt)+'">📋 '+esc(t('prompt.copy'))+'</button></div><pre class="hist-prompt-pre">'+esc(shownPrompt)+'</pre></details></div>':'';
 
   var errHtml=j.error?'<div class="hist-panel-card"><h4 class="hist-panel-title" style="color:var(--status-danger)">'+esc(t('hist_pp.err_title'))+'</h4><div class="error-msg" style="margin:0">'+esc(j.error)+'</div></div>':'';
   var warnList=Array.isArray(res.warnings)?res.warnings:(Array.isArray(j.warnings)?j.warnings:[]);
@@ -3477,7 +3572,7 @@ function renderHistoryDetailHtml(j){
   }else if(j.postprocess_status==='running'||j.postprocess_status==='pending'){
     var ppPct=Math.min(100,Math.max(0,Number(j.postprocess_progress_pct||0)));
     var ppStage=j.postprocess_stage_label||t('hist_pp.init_pass2');
-    var ppStepTxt=(j.total_steps>0)?(' · frame '+j.step+'/'+j.total_steps):'';
+    var ppStepTxt=(j.total_steps>0)?(' · '+t('ui2.frames_unit')+' '+j.step+'/'+j.total_steps):'';
     ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>'+esc(t('hist_pp.running_title'))+'</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+(ppBadge?'<span class="badge">'+esc(ppBadge)+'</span>':'')+'<button type="button" class="btn btn-danger btn-sm" data-act="cancel-postprocess" data-id="'+esc(j.job_id)+'">'+esc(t('hist_pp.cancel_btn'))+'</button></div></div>'
       +'<div style="display:flex;flex-direction:column;gap:6px;padding:6px 0">'
       +'<div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);font-weight:700"><span id="pp-stage-'+esc(j.job_id)+'">'+esc(ppStage)+'</span><span id="pp-pct-'+esc(j.job_id)+'">'+esc(ppPct.toFixed(0))+'%'+esc(ppStepTxt)+'</span></div>'
@@ -3601,7 +3696,7 @@ function renderProjects(){
         var r=await api('/api/v1/projects/'+encodeURIComponent(pid)+'/export');
         if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
         var blob=await r.blob();
-        if(!blob||!blob.size){ notify(tOr('projects.export_empty','Il file esportato è vuoto.'), 'error'); return; }
+        if(!blob||!blob.size){ notify(tOr('ui2.export_empty','Il file esportato è vuoto.'), 'error'); return; }
         var cd=r.headers.get('Content-Disposition')||'';
         var m=cd.match(/filename="([^"]+)"/);
         var fname=m?m[1]:'mmh3s-project.zip';
@@ -3633,7 +3728,7 @@ function renderProjects(){
             a.remove();
           }finally{ setTimeout(function(){ URL.revokeObjectURL(url); },0); }
         }
-        notify(tOr('projects.exported_ok','Progetto esportato'));
+        notify(tOr('ui2.export_ok','Progetto esportato'));
       }catch(e){
         var msg=tOr('projects.export_failed','Esportazione fallita.');
         notify(msg+(e&&e.message?(' ('+e.message+')'):''),'error');
@@ -3869,7 +3964,7 @@ function renderLibraryFormMedia(){
       // Badge con la descrizione AI della singola foto: e' il testo che
       // finisce nel prompt per lo slot che usa questa immagine.
       var hasDesc=!!(img.description||'').trim();
-      return '<div class="lib-img-item'+(isP?' primary':'')+'" data-limg="'+idx+'"><img src="'+esc(img.preview||img.url||img.data)+'" alt=""/>'+(isP?'<span class="lib-img-badge">★ Primaria</span>':'')+(hasDesc?'<span class="lib-img-desc-badge" title="'+esc(img.description)+'">AI ✓</span>':'')+'<button type="button" class="lib-img-del" data-ldel="'+idx+'">×</button></div>';
+      return '<div class="lib-img-item'+(isP?' primary':'')+'" data-limg="'+idx+'"><img src="'+esc(img.preview||img.url||img.data)+'" alt=""/>'+(isP?'<span class="lib-img-badge">'+esc(t('lib.primary_badge'))+'</span>':'')+(hasDesc?'<span class="lib-img-desc-badge" title="'+esc(img.description)+'">AI ✓</span>':'')+'<button type="button" class="lib-img-del" data-ldel="'+idx+'">×</button></div>';
     }).join('');
     strip.querySelectorAll('[data-limg]').forEach(function(el){
       el.onclick=function(ev){ if(ev.target.dataset.ldel!==undefined) return; state.libForm.primary_index=parseInt(el.dataset.limg,10); renderLibraryFormMedia(); };
@@ -3879,7 +3974,7 @@ function renderLibraryFormMedia(){
     });
   }
   var an=document.getElementById('lib-audio-name'), ad=document.getElementById('btn-lib-audio-del');
-  if(an) an.textContent=(state.libForm.audio&&state.libForm.audio.filename)||'Nessuno';
+  if(an) an.textContent=(state.libForm.audio&&state.libForm.audio.filename)||t('lib.audio_none');
   if(ad) ad.hidden=!state.libForm.audio;
 }
 function renderLibrary(){
@@ -3893,10 +3988,10 @@ function renderLibrary(){
     return String(it.name||'').toLowerCase().indexOf(q)>=0 || String(it.description||'').toLowerCase().indexOf(q)>=0;
   });
   var cntEl=document.getElementById('lib-count'); if(cntEl) cntEl.textContent=String(items.length);
-  if(!items.length){ grid.innerHTML='<p class="empty-hint">Nessuna risorsa salvata in questa categoria.</p>'; return; }
+  if(!items.length){ grid.innerHTML='<p class="empty-hint">'+esc(t('lib.empty'))+'</p>'; return; }
   grid.innerHTML=items.map(function(it){
     var thumb=it.thumbnail_url?'<img class="lib-card-thumb" src="'+esc(it.thumbnail_url)+'" alt=""/>':'<div class="lib-card-thumb"></div>';
-    return '<div class="lib-card"><div class="lib-card-top">'+thumb+'<div><div class="lib-card-title">'+esc(it.name)+'</div><div class="hint">'+it.image_count+' foto'+(it.has_audio?' · 🔊 Audio':'')+'</div></div></div>'+(it.description?'<div class="lib-card-desc">'+esc(it.description)+'</div>':'')+'<div style="display:flex;gap:6px"><button type="button" class="btn btn-primary btn-sm" data-lib-edit="'+esc(it.id)+'">Modifica</button><button type="button" class="btn btn-danger btn-sm" data-lib-del="'+esc(it.id)+'">Elimina</button></div></div>';
+    return '<div class="lib-card"><div class="lib-card-top">'+thumb+'<div><div class="lib-card-title">'+esc(it.name)+'</div><div class="hint">'+it.image_count+' '+esc(t('lib.photos_count'))+(it.has_audio?' · 🔊 '+esc(t('lib.audio_tag')):'')+'</div></div></div>'+(it.description?'<div class="lib-card-desc">'+esc(it.description)+'</div>':'')+'<div style="display:flex;gap:6px"><button type="button" class="btn btn-primary btn-sm" data-lib-edit="'+esc(it.id)+'">'+esc(t('lib.edit_btn'))+'</button><button type="button" class="btn btn-danger btn-sm" data-lib-del="'+esc(it.id)+'">'+esc(t('lib.del_btn'))+'</button></div></div>';
   }).join('');
   grid.querySelectorAll('[data-lib-edit]').forEach(function(b){ b.onclick=function(){ editLibraryItem(state.libCat, b.dataset.libEdit); }; });
   grid.querySelectorAll('[data-lib-del]').forEach(function(b){ b.onclick=function(){ deleteLibraryItem(state.libCat, b.dataset.libDel); }; });
@@ -3917,19 +4012,19 @@ async function editLibraryItem(cat, id){
 async function saveLibraryItem(){
   var name=(document.getElementById('lib-name')||{}).value||'';
   var desc=(document.getElementById('lib-desc')||{}).value||'';
-  if(!name.trim()){ notify('Inserisci il nome','error'); return; }
-  if(!state.libForm.images.length){ notify('Carica almeno una foto','error'); return; }
+  if(!name.trim()){ notify(t('lib.need_name'),'error'); return; }
+  if(!state.libForm.images.length){ notify(t('lib.need_photo'),'error'); return; }
   var r=await api('/api/v1/library/'+encodeURIComponent(state.libCat),{method:'POST',body:JSON.stringify({id:state.libForm.id, name:name.trim(), description:desc.trim(), images:state.libForm.images, primary_index:state.libForm.primary_index, audio:state.libForm.audio})});
   if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
-  notify('Risorsa salvata');
+  notify(t('lib.saved_ok'));
   resetLibraryForm();
   await loadLibrary();
 }
 async function deleteLibraryItem(cat, id){
-  if(!confirm('Eliminare questa risorsa dalla libreria?')) return;
+  if(!confirm(t('lib.confirm_del'))) return;
   var r=await api('/api/v1/library/'+encodeURIComponent(cat)+'/'+encodeURIComponent(id),{method:'DELETE'});
   if(!r.ok) return;
-  notify('Risorsa eliminata');
+  notify(t('lib.deleted_ok'));
   await loadLibrary();
 }
 function getHistoryCell(j,col){ var o=j.overrides||{}; var res=o._resolved||{}; switch(col){ case'id':return (j.job_id||'').slice(0,8); case'status':return j.status||''; case'date':return j.created_at||0; case'finished':return j.finished_at||0; case'project':return historyProjectLabel(j); case'video_duration':if((res.arch==='char_swap'||o.arch_mode==='char_swap')&&(res.frames||o.frames)) return Math.round((Number(res.frames||o.frames)/24)*10)/10; return (o.duration_sec!=null)?Number(o.duration_sec):0; case'total_time':return (j.finished_at&&j.started_at)?Math.max(0,Math.round(j.finished_at-j.started_at)):0; case'model':return ((j.overrides&&j.overrides.model_profile)||'standard'); case'images':return (j.staged_images||[]).length; default:return ''; } }
@@ -4087,8 +4182,8 @@ function renderSetupCatalog(cat){
   var hw=cat.hardware||{};
   var hb=document.getElementById('catalog-hw-banner');
   if(hb){
-    var tierLbl=(cat.tiers&&cat.tiers[cat.active_tier])?cat.tiers[cat.active_tier].label:cat.active_tier;
-    hb.innerHTML='<strong>'+esc(t('hw.banner_detected'))+'</strong> '+esc(hw.gpu_name||'GPU')+' · VRAM: <strong>'+esc(String(hw.detected_vram_gb||0))+' GB</strong> · RAM: <strong>'+esc(String(hw.detected_ram_gb||0))+' GB</strong> · '+esc(t('hw.banner_free_disk'))+' <strong>'+esc(String(hw.disk_free_gb||0))+' GB</strong><br/><span class="hint">'+esc(t('hw.banner_active_cfg'))+' <strong>'+esc(String(cat.effective_vram_gb))+' GB VRAM</strong> / <strong>'+esc(String(cat.effective_ram_gb))+' GB RAM</strong> → '+esc(t('hw.banner_rec_profile'))+' <strong>'+esc(tierLbl)+'</strong></span>';
+    var tierLbl=(cat.tiers&&cat.tiers[cat.active_tier])?h3L(cat.tiers[cat.active_tier],'label'):cat.active_tier;
+    hb.innerHTML='<strong>'+esc(t('hw.banner_detected'))+'</strong> '+esc(h3L(hw,'gpu_name')||'GPU')+' · VRAM: <strong>'+esc(String(hw.detected_vram_gb||0))+' GB</strong> · RAM: <strong>'+esc(String(hw.detected_ram_gb||0))+' GB</strong> · '+esc(t('hw.banner_free_disk'))+' <strong>'+esc(String(hw.disk_free_gb||0))+' GB</strong><br/><span class="hint">'+esc(t('hw.banner_active_cfg'))+' <strong>'+esc(String(cat.effective_vram_gb))+' GB VRAM</strong> / <strong>'+esc(String(cat.effective_ram_gb))+' GB RAM</strong> → '+esc(t('hw.banner_rec_profile'))+' <strong>'+esc(tierLbl)+'</strong></span>';
   }
   var mroot=document.getElementById('catalog-models-root'); if(mroot) mroot.textContent=cat.models_root||'—';
   var vVal=(cat.vram_override_gb!==null&&cat.vram_override_gb!==undefined)?String(cat.vram_override_gb):'';
@@ -4127,21 +4222,21 @@ function renderSetupCatalog(cat){
       var rows=[];
       ['ref2va','fl2va'].forEach(function(arch){
         var m=(tObj.models||{})[arch]; if(!m) return;
-        rows.push('<div class="bundle-file-row"><div><strong>'+esc(m.label||arch)+'</strong><div class="bundle-file-desc">'+esc(m.role_desc||'')+' · ~'+esc(String(m.size_gb||'?'))+' GB</div></div>'+h3FileStatusBadge(m,dlMap)+'</div>');
+        rows.push('<div class="bundle-file-row"><div><strong>'+esc(h3L(m,'label')||arch)+'</strong><div class="bundle-file-desc">'+esc(h3L(m,'role_desc')||'')+' · ~'+esc(String(m.size_gb||'?'))+' GB</div></div>'+h3FileStatusBadge(m,dlMap)+'</div>');
       });
       var teList=tObj.text_encoders||[];
       var teBest=teList.find(function(x){return x.installed;})||teList[0];
       if(teBest){
-        rows.push('<div class="bundle-file-row"><div><strong>Text Encoder: '+esc(teBest.label)+'</strong><div class="bundle-file-desc">'+esc(t('hw.te_desc'))+'</div></div>'+h3FileStatusBadge(teBest,dlMap)+'</div>');
+        rows.push('<div class="bundle-file-row"><div><strong>Text Encoder: '+esc(h3L(teBest,'label'))+'</strong><div class="bundle-file-desc">'+esc(t('hw.te_desc'))+'</div></div>'+h3FileStatusBadge(teBest,dlMap)+'</div>');
       }
-      if(shVae.video) rows.push('<div class="bundle-file-row"><div><strong>'+esc(shVae.video.label||'Video VAE')+'</strong></div>'+h3FileStatusBadge(shVae.video,dlMap)+'</div>');
-      if(shVae.audio) rows.push('<div class="bundle-file-row"><div><strong>'+esc(shVae.audio.label||'Audio VAE')+'</strong></div>'+h3FileStatusBadge(shVae.audio,dlMap)+'</div>');
+      if(shVae.video) rows.push('<div class="bundle-file-row"><div><strong>'+esc(h3L(shVae.video,'label')||'Video VAE')+'</strong></div>'+h3FileStatusBadge(shVae.video,dlMap)+'</div>');
+      if(shVae.audio) rows.push('<div class="bundle-file-row"><div><strong>'+esc(h3L(shVae.audio,'label')||'Audio VAE')+'</strong></div>'+h3FileStatusBadge(shVae.audio,dlMap)+'</div>');
       var turArr=Object.keys(tur).map(function(k){return tur[k];});
       var turOk=turArr.filter(function(x){return x.installed;}).length;
       rows.push('<div class="bundle-file-row"><div><strong>'+esc(t('hw.turbo_acc'))+'</strong><div class="bundle-file-desc">'+turOk+' / '+turArr.length+' '+esc(t('hw.present'))+'</div></div><span class="pill-badge '+(turOk>=2?'ok':'warn')+'">'+esc(turOk>=2?t('hw.ready'):t('hw.incomplete'))+'</span></div>');
 
       var btnTxt=tObj.ready?t('hw.bundle_ok'):t('hw.bundle_dl');
-      return '<div class="bundle-card'+(isRec?' recommended':'')+'"><div class="bundle-head"><div><div class="bundle-title">'+esc(tObj.label)+'</div><div class="bundle-file-desc">'+esc(tObj.summary||'')+'</div></div>'+(isRec?'<span class="pill-badge ok">'+esc(t('hw.rec_badge'))+'</span>':'')+'</div><div class="bundle-file-list">'+rows.join('')+'</div><button type="button" class="btn '+(isRec&&!tObj.ready?'btn-primary':'btn-secondary')+' btn-sm" data-dl-tier="'+esc(tid)+'">'+btnTxt+'</button></div>';
+      return '<div class="bundle-card'+(isRec?' recommended':'')+'"><div class="bundle-head"><div><div class="bundle-title">'+esc(h3L(tObj,'label'))+'</div><div class="bundle-file-desc">'+esc(h3L(tObj,'summary'))+'</div></div>'+(isRec?'<span class="pill-badge ok">'+esc(t('hw.rec_badge'))+'</span>':'')+'</div><div class="bundle-file-list">'+rows.join('')+'</div><button type="button" class="btn '+(isRec&&!tObj.ready?'btn-primary':'btn-secondary')+' btn-sm" data-dl-tier="'+esc(tid)+'">'+btnTxt+'</button></div>';
     }).join('');
     tBox.querySelectorAll('[data-dl-tier]').forEach(function(b){ b.onclick=function(){ downloadCatalogTier(b.dataset.dlTier); }; });
   }
@@ -4153,7 +4248,7 @@ function renderSetupCatalog(cat){
       var reqWarn=(e.requires_node&&!e.node_installed)?'<span class="pill-badge warn">'+esc(t('hw.node_missing').replace('{n}',String(e.requires_node)))+'</span>':'';
       var archBadge='<span class="pill-badge info">'+esc(h3ArchLabel(e.compatible_arch))+'</span>';
       var act=e.installed?'<span class="pill-badge ok">'+esc(t('hw.installed'))+'</span>':(e.repo?'<button type="button" class="btn btn-primary btn-sm" data-dl-enh="'+esc(e.id)+'">'+esc(t('hw.dl_btn'))+'</button>':'<span class="pill-badge warn">'+esc(t('hw.local_only'))+'</span>');
-      return '<div class="lora-card'+(isNsfw?' nsfw-card':'')+'"><div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><strong>'+esc(e.ui_label)+'</strong>'+act+'</div><div class="enh-desc" style="margin-top:4px">'+esc(e.ui_description||'')+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+archBadge+reqWarn+'</div>'+(e.prompt_rule?'<div class="enh-meta">'+esc(t('hw.rule_lbl'))+' '+esc(e.prompt_rule)+'</div>':'')+'</div></div>';
+      return '<div class="lora-card'+(isNsfw?' nsfw-card':'')+'"><div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><strong>'+esc(h3L(e,'ui_label'))+'</strong>'+act+'</div><div class="enh-desc" style="margin-top:4px">'+esc(h3L(e,'ui_description'))+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+archBadge+reqWarn+'</div>'+(h3L(e,'prompt_rule')?'<div class="enh-meta">'+esc(t('hw.rule_lbl'))+' '+esc(h3L(e,'prompt_rule'))+'</div>':'')+'</div></div>';
     }).join('');
     el.querySelectorAll('[data-dl-enh]').forEach(function(b){ b.onclick=function(){ downloadCatalogEnhancer(b.dataset.dlEnh); }; });
   }
@@ -4191,7 +4286,7 @@ function renderStep4Enhancers(cat){
     var chk=state.genForm.enabled_enhancers.indexOf(e.id)>=0?' checked':'';
     return '<label class="enh-card'+(e.nsfw?' nsfw-enh':'')+'" data-enh-card="'+esc(e.id)+'">'+
       '<input type="checkbox" class="enh-chk" value="'+esc(e.id)+'" style="margin-top:2px"'+chk+'/>'+
-      '<div><div class="enh-title">'+esc(e.ui_label)+'</div><div class="enh-desc">'+esc(e.ui_description||'')+'</div><div class="enh-meta" data-enh-reason="'+esc(e.id)+'">'+esc(h3ArchLabel(e.compatible_arch))+'</div></div></label>';
+      '<div><div class="enh-title">'+esc(h3L(e,'ui_label'))+'</div><div class="enh-desc">'+esc(h3L(e,'ui_description'))+'</div><div class="enh-meta" data-enh-reason="'+esc(e.id)+'">'+esc(h3ArchLabel(e.compatible_arch))+'</div></div></label>';
   }
   var commonList=inst.filter(function(e){return !e.nsfw;});
   var nsfwList=inst.filter(function(e){return !!e.nsfw;});
@@ -4212,7 +4307,7 @@ function renderStep4Enhancers(cat){
     var blocked={};
     checkedIds.forEach(function(id){
       var sp=byId[id]; if(!sp) return;
-      (sp.incompatible_with||[]).forEach(function(inc){ blocked[inc]='Incompatibile con '+sp.ui_label; });
+      (sp.incompatible_with||[]).forEach(function(inc){ blocked[inc]=t('ui2.enh_incompat')+' '+h3L(sp,'ui_label'); });
     });
     var lockedArch=(archMode==='fl2va'||archMode==='ref2va')?archMode:null;
     if(!lockedArch && state.refImages && state.refImages.filter(Boolean).length>=3) lockedArch='ref2va';
@@ -4226,10 +4321,10 @@ function renderStep4Enhancers(cat){
     wEnh.querySelectorAll('.enh-chk').forEach(function(x){
       var sp=byId[x.value]; if(!sp) return;
       var reason=blocked[x.value]||'';
-      if(!reason && sp.enabled===false) reason='Richiede pipeline V2V CrossView (disabilitata)';
-      if(!reason && sp.requires_node && !sp.node_installed) reason='Nodo '+sp.requires_node+' mancante';
+      if(!reason && sp.enabled===false) reason=t('ui2.enh_v2v_dis');
+      if(!reason && sp.requires_node && !sp.node_installed) reason=t('hw.node_missing').replace('{n}',String(sp.requires_node));
       if(!reason && lockedArch && sp.compatible_arch && sp.compatible_arch.indexOf(lockedArch)<0){
-        reason=(lockedArch==='ref2va')?'Solo modalità Immagine Singola / Testo (FL2VA)':'Solo modalità Avatar / Multi-Ref (Ref2VA)';
+        reason=(lockedArch==='ref2va')?t('ui2.enh_need_fl2va'):t('ui2.enh_need_ref2va');
       }
       var dis=!!reason;
       x.disabled=dis;
@@ -4660,8 +4755,14 @@ async function init(){
       if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(codeEl.textContent||'').then(done).catch(done); }
       else done();
     });
-    safeOn('btn-upd-check','onclick',function(){ checkSystemUpdates(this); });
+    safeOn('btn-upd-check','onclick',function(){ checkSystemUpdates(this,false); });
     safeOn('btn-upd-apply','onclick',function(){ applySystemUpdate(this); });
+    var updAutoChk=document.getElementById('upd-auto-chk');
+    if(updAutoChk){
+      updAutoChk.checked=(localStorage.getItem('h3-auto-update')!=='false');
+      updAutoChk.onchange=function(){ localStorage.setItem('h3-auto-update',this.checked?'true':'false'); };
+    }
+    setTimeout(h3AutoCheckUpdates,1200);
     safeOn('btn-hw-detect','onclick',function(){ detectHardware(this); });
     safeOn('btn-hw-apply','onclick',function(){ applyHardwareRecommendation(); });
     safeOn('btn-scan-portable','onclick',function(){ var i=document.getElementById('scan-folder-path'); if(i) i.value=(_hwProfile&&_hwProfile.portable_models_dir)||'./models'; });

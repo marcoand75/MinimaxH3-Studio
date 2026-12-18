@@ -11,7 +11,9 @@
   "tiers": {
     "6gb": {
       "label": "6 GB VRAM (Compatto / Zero-OOM)",
+      "label_en": "6 GB VRAM (Compact / Zero-OOM)",
       "summary": "Per schede con 6 GB di VRAM. Usa INT8 ConvRot con DynamicVRAM, VAEDecodeTiled e limiti di sicurezza.",
+      "summary_en": "For 6 GB VRAM GPUs. Uses INT8 ConvRot with DynamicVRAM, VAEDecodeTiled and safety limits.",
       "max_vram_gb": 6,
       "min_ram_gb": 32,
       "max_ref_images": 2,
@@ -27,7 +29,9 @@
       "models": {
         "ref2va": {
           "label": "Motore Avatar & Multi-Riferimento (Ref2VA INT8)",
+          "label_en": "Avatar & Multi-Reference Engine (Ref2VA INT8)",
           "role_desc": "Anima personaggi, oggetti e scene da più immagini mantenendo l'identità.",
+          "role_desc_en": "Animates characters, objects and scenes from multiple images preserving identity.",
           "filename": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
           "alt_filenames": ["minimax_h3_ref2va_pruned_w6a8.safetensors"],
           "repo": "Comfy-Org/MiniMax-H3",
@@ -37,7 +41,9 @@
         },
         "fl2va": {
           "label": "Motore Testo / Immagine Singola (FL2VA INT8)",
+          "label_en": "Text / Single-Image Engine (FL2VA INT8)",
           "role_desc": "Genera video da testo libero oppure da fotogramma iniziale/finale.",
+          "role_desc_en": "Generates video from prompt alone or start/end keyframes.",
           "filename": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
           "repo": "Comfy-Org/MiniMax-H3",
           "subfolder": "diffusion_models",
@@ -49,6 +55,7 @@
         {
           "id": "te_nvfp4",
           "label": "Qwen3-VL NVFP4 (Consigliato ~14.6 GB RAM)",
+          "label_en": "Qwen3-VL NVFP4 (Recommended ~14.6 GB RAM)",
           "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
           "repo": "Comfy-Org/MiniMax-H3",
           "subfolder": "text_encoders",
@@ -66,7 +73,9 @@
     },
     "8gb": {
       "label": "8 GB VRAM (Bilanciato / INT8 ConvRot)",
+      "label_en": "8 GB VRAM (Balanced / INT8 ConvRot)",
       "summary": "Consigliato per RTX 3060/3070/4060/4070 8 GB. Qualità alta con DynamicVRAM AIMDO e Sparse Attention.",
+      "summary_en": "Recommended for RTX 3060/3070/4060/4070 8 GB. High quality with DynamicVRAM AIMDO and Sparse Attention.",
       "max_vram_gb": 8,
       "min_ram_gb": 32,
       "max_ref_images": 4,
@@ -82,7 +91,9 @@
       "models": {
         "ref2va": {
           "label": "Motore Avatar & Multi-Riferimento (Ref2VA INT8)",
+          "label_en": "Avatar & Multi-Reference Engine (Ref2VA INT8)",
           "role_desc": "Anima personaggi, oggetti e scene da più immagini mantenendo l'identità.",
+          "role_desc_en": "Animates characters, objects and scenes from multiple images preserving identity.",
           "filename": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
           "alt_filenames": ["minimax_h3_ref2va_pruned_w6a8.safetensors"],
           "repo": "Comfy-Org/MiniMax-H3",
@@ -92,7 +103,9 @@
         },
         "fl2va": {
           "label": "Motore Testo / Immagine Singola (FL2VA INT8)",
+          "label_en": "Text / Single-Image Engine (FL2VA INT8)",
           "role_desc": "Genera video da testo libero oppure da fotogramma iniziale/finale.",
+          "role_desc_en": "Generates video from prompt alone or start/end keyframes.",
           "filename": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
           "repo": "Comfy-Org/MiniMax-H3",
           "subfolder": "diffusion_models",
@@ -104,6 +117,7 @@
         {
           "id": "te_nvfp4",
           "label": "Qwen3-VL NVFP4 (Veloce ~14.6 GB RAM)",
+          "label_en": "Qwen3-VL NVFP4 (Fast ~14.6 GB RAM)",
           "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
           "repo": "Comfy-Org/MiniMax-H3",
           "subfolder": "text_encoders",
@@ -121,7 +135,9 @@
     },
     "16gb": {
       "label": "16+ GB VRAM (Alta Qualità / INT8 Nativo)",
+      "label_en": "16+ GB VRAM (High Quality / Native INT8)",
       "summary": "Per GPU 12–24+ GB. Massima precisione nativa con risoluzione fino a 1344x768 e 28 step.",
+      "summary_en": "For 12–24+ GB GPUs. Maximum native precision up to 1344x768 and 28 steps.",
       "max_vram_gb": 16,
       "min_ram_gb": 32,
       "max_ref_images": 9,
@@ -138,7 +154,9 @@
       "models": {
         "ref2va": {
           "label": "Motore Avatar & Multi-Riferimento (Ref2VA INT8)",
+          "label_en": "Avatar & Multi-Reference Engine (Ref2VA INT8)",
           "role_desc": "Qualità massima per avatar coerenti e multi-riferimento.",
+          "role_desc_en": "Maximum quality for consistent avatars and multi-reference scenes.",
           "filename": "minimax_h3_ref2va_pruned_int8_convrot.safetensors",
           "repo": "Comfy-Org/MiniMax-H3",
           "subfolder": "diffusion_models",
@@ -147,7 +165,9 @@
         },
         "fl2va": {
           "label": "Motore Testo / Immagine Singola (FL2VA INT8)",
+          "label_en": "Text / Single-Image Engine (FL2VA INT8)",
           "role_desc": "Qualità massima per Testo-to-Video e First/Last Frame.",
+          "role_desc_en": "Maximum quality for Text-to-Video and First/Last Frame.",
           "filename": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
           "repo": "Comfy-Org/MiniMax-H3",
           "subfolder": "diffusion_models",
@@ -159,6 +179,7 @@
         {
           "id": "te_nvfp4",
           "label": "Qwen3-VL NVFP4 (Veloce ~14.6 GB RAM)",
+          "label_en": "Qwen3-VL NVFP4 (Fast ~14.6 GB RAM)",
           "filename": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
           "repo": "Comfy-Org/MiniMax-H3",
           "subfolder": "text_encoders",
@@ -175,6 +196,7 @@
         {
           "id": "te_int8",
           "label": "Qwen3-VL INT8 (Max Fedeltà ~25.3 GB - richiede >=48 GB RAM)",
+          "label_en": "Qwen3-VL INT8 (Max Fidelity ~25.3 GB - requires >=48 GB RAM)",
           "filename": "qwen3vl_32b_minimax_h3_int8_convrot.safetensors",
           "repo": "Comfy-Org/MiniMax-H3",
           "subfolder": "text_encoders",
@@ -186,6 +208,7 @@
   "shared_vae": {
     "video": {
       "label": "Video VAE FP16 (Decodifica Video)",
+      "label_en": "Video VAE FP16 (Video Decode)",
       "filename": "minimax_h3_video_vae_fp16.safetensors",
       "repo": "Comfy-Org/MiniMax-H3",
       "subfolder": "vae",
@@ -193,6 +216,7 @@
     },
     "video_int8": {
       "label": "Video VAE INT8 (Risparmio -40% VRAM)",
+      "label_en": "Video VAE INT8 (-40% VRAM Savings)",
       "filename": "minimax_h3_video_vae_int8_convrot.safetensors",
       "repo": "Comfy-Org/MiniMax-H3",
       "subfolder": "vae",
@@ -200,6 +224,7 @@
     },
     "audio": {
       "label": "Audio VAE FP32 (Sintesi Voce & Suoni)",
+      "label_en": "Audio VAE FP32 (Speech & Sound Synthesis)",
       "filename": "minimax_h3_audio_vae_fp32.safetensors",
       "repo": "Comfy-Org/MiniMax-H3",
       "subfolder": "vae",
@@ -209,6 +234,7 @@
   "turbo_loras": {
     "ref2va_8step": {
       "label": "Turbo 8-Step Ref2VA v1.1 (Acceleratore Bilanciato)",
+      "label_en": "Turbo 8-Step Ref2VA v1.1 (Balanced Accelerator)",
       "filename": "minimax_h3_ref2v_turbo_8step_v1.1_768p_comfyui_bf16.safetensors",
       "alt_filenames": ["minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors"],
       "repo": "lightx2v/Minimax-h3-Turbo",
@@ -221,6 +247,7 @@
     },
     "fl2va_8step": {
       "label": "Turbo 8-Step FL2VA v1.2 (Acceleratore Bilanciato)",
+      "label_en": "Turbo 8-Step FL2VA v1.2 (Balanced Accelerator)",
       "filename": "minimax_h3_fl2v_turbo_8step_v1.2_768p_comfyui_bf16.safetensors",
       "alt_filenames": ["minimax_h3_fl2v_turbo_8step_v1.0_comfyui_bf16.safetensors"],
       "repo": "lightx2v/Minimax-h3-Turbo",
@@ -233,6 +260,7 @@
     },
     "ref2va_4step": {
       "label": "Turbo 4-Step Ref2VA v1.0 (Bozza Ultra-Rapida)",
+      "label_en": "Turbo 4-Step Ref2VA v1.0 (Ultra-Fast Draft)",
       "filename": "minimax_h3_ref2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors",
       "alt_filenames": ["minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors"],
       "repo": "lightx2v/Minimax-h3-Turbo",
@@ -245,6 +273,7 @@
     },
     "fl2va_4step": {
       "label": "Turbo 4-Step FL2VA v1.3 (Bozza Ultra-Rapida)",
+      "label_en": "Turbo 4-Step FL2VA v1.3 (Ultra-Fast Draft)",
       "filename": "minimax_h3_fl2v_turbo_4step_v1.3_768p_comfyui_bf16.safetensors",
       "alt_filenames": ["minimax_h3_fl2v_turbo_4step_v1.0_768p_comfyui_bf16.safetensors"],
       "repo": "lightx2v/Minimax-h3-Turbo",
@@ -261,7 +290,9 @@
       "id": "avatar_realism",
       "priority": 30,
       "ui_label": "Realismo Volti & Persone",
+      "ui_label_en": "Face & People Realism",
       "ui_description": "Migliora naturalezza della pelle, espressività umana e coerenza dei volti. Nei dialoghi parlati il trigger può essere pronunciato.",
+      "ui_description_en": "Improves natural skin texture, human expression and facial consistency. Trigger word may be spoken in dialogues.",
       "category": "avatar",
       "nsfw": false,
       "compatible_arch": ["fl2va", "ref2va"],
@@ -272,6 +303,7 @@
       "trigger_word": "r34l1sm",
       "prompt_append": "natural lifelike skin texture, authentic human micro-expressions",
       "prompt_rule": "Compatibile con tutti i rami. Trigger: r34l1sm (evitare nei dialoghi parlati).",
+      "prompt_rule_en": "Compatible with all branches. Trigger: r34l1sm (avoid in spoken dialogues).",
       "strength_full": 0.75,
       "strength_turbo": 0.60,
       "incompatible_with": ["camera_crossview"]
@@ -280,7 +312,9 @@
       "id": "avatar_speech",
       "priority": 30,
       "ui_label": "Espressività Viso & Parlato Naturale",
+      "ui_label_en": "Natural Face & Speech Expression",
       "ui_description": "Ottimizza articolazione labiale, sguardi ed espressività del volto nei video parlati.",
+      "ui_description_en": "Optimizes lip articulation, gaze and facial expressiveness in talking-head videos.",
       "category": "avatar",
       "nsfw": false,
       "compatible_arch": ["fl2va", "ref2va"],
@@ -290,6 +324,7 @@
       "trigger_word": null,
       "prompt_append": "natural conversational facial animation, expressive eye contact",
       "prompt_rule": "Ideale per Avatar Parlanti, Presenter e Reel con voce.",
+      "prompt_rule_en": "Ideal for Talking Avatars, Presenters and voiced Reels.",
       "strength_full": 0.75,
       "strength_turbo": 0.60,
       "incompatible_with": ["camera_crossview"]
@@ -298,7 +333,9 @@
       "id": "anatomy_detail",
       "priority": 10,
       "ui_label": "Dettaglio Occhi, Pelle e Mani (Polyhedron)",
+      "ui_label_en": "Eyes, Skin & Hands Detail (Polyhedron)",
       "ui_description": "Riduce micro-artefatti su occhi, pelle e dita delle mani nei primi piani.",
+      "ui_description_en": "Reduces micro-artifacts on eyes, skin and fingers in close-up shots.",
       "category": "avatar",
       "nsfw": false,
       "compatible_arch": ["fl2va"],
@@ -308,6 +345,7 @@
       "trigger_word": "perfe8ct",
       "prompt_append": "detailed natural skin texture, expressive clear eyes, natural hand and finger articulation",
       "prompt_rule": "Solo FL2VA. Trigger: perfe8ct.",
+      "prompt_rule_en": "FL2VA only. Trigger: perfe8ct.",
       "strength_full": 0.50,
       "strength_turbo": 0.40,
       "incompatible_with": []
@@ -316,7 +354,9 @@
       "id": "physics_motion",
       "priority": 20,
       "ui_label": "Fisica Oggetti & Collisioni",
+      "ui_label_en": "Object Physics & Collisions",
       "ui_description": "Migliora traiettorie, gravità e collisioni tra oggetti rigidi (non per anatomia umana).",
+      "ui_description_en": "Improves trajectories, gravity and rigid-body collisions (not for human anatomy).",
       "category": "motion",
       "nsfw": false,
       "compatible_arch": ["fl2va", "ref2va"],
@@ -326,6 +366,7 @@
       "trigger_word": null,
       "prompt_append": "collision, gravity-consistent trajectories, accurate contact shadows",
       "prompt_rule": "Se attiva insieme a Fluidità Movimento, il sistema dimezza automaticamente i pesi.",
+      "prompt_rule_en": "When active alongside Fluid Body Motion, weights are automatically halved.",
       "strength_full": 0.75,
       "strength_turbo": 0.60,
       "incompatible_with": ["camera_crossview"]
@@ -334,7 +375,9 @@
       "id": "better_motion",
       "priority": 20,
       "ui_label": "Fluidità Movimento Corporeo",
+      "ui_label_en": "Fluid Body Motion",
       "ui_description": "Riduce gli scatti temporali e rende più fluide le transizioni di movimento.",
+      "ui_description_en": "Reduces temporal jitter and produces smoother body motion transitions.",
       "category": "motion",
       "nsfw": false,
       "compatible_arch": ["fl2va", "ref2va"],
@@ -345,6 +388,7 @@
       "trigger_word": null,
       "prompt_append": "smooth continuous motion, fluid natural body transitions",
       "prompt_rule": "Se attiva insieme a Fisica Oggetti, il sistema dimezza i pesi a 0.45 / 0.35.",
+      "prompt_rule_en": "When active alongside Object Physics, weights are halved to 0.45 / 0.35.",
       "strength_full": 0.65,
       "strength_turbo": 0.50,
       "incompatible_with": ["camera_crossview"]
@@ -353,7 +397,9 @@
       "id": "cinematic_look",
       "priority": 30,
       "ui_label": "Resa Cinematografica e Luci",
+      "ui_label_en": "Cinematic Look & Lighting",
       "ui_description": "Applica illuminazione drammatica, profondità di campo ridotta e contrasto filmico.",
+      "ui_description_en": "Applies dramatic lighting, shallow depth of field and filmic contrast.",
       "category": "style",
       "nsfw": false,
       "compatible_arch": ["fl2va", "ref2va"],
@@ -364,6 +410,7 @@
       "trigger_word": "DY",
       "prompt_append": "cinematic lighting, shallow depth of field, subtle 35mm film aesthetic",
       "prompt_rule": "Non combinabile con Realismo Estremo Adulti né con CrossView. Trigger: DY.",
+      "prompt_rule_en": "Incompatible with Extreme Adult Realism and CrossView. Trigger: DY.",
       "strength_full": 0.70,
       "strength_turbo": 0.50,
       "incompatible_with": ["camera_crossview", "nsfw_realism"]
@@ -374,7 +421,9 @@
       "enabled": false,
       "requires_pipeline": "v2v_crossview",
       "ui_label": "Controllo Angolazione Camera 3D (CrossView)",
+      "ui_label_en": "3D Camera Angle Control (CrossView)",
       "ui_description": "Richiede pipeline V2V dedicata (MoGe + CrossView Warp): non utilizzabile nel flusso immagini standard.",
+      "ui_description_en": "Requires dedicated V2V pipeline (MoGe + CrossView Warp): not usable in standard image flow.",
       "category": "camera",
       "nsfw": false,
       "compatible_arch": ["ref2va"],
@@ -385,6 +434,7 @@
       "trigger_word": "crossview",
       "prompt_override_mode": "trigger_only",
       "prompt_rule": "Disabilitata finché non è attiva la pipeline V2V CrossView.",
+      "prompt_rule_en": "Disabled unless the CrossView V2V pipeline is active.",
       "strength_full": 0.90,
       "strength_turbo": 0.80,
       "incompatible_with": ["avatar_realism", "avatar_speech", "physics_motion", "better_motion", "cinematic_look", "nsfw_unlocked", "nsfw_aio", "nsfw_realism", "nsfw_anatomy_breasts", "nsfw_anatomy_penis", "nsfw_anatomy_pussy"]
@@ -394,7 +444,9 @@
       "priority": 20,
       "downloadable": false,
       "ui_label": "NSFW Unlocked Generale (Ref2VA + FL2VA)",
+      "ui_label_en": "NSFW Unlocked General (Ref2VA + FL2VA)",
       "ui_description": "Sblocca rese e movimenti non censurati mantenendo supporto ad Avatar e multi-riferimento.",
+      "ui_description_en": "Unlocks uncensored rendering and motion while preserving Avatar and multi-reference support.",
       "category": "nsfw",
       "nsfw": true,
       "compatible_arch": ["fl2va", "ref2va"],
@@ -403,6 +455,7 @@
       "subfolder": "",
       "trigger_word": null,
       "prompt_rule": "Funziona sia con Avatar/Ref2VA sia con FL2VA.",
+      "prompt_rule_en": "Works with both Avatar/Ref2VA and FL2VA.",
       "strength_full": 0.85,
       "strength_turbo": 0.70,
       "incompatible_with": ["camera_crossview"]
@@ -411,7 +464,9 @@
       "id": "nsfw_aio",
       "priority": 20,
       "ui_label": "Dinamica Adulti Realistica (AIO v2.5)",
+      "ui_label_en": "Realistic Adult Dynamics (AIO v2.5)",
       "ui_description": "Adattatore video+audio per scene adulti realistiche in modalità FL2VA (Immagine Singola / Testo).",
+      "ui_description_en": "Video+audio adapter for realistic adult scenes in FL2VA (Single Image / Text) mode.",
       "category": "nsfw",
       "nsfw": true,
       "compatible_arch": ["fl2va"],
@@ -422,6 +477,7 @@
       "sampler_override": "euler",
       "scheduler_override": "beta",
       "prompt_rule": "Solo FL2VA. Trigger: hmmotion; override euler+beta (non applicato in 4-step draft).",
+      "prompt_rule_en": "FL2VA only. Trigger: hmmotion; euler+beta override (not applied in 4-step draft).",
       "strength_full": 0.75,
       "strength_turbo": 0.65,
       "incompatible_with": ["nsfw_realism", "camera_crossview"]
@@ -430,7 +486,9 @@
       "id": "nsfw_realism",
       "priority": 20,
       "ui_label": "Realismo Estremo Adulti (Video + Audio)",
+      "ui_label_en": "Extreme Adult Realism (Video + Audio)",
       "ui_description": "Massimo realismo visivo e sonoro per scene adulti in modalità FL2VA.",
+      "ui_description_en": "Maximum visual and audio realism for adult scenes in FL2VA mode.",
       "category": "nsfw",
       "nsfw": true,
       "compatible_arch": ["fl2va"],
@@ -441,6 +499,7 @@
       "sampler_override": "euler",
       "scheduler_override": "beta",
       "prompt_rule": "Solo FL2VA. Non combinabile con Cinematic Look o AIO v2.5.",
+      "prompt_rule_en": "FL2VA only. Incompatible with Cinematic Look or AIO v2.5.",
       "strength_full": 0.85,
       "strength_turbo": 0.70,
       "incompatible_with": ["nsfw_aio", "cinematic_look", "camera_crossview"]
@@ -449,7 +508,9 @@
       "id": "nsfw_anatomy_breasts",
       "priority": 10,
       "ui_label": "Dettaglio Anatomico Seno (HMBreasts v2)",
+      "ui_label_en": "Breasts Anatomical Detail (HMBreasts v2)",
       "ui_description": "Adattatore anatomico impilabile per forma e proporzioni naturali (nessun trigger richiesto in V2).",
+      "ui_description_en": "Stackable anatomical adapter for natural shape and proportions (no trigger needed in V2).",
       "category": "nsfw_anatomy",
       "nsfw": true,
       "compatible_arch": ["fl2va", "ref2va"],
@@ -458,6 +519,7 @@
       "subfolder": "",
       "trigger_word": null,
       "prompt_rule": "Usa descrittori inglesi naturali (es. areoles).",
+      "prompt_rule_en": "Use natural English descriptors (e.g. areoles).",
       "strength_full": 0.90,
       "strength_turbo": 0.75,
       "incompatible_with": ["camera_crossview"]
@@ -466,7 +528,9 @@
       "id": "nsfw_anatomy_penis",
       "priority": 10,
       "ui_label": "Dettaglio Anatomico Maschile (HMPenis v2)",
+      "ui_label_en": "Male Anatomical Detail (HMPenis v2)",
       "ui_description": "Adattatore anatomico impilabile con controllo prospettico camera.",
+      "ui_description_en": "Stackable anatomical adapter with camera perspective control.",
       "category": "nsfw_anatomy",
       "nsfw": true,
       "compatible_arch": ["fl2va", "ref2va"],
@@ -475,6 +539,7 @@
       "subfolder": "",
       "trigger_word": "HMPenis",
       "prompt_rule": "Inietta 'HMPenis' e aggiunge automaticamente 'front view' se mancano front/back/side.",
+      "prompt_rule_en": "Injects 'HMPenis' and auto-appends 'front view' when front/back/side is missing.",
       "strength_full": 0.90,
       "strength_turbo": 0.75,
       "incompatible_with": ["camera_crossview"]
@@ -483,7 +548,9 @@
       "id": "nsfw_anatomy_pussy",
       "priority": 10,
       "ui_label": "Dettaglio Anatomico Femminile (HMPussy v2)",
+      "ui_label_en": "Female Anatomical Detail (HMPussy v2)",
       "ui_description": "Adattatore anatomico impilabile per fedeltà dei dettagli.",
+      "ui_description_en": "Stackable anatomical adapter for fine detail fidelity.",
       "category": "nsfw_anatomy",
       "nsfw": true,
       "compatible_arch": ["fl2va", "ref2va"],
@@ -492,6 +559,7 @@
       "subfolder": "",
       "trigger_word": "pussy",
       "prompt_rule": "Inietta il token 'pussy' se assente.",
+      "prompt_rule_en": "Injects token 'pussy' if omitted.",
       "strength_full": 1.0,
       "strength_turbo": 0.80,
       "incompatible_with": ["camera_crossview"]
