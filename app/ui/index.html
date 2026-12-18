@@ -317,6 +317,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div><label for="f-cs-frames">Frame target (17n+5 a 24 fps)</label><select id="f-cs-frames" class="fld"><option value="90">90 frame (~3.75s)</option><option value="107">107 frame (~4.45s)</option><option value="124" selected>124 frame (~5.16s · Max 8 GB)</option><option value="141">141 frame (~5.87s · 12+ GB)</option><option value="158">158 frame (~6.58s · 16+ GB)</option></select><span class="hint">Clamped automaticamente alla durata del video sorgente (minimo 90 frame).</span></div>
 <div><label for="f-cs-short-edge">Risoluzione lato corto (short_edge)</label><select id="f-cs-short-edge" class="fld"><option value="480" selected>480 px (Default 8 GB VRAM)</option><option value="576">576 px (Bilanciato 12 GB)</option><option value="720">720 px (Alta 16+ GB)</option></select><span class="hint">Lato corto del video generato.</span></div>
 <div><label for="f-cs-pins">Ancoraggio Reference (pins)</label><select id="f-cs-pins" class="fld"><option value="">Solo riferimento (consigliato per foto diverse)</option><option value="0">Ancora al frame 0 (se ref_1 ricalca il frame iniziale)</option></select><span class="hint">Su Q4_K_M l'ancoraggio al frame 0 rafforza l'identità iniziale.</span></div>
+<div><label for="f-cs-target">Persona da sostituire nel video (opzionale)</label><input id="f-cs-target" type="text" class="fld" placeholder="es. man in black jacket, woman with blonde hair"/><span class="hint">Aiuta il prompt a rimuovere ogni traccia del soggetto originale.</span></div>
 <div style="display:flex;align-items:center;gap:8px;padding-top:18px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="f-cs-int8"/><span>Usa UNet INT8 ConvRot (21 GB, &ge; 16 GB VRAM)</span></label></div>
 </div>
 </div>
@@ -896,7 +897,7 @@ browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[
 promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],avatarLayoutOptions:[],
 pb:{template:'character_scene',roles:{},userRoles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},
 promptEdited:false,extraSlots:0,
-genForm:{prompt:'',quality_preset:'balanced',arch_mode:'auto',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'int8',scheduler:'simple',text_encoder_mode:'nvfp4',ref_image_size:'',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[],upscale_mode:'none',rife_mode:'none',char_swap_frames:124,char_swap_short_edge:480,char_swap_pins:'',char_swap_use_int8:false},
+genForm:{prompt:'',quality_preset:'balanced',arch_mode:'auto',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'int8',scheduler:'simple',text_encoder_mode:'nvfp4',ref_image_size:'',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[],upscale_mode:'none',rife_mode:'none',char_swap_frames:124,char_swap_short_edge:480,char_swap_pins:'',char_swap_target:'',char_swap_use_int8:false},
 tier:null,openCats:{},
 modifiers:{m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},
 rules:{text_encoder_device:'cpu',attention_backend:'sage',reserve_vram:0.9,ref_resize:{enabled:true,max_megapixels:1.0}}
@@ -1302,36 +1303,40 @@ function buildComposedPrompt(lib,params){
 
   var out=['subject_definitions:'];
   if(params.genForm&&params.genForm.arch_mode==='char_swap'){
-    out.push('<Video 1> is the source video for the editing task: continuous scene whose camera framing, motion, timing, background and audio are kept.');
-    for(var csi=0;csi<n;csi++){
-      var csDesc=(ordered[csi].img&&ordered[csi].img.libDesc)?h3Norm(ordered[csi].img.libDesc):('the target appearance shown in <Picture '+(csi+1)+'>');
-      if(csi===0){
-        out.push('<Picture 1> defines <Subject 1>, '+csDesc+'. <Subject 1> completely replaces the main person seen in <Video 1> in every frame.');
-      }else{
-        var csRole=rolesLib[ordered[csi].roleId]||{definition:ordered[csi].roleId};
-        out.push('<Picture '+(csi+1)+'> provides '+h3Norm(csRole.definition)+': '+csDesc+'.');
-      }
+    var csFrames=Number(params.genForm.char_swap_frames||124);
+    var csDur=(csFrames/24.0).toFixed(1);
+    var origPerson=h3Norm(params.genForm.char_swap_target||'the original person in the source video');
+    var csAction=h3Norm(params.pb.action||'moves, gestures and acts with the exact timing of the source video');
+    var newCharDesc=(ordered[0]&&ordered[0].img&&ordered[0].img.libDesc)?h3Norm(ordered[0].img.libDesc):'the target character shown in <Picture 1>';
+    out.push('<Video 1> is the source video for the editing task: one continuous '+csDur+' s take in which '+origPerson+' appears and '+csAction+'.');
+    out.push('<Picture 1> is a frame of the target video from [Shot 1].');
+    out.push('<Subject 1> is '+newCharDesc+', exactly as shown in <Picture 1>. This character replaces '+origPerson+' in <Video 1>.');
+    for(var csi=1;csi<n;csi++){
+      var csDesc=(ordered[csi].img&&ordered[csi].img.libDesc)?h3Norm(ordered[csi].img.libDesc):('the visual details shown in <Picture '+(csi+1)+'>');
+      var csRole=rolesLib[ordered[csi].roleId]||{definition:ordered[csi].roleId};
+      out.push('<Picture '+(csi+1)+'> provides '+h3Norm(csRole.definition)+': '+csDesc+'.');
     }
-    var csAction=h3Norm(params.pb.action||'performs the exact motion, poses, expressions and timing of the person in <Video 1>');
     out.push(
       '',
-      'summary: [video editing + character replacement] The target video is an edited version of <Video 1> in which the main person becomes <Subject 1>, looking exactly as in <Picture 1>'+(n>1?' with the attributes from the additional reference pictures':'')+'. The camera movement, motion, timing, background and environment of <Video 1> are kept.',
+      'summary: [video editing + character replacement] The target video is an edited version of <Video 1> in which '+origPerson+' becomes <Subject 1>, looking exactly as in <Picture 1>'+(n>1?' with the attributes from the additional reference pictures':'')+', who '+csAction+' with the same timing. The setting, the single continuous shot, the camera, the motion and the timing of <Video 1> are kept.',
       '',
       'retention_analysis:',
-      '<Video 1> (source video editing): fully_preserved - the continuous shot, camera framing and movement, background environment, lighting mood, motion and timing are copied frame for frame. Only the main person is replaced by <Subject 1>.',
-      '<Picture 1> (appears in [Shot 1]): reference - the identity, face, hair, outfit and proportions of <Subject 1> are taken faithfully from <Picture 1>.'
+      '<Video 1> (source video editing): fully_preserved - the single continuous shot with no cut, the framing and the camera movement, the whole background and every object in it, the lighting, and the motion, timing and mouth movement of every head and body gesture are copied frame for frame.',
+      '<Picture 1> (appears in [Shot 1]): reference - a frame of the target video. The new character\'s face, hair, body, skin and everything worn are taken faithfully from <Picture 1>.'
     );
     for(var csk=1;csk<n;csk++){
-      out.push('<Picture '+(csk+1)+'> (appears in [Shot 1]): reference - apply the visual details from <Picture '+(csk+1)+'> onto the target video.');
+      out.push('<Picture '+(csk+1)+'> (appears in [Shot 1]): reference - apply the attributes from <Picture '+(csk+1)+'> consistently.');
     }
     out.push(
-      '<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, outfit and appearance of <Subject 1> from <Picture 1> stay identical in every frame from start to finish, replacing the original person of <Video 1>.',
+      '<Subject 1> (appears in [Shot 1]): fully_preserved - the new character looks identical to <Picture 1> in every frame, also when moving fast.',
       '',
       'detailed_description:',
-      style+'. [Shot 1] From 00:00.000 to the end of the clip, <Subject 1> from <Picture 1> '+csAction+'. In every frame, the original person of <Video 1> is completely replaced by <Subject 1> matching <Picture 1>, while the surrounding environment, lighting and camera motion remain identical to <Video 1>.',
+      'The target video is a realistic scene with the same light, colours and look as <Video 1>.',
+      '[Shot 1] At 00:00.000 <Subject 1> is where '+origPerson+' was in <Video 1> and '+csAction+', with the same timing as <Video 1>. The camera is the same as in <Video 1> throughout.',
+      'In every frame, from the first to the last, the person in <Video 1> is this same character exactly as in <Picture 1>, with no trace of '+origPerson+'. Only this character changes, and everything else stays as in <Video 1>.',
       '',
       'overall_soundscape:',
-      'The source soundtrack from <Video 1> continues cleanly throughout.',
+      'The source soundtrack continues throughout.',
       '',
       'non_diegetic_music:',
       'N/A'
@@ -2962,6 +2967,10 @@ async function aiComposePrompt(btn){
       title_tracks:pb.titleTracks||[],
       modifiers:state.modifiers,
       duration_sec:state.genForm.duration_sec,
+      arch_mode:state.genForm.arch_mode||'auto',
+      char_swap_frames:state.genForm.char_swap_frames||124,
+      char_swap_target:state.genForm.char_swap_target||'',
+      source_video:state.sourceVideo||null,
       current_prompt:state.genForm.prompt||'',
       refs:(state.refImages||[]).map(function(r,i){return r?{index:i+1,role:(state.pb.roles&&state.pb.roles[i])||'character',name:r.name,description:r.libDesc||''}:null;}).filter(Boolean),
       pb:state.pb
@@ -4272,6 +4281,7 @@ function applySmartPreset(v){
   var fcsf=document.getElementById('f-cs-frames'); if(fcsf) fcsf.value=String(state.genForm.char_swap_frames||124);
   var fcsse=document.getElementById('f-cs-short-edge'); if(fcsse) fcsse.value=String(state.genForm.char_swap_short_edge||480);
   var fcsp=document.getElementById('f-cs-pins'); if(fcsp) fcsp.value=String(state.genForm.char_swap_pins||'');
+  var fcst=document.getElementById('f-cs-target'); if(fcst) fcst.value=String(state.genForm.char_swap_target||'');
   var fcsi=document.getElementById('f-cs-int8'); if(fcsi) fcsi.checked=!!state.genForm.char_swap_use_int8;
   var fum=document.getElementById('f-upscale-mode'); if(fum) fum.value=state.genForm.upscale_mode||'none';
   var frm=document.getElementById('f-rife-mode'); if(frm) frm.value=state.genForm.rife_mode||'none';
@@ -4445,6 +4455,7 @@ async function init(){
     safeOn('f-cs-frames','onchange',function(){ state.genForm.char_swap_frames=parseInt(this.value,10)||124; });
     safeOn('f-cs-short-edge','onchange',function(){ state.genForm.char_swap_short_edge=parseInt(this.value,10)||480; });
     safeOn('f-cs-pins','onchange',function(){ state.genForm.char_swap_pins=this.value||''; });
+    safeOn('f-cs-target','oninput',function(){ state.genForm.char_swap_target=this.value||''; state.promptEdited=false; });
     safeOn('f-cs-int8','onchange',function(){ state.genForm.char_swap_use_int8=!!this.checked; });
     safeOn('f-upscale-mode','onchange',function(){ state.genForm.upscale_mode=this.value||'none'; });
     safeOn('f-rife-mode','onchange',function(){ state.genForm.rife_mode=this.value||'none'; });

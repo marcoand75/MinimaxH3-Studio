@@ -1634,6 +1634,22 @@ async def ai_enhance_text(payload: Dict[str, Any]):
         raise HTTPException(status_code=502, detail=f"Errore AI Enhance: {e}")
 
 
+_CHAR_SWAP_COMPOSE_SYSTEM = (
+    "You are an expert prompt writer for Viggle Remake (MiniMax-H3 Character Swap). "
+    "Output ONLY the six-section English prompt in the exact order: "
+    "subject_definitions:, summary:, retention_analysis:, detailed_description:, overall_soundscape:, non_diegetic_music:. "
+    "Follow Viggle Remake rules strictly:\n"
+    "1) subject_definitions: define <Video 1> (source video duration and action), <Picture 1> (target character reference), "
+    "and <Subject 1> (detailed visual appearance from <Picture 1> replacing the original person in <Video 1>).\n"
+    "2) summary: start with '[video editing + character replacement]' explaining that the original person in <Video 1> becomes <Subject 1> looking exactly as in <Picture 1>, keeping camera, motion, timing and setting.\n"
+    "3) retention_analysis: list <Video 1> (source video editing): fully_preserved ..., <Picture 1> (appears in [Shot 1]): reference ..., and <Subject 1> (appears in [Shot 1]): fully_preserved ....\n"
+    "4) detailed_description: describe the scene from 00:00.000 matching <Video 1>'s timing and camera, ending with: "
+    "'In every frame, from the first to the last, the person in <Video 1> is this same character exactly as in <Picture 1>, with no trace of the original person. Only this character changes, and everything else stays as in <Video 1>.'\n"
+    "5) overall_soundscape: 'The source soundtrack continues throughout.'\n"
+    "6) non_diegetic_music: 'N/A'."
+)
+
+
 @app.post("/api/v1/ai/compose-prompt", dependencies=[Depends(verify_api_key)])
 async def ai_compose_prompt(payload: Dict[str, Any]):
     from app.ai_client import compose_prompt_ai
@@ -1641,9 +1657,15 @@ async def ai_compose_prompt(payload: Dict[str, Any]):
     if not ai_cfg.aimode:
         raise HTTPException(status_code=400, detail="AIMODE non attivo nelle impostazioni")
     prov = _get_ai_provider(payload.get("provider_id"))
-    sys_p = payload.get("system_prompt") or ai_cfg.prompts.compose_ref2va
+    spec = payload.get("spec") or {}
+    default_compose = (
+        _CHAR_SWAP_COMPOSE_SYSTEM
+        if spec.get("arch_mode") == "char_swap"
+        else ai_cfg.prompts.compose_ref2va
+    )
+    sys_p = payload.get("system_prompt") or default_compose
     try:
-        prompt = await compose_prompt_ai(prov, payload.get("spec") or {}, sys_p)
+        prompt = await compose_prompt_ai(prov, spec, sys_p)
         return {"prompt": prompt}
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Errore AI Compose: {e}")
