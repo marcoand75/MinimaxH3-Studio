@@ -43,6 +43,7 @@ jobs:
       - name: Offline graph tests before packaging
         shell: pwsh
         run: |
+          python -m pip install -q pyyaml pydantic
           python -m compileall -q app tests
           python -c "import json; json.load(open('config.json', encoding='utf-8'))"
           python tests/test_graph_offline.py
