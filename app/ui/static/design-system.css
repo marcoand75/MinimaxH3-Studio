@@ -1508,6 +1508,13 @@ textarea.fld { height: auto; min-height: 72px; padding: 8px 12px; line-height: 1
   align-items: start;
 }
 .history-detail-grid.is-dual { grid-template-columns: 1fr; }
+.history-preview-row .history-detail-grid {
+  width: 100%;
+  max-width: calc(100vw - 64px);
+  position: sticky;
+  left: 0;
+  box-sizing: border-box;
+}
 .history-detail-grid.no-video { grid-template-columns: 1fr; }
 @media (max-width: 960px) { .history-detail-grid { grid-template-columns: 1fr; } }
 .history-detail-side { display: flex; flex-direction: column; gap: 10px; }
