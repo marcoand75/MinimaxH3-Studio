@@ -167,8 +167,32 @@ def install_mini_comfy_engine(
 
     # 4. Anteprima di generazione: VideoHelperSuite (VHS latent preview)
     vhs_dir = custom_nodes / "ComfyUI-VideoHelperSuite"
-    if not vhs_dir.exists() and local_source:
-        _copy_custom_node(local_source / "ComfyUI-VideoHelperSuite", vhs_dir, log=log)
+    if not vhs_dir.exists():
+        copied = local_source and _copy_custom_node(local_source / "ComfyUI-VideoHelperSuite", vhs_dir, log=log)
+        if not copied:
+            run_cmd(["git", "clone", "--depth", "1", "https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite.git", str(vhs_dir)], log=log)
+
+    # 4-bis. Character Swap (ComfyUI-Viggle-Remake) e Post-Processing RIFE (ComfyUI-Frame-Interpolation)
+    viggle_dir = custom_nodes / "ComfyUI-Viggle-Remake"
+    if not viggle_dir.exists():
+        copied = local_source and _copy_custom_node(local_source / "ComfyUI-Viggle-Remake", viggle_dir, log=log)
+        if not copied:
+            import urllib.request
+            viggle_dir.mkdir(parents=True, exist_ok=True)
+            for fn in ("__init__.py", "nodes.py"):
+                urllib.request.urlretrieve(
+                    f"https://huggingface.co/Viggle/Viggle-Remake/resolve/main/comfyui/ComfyUI-Viggle-Remake/{fn}",
+                    viggle_dir / fn,
+                )
+
+    rife_dir = custom_nodes / "ComfyUI-Frame-Interpolation"
+    if not rife_dir.exists():
+        copied = local_source and _copy_custom_node(local_source / "ComfyUI-Frame-Interpolation", rife_dir, log=log)
+        if not copied:
+            run_cmd(["git", "clone", "--depth", "1", "https://github.com/Fannovel16/ComfyUI-Frame-Interpolation.git", str(rife_dir)], log=log)
+        rife_req = rife_dir / "requirements-no-cupy.txt"
+        if rife_req.exists():
+            run_cmd([py_exe, "-m", "pip", "install", "-r", str(rife_req)], log=log)
 
     # 5. Custom node interni gestiti dal repository (es. h3_audio_fix)
     sync_bundled_custom_nodes(comfy_dir, log=log)

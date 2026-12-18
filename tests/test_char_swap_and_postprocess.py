@@ -17,9 +17,9 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
     def test_compute_char_swap_frames(self):
         self.assertEqual(compute_h3_char_swap_frames(200, 124), 124)
         self.assertEqual(compute_h3_char_swap_frames(100, 124), 90)
-        self.assertEqual(compute_h3_char_swap_frames(56, 124), 56)
+        self.assertEqual(compute_h3_char_swap_frames(90, 124), 90)
         with self.assertRaises(ValueError):
-            compute_h3_char_swap_frames(40, 124)
+            compute_h3_char_swap_frames(80, 124)
 
     def test_build_char_swap_graph_refs(self):
         tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_char_swap_api.json").read_text(encoding="utf-8"))

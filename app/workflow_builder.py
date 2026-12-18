@@ -691,12 +691,12 @@ class H3WorkflowBuilder:
 
 
 def compute_h3_char_swap_frames(video_frames_at_24fps: int, max_vram_frames: int = 124) -> int:
-    """Calcola il massimo numero di frame 17n+5 <= min(video_frames, max_vram_frames)."""
+    """Calcola il massimo numero di frame 17n+5 >= 90 <= min(video_frames, max_vram_frames)."""
     limit = min(int(video_frames_at_24fps), int(max_vram_frames))
-    if limit < 56:
-        raise ValueError("Il video sorgente deve durare almeno 2.3 secondi (56 frame a 24 fps).")
+    if limit < 90:
+        raise ValueError("Il video sorgente per Character Swap deve durare almeno 3.75 secondi (90 frame a 24 fps).")
     n = (limit - 5) // 17
-    return 17 * n + 5
+    return max(90, 17 * n + 5)
 
 
 def build_char_swap_graph(
@@ -721,10 +721,10 @@ def build_char_swap_graph(
         }
     wf["104"]["inputs"]["video"] = source_video_filename
     wf["104"]["inputs"]["frame_load_cap"] = int(frames)
-    wf["108"]["inputs"]["text"] = prompt or ""
-    wf["110"]["inputs"]["frames"] = int(frames)
+    wf["110"]["inputs"]["prompt"] = prompt or ""
+    wf["110"]["inputs"]["frames"] = max(90, int(frames))
     wf["110"]["inputs"]["short_edge"] = int(short_edge)
-    wf["113"]["inputs"]["noise_seed"] = random.randint(0, 2**31 - 1) if seed < 0 else int(seed)
+    wf["113"]["inputs"]["seed"] = random.randint(0, 2**31 - 1) if seed < 0 else int(seed)
 
     wf["105"]["inputs"]["image"] = ref_images[0]
     if len(ref_images) >= 2 and ref_images[1]:

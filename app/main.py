@@ -177,7 +177,7 @@ async def queue_worker():
                     "frames": graph.get("110", {}).get("inputs", {}).get("frames"),
                     "short_edge": graph.get("110", {}).get("inputs", {}).get("short_edge"),
                     "warnings": wf_warnings,
-                    "final_prompt": graph.get("108", {}).get("inputs", {}).get("text"),
+                    "final_prompt": graph.get("110", {}).get("inputs", {}).get("prompt"),
                 }
             else:
                 job["overrides"]["_resolved"] = {
@@ -997,7 +997,7 @@ def _probe_video_stats(video_path: Path) -> Dict[str, Any]:
             pass
     frames_24 = max(0, int(round(duration_sec * 24.0)))
     try:
-        valid_frames = compute_h3_char_swap_frames(frames_24, 124) if frames_24 >= 56 else 0
+        valid_frames = compute_h3_char_swap_frames(frames_24, 124) if frames_24 >= 90 else 0
     except ValueError:
         valid_frames = 0
     return {
@@ -1020,11 +1020,11 @@ async def upload_staging_video(file: UploadFile = File(...)):
     dst = staging_dir / fname
     dst.write_bytes(await file.read())
     stats = _probe_video_stats(dst)
-    if stats["frames_at_24fps"] > 0 and stats["frames_at_24fps"] < 56:
+    if stats["frames_at_24fps"] > 0 and stats["frames_at_24fps"] < 90:
         dst.unlink(missing_ok=True)
         raise HTTPException(
             status_code=400,
-            detail="Il video sorgente deve durare almeno 2.3 secondi (56 frame a 24 fps).",
+            detail="Il video sorgente per Character Swap deve durare almeno 3.75 secondi (90 frame a 24 fps).",
         )
     return {
         "filename": fname,
