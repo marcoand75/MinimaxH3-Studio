@@ -1247,6 +1247,7 @@ function buildComposedPrompt(lib,params){
 
   var rolesLib=lib.roles||{}, compose=lib.compose||{}, cameras=lib.cameras||{}, musics=lib.musics||{}, lightings=lib.lightings||{}, stylesLib=(lib.styles&&Object.keys(lib.styles).length)?lib.styles:H3_DEFAULT_STYLES, avatarSet=(lib.avatar_settings&&Object.keys(lib.avatar_settings).length)?lib.avatar_settings:H3_DEFAULT_AVATAR_SETTINGS;
   if(params.genForm&&params.genForm.arch_mode==='char_swap'){
+    var outCs=['subject_definitions:'];
     var csFrames=Number(params.genForm.char_swap_frames||124);
     var csDur=(csFrames/24.0).toFixed(1);
     var origPerson=h3Norm(params.genForm.char_swap_target||'the person');
