@@ -51,7 +51,7 @@ def main() -> int:
     if Path(cfg.paths.default_models_dir).is_dir():
         linker = AssetLinker(cfg)
         results = linker.sync_all_assets()
-        check("assets: 7 slot verificati", len(results) == 7, str(list(results)))
+        check("assets: slot verificati", len(results) >= 7, str(list(results)))
         check("assets: text_encoder_int4 presente", "text_encoder_int4" in results and results["text_encoder_int4"]["valid"] is True)
         for slot, info in results.items():
             if slot == "unet_model_10gb":

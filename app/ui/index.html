@@ -305,11 +305,27 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <h4 class="step4-group-title">Qualità, Modalità &amp; Formato</h4>
 <div class="step4-grid">
 <div class="step4-full quality-field"><label id="lbl-quality" data-i18n="params.quality_speed">Qualità &amp; Velocità</label><select id="f-quality-preset" class="sr-file" tabindex="-1" aria-hidden="true"><option value="draft">Bozza Rapida · Prove in pochi secondi</option><option value="balanced" selected>Bilanciato · Consigliato per risultati ottimali</option><option value="hq">Alta Qualità · Massimo dettaglio</option><option value="cinema">Cinema Master · 720p+ esteso (16+ GB VRAM)</option><option value="">Personalizzato (Avanzato)</option></select><div class="preset-cards" id="quality-cards" role="radiogroup" aria-labelledby="lbl-quality"></div><span class="hint" id="smart-preset-summary">L'app seleziona automaticamente parametri, modello e ottimizzazioni per il tuo hardware.</span></div>
-<div><label for="f-arch-mode">Comportamento Motore</label><select id="f-arch-mode" class="fld"><option value="auto">Automatico (Consigliato)</option><option value="ref2va">Avatar &amp; Multi-Riferimento (Ref2VA)</option><option value="fl2va">Immagine Singola / Solo Testo (FL2VA)</option></select><span class="hint" id="arch-mode-hint">Sceglie automaticamente il motore giusto per foto, testo e LoRA scelte.</span></div>
+<div><label for="f-arch-mode">Comportamento Motore</label><select id="f-arch-mode" class="fld"><option value="auto">Automatico (Consigliato)</option><option value="ref2va">Avatar &amp; Multi-Riferimento (Ref2VA)</option><option value="fl2va">Immagine Singola / Solo Testo (FL2VA)</option><option value="char_swap">Character Swap (Viggle Remake GGUF)</option></select><span class="hint" id="arch-mode-hint">Sceglie automaticamente il motore giusto per foto, testo e LoRA scelte.</span></div>
 <div class="duration-field"><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld duration-card" step="0.5" min="1" max="15" value="10" inputmode="decimal" readonly aria-readonly="true"/><span class="hint" data-i18n="params.duration_h">Lunghezza del video generato (1–15 secondi)</span><span class="hint duration-source" data-i18n="params.duration_from_modifiers">Definita nello Step 3 · Modificatori (budget inquadratura e durata)</span></div>
 <div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)"><svg class="seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i18n="params.fmt_916_short">9:16</span></button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)"><svg class="seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i18n="params.fmt_169_short">16:9</span></button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)"><svg class="seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i18n="params.fmt_11_short">1:1</span></button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
 <div id="enhancers-warning" class="hint warn-note" data-i18n="params.enhancers_warning" style="grid-column:1/-1;margin-top:.35rem;display:none"></div>
 <div id="enhancers-box" style="grid-column:1/-1;margin-top:.35rem"></div>
+</div>
+<div id="char-swap-params" class="step4-group" hidden style="margin-top:.85rem;border-top:1px dashed var(--app-border);padding-top:.75rem">
+<h4 class="step4-group-title">🎭 Parametri Character Swap (Viggle Remake)</h4>
+<div class="step4-grid">
+<div><label for="f-cs-frames">Frame target (17n+5 a 24 fps)</label><select id="f-cs-frames" class="fld"><option value="56">56 frame (~2.3s)</option><option value="73">73 frame (~3.0s)</option><option value="90">90 frame (~3.75s)</option><option value="107">107 frame (~4.45s)</option><option value="124" selected>124 frame (~5.16s · Max 8 GB)</option></select><span class="hint">Clamped automaticamente alla durata del video sorgente.</span></div>
+<div><label for="f-cs-short-edge">Risoluzione lato corto (short_edge)</label><select id="f-cs-short-edge" class="fld"><option value="480" selected>480 px (Default 8 GB VRAM)</option><option value="576">576 px (Bilanciato 12 GB)</option><option value="720">720 px (Alta 16+ GB)</option></select><span class="hint">Lato corto del video generato.</span></div>
+<div style="display:flex;align-items:center;gap:8px;padding-top:18px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="f-cs-int8"/><span>Usa UNet INT8 ConvRot (21 GB, &ge; 16 GB VRAM)</span></label></div>
+</div>
+</div>
+<div id="postprocess-global-group" class="step4-group" style="margin-top:.85rem;border-top:1px dashed var(--app-border);padding-top:.75rem">
+<h4 class="step4-group-title">✨ Post-Processing Globale (Pass 2 Disaccoppiato · Dual-Output)</h4>
+<div class="step4-grid">
+<div><label for="f-upscale-mode">Upscale Video (Pass 2)</label><select id="f-upscale-mode" class="fld"><option value="none" selected>Nessuno (originale)</option><option value="fast_2x">Fast 2x (RealESRGAN - 8GB Safe)</option><option value="relayvsr_2x">AI Video 2x (RelayVSR - Opzionale)</option></select><span class="hint">Eseguito dopo POST /free a VRAM libera.</span></div>
+<div><label for="f-rife-mode">Interpolazione Framerate (RIFE)</label><select id="f-rife-mode" class="fld"><option value="none" selected>Originale (24 fps)</option><option value="2x_48fps">Fluido 2x (48 fps)</option><option value="60fps">Cinema / Web (60 fps)</option></select><span class="hint">Preserva durata e sincronia audio originale.</span></div>
+<div class="hint" style="grid-column:1/-1;margin-top:.2rem">ℹ️ Verranno salvati entrambi i file: il video originale e, in automatico al termine, la versione upscalata/interpolata affiancata nello Storico.</div>
+</div>
 </div>
 <div id="step4-advanced-wrap" hidden style="margin-top:.85rem;border-top:1px dashed var(--app-border);padding-top:.75rem">
 <h4 class="step4-group-title">⚙️ Parametri Tecnici Avanzati (Modalità Personalizzata)</h4>
@@ -873,13 +889,13 @@ tab:'studio', step:1, maxStep:1,
 status:{engine_status:'stopped',queue_size:0,telemetry:{}},
 config:{paths:{},model_assets:{},network:{},defaults:{},app_version:'',model_profiles:{},preview:{},rules:{ref_resize:{}},vram_tiers:{}},
 assetStatus:{},assetInputs:{},downloads:{},tasksData:null,verifyData:null,logs:[],
-refImages:[],submitting:false,activeJob:null,queueJobs:[],historyJobs:[],historySelected:{},historyPreviewId:null,projectDirty:false,historyFrames:{},projects:[],currentProject:null,libraryItems:[],libCat:'avatars',libForm:{id:null,name:'',description:'',images:[],primary_index:0,audio:null},now:0,historySort:{col:null,dir:'asc'},
+refImages:[],sourceVideo:null,submitting:false,activeJob:null,queueJobs:[],historyJobs:[],historySelected:{},historyPreviewId:null,projectDirty:false,historyFrames:{},projects:[],currentProject:null,libraryItems:[],libCat:'avatars',libForm:{id:null,name:'',description:'',images:[],primary_index:0,audio:null},now:0,historySort:{col:null,dir:'asc'},
 previewEnabled:false,previewImage:null,previewFrames:[],previewSel:null,previewJobId:null,
 browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[]},
 promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],avatarLayoutOptions:[],
 pb:{template:'character_scene',roles:{},userRoles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},
 promptEdited:false,extraSlots:0,
-genForm:{prompt:'',quality_preset:'balanced',arch_mode:'auto',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'int8',scheduler:'simple',text_encoder_mode:'nvfp4',ref_image_size:'',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[]},
+genForm:{prompt:'',quality_preset:'balanced',arch_mode:'auto',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'int8',scheduler:'simple',text_encoder_mode:'nvfp4',ref_image_size:'',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[],upscale_mode:'none',rife_mode:'none',char_swap_frames:124,char_swap_short_edge:480,char_swap_use_int8:false},
 tier:null,openCats:{},
 modifiers:{m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},
 rules:{text_encoder_device:'cpu',attention_backend:'sage',reserve_vram:0.9,ref_resize:{enabled:true,max_megapixels:1.0}}
@@ -1008,6 +1024,9 @@ function h3StepBlockerReason(step){
   if(step===2){
     var tierDef=h3TierDef(state.promptLibrary,state.tier);
     if(!tierDef) return t('blocker.tier_missing');
+    if(state.genForm&&state.genForm.arch_mode==='char_swap'&&!(state.sourceVideo&&state.sourceVideo.filename)){
+      return 'Carica il video sorgente (minimo 2.3 secondi) per Character Swap.';
+    }
     var missing=(tierDef.slots||[]).filter(function(s){ return s.required&&!state.refImages[s.index-1]; });
     if(missing.length){
       var names=missing.map(function(s){ return h3HumanSlotRole(s.role); }).join(', ');
@@ -1040,6 +1059,7 @@ function h3StepBlockerReason(step){
   if(step===6){
     if(state.submitting) return t('blocker.submitting');
     if(!state.tier) return t('blocker.tier_missing');
+    if(state.genForm&&state.genForm.arch_mode==='char_swap'&&!(state.sourceVideo&&state.sourceVideo.filename)) return 'Carica il video sorgente per Character Swap.';
     if(!state.refImages.some(Boolean)&&!h3AllowNoImg()) return t('blocker.images_missing');
     if(!h3DialogueReady()) return t('blocker.dialogue_missing');
     return '';
@@ -1498,6 +1518,12 @@ async function submitGeneration(){
         quality_mode:state.genForm.quality_mode||'full',
         quality_preset:qp,
         arch_mode:archMode,
+        source_video:(archMode==='char_swap'&&state.sourceVideo)?state.sourceVideo.filename:'',
+        frames:archMode==='char_swap'?Number(state.genForm.char_swap_frames||124):undefined,
+        short_edge:archMode==='char_swap'?Number(state.genForm.char_swap_short_edge||480):undefined,
+        char_swap_use_int8:archMode==='char_swap'?!!state.genForm.char_swap_use_int8:false,
+        upscale_mode:state.genForm.upscale_mode||'none',
+        rife_mode:state.genForm.rife_mode||'none',
         enabled_enhancers:state.genForm.enabled_enhancers||[],
         enable_kj_preview:!!state.previewEnabled,
         preview_frames:parseInt((document.getElementById('f-kj-frames')||{}).value,10)||20,
@@ -2119,6 +2145,7 @@ function renderStepPanels(){
   if(state.step===5){ renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); renderTitleTracks(); renderPresets(); }
   if(state.step===4||state.step===5){ syncFreeFields(); if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); }
   if(state.step===4) renderQualityCards();
+  var csBox=document.getElementById('char-swap-params'); if(csBox) csBox.hidden=(state.genForm.arch_mode!=='char_swap');
   if(state.step===6) renderReview();
   safeDis('s1-next',state.step>=6||!state.tier);
   safeDis('s2-next',!mediaSlotsComplete());
@@ -2151,7 +2178,7 @@ function renderStepPanels(){
   if(state.step===2) renderMediaSlots();
   if(state.step===3) renderModifierGrid();
 }
-function mediaSlotsComplete(){ var tierDef=h3TierDef(state.promptLibrary,state.tier); if(!tierDef) return false; var required=tierDef.slots.filter(function(s){return s.required;}).map(function(s){return s.index;}); for(var i=0;i<required.length;i++){ if(!state.refImages[required[i]-1]) return false; } return true; }
+function mediaSlotsComplete(){ if(state.genForm&&state.genForm.arch_mode==='char_swap'&&!(state.sourceVideo&&state.sourceVideo.filename)) return false; var tierDef=h3TierDef(state.promptLibrary,state.tier); if(!tierDef) return false; var required=tierDef.slots.filter(function(s){return s.required;}).map(function(s){return s.index;}); for(var i=0;i<required.length;i++){ if(!state.refImages[required[i]-1]) return false; } return true; }
 function h3HumanSlotRole(role){
   var map={
     subject: LANG==='it'?'Soggetto':'Subject',
@@ -2201,6 +2228,15 @@ function renderTierGrid(){
     (grouped[c]=grouped[c]||[]).push(id);
   });
   var html='';
+  if(state.genForm&&state.genForm.arch_mode==='char_swap'){
+    var sv=state.sourceVideo;
+    html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
+      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 2.3s)</span><span class="slot-required">*</span></div>'
+      +(sv
+        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps))+' fps → '+esc(String(sv.recommended_frames))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
+        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
+      +'</div>';
+  }
   cats.forEach(function(cat){
     var list=grouped[cat.id]||[];
     if(!list.length) return;
@@ -2213,6 +2249,22 @@ function renderTierGrid(){
       +'<div class="tier-grid">'+list.map(function(id){ return renderTierCard(id,tiers[id]); }).join('')+'</div></details>';
   });
   wrap.innerHTML=html;
+  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
+  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
+  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
+  if(svInp) svInp.onchange=async function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var fd=new FormData(); fd.append('file',f);
+    try{
+      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
+      var d=await r.json();
+      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
+      state.sourceVideo=d;
+      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
+      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
+      renderStepPanels();
+    }catch(e){ notify(e.message,'error'); }
+  };
   var selBar=document.getElementById('tier-selected-bar');
   if(selBar){
     var selTd=state.tier?tiers[state.tier]:null;
@@ -2238,6 +2290,9 @@ function renderTierGrid(){
   wrap.querySelectorAll('.tier-card').forEach(function(c){
     c.onclick=function(){
       state.tier=c.dataset.tier;
+      var chosenTierDef=tiers[state.tier]||{};
+      if(chosenTierDef.arch_mode==='char_swap') state.genForm.arch_mode='char_swap';
+      else if(state.genForm.arch_mode==='char_swap') state.genForm.arch_mode='auto';
       var det=c.closest?c.closest('.tier-cat'):null;
       if(det&&det.dataset.cat) state.openCats[det.dataset.cat]=true;
       h3ApplyTierDefinition(state.promptLibrary||{},state.tier);
@@ -2265,6 +2320,15 @@ function renderMediaSlots(){
     }
   }
   var html='';
+  if(state.genForm&&state.genForm.arch_mode==='char_swap'){
+    var sv=state.sourceVideo;
+    html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
+      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 2.3s)</span><span class="slot-required">*</span></div>'
+      +(sv
+        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps))+' fps → '+esc(String(sv.recommended_frames))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
+        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
+      +'</div>';
+  }
   slots.forEach(function(slot){
     var idx=slot.index-1;
     var hasImg=state.refImages[idx];
@@ -2297,6 +2361,22 @@ function renderMediaSlots(){
     html+='<div class="media-slot"><button type="button" class="media-add" id="btn-add-extra-slot"><span>'+esc(t('media.add_extra'))+'</span></button></div>';
   }
   wrap.innerHTML=html;
+  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
+  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
+  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
+  if(svInp) svInp.onchange=async function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var fd=new FormData(); fd.append('file',f);
+    try{
+      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
+      var d=await r.json();
+      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
+      state.sourceVideo=d;
+      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
+      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
+      renderStepPanels();
+    }catch(e){ notify(e.message,'error'); }
+  };
   wrap.querySelectorAll('.media-role').forEach(function(sel){
     sel.onchange=function(){
       var i=parseInt(sel.dataset.roleIdx,10);
@@ -2442,6 +2522,15 @@ function renderModifierGrid(){
   if(!m1&&!m2&&!m3&&!m4){ wrap.innerHTML='<p class="empty-hint" style="padding:12px;text-align:center">'+esc(t('modifier.load_fail')||'Modificatori non disponibili.')+'</p>'; return; }
   var refCount=state.refImages.filter(Boolean).length;
   var html='';
+  if(state.genForm&&state.genForm.arch_mode==='char_swap'){
+    var sv=state.sourceVideo;
+    html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
+      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 2.3s)</span><span class="slot-required">*</span></div>'
+      +(sv
+        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps))+' fps → '+esc(String(sv.recommended_frames))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
+        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
+      +'</div>';
+  }
   var noteIcon='<svg class="modifier-note-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.7" r="0.95" fill="currentColor"/></svg>';
   if(m4 && compat.indexOf('M4_shot_budget')>=0){
     html+='<div class="modifier-card modifier-card-primary"><h4 class="modifier-name">'+esc((m4.name&&m4.name[LANG])||(m4.name&&m4.name.it)||m4.id)+'</h4><p class="modifier-desc modifier-desc-strong">'+esc(t('modifier.m4_intro'))+'</p><p class="modifier-desc">'+esc(state.modifiers.m1!=='none'?t('modifier.m4_locked'):(m4.constraint_note||''))+'</p><div class="modifier-options">';
@@ -2479,6 +2568,22 @@ function renderModifierGrid(){
       +'</div></div>';
   }
   wrap.innerHTML=html;
+  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
+  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
+  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
+  if(svInp) svInp.onchange=async function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var fd=new FormData(); fd.append('file',f);
+    try{
+      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
+      var d=await r.json();
+      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
+      state.sourceVideo=d;
+      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
+      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
+      renderStepPanels();
+    }catch(e){ notify(e.message,'error'); }
+  };
   wrap.querySelectorAll('[data-m1]').forEach(function(b){
     b.onclick=function(){
       state.modifiers.m1=b.dataset.m1;
@@ -2573,6 +2678,22 @@ function renderRefGrid(){
     return '<div class="refcard"><img src="'+esc(img.preview)+'" width="320" height="180" alt="'+esc(t('images.reference_alt').replace('{n}',String(picNum)))+'"/><span class="badge">&lt;Picture '+picNum+'&gt;</span><button class="del" type="button" data-idx="'+idx+'" aria-label="'+esc(t('images.remove').replace('{n}',String(picNum)))+'">&times;</button><div class="rolesel"><select data-idx="'+idx+'" aria-label="'+esc(t('images.role_label').replace('{n}',String(picNum)))+'">'+opts+'</select></div><button class="tagbtn" type="button" data-pic="'+picNum+'" data-i18n="images.tag">+ tag</button></div>';
   }).join('');
   wrap.innerHTML=html;
+  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
+  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
+  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
+  if(svInp) svInp.onchange=async function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var fd=new FormData(); fd.append('file',f);
+    try{
+      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
+      var d=await r.json();
+      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
+      state.sourceVideo=d;
+      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
+      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
+      renderStepPanels();
+    }catch(e){ notify(e.message,'error'); }
+  };
   wrap.querySelectorAll('.del').forEach(function(b){
     b.onclick=function(){
       var delIdx=parseInt(b.dataset.idx,10);
@@ -2607,7 +2728,8 @@ function renderRefGrid(){
 }
 async function loadAssets(){ try{ var r=await api('/api/v1/models/assets'); if(!r.ok) return; state.assetStatus=await r.json(); for(var k in state.assetStatus){ state.assetInputs[k]=state.assetStatus[k].path; } renderAssets(); fillModelSelect(); renderStepPanels(); }catch(e){ console.error('loadAssets',e); } }
 function assetSlots(){ var keys=Object.keys(state.assetStatus||{}); if(keys.length) return keys; return ['unet_model','text_encoder','video_vae','audio_vae','turbo_lora']; }
-function renderAssets(){ var wrap=document.getElementById('assets-list'); if(!wrap) return; var slots=assetSlots(); var html=slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('assets.check'),format:'',link_mode:''}; var val=info.valid; return '<div class="asset-slot"><div class="asset-slot-header"><span class="asset-slot-name">'+esc(slot)+'</span><span class="asset-slot-status '+(val?'ok':'bad')+'">'+(val?'✓ ':'✗ ')+esc(info.message)+'</span></div><div class="asset-slot-meta">'+esc(info.format)+(info.link_mode?' · '+info.link_mode:'')+'</div><div class="asset-slot-row"><input type="text" class="fld" value="'+esc(state.assetInputs[slot]||'')+'" data-slot="'+esc(slot)+'" aria-label="'+esc(slot)+'"/><button class="btn btn-secondary" type="button" data-slot="'+esc(slot)+'" data-act="browse">'+esc(t('assets.browse'))+'</button><button class="btn btn-primary" type="button" data-slot="'+esc(slot)+'" data-act="apply">'+esc(t('assets.apply'))+'</button></div></div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('input[data-slot]').forEach(function(i){ i.onchange=function(){ state.assetInputs[this.dataset.slot]=this.value; }; }); wrap.querySelectorAll('button[data-slot]').forEach(function(b){ var slot=b.dataset.slot; if(b.dataset.act==='browse'){ b.onclick=function(){ openFileBrowser(slot,state.assetInputs[slot]||'C:\\\\'); }; }else{ b.onclick=function(){ saveSingleAsset(slot); }; } }); renderAssetsForm(); }
+var ASSET_SLOT_LABELS={unet_model:'UNet Standard (Ref2VA/FL2VA)',unet_model_fast:'UNet Compact W6A8',text_encoder:'Text Encoder Qwen3-VL',text_encoder_int4:'Text Encoder INT4 ConvRot',video_vae:'Video VAE',audio_vae:'Audio VAE',turbo_lora:'Turbo LoRA (8-step)',char_swap_unet:'Character Swap UNet GGUF (Q4_K_M · 14.3 GB)',char_swap_unet_int8:'Character Swap UNet INT8 (Opzionale · 21 GB)',upscale_fast_2x:'Upscale Fast 2x (RealESRGAN_x2plus · 64 MB)'};
+function renderAssets(){ var wrap=document.getElementById('assets-list'); if(!wrap) return; var slots=assetSlots(); var html=slots.map(function(slot){ var info=state.assetStatus[slot]||{valid:false,message:t('assets.check'),format:'',link_mode:''}; var val=info.valid; var spec=(state.config&&state.config.model_assets&&state.config.model_assets[slot])||{}; var canDl=!val&&!!spec.source_url; var label=ASSET_SLOT_LABELS[slot]?ASSET_SLOT_LABELS[slot]+' ('+slot+')':slot; return '<div class="asset-slot"><div class="asset-slot-header"><span class="asset-slot-name">'+esc(label)+'</span><span class="asset-slot-status '+(val?'ok':'bad')+'">'+(val?'✓ ':'✗ ')+esc(info.message)+'</span></div><div class="asset-slot-meta">'+esc(info.format)+(info.link_mode?' · '+info.link_mode:'')+'</div><div class="asset-slot-row"><input type="text" class="fld" value="'+esc(state.assetInputs[slot]||'')+'" data-slot="'+esc(slot)+'" aria-label="'+esc(slot)+'"/><button class="btn btn-secondary" type="button" data-slot="'+esc(slot)+'" data-act="browse">'+esc(t('assets.browse'))+'</button><button class="btn btn-primary" type="button" data-slot="'+esc(slot)+'" data-act="apply">'+esc(t('assets.apply'))+'</button>'+(canDl?'<button class="btn btn-secondary" type="button" data-slot="'+esc(slot)+'" data-act="download">⬇ '+esc(t('setup.download'))+'</button>':'')+'</div></div>'; }).join(''); wrap.innerHTML=html; wrap.querySelectorAll('input[data-slot]').forEach(function(i){ i.onchange=function(){ state.assetInputs[this.dataset.slot]=this.value; }; }); wrap.querySelectorAll('button[data-slot]').forEach(function(b){ var slot=b.dataset.slot; if(b.dataset.act==='browse'){ b.onclick=function(){ openFileBrowser(slot,state.assetInputs[slot]||'C:\\\\'); }; }else if(b.dataset.act==='download'){ b.onclick=function(){ triggerAssetDownload(slot); }; }else{ b.onclick=function(){ saveSingleAsset(slot); }; } }); renderAssetsForm(); }
 function renderAssetsForm(){ document.getElementById('a-temp').value=state.config.paths?.temp_download_dir||''; document.getElementById('a-out').value=state.config.paths?.output_dir||''; document.getElementById('a-port').value=state.config.network?.port||8000; document.getElementById('a-apikey').value=state.config.network?.api_key||''; }
 async function loadDownloads(){ try{ var r=await api('/api/v1/models/downloads'); if(!r.ok) return; var d=await r.json(); var tasks=d.downloads||{}; for(var tid in tasks){ var item=tasks[tid]; if(item&&item.label) state.downloads['dl_'+item.label]=item; } renderSetup(); }catch(_){} }
 async function saveSingleAsset(slot){ try{ var r=await api('/api/v1/models/assets',{method:'PUT',body:JSON.stringify({slot:slot,path:state.assetInputs[slot]})}); if(!r.ok){ notify(await h3ApiErr(r),'error'); return; } await loadAssets(); notify(t('assets.saved')); }catch(e){ notify(e.message,'error'); } }
@@ -3025,6 +3147,22 @@ function renderAbout(){
   html+='<div class="about-meta-bar"><div class="about-meta-items"><span><strong>'+esc(t('about.license'))+':</strong> <code>'+esc(t('about.license_val'))+'</code></span><span><strong>'+esc(t('about.third'))+':</strong> ComfyUI, ComfyUI-GGUF, H3-Optimizations, VHS, Qwen3-VL, SageAttention</span><span><strong>'+esc(t('about.author'))+':</strong> '+esc(t('about.author_val'))+'</span></div></div>';
   html+='</div>';
   wrap.innerHTML=html;
+  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
+  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
+  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
+  if(svInp) svInp.onchange=async function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var fd=new FormData(); fd.append('file',f);
+    try{
+      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
+      var d=await r.json();
+      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
+      state.sourceVideo=d;
+      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
+      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
+      renderStepPanels();
+    }catch(e){ notify(e.message,'error'); }
+  };
   wrap.querySelectorAll('.about-doc-btn').forEach(function(btn){
     btn.onclick=async function(){
       var file=btn.dataset.doc, label=btn.dataset.label||file;
@@ -3148,6 +3286,15 @@ function renderHistory(){
       }
     };
     else if(b.dataset.act==='extract-frames') b.onclick=function(){ extractJobFrames(id,b); };
+    else if(b.dataset.act==='run-postprocess') b.onclick=async function(){
+      var up=(document.getElementById('pp-up-'+id)||{}).value||'fast_2x';
+      var rf=(document.getElementById('pp-rife-'+id)||{}).value||'2x_48fps';
+      var r=await api('/api/v1/jobs/'+id+'/postprocess',{method:'POST',body:JSON.stringify({upscale_mode:up,rife_mode:rf})});
+      var d=await r.json();
+      if(!r.ok){ notify(d.detail||'Errore avvio post-processing','error'); return; }
+      notify('Post-Processing avviato (Pass 2)');
+      await loadHistory();
+    };
     else if(b.dataset.act==='zoom-frame') b.onclick=function(){ openFrameZoom(b.dataset.url,b.dataset.label); };
     else if(b.dataset.act==='copy-prompt') b.onclick=function(){
       var txt=b.dataset.prompt||'';
@@ -3277,8 +3424,21 @@ function renderHistoryDetailHtml(j){
   if(!hasVid){
     return '<div class="history-preview-head" style="margin-bottom:8px"><span>'+esc(j.job_id.slice(0,12))+'</span><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_details'))+'</button></div><div class="history-detail-grid no-video">'+sideHtml+'</div>';
   }
-  var leftHtml='<div class="history-preview-box"><div class="history-preview-head"><span>'+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls muted playsinline preload="metadata"></video><div class="frame-extract-bar"><button type="button" class="btn btn-secondary btn-sm" data-act="extract-frames" data-id="'+esc(j.job_id)+'">🎞️ '+esc(t('history.extract_frames'))+'</button></div>'+renderJobFramesHtml(j.job_id)+'</div>';
-  return '<div class="history-detail-grid">'+leftHtml+sideHtml+'</div>';
+  var ppUrl=j.postprocessed_url||'';
+  var ppCfg=j.postprocess_config||{};
+  var ppBadge=(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?ppCfg.upscale_mode:'')+(ppCfg.rife_mode&&ppCfg.rife_mode!=='none'?' · '+ppCfg.rife_mode:'');
+  var ppHtml='';
+  if(ppUrl){
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processato ('+esc(ppBadge||'Enhanced')+')</span><a class="btn btn-secondary btn-sm" href="'+esc(ppUrl)+'" download>⬇ Scarica Enhanced</a></div><video src="'+esc(ppUrl)+'" controls muted playsinline preload="metadata"></video></div>';
+  }else if(j.postprocess_status==='running'){
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>⏳ Post-Processing in corso...</span></div><p class="hint" style="padding:16px">Upscale / RIFE in esecuzione con VRAM dedicata.</p></div>';
+  }else{
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processing On-Demand</span></div><div style="display:flex;flex-direction:column;gap:8px;padding:12px"><select class="fld" id="pp-up-'+esc(j.job_id)+'"><option value="fast_2x">Upscale Fast 2x (RealESRGAN)</option><option value="relayvsr_2x">AI Video 2x (RelayVSR)</option><option value="none">Nessun Upscale</option></select><select class="fld" id="pp-rife-'+esc(j.job_id)+'"><option value="2x_48fps">RIFE 2x (48 fps)</option><option value="60fps">RIFE (60 fps)</option><option value="none">Mantieni 24 fps</option></select><button type="button" class="btn btn-primary btn-sm" data-act="run-postprocess" data-id="'+esc(j.job_id)+'">✨ Applica Upscale / RIFE</button></div></div>';
+  }
+  var videosGrid='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px">'
+    +'<div class="history-preview-box"><div class="history-preview-head"><span>🎬 Originale · '+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><a class="btn btn-secondary btn-sm" href="/api/v1/jobs/'+esc(j.job_id)+'/export" download>📦 ZIP</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls muted playsinline preload="metadata"></video><div class="frame-extract-bar"><button type="button" class="btn btn-secondary btn-sm" data-act="extract-frames" data-id="'+esc(j.job_id)+'">🎞️ '+esc(t('history.extract_frames'))+'</button></div>'+renderJobFramesHtml(j.job_id)+'</div>'
+    +ppHtml+'</div>';
+  return '<div class="history-detail-grid">'+videosGrid+sideHtml+'</div>';
 }
 function openFrameZoom(url,label){
   var m=document.getElementById('frame-zoom-modal'), img=document.getElementById('frame-zoom-img'), ttl=document.getElementById('frame-zoom-title');
@@ -3964,6 +4124,15 @@ function renderStep4Enhancers(cat){
   var commonList=inst.filter(function(e){return !e.nsfw;});
   var nsfwList=inst.filter(function(e){return !!e.nsfw;});
   var html='';
+  if(state.genForm&&state.genForm.arch_mode==='char_swap'){
+    var sv=state.sourceVideo;
+    html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
+      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 2.3s)</span><span class="slot-required">*</span></div>'
+      +(sv
+        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps))+' fps → '+esc(String(sv.recommended_frames))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
+        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
+      +'</div>';
+  }
   if(commonList.length){
     html+='<label style="display:block;margin-bottom:4px;font-weight:700">✨ Miglioramenti Video (Enhancer)</label><div class="enh-card-grid">'+commonList.map(makeCard).join('')+'</div>';
   }
@@ -4067,6 +4236,15 @@ function renderQualityCards(){
   var sel=document.getElementById('f-quality-preset');
   var cur=sel?sel.value:(state.genForm.quality_preset||'');
   var html='';
+  if(state.genForm&&state.genForm.arch_mode==='char_swap'){
+    var sv=state.sourceVideo;
+    html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
+      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 2.3s)</span><span class="slot-required">*</span></div>'
+      +(sv
+        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps))+' fps → '+esc(String(sv.recommended_frames))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
+        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
+      +'</div>';
+  }
   H3_QUALITY_PRESETS.forEach(function(p){
     if(p.v==='cinema'&&sel){
       var opt=sel.querySelector('option[value="cinema"]');
@@ -4079,6 +4257,22 @@ function renderQualityCards(){
       +'</button>';
   });
   wrap.innerHTML=html;
+  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
+  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
+  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
+  if(svInp) svInp.onchange=async function(){
+    var f=this.files&&this.files[0]; if(!f) return;
+    var fd=new FormData(); fd.append('file',f);
+    try{
+      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
+      var d=await r.json();
+      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
+      state.sourceVideo=d;
+      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
+      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
+      renderStepPanels();
+    }catch(e){ notify(e.message,'error'); }
+  };
   wrap.querySelectorAll('[data-quality]').forEach(function(b){
     b.onclick=function(){
       var v=b.dataset.quality;
@@ -4093,6 +4287,12 @@ function applySmartPreset(v){
   state.genForm.quality_preset=v||'';
   var fqp=document.getElementById('f-quality-preset'); if(fqp) fqp.value=state.genForm.quality_preset;
   var fam=document.getElementById('f-arch-mode'); if(fam) fam.value=state.genForm.arch_mode||'auto';
+  var csBox=document.getElementById('char-swap-params'); if(csBox) csBox.hidden=(state.genForm.arch_mode!=='char_swap');
+  var fcsf=document.getElementById('f-cs-frames'); if(fcsf) fcsf.value=String(state.genForm.char_swap_frames||124);
+  var fcsse=document.getElementById('f-cs-short-edge'); if(fcsse) fcsse.value=String(state.genForm.char_swap_short_edge||480);
+  var fcsi=document.getElementById('f-cs-int8'); if(fcsi) fcsi.checked=!!state.genForm.char_swap_use_int8;
+  var fum=document.getElementById('f-upscale-mode'); if(fum) fum.value=state.genForm.upscale_mode||'none';
+  var frm=document.getElementById('f-rife-mode'); if(frm) frm.value=state.genForm.rife_mode||'none';
   var sum=document.getElementById('smart-preset-summary');
   if(!v){
     setAdvDisabled(false);
@@ -4259,7 +4459,12 @@ async function init(){
     safeOn('pe-format','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var v=ta.value||''; v=v.replace(/[ \t]+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(); ta.value=v; var el=document.getElementById('pe-status'); if(el) el.textContent=t('prompt.composed'); });
     safeOn('pe-fullscreen','onclick',function(){ var ta=document.getElementById('f-prompt'); if(!ta) return; ta.classList.toggle('pe-fullscreen'); });
     safeOn('f-quality-preset','onchange',function(){ applySmartPreset(this.value); });
-    safeOn('f-arch-mode','onchange',function(){ state.genForm.arch_mode=this.value||'auto'; if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); renderStepPanels(); });
+    safeOn('f-arch-mode','onchange',function(){ state.genForm.arch_mode=this.value||'auto'; if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); var csBox=document.getElementById('char-swap-params'); if(csBox) csBox.hidden=(state.genForm.arch_mode!=='char_swap'); renderStepPanels(); });
+    safeOn('f-cs-frames','onchange',function(){ state.genForm.char_swap_frames=parseInt(this.value,10)||124; });
+    safeOn('f-cs-short-edge','onchange',function(){ state.genForm.char_swap_short_edge=parseInt(this.value,10)||480; });
+    safeOn('f-cs-int8','onchange',function(){ state.genForm.char_swap_use_int8=!!this.checked; });
+    safeOn('f-upscale-mode','onchange',function(){ state.genForm.upscale_mode=this.value||'none'; });
+    safeOn('f-rife-mode','onchange',function(){ state.genForm.rife_mode=this.value||'none'; });
     safeOn('f-model','onchange',function(){ state.genForm.model_profile=this.value; h3SyncModelCompat(); renderStepPanels(); });
     safeOn('f-kj-preview','onchange',async function(){ var next=(this.value==='true'); state.previewEnabled=next; if(state.genForm) state.genForm.enable_kj_preview=next; state.previewImage=null; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{enabled:next,method:'latent2rgb'}})}); if(r.ok) state.config=await r.json(); h3SyncModelCompat(); if(next){ notify(t('toast.preview_restart')); await engineAction('/api/v1/engine/restart'); } });
     safeOn('f-kj-frames','onchange',async function(){ var n=parseInt(this.value,10)||20; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{sequence_limit:n}})}); if(r.ok) state.config=await r.json(); });

@@ -50,6 +50,24 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
         self.assertNotIn("203", wf_none)
         self.assertEqual(wf_none["204"]["inputs"]["frame_rate"], 24)
 
+    def test_config_and_asset_manager_new_slots(self):
+        import tempfile
+        from app.asset_manager import SLOT_TO_COMFY_SUBDIR, validate_model_header
+        from app.config import ModelAssetsConfig
+
+        assets = ModelAssetsConfig()
+        self.assertTrue(hasattr(assets, "char_swap_unet"))
+        self.assertTrue(hasattr(assets, "char_swap_unet_int8"))
+        self.assertTrue(hasattr(assets, "upscale_fast_2x"))
+        self.assertIn("char_swap_unet", SLOT_TO_COMFY_SUBDIR)
+        self.assertEqual(SLOT_TO_COMFY_SUBDIR["upscale_fast_2x"], "upscale_models")
+
+        with tempfile.TemporaryDirectory() as td:
+            pth = Path(td) / "RealESRGAN_x2plus.pth"
+            pth.write_bytes(b"PK\x03\x04" + b"\x00" * 2048)
+            ok, msg = validate_model_header(pth)
+            self.assertTrue(ok, msg)
+
 
 if __name__ == "__main__":
     unittest.main()

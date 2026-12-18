@@ -1381,6 +1381,49 @@
       "maps_to_templates": [
         "tech_spec_promo"
       ]
+    },
+    "T11_character_swap": {
+      "id": "T11_character_swap",
+      "level": 11,
+      "category": "scene_subject",
+      "arch_mode": "char_swap",
+      "name": {
+        "it": "Character Swap (Viggle Remake)",
+        "en": "Character Swap (Viggle Remake)"
+      },
+      "desc": {
+        "it": "Sostituisce la persona in un video sorgente preservando movimento, espressioni e audio originale (Viggle Remake GGUF Q4_K_M, ottimizzato 8 GB VRAM).",
+        "en": "Replaces the person in a source video preserving motion, expressions, and original audio (Viggle Remake GGUF Q4_K_M, 8 GB VRAM friendly)."
+      },
+      "slots": [
+        {
+          "index": 1,
+          "role": "character",
+          "allowed_types": ["character"],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "outfit",
+          "allowed_types": ["outfit", "prop"],
+          "required": false,
+          "default_retention": "partially_preserved"
+        },
+        {
+          "index": 3,
+          "role": "scene",
+          "allowed_types": ["scene"],
+          "required": false,
+          "default_retention": "partially_preserved"
+        }
+      ],
+      "constraints": {
+        "min_pictures": 1,
+        "max_pictures": 3
+      },
+      "compatible_modifiers": ["M4_shot_budget"],
+      "maps_to_templates": ["character_scene"]
     }
   },
   "modifiers": {

@@ -105,6 +105,56 @@ class H3WorkflowBuilder:
         staged_image_filenames: List[str],
         overrides: Dict[str, Any],
     ) -> Dict[str, Any]:
+        arch_mode_early = str(overrides.get("arch_mode") or "auto").strip().lower()
+        if arch_mode_early == "char_swap":
+            tpl_path = Path(__file__).resolve().parent / "templates" / "h3_char_swap_api.json"
+            cs_tpl = json.loads(tpl_path.read_text(encoding="utf-8"))
+            src_video = str(overrides.get("source_video") or "").strip()
+            if not src_video:
+                raise ValueError("Modalità Character Swap richiede un video sorgente.")
+            use_int8 = bool(overrides.get("char_swap_use_int8", False))
+            frames = int(overrides.get("frames") or compute_h3_char_swap_frames(
+                int(overrides.get("video_frames_24fps") or 124),
+                int(overrides.get("max_vram_frames") or 124),
+            ))
+            short_edge = int(overrides.get("short_edge") or 480)
+            seed = int(overrides.get("seed") if overrides.get("seed") is not None else -1)
+            wf_cs = build_char_swap_graph(
+                cs_tpl,
+                prompt=prompt,
+                source_video_filename=src_video,
+                ref_images=staged_image_filenames,
+                frames=frames,
+                short_edge=short_edge,
+                seed=seed,
+                use_int8=use_int8,
+            )
+            # Risolvi nomi file reali dagli slot configurati
+            slot_unet = "char_swap_unet_int8" if use_int8 else "char_swap_unet"
+            unet_spec = getattr(self.cfg.model_assets, slot_unet, None)
+            if unet_spec and unet_spec.path:
+                hit = self._resolve_model_ref(["diffusion_models", "unet"], [unet_spec.path, Path(unet_spec.path).name])
+                if hit:
+                    wf_cs["100"]["inputs"]["unet_name" if not use_int8 else "unet_name"] = hit[1]
+            clip_spec = getattr(self.cfg.model_assets, "text_encoder", None)
+            if clip_spec and clip_spec.path:
+                hit_clip = self._resolve_model_ref(["text_encoders", "clip"], [clip_spec.path, Path(clip_spec.path).name])
+                if hit_clip:
+                    wf_cs["101"]["inputs"]["clip_name"] = hit_clip[1]
+                    if not str(hit_clip[1]).lower().endswith(".gguf"):
+                        wf_cs["101"]["class_type"] = "CLIPLoader"
+            v_vae = getattr(self.cfg.model_assets, "video_vae", None)
+            if v_vae and v_vae.path:
+                hit_v = self._resolve_model_ref(["vae"], [v_vae.path, Path(v_vae.path).name])
+                if hit_v:
+                    wf_cs["102"]["inputs"]["vae_name"] = hit_v[1]
+            a_vae = getattr(self.cfg.model_assets, "audio_vae", None)
+            if a_vae and a_vae.path:
+                hit_a = self._resolve_model_ref(["vae"], [a_vae.path, Path(a_vae.path).name])
+                if hit_a:
+                    wf_cs["103"]["inputs"]["vae_name"] = hit_a[1]
+            return wf_cs
+
         wf = copy.deepcopy(self.base_template)
         defaults = self.cfg.defaults
         assets = self.cfg.model_assets

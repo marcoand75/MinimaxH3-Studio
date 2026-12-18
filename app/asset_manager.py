@@ -35,6 +35,9 @@ SLOT_TO_COMFY_SUBDIR = {
     "video_vae": "vae",
     "audio_vae": "vae",
     "turbo_lora": "loras",
+    "char_swap_unet": "diffusion_models",
+    "char_swap_unet_int8": "diffusion_models",
+    "upscale_fast_2x": "upscale_models",
 }
 
 
@@ -52,7 +55,7 @@ def verified_profiles(cfg) -> List[str]:
     """Profili con file presente e verificati (GGUF con metadati corretti)."""
     return [p for p in usable_profiles(cfg) if getattr(cfg.model_profiles[p], "verified", True)]
 
-REGISTRY_CATEGORIES = ("diffusion_models", "text_encoders", "vae", "vae_approx", "loras", "embeddings")
+REGISTRY_CATEGORIES = ("diffusion_models", "text_encoders", "vae", "vae_approx", "loras", "embeddings", "upscale_models")
 
 _MODEL_EXTENSIONS = {".safetensors", ".gguf", ".sft", ".pt", ".pth", ".ckpt"}
 
@@ -112,6 +115,12 @@ def validate_model_header(file_path: Path) -> Tuple[bool, str]:
                         f"File safetensors troncato o incompleto ({size / (1024**3):.2f} / {expected_size / (1024**3):.2f} GB)",
                     )
                 return True, f"Safetensors valido ({len(header_json)} tensori, {size / (1024**3):.2f} GB)"
+
+            elif suffix in {".pth", ".pt", ".ckpt"}:
+                magic = f.read(4)
+                if magic[:2] == b"PK" or magic[:1] == b"\x80":
+                    return True, f"PyTorch checkpoint valido ({size / (1024**2):.1f} MB)"
+                return False, f"Header PyTorch non valido (magic={magic!r})"
 
             else:
                 return False, f"Estensione non supportata: {suffix}"

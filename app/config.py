@@ -116,6 +116,26 @@ class ModelAssetsConfig(BaseModel):
             source_url=f"{DEFAULT_MODEL_SOURCE}/loras/minimax_h3_ref2v_turbo_8step_v1.0_768p_comfyui_bf16.safetensors",
         )
     )
+    char_swap_unet: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "diffusion_models" / "viggle_remake_swap-Q4_K_M.gguf"),
+            source_url="https://huggingface.co/Viggle/Viggle-Remake/resolve/main/gguf/viggle_remake_swap-Q4_K_M.gguf",
+            format="gguf",
+        )
+    )
+    char_swap_unet_int8: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "diffusion_models" / "viggle_remake_swap_pruned_int8_convrot.safetensors"),
+            source_url="https://huggingface.co/Viggle/Viggle-Remake/resolve/main/viggle_remake_swap_pruned_int8_convrot.safetensors",
+            format="safetensors",
+        )
+    )
+    upscale_fast_2x: ModelAssetSpec = Field(
+        default_factory=lambda: ModelAssetSpec(
+            path=str(BASE_DIR / "models" / "upscale_models" / "RealESRGAN_x2plus.pth"),
+            source_url="https://huggingface.co/ai-forever/Real-ESRGAN/resolve/main/RealESRGAN_x2plus.pth",
+        )
+    )
     extra_models_catalog: List[Dict[str, str]] = Field(default_factory=list)
 
 

@@ -23,7 +23,9 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
 
-from app.asset_manager import AssetLinker, validate_model_header
+import io
+import zipfile
+from app.asset_manager import SLOT_TO_COMFY_SUBDIR, AssetLinker, validate_model_header
 from app.comfy_client import ComfyAPIClient
 from app.config import config_store
 from app.installer_manager import ResilientDownloader
@@ -32,7 +34,7 @@ from app.projects import ProjectStore
 from app.resource_library import ResourceLibraryStore
 from app.supervisor import ComfyEngineSupervisor
 from app.telemetry import HardwareTelemetry
-from app.workflow_builder import H3WorkflowBuilder
+from app.workflow_builder import H3WorkflowBuilder, build_postprocess_graph, compute_h3_char_swap_frames
 from app.workflow_nodes import label_for, stage_info
 
 TEMPLATE_PATH = Path(__file__).parent / "templates" / "h3_ref2va_api.json"
@@ -161,32 +163,49 @@ async def queue_worker():
             ]
             turbo_on = bool(graph.get("146", {}).get("inputs", {}).get("value", False))
             job["overrides"] = dict(job.get("overrides") or {})
-            job["overrides"]["_resolved"] = {
-                "arch": "fl2va" if graph.get("136", {}).get("class_type") == "MiniMaxH3ImageToVideo" else "ref2va",
-                "unet_name": graph.get("127", {}).get("inputs", {}).get("unet_name"),
-                "unet_loader": graph.get("127", {}).get("class_type"),
-                "clip_name": graph.get("128", {}).get("inputs", {}).get("clip_name"),
-                "video_vae": graph.get("119", {}).get("inputs", {}).get("vae_name"),
-                "turbo_active": turbo_on,
-                "turbo_lora": graph.get("145", {}).get("inputs", {}).get("lora_name") if turbo_on else None,
-                "turbo_strength": graph.get("145", {}).get("inputs", {}).get("strength_model") if turbo_on else None,
-                "steps": graph.get("143", {}).get("inputs", {}).get("value"),
-                "sampler": graph.get("123", {}).get("inputs", {}).get("sampler_name"),
-                "scheduler": graph.get("124", {}).get("inputs", {}).get("scheduler"),
-                "aspect_ratio": graph.get("115", {}).get("inputs", {}).get("aspect_ratio"),
-                "megapixels": graph.get("115", {}).get("inputs", {}).get("megapixels"),
-                "frames": graph.get("136", {}).get("inputs", {}).get("length"),
-                "vram_opt": graph.get("152", {}).get("class_type"),
-                "residency": graph.get("153", {}).get("inputs", {}).get("residency") if "153" in graph else "none",
-                "sparse_budget": graph.get("154", {}).get("inputs", {}).get("video_budget") if "154" in graph else None,
-                "kitchen_mode": graph.get("152", {}).get("inputs", {}).get("kitchen_v_memory_mode"),
-                "vae_tiled": graph.get("122", {}).get("class_type") == "VAEDecodeTiled",
-                "kj_preview": "148" in graph,
-                "preview_frames": graph.get("148", {}).get("inputs", {}).get("preview_frames") if "148" in graph else 0,
-                "enhancer_loras": enh_applied,
-                "warnings": wf_warnings,
-                "final_prompt": graph.get("138", {}).get("inputs", {}).get("value"),
-            }
+            is_char_swap = build_overrides.get("arch_mode") == "char_swap"
+            if is_char_swap:
+                job["overrides"]["_resolved"] = {
+                    "arch": "char_swap",
+                    "unet_name": graph.get("100", {}).get("inputs", {}).get("unet_name"),
+                    "unet_loader": graph.get("100", {}).get("class_type"),
+                    "clip_name": graph.get("101", {}).get("inputs", {}).get("clip_name"),
+                    "video_vae": graph.get("102", {}).get("inputs", {}).get("vae_name"),
+                    "turbo_active": False,
+                    "steps": 6,
+                    "sampler": "euler",
+                    "frames": graph.get("110", {}).get("inputs", {}).get("frames"),
+                    "short_edge": graph.get("110", {}).get("inputs", {}).get("short_edge"),
+                    "warnings": wf_warnings,
+                    "final_prompt": graph.get("108", {}).get("inputs", {}).get("text"),
+                }
+            else:
+                job["overrides"]["_resolved"] = {
+                    "arch": "fl2va" if graph.get("136", {}).get("class_type") == "MiniMaxH3ImageToVideo" else "ref2va",
+                    "unet_name": graph.get("127", {}).get("inputs", {}).get("unet_name"),
+                    "unet_loader": graph.get("127", {}).get("class_type"),
+                    "clip_name": graph.get("128", {}).get("inputs", {}).get("clip_name"),
+                    "video_vae": graph.get("119", {}).get("inputs", {}).get("vae_name"),
+                    "turbo_active": turbo_on,
+                    "turbo_lora": graph.get("145", {}).get("inputs", {}).get("lora_name") if turbo_on else None,
+                    "turbo_strength": graph.get("145", {}).get("inputs", {}).get("strength_model") if turbo_on else None,
+                    "steps": graph.get("143", {}).get("inputs", {}).get("value"),
+                    "sampler": graph.get("123", {}).get("inputs", {}).get("sampler_name"),
+                    "scheduler": graph.get("124", {}).get("inputs", {}).get("scheduler"),
+                    "aspect_ratio": graph.get("115", {}).get("inputs", {}).get("aspect_ratio"),
+                    "megapixels": graph.get("115", {}).get("inputs", {}).get("megapixels"),
+                    "frames": graph.get("136", {}).get("inputs", {}).get("length"),
+                    "vram_opt": graph.get("152", {}).get("class_type"),
+                    "residency": graph.get("153", {}).get("inputs", {}).get("residency") if "153" in graph else "none",
+                    "sparse_budget": graph.get("154", {}).get("inputs", {}).get("video_budget") if "154" in graph else None,
+                    "kitchen_mode": graph.get("152", {}).get("inputs", {}).get("kitchen_v_memory_mode"),
+                    "vae_tiled": graph.get("122", {}).get("class_type") == "VAEDecodeTiled",
+                    "kj_preview": "148" in graph,
+                    "preview_frames": graph.get("148", {}).get("inputs", {}).get("preview_frames") if "148" in graph else 0,
+                    "enhancer_loras": enh_applied,
+                    "warnings": wf_warnings,
+                    "final_prompt": graph.get("138", {}).get("inputs", {}).get("value"),
+                }
             await job_store.update_job(job_id, {"overrides": job["overrides"]})
             if wf_warnings:
                 job["note"] = " | ".join(wf_warnings)
@@ -251,7 +270,8 @@ async def queue_worker():
                 _set_finished_at(job)
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 continue
-            outputs = history.get("outputs", {}).get("149", {})
+            save_node_id = "121" if is_char_swap else "149"
+            outputs = history.get("outputs", {}).get(save_node_id, {})
             # Il core ComfyUI restituisce i video in 'images' (con animated=true)
             # nelle versioni recenti, in 'videos'/'gifs' nelle precedenti.
             videos = (
@@ -261,20 +281,33 @@ async def queue_worker():
                 or []
             )
             if not videos:
-                raise RuntimeError("Nessun file video restituito dal nodo SaveVideo (149)")
+                raise RuntimeError(f"Nessun file video restituito dal nodo SaveVideo ({save_node_id})")
 
             first = videos[0]
             filename = first["filename"]
             subfolder = first.get("subfolder", "") or ""
+            out_dir = Path(config_store.data.paths.output_dir)
+            src_video_file = (out_dir / subfolder / filename) if subfolder else (out_dir / filename)
+            orig_filename = f"{job_id}_original.mp4"
+            orig_path = out_dir / orig_filename
+            if src_video_file.is_file() and src_video_file.resolve() != orig_path.resolve():
+                shutil.copy2(src_video_file, orig_path)
+            else:
+                orig_filename = filename
+                orig_path = src_video_file
+
+            upscale_mode = str(build_overrides.get("upscale_mode") or "none").strip().lower()
+            rife_mode = str(build_overrides.get("rife_mode") or "none").strip().lower()
+            wants_pp = upscale_mode != "none" or rife_mode != "none"
+
             job["status"] = "completed"
             job["progress_pct"] = 100.0
-            job["output_filename"] = filename
-            job["output_subfolder"] = subfolder
-            job["output_url"] = (
-                f"/api/v1/outputs/{subfolder}/{filename}"
-                if subfolder
-                else f"/api/v1/outputs/{filename}"
-            )
+            job["output_filename"] = orig_filename
+            job["output_subfolder"] = ""
+            job["output_url"] = f"/api/v1/outputs/{orig_filename}"
+            job["output_video_path"] = str(orig_path)
+            job["postprocess_config"] = {"upscale_mode": upscale_mode, "rife_mode": rife_mode}
+            job["postprocess_status"] = "pending" if wants_pp else "none"
             _set_finished_at(job)
             hub.broadcast_sync({"type": "job_update", "job": job})
             await job_store.update_job(
@@ -282,10 +315,16 @@ async def queue_worker():
                 {
                     "status": "completed",
                     "progress_pct": 100.0,
-                    "output_filename": filename,
+                    "output_filename": orig_filename,
                     "output_url": job["output_url"],
+                    "output_video_path": str(orig_path),
+                    "postprocess_config": job["postprocess_config"],
+                    "postprocess_status": job["postprocess_status"],
                 },
             )
+
+            if wants_pp and orig_path.is_file():
+                await _run_postprocess_pass(job_id, job, upscale_mode, rife_mode)
 
             if job.get("webhook_url"):
                 try:
@@ -596,15 +635,7 @@ async def list_model_assets():
     return AssetLinker(config_store.data).sync_all_assets()
 
 
-VALID_ASSET_SLOTS = {
-    "unet_model",
-    "unet_model_fast",
-    "text_encoder",
-    "text_encoder_int4",
-    "video_vae",
-    "audio_vae",
-    "turbo_lora",
-}
+VALID_ASSET_SLOTS = set(SLOT_TO_COMFY_SUBDIR.keys())
 
 
 @app.put("/api/v1/models/assets", dependencies=[Depends(verify_api_key)])
@@ -918,6 +949,242 @@ async def serve_staged_input(filename: str):
     if not str(candidate).startswith(str(base)) or not candidate.exists():
         raise HTTPException(status_code=404, detail="Immagine non trovata")
     return FileResponse(candidate)
+
+
+def _probe_video_stats(video_path: Path) -> Dict[str, Any]:
+    """Legge fps, durata e numero frame del video sorgente (ffprobe o av)."""
+    import subprocess
+    fps = 24.0
+    duration_sec = 0.0
+    ffprobe_bin = shutil.which("ffprobe")
+    if ffprobe_bin:
+        try:
+            pr = subprocess.run(
+                [
+                    ffprobe_bin, "-v", "error", "-select_streams", "v:0",
+                    "-show_entries", "stream=r_frame_rate,duration:format=duration",
+                    "-of", "json", str(video_path),
+                ],
+                capture_output=True, text=True, timeout=10,
+            )
+            if pr.returncode == 0 and pr.stdout.strip():
+                info = json.loads(pr.stdout)
+                streams = info.get("streams") or []
+                fmt = info.get("format") or {}
+                if streams:
+                    rate = str(streams[0].get("r_frame_rate") or "24/1")
+                    if "/" in rate:
+                        a, b = rate.split("/", 1)
+                        if float(b) > 0:
+                            fps = float(a) / float(b)
+                    else:
+                        fps = float(rate)
+                    duration_sec = float(streams[0].get("duration") or fmt.get("duration") or 0.0)
+                elif fmt.get("duration"):
+                    duration_sec = float(fmt["duration"])
+        except Exception:
+            pass
+    if duration_sec <= 0.0:
+        try:
+            import av
+            with av.open(str(video_path)) as container:
+                vstream = container.streams.video[0]
+                if vstream.average_rate:
+                    fps = float(vstream.average_rate)
+                if container.duration:
+                    duration_sec = float(container.duration) / 1_000_000.0
+        except Exception:
+            pass
+    frames_24 = max(0, int(round(duration_sec * 24.0)))
+    try:
+        valid_frames = compute_h3_char_swap_frames(frames_24, 124) if frames_24 >= 56 else 0
+    except ValueError:
+        valid_frames = 0
+    return {
+        "fps": round(fps, 2),
+        "duration_sec": round(duration_sec, 2),
+        "frames_at_24fps": frames_24,
+        "recommended_frames": valid_frames,
+    }
+
+
+@app.post("/api/v1/staging/video", dependencies=[Depends(verify_api_key)])
+async def upload_staging_video(file: UploadFile = File(...)):
+    """Carica un video sorgente per Character Swap e ne calcola durata/frame validi 17n+5."""
+    staging_dir = Path(config_store.data.paths.input_staging_dir)
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    ext = Path(file.filename or "source.mp4").suffix.lower() or ".mp4"
+    if ext not in {".mp4", ".mov", ".webm", ".mkv", ".avi"}:
+        raise HTTPException(status_code=400, detail=f"Formato video non supportato: {ext}")
+    fname = f"srcvid_{uuid.uuid4().hex[:10]}{ext}"
+    dst = staging_dir / fname
+    dst.write_bytes(await file.read())
+    stats = _probe_video_stats(dst)
+    if stats["frames_at_24fps"] > 0 and stats["frames_at_24fps"] < 56:
+        dst.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=400,
+            detail="Il video sorgente deve durare almeno 2.3 secondi (56 frame a 24 fps).",
+        )
+    return {
+        "filename": fname,
+        "url": f"/api/v1/inputs/{fname}",
+        **stats,
+    }
+
+
+def _resolve_job_original_video(job: Dict[str, Any]) -> Optional[Path]:
+    """Risolve il percorso su disco del video originale del Pass 1."""
+    out_dir = Path(config_store.data.paths.output_dir)
+    ovp = job.get("output_video_path")
+    if ovp and Path(ovp).is_file():
+        return Path(ovp)
+    out_name = str(job.get("output_filename") or "")
+    out_url = str(job.get("output_url") or "")
+    candidates = []
+    if out_url.startswith("/api/v1/outputs/"):
+        rel = out_url[len("/api/v1/outputs/"):].lstrip("/")
+        if rel and ".." not in rel.split("/"):
+            candidates.append(out_dir / rel)
+    if out_name:
+        candidates.extend([out_dir / out_name, out_dir / "minimax_h3" / out_name])
+    return next((p for p in candidates if p.is_file()), None)
+
+
+async def _run_postprocess_pass(
+    job_id: str,
+    job: Dict[str, Any],
+    upscale_mode: str,
+    rife_mode: str,
+) -> None:
+    """Esegue il Pass 2 disaccoppiato (POST /free + Upscale/RIFE) preservando l'originale."""
+    orig_path = _resolve_job_original_video(job)
+    if not orig_path:
+        raise FileNotFoundError("Video originale del Pass 1 non trovato su disco")
+
+    job["postprocess_config"] = {"upscale_mode": upscale_mode, "rife_mode": rife_mode}
+    job["postprocess_status"] = "running"
+    job["node_label"] = "Fase 2/2: Post-Processing Upscale/RIFE..."
+    hub.broadcast_sync({"type": "job_update", "job": job})
+    await job_store.update_job(
+        job_id,
+        {
+            "postprocess_config": job["postprocess_config"],
+            "postprocess_status": "running",
+        },
+    )
+    try:
+        if supervisor.status != "ready":
+            await supervisor.start()
+        AssetLinker(config_store.data).sync_all_assets()
+        try:
+            await comfy_client.unload_models_and_free_vram()
+        except Exception:
+            pass
+
+        staging_dir = Path(config_store.data.paths.input_staging_dir)
+        staging_dir.mkdir(parents=True, exist_ok=True)
+        pp_input_name = f"pp_{job_id}_{uuid.uuid4().hex[:6]}.mp4"
+        shutil.copy2(orig_path, staging_dir / pp_input_name)
+
+        pp_tpl_path = Path(__file__).parent / "templates" / "h3_postprocess_api.json"
+        pp_tpl = json.loads(pp_tpl_path.read_text(encoding="utf-8"))
+        pp_graph = build_postprocess_graph(
+            pp_tpl,
+            input_video_filename=pp_input_name,
+            upscale_mode=upscale_mode,
+            rife_mode=rife_mode,
+            filename_prefix=f"{job_id}_enhanced",
+        )
+        history = await comfy_client.execute_prompt_and_wait(pp_graph)
+        outs = history.get("outputs", {}).get("204", {})
+        vids = outs.get("gifs") or outs.get("videos") or outs.get("images") or []
+        if not vids:
+            raise RuntimeError("Nessun file video restituito dal nodo VHS_VideoCombine (204)")
+        first = vids[0]
+        out_dir = Path(config_store.data.paths.output_dir)
+        sub = first.get("subfolder", "") or ""
+        src_pp = (out_dir / sub / first["filename"]) if sub else (out_dir / first["filename"])
+        enh_name = f"{job_id}_enhanced.mp4"
+        enh_path = out_dir / enh_name
+        if src_pp.is_file() and src_pp.resolve() != enh_path.resolve():
+            shutil.copy2(src_pp, enh_path)
+        else:
+            enh_path = src_pp
+            enh_name = src_pp.name
+
+        job["postprocessed_video_path"] = str(enh_path)
+        job["postprocessed_url"] = f"/api/v1/outputs/{enh_name}"
+        job["postprocess_status"] = "completed"
+        job["node_label"] = "Post-Processing completato"
+        hub.broadcast_sync({"type": "job_update", "job": job})
+        await job_store.update_job(
+            job_id,
+            {
+                "postprocessed_video_path": str(enh_path),
+                "postprocess_status": "completed",
+            },
+        )
+    except Exception as exc:
+        job["postprocess_status"] = "failed"
+        job["postprocess_error"] = str(exc)
+        job["node_label"] = "Post-Processing fallito (originale salvo)"
+        hub.broadcast_sync({"type": "job_update", "job": job})
+        await job_store.update_job(job_id, {"postprocess_status": "failed"})
+
+
+class PostprocessRequest(BaseModel):
+    upscale_mode: str = "fast_2x"
+    rife_mode: str = "2x_48fps"
+
+
+@app.post("/api/v1/jobs/{job_id}/postprocess", status_code=202, dependencies=[Depends(verify_api_key)])
+async def trigger_job_postprocess(job_id: str, req: PostprocessRequest):
+    """Esegue il Pass 2 (Upscale + RIFE) on-demand su un job completato dello Storico."""
+    job = JOBS.get(job_id) or await job_store.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job non trovato")
+    if req.upscale_mode == "none" and req.rife_mode == "none":
+        raise HTTPException(status_code=400, detail="Seleziona almeno un filtro (Upscale o RIFE)")
+    if not _resolve_job_original_video(job):
+        raise HTTPException(status_code=404, detail="Video originale non trovato su disco")
+    asyncio.create_task(_run_postprocess_pass(job_id, job, req.upscale_mode, req.rife_mode))
+    return {"job_id": job_id, "postprocess_status": "running"}
+
+
+@app.get("/api/v1/jobs/{job_id}/export", dependencies=[Depends(verify_api_key)])
+async def export_job_zip(job_id: str):
+    """Esporta lo ZIP del job includendo Originale, Post-Processato (se presente) e manifest.json."""
+    job = JOBS.get(job_id) or await job_store.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job non trovato")
+    orig_path = _resolve_job_original_video(job)
+    pp_path = Path(job["postprocessed_video_path"]) if job.get("postprocessed_video_path") else None
+
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        if orig_path and orig_path.is_file():
+            zf.write(orig_path, arcname=f"{job_id}_original.mp4")
+        if pp_path and pp_path.is_file():
+            zf.write(pp_path, arcname=f"{job_id}_enhanced.mp4")
+        manifest = {
+            "job_id": job_id,
+            "prompt": job.get("prompt", ""),
+            "overrides": job.get("overrides", {}),
+            "postprocess_config": job.get("postprocess_config", {}),
+            "postprocess_status": job.get("postprocess_status", "none"),
+            "files": {
+                "original": f"{job_id}_original.mp4" if orig_path and orig_path.is_file() else None,
+                "enhanced": f"{job_id}_enhanced.mp4" if pp_path and pp_path.is_file() else None,
+            },
+        }
+        zf.writestr("manifest.json", json.dumps(manifest, indent=2, ensure_ascii=False))
+    buf.seek(0)
+    return Response(
+        content=buf.read(),
+        media_type="application/zip",
+        headers={"Content-Disposition": f'attachment; filename="mmh3s-{job_id}.zip"'},
+    )
 
 
 @app.post("/api/v1/jobs/{job_id}/rerun", status_code=202, dependencies=[Depends(verify_api_key)])
