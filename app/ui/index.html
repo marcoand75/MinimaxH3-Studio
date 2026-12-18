@@ -3285,6 +3285,11 @@ function renderHistory(){
     };
   });
   ths.forEach(function(th){ th.onclick=function(){ var col=th.dataset.sort; if(state.historySort.col===col){ state.historySort.dir=state.historySort.dir==='asc'?'desc':'asc'; }else{ state.historySort.col=col; state.historySort.dir='asc'; } renderHistory(); }; });
+  var tblWrap=tbody.closest?tbody.closest('.table-wrap'):null;
+  if(tblWrap){
+    var w=Math.max(300,tblWrap.clientWidth-24);
+    tbody.querySelectorAll('.history-preview-row .history-detail-grid').forEach(function(g){ g.style.width=w+'px'; g.style.maxWidth=w+'px'; });
+  }
   updateMultiBtn();
 }
 function renderJobFramesHtml(jobId){
