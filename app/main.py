@@ -1263,6 +1263,46 @@ async def trigger_job_postprocess(job_id: str, req: PostprocessRequest):
     return {"job_id": job_id, "status": "upscaling", "postprocess_status": "pending", "queue_position": JOB_QUEUE.qsize()}
 
 
+@app.delete("/api/v1/jobs/{job_id}/postprocess", dependencies=[Depends(verify_api_key)])
+async def delete_job_postprocess(job_id: str):
+    """Elimina solo il video post-processato (Pass 2), preservando l'originale per rigenerarlo."""
+    job = JOBS.get(job_id) or await job_store.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job non trovato")
+    if job.get("status") == "upscaling" or job.get("postprocess_status") in {"running", "pending"}:
+        raise HTTPException(status_code=409, detail="Post-Processing in corso: annullalo prima di eliminarlo")
+
+    out_dir = Path(config_store.data.paths.output_dir).resolve()
+    pp_path_raw = job.get("postprocessed_video_path")
+    if pp_path_raw:
+        cand = Path(pp_path_raw).resolve()
+        if str(cand).startswith(str(out_dir)) and cand.is_file():
+            cand.unlink(missing_ok=True)
+    # Rimuovi anche eventuale default {job_id}_enhanced.mp4 nella cartella output
+    def_enh = (out_dir / f"{job_id}_enhanced.mp4").resolve()
+    if str(def_enh).startswith(str(out_dir)) and def_enh.is_file():
+        def_enh.unlink(missing_ok=True)
+
+    job["postprocessed_video_path"] = None
+    job["postprocessed_url"] = None
+    job["postprocess_status"] = "none"
+    job["postprocess_config"] = {}
+    job["postprocess_progress_pct"] = 0.0
+    job["postprocess_stage_label"] = ""
+    if job_id in JOBS:
+        JOBS[job_id] = job
+    await job_store.update_job(
+        job_id,
+        {
+            "postprocessed_video_path": None,
+            "postprocess_status": "none",
+            "postprocess_config": {},
+        },
+    )
+    hub.broadcast_sync({"type": "job_update", "job": job})
+    return {"job_id": job_id, "deleted_postprocess": True}
+
+
 @app.get("/api/v1/jobs/{job_id}/export", dependencies=[Depends(verify_api_key)])
 async def export_job_zip(job_id: str):
     """Esporta lo ZIP del job includendo Originale, Post-Processato (se presente) e manifest.json."""

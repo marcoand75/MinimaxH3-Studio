@@ -3282,6 +3282,21 @@ function renderHistory(){
       var jobObj=(state.historyJobs||[]).find(function(x){return x.job_id===id;});
       if(jobObj){ jobObj.status='completed'; jobObj.postprocess_status='failed'; renderHistory(); }
     };
+    else if(b.dataset.act==='delete-postprocess') b.onclick=async function(){
+      if(!confirm('Eliminare il video post-processato (Upscale / RIFE)? Il video originale resterà salvo e potrai rigenerare il post-processing.')) return;
+      var r=await api('/api/v1/jobs/'+encodeURIComponent(id)+'/postprocess',{method:'DELETE'});
+      var d=await r.json();
+      if(!r.ok){ notify(d.detail||'Errore eliminazione post-processing','error'); return; }
+      var jobObj=(state.historyJobs||[]).find(function(x){return x.job_id===id;});
+      if(jobObj){
+        jobObj.postprocessed_video_path=null;
+        jobObj.postprocessed_url=null;
+        jobObj.postprocess_status='none';
+        jobObj.postprocess_config={};
+      }
+      notify('Video post-processato eliminato');
+      renderHistory();
+    };
     else if(b.dataset.act==='cancel'||b.dataset.act==='delete') b.onclick=function(){
       var jobObj=state.historyJobs.find(function(x){ return x.job_id===id; });
       var currentAction=historyActionForStatus(jobObj?jobObj.status:'completed');
@@ -3414,7 +3429,7 @@ function renderHistoryDetailHtml(j){
   var ppBadge=(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?ppCfg.upscale_mode:'')+(ppCfg.rife_mode&&ppCfg.rife_mode!=='none'?(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?' · ':'')+ppCfg.rife_mode:'');
   var ppHtml='';
   if(ppUrl){
-    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processato ('+esc(ppBadge||'Enhanced')+')</span><a class="btn btn-secondary btn-sm" href="'+esc(ppUrl)+'" download>⬇ Scarica Enhanced</a></div><video src="'+esc(ppUrl)+'" controls muted playsinline preload="metadata"></video></div>';
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processato ('+esc(ppBadge||'Enhanced')+')</span><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn btn-secondary btn-sm" href="'+esc(ppUrl)+'" download>⬇ Scarica Enhanced</a><button type="button" class="btn btn-danger btn-sm" data-act="delete-postprocess" data-id="'+esc(j.job_id)+'" title="Elimina video post-processato per rigenerarlo">🗑 Elimina</button></div></div><video src="'+esc(ppUrl)+'" controls muted playsinline preload="metadata"></video></div>';
   }else if(j.postprocess_status==='running'||j.postprocess_status==='pending'){
     var ppPct=Math.min(100,Math.max(0,Number(j.postprocess_progress_pct||0)));
     var ppStage=j.postprocess_stage_label||'Inizializzazione Pass 2...';
