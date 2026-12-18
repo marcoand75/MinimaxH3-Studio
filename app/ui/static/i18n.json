@@ -43,6 +43,18 @@
       "it": "Fermo",
       "en": "Stopped"
     },
+    "engine_ready": {
+      "it": "Pronto",
+      "en": "Ready"
+    },
+    "engine_starting": {
+      "it": "Avvio...",
+      "en": "Starting..."
+    },
+    "engine_error": {
+      "it": "Errore",
+      "en": "Error"
+    },
     "refresh": {
       "it": "Aggiorna",
       "en": "Refresh"
