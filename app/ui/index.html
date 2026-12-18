@@ -904,7 +904,7 @@ var ws=null;
 function apiHeaders(){ return state.config.network&&state.config.network.api_key?{'X-API-Key':state.config.network.api_key}:{}; }
 // Il body della risposta e monouso: json()/text() e blob() non possono essere
 // letti insieme (il secondo throw "Body has already been consumed").
-async function api(path,opts){ var h=Object.assign({'Content-Type':'application/json'},apiHeaders(),opts&&opts.headers||{}); var resp=await fetch(path,Object.assign({headers:h},opts)); var bodyPromise=null; var blobPromise=null; function readBody(){ if(!bodyPromise) bodyPromise=resp.text(); return bodyPromise; } function readBlob(){ if(!blobPromise) blobPromise=resp.blob(); return blobPromise; } return { ok:resp.ok, status:resp.status, headers:resp.headers, json:function(){ return readBody().then(function(b){ try{ return JSON.parse(b); }catch(e){ return {}; } }); }, text:function(){ return readBody(); }, blob:function(){ return readBlob(); } }; }
+async function api(path,opts){ var baseH=(opts&&opts.body instanceof FormData)?{}:{'Content-Type':'application/json'}; var h=Object.assign(baseH,apiHeaders(),opts&&opts.headers||{}); var resp=await fetch(path,Object.assign({headers:h},opts)); var bodyPromise=null; var blobPromise=null; function readBody(){ if(!bodyPromise) bodyPromise=resp.text(); return bodyPromise; } function readBlob(){ if(!blobPromise) blobPromise=resp.blob(); return blobPromise; } return { ok:resp.ok, status:resp.status, headers:resp.headers, json:function(){ return readBody().then(function(b){ try{ return JSON.parse(b); }catch(e){ return {}; } }); }, text:function(){ return readBody(); }, blob:function(){ return readBlob(); } }; }
 function notify(msg,type){ type=type||'info'; var el=document.createElement('div'); el.className='toast '+(type==='error'?'error':'info'); el.setAttribute('role',type==='error'?'alert':'status'); el.innerHTML='<span>'+esc(msg)+'</span><button class="close" type="button" aria-label="'+esc(t('about.close'))+'">&times;</button>'; el.querySelector('.close').onclick=function(){ el.remove(); }; document.getElementById('toast-container').appendChild(el); setTimeout(function(){ el.remove(); },4000); }
 // t() restituisce la chiave quando la traduzione manca: tOr() fornisce un fallback reale.
 function tOr(key,fallback){ var v=t(key); return (v===key||v==null||v==='')?fallback:v; }
@@ -2228,15 +2228,6 @@ function renderTierGrid(){
     (grouped[c]=grouped[c]||[]).push(id);
   });
   var html='';
-  if(state.genForm&&state.genForm.arch_mode==='char_swap'){
-    var sv=state.sourceVideo;
-    html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
-      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 2.3s)</span><span class="slot-required">*</span></div>'
-      +(sv
-        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps))+' fps → '+esc(String(sv.recommended_frames))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
-        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
-      +'</div>';
-  }
   cats.forEach(function(cat){
     var list=grouped[cat.id]||[];
     if(!list.length) return;
@@ -2249,22 +2240,6 @@ function renderTierGrid(){
       +'<div class="tier-grid">'+list.map(function(id){ return renderTierCard(id,tiers[id]); }).join('')+'</div></details>';
   });
   wrap.innerHTML=html;
-  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
-  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
-  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
-  if(svInp) svInp.onchange=async function(){
-    var f=this.files&&this.files[0]; if(!f) return;
-    var fd=new FormData(); fd.append('file',f);
-    try{
-      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
-      var d=await r.json();
-      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
-      state.sourceVideo=d;
-      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
-      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
-      renderStepPanels();
-    }catch(e){ notify(e.message,'error'); }
-  };
   var selBar=document.getElementById('tier-selected-bar');
   if(selBar){
     var selTd=state.tier?tiers[state.tier]:null;
@@ -2367,15 +2342,17 @@ function renderMediaSlots(){
   if(svInp) svInp.onchange=async function(){
     var f=this.files&&this.files[0]; if(!f) return;
     var fd=new FormData(); fd.append('file',f);
+    if(svBtn) svBtn.disabled=true;
     try{
       var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
       var d=await r.json();
-      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
+      if(!r.ok){ notify((d&&d.detail)||(await r.text())||'Video non valido','error'); return; }
       state.sourceVideo=d;
       if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
       notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
       renderStepPanels();
-    }catch(e){ notify(e.message,'error'); }
+    }catch(e){ notify(e.message||'Errore upload video','error'); }
+    finally{ if(svBtn) svBtn.disabled=false; svInp.value=''; }
   };
   wrap.querySelectorAll('.media-role').forEach(function(sel){
     sel.onchange=function(){
@@ -2522,15 +2499,6 @@ function renderModifierGrid(){
   if(!m1&&!m2&&!m3&&!m4){ wrap.innerHTML='<p class="empty-hint" style="padding:12px;text-align:center">'+esc(t('modifier.load_fail')||'Modificatori non disponibili.')+'</p>'; return; }
   var refCount=state.refImages.filter(Boolean).length;
   var html='';
-  if(state.genForm&&state.genForm.arch_mode==='char_swap'){
-    var sv=state.sourceVideo;
-    html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
-      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 2.3s)</span><span class="slot-required">*</span></div>'
-      +(sv
-        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps))+' fps → '+esc(String(sv.recommended_frames))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
-        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
-      +'</div>';
-  }
   var noteIcon='<svg class="modifier-note-icon" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 7.2v4.6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="8" cy="4.7" r="0.95" fill="currentColor"/></svg>';
   if(m4 && compat.indexOf('M4_shot_budget')>=0){
     html+='<div class="modifier-card modifier-card-primary"><h4 class="modifier-name">'+esc((m4.name&&m4.name[LANG])||(m4.name&&m4.name.it)||m4.id)+'</h4><p class="modifier-desc modifier-desc-strong">'+esc(t('modifier.m4_intro'))+'</p><p class="modifier-desc">'+esc(state.modifiers.m1!=='none'?t('modifier.m4_locked'):(m4.constraint_note||''))+'</p><div class="modifier-options">';
@@ -2568,22 +2536,6 @@ function renderModifierGrid(){
       +'</div></div>';
   }
   wrap.innerHTML=html;
-  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
-  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
-  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
-  if(svInp) svInp.onchange=async function(){
-    var f=this.files&&this.files[0]; if(!f) return;
-    var fd=new FormData(); fd.append('file',f);
-    try{
-      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
-      var d=await r.json();
-      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
-      state.sourceVideo=d;
-      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
-      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
-      renderStepPanels();
-    }catch(e){ notify(e.message,'error'); }
-  };
   wrap.querySelectorAll('[data-m1]').forEach(function(b){
     b.onclick=function(){
       state.modifiers.m1=b.dataset.m1;
@@ -2678,22 +2630,6 @@ function renderRefGrid(){
     return '<div class="refcard"><img src="'+esc(img.preview)+'" width="320" height="180" alt="'+esc(t('images.reference_alt').replace('{n}',String(picNum)))+'"/><span class="badge">&lt;Picture '+picNum+'&gt;</span><button class="del" type="button" data-idx="'+idx+'" aria-label="'+esc(t('images.remove').replace('{n}',String(picNum)))+'">&times;</button><div class="rolesel"><select data-idx="'+idx+'" aria-label="'+esc(t('images.role_label').replace('{n}',String(picNum)))+'">'+opts+'</select></div><button class="tagbtn" type="button" data-pic="'+picNum+'" data-i18n="images.tag">+ tag</button></div>';
   }).join('');
   wrap.innerHTML=html;
-  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
-  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
-  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
-  if(svInp) svInp.onchange=async function(){
-    var f=this.files&&this.files[0]; if(!f) return;
-    var fd=new FormData(); fd.append('file',f);
-    try{
-      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
-      var d=await r.json();
-      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
-      state.sourceVideo=d;
-      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
-      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
-      renderStepPanels();
-    }catch(e){ notify(e.message,'error'); }
-  };
   wrap.querySelectorAll('.del').forEach(function(b){
     b.onclick=function(){
       var delIdx=parseInt(b.dataset.idx,10);
@@ -3147,22 +3083,6 @@ function renderAbout(){
   html+='<div class="about-meta-bar"><div class="about-meta-items"><span><strong>'+esc(t('about.license'))+':</strong> <code>'+esc(t('about.license_val'))+'</code></span><span><strong>'+esc(t('about.third'))+':</strong> ComfyUI, ComfyUI-GGUF, H3-Optimizations, VHS, Qwen3-VL, SageAttention</span><span><strong>'+esc(t('about.author'))+':</strong> '+esc(t('about.author_val'))+'</span></div></div>';
   html+='</div>';
   wrap.innerHTML=html;
-  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
-  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
-  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
-  if(svInp) svInp.onchange=async function(){
-    var f=this.files&&this.files[0]; if(!f) return;
-    var fd=new FormData(); fd.append('file',f);
-    try{
-      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
-      var d=await r.json();
-      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
-      state.sourceVideo=d;
-      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
-      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
-      renderStepPanels();
-    }catch(e){ notify(e.message,'error'); }
-  };
   wrap.querySelectorAll('.about-doc-btn').forEach(function(btn){
     btn.onclick=async function(){
       var file=btn.dataset.doc, label=btn.dataset.label||file;
@@ -4124,15 +4044,6 @@ function renderStep4Enhancers(cat){
   var commonList=inst.filter(function(e){return !e.nsfw;});
   var nsfwList=inst.filter(function(e){return !!e.nsfw;});
   var html='';
-  if(state.genForm&&state.genForm.arch_mode==='char_swap'){
-    var sv=state.sourceVideo;
-    html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
-      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 2.3s)</span><span class="slot-required">*</span></div>'
-      +(sv
-        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps))+' fps → '+esc(String(sv.recommended_frames))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
-        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
-      +'</div>';
-  }
   if(commonList.length){
     html+='<label style="display:block;margin-bottom:4px;font-weight:700">✨ Miglioramenti Video (Enhancer)</label><div class="enh-card-grid">'+commonList.map(makeCard).join('')+'</div>';
   }
@@ -4236,15 +4147,6 @@ function renderQualityCards(){
   var sel=document.getElementById('f-quality-preset');
   var cur=sel?sel.value:(state.genForm.quality_preset||'');
   var html='';
-  if(state.genForm&&state.genForm.arch_mode==='char_swap'){
-    var sv=state.sourceVideo;
-    html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
-      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 2.3s)</span><span class="slot-required">*</span></div>'
-      +(sv
-        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps))+' fps → '+esc(String(sv.recommended_frames))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
-        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
-      +'</div>';
-  }
   H3_QUALITY_PRESETS.forEach(function(p){
     if(p.v==='cinema'&&sel){
       var opt=sel.querySelector('option[value="cinema"]');
@@ -4257,22 +4159,6 @@ function renderQualityCards(){
       +'</button>';
   });
   wrap.innerHTML=html;
-  var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
-  if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
-  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
-  if(svInp) svInp.onchange=async function(){
-    var f=this.files&&this.files[0]; if(!f) return;
-    var fd=new FormData(); fd.append('file',f);
-    try{
-      var r=await api('/api/v1/staging/video',{method:'POST',body:fd});
-      var d=await r.json();
-      if(!r.ok){ notify(d.detail||'Video non valido','error'); return; }
-      state.sourceVideo=d;
-      if(d.recommended_frames) state.genForm.char_swap_frames=d.recommended_frames;
-      notify('Video sorgente caricato ('+d.duration_sec+'s · '+d.recommended_frames+' frame)');
-      renderStepPanels();
-    }catch(e){ notify(e.message,'error'); }
-  };
   wrap.querySelectorAll('[data-quality]').forEach(function(b){
     b.onclick=function(){
       var v=b.dataset.quality;
