@@ -320,20 +320,46 @@ function initNav() {
     navGroups.forEach((g) => {
       if (g === except) return;
       g.classList.remove('is-open');
-      g.querySelector('.nav-drop-btn')?.setAttribute('aria-expanded', 'false');
+      g.querySelector('.nav-group-trigger')?.setAttribute('aria-expanded', 'false');
     });
   };
 
   navGroups.forEach((group) => {
-    const dropBtn = group.querySelector('.nav-drop-btn');
-    if (!dropBtn) return;
-    dropBtn.hidden = false;
-    dropBtn.addEventListener('click', (event) => {
+    const trigger = group.querySelector('.nav-group-trigger');
+    if (!trigger) return;
+    const dropdown = group.querySelector('.nav-dropdown');
+    trigger.addEventListener('click', (event) => {
       event.stopPropagation();
       const willOpen = !group.classList.contains('is-open');
       closeGroups(willOpen ? group : null);
       group.classList.toggle('is-open', willOpen);
-      dropBtn.setAttribute('aria-expanded', String(willOpen));
+      trigger.setAttribute('aria-expanded', String(willOpen));
+    });
+    // Tastiera: Escape chiude il gruppo e restituisce il focus al trigger.
+    group.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && group.classList.contains('is-open')) {
+        closeGroups();
+        trigger.focus();
+      }
+    });
+    // Navigazione a frecce dentro il menu.
+    dropdown?.addEventListener('keydown', (event) => {
+      const items = [...dropdown.querySelectorAll('.nav-sublink')];
+      const index = items.indexOf(document.activeElement);
+      if (index === -1) return;
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        items[(index + 1) % items.length].focus();
+      } else if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        items[(index - 1 + items.length) % items.length].focus();
+      } else if (event.key === 'Home') {
+        event.preventDefault();
+        items[0].focus();
+      } else if (event.key === 'End') {
+        event.preventDefault();
+        items[items.length - 1].focus();
+      }
     });
   });
 

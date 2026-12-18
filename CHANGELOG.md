@@ -23,6 +23,12 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 - Rifacimento completo del sito (v4): `web/assets/style.css` riscritto come design system moderno (token chiaro/scuro, componenti unificati — hero, card, step, tab, table, callout, topo, lightbox —, animazioni reveal/hover, focus-visible WCAG AA, `prefers-reduced-motion`, stampa). Homepage riorganizzata come hub chiaro: hero, 4 statistiche animate, "Perché in locale", 6 passi con screenshot, "Dentro l'app", "Dentro il cofano" con i 3 link tecnici, FAQ, CTA finale. Breadcrumb su 10 pagine, `data-section` contestuale, nav attiva per pagina.
 - Aggiornato `web/sitemap.xml` con le 10 pagine pubbliche; aggiunti `og:image`/`twitter:image` con path assoluto su tutte le pagine.
 
+### Risolto — 2026-12-18
+
+- Sito (menu Tecnica): rifattorizzata la navigazione tecnica. Il gruppo "Tecnica" non era un doppio target ambiguo (link ad `api.html` + freccetta separata per il dropdown) ma un **trigger unico** (`<button>` con `aria-haspopup`, caret che ruota, `aria-expanded` sincronizzato). Il sottomenu è ora raggruppato in 3 sezioni logiche — **Come funziona** (Motore, Architettura, ComfyUI), **Il modello** (Modello H3, Modelli), **Sviluppo** (API) — con intestazione, icone per voce e una descrizione breve. Rimossa la voce "Documentazione" duplicata nel dropdown (resta nel menu principale).
+- Sito: accessibilità del sottomenu completa — navigazione a frecce (`ArrowUp`/`ArrowDown`/`Home`/`End`) tra le voci, `Escape` chiude il gruppo e riporta il focus al trigger, stato attivo per pagina con `aria-current` sulla voce corrente.
+- Sito (CSS): riscritte le regole del dropdown desktop (centrato, 3 gruppi separati da divisori, icone in chip colorato che si scala all'hover) e mobile (trigger full-width, dropdown inline con intestazione nascosta). Aggiunta chiave `nav.techMenu`/`nav.techHead`/`nav.techGroup.*`/`*.desc` al dizionario i18n IT/EN.
+
 ### Risolto — 2026-12-17
 
 - Sito: ripristinato il testo bilingue su tutte le pagine — mancavano le regole `html[lang="en"] .it` / `html[lang="it"] .en` nel CSS riscritto, quindi i contenuti `.it`/`.en` restavano invisibili e i titoli hero risultavano vuoti.
