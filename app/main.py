@@ -1064,7 +1064,10 @@ async def _run_postprocess_pass(
 
     job["postprocess_config"] = {"upscale_mode": upscale_mode, "rife_mode": rife_mode}
     job["postprocess_status"] = "running"
-    job["node_label"] = "Fase 2/2: Post-Processing Upscale/RIFE..."
+    job["postprocess_progress_pct"] = 2.0
+    job["postprocess_stage_label"] = "Scaricamento VRAM e preparazione Pass 2..."
+    job["node_label"] = "Fase 2/2: Scaricamento VRAM e avvio Post-Processing..."
+    JOBS[job_id] = job
     hub.broadcast_sync({"type": "job_update", "job": job})
     await job_store.update_job(
         job_id,
@@ -1096,7 +1099,46 @@ async def _run_postprocess_pass(
             rife_mode=rife_mode,
             filename_prefix=f"{job_id}_enhanced",
         )
-        history = await comfy_client.execute_prompt_and_wait(pp_graph)
+
+        has_up = upscale_mode != "none"
+        has_rife = rife_mode != "none"
+        if has_up and has_rife:
+            ranges = {"200": (5.0, 12.0), "201": (12.0, 15.0), "202": (15.0, 55.0), "203": (55.0, 90.0), "204": (90.0, 99.0)}
+        elif has_up:
+            ranges = {"200": (5.0, 12.0), "201": (12.0, 15.0), "202": (15.0, 90.0), "204": (90.0, 99.0)}
+        else:
+            ranges = {"200": (5.0, 12.0), "203": (12.0, 90.0), "204": (90.0, 99.0)}
+        labels = {
+            "200": "Caricamento video sorgente",
+            "201": "Caricamento modello Upscale",
+            "202": "Upscale video 2x",
+            "203": "Interpolazione framerate (RIFE)",
+            "204": "Codifica e salvataggio MP4",
+        }
+        pp_state = {"node": "200"}
+
+        def on_pp_progress(p: dict):
+            if p.get("node"):
+                nid = str(p["node"])
+                pp_state["node"] = nid
+                start_pct = ranges.get(nid, (5.0, 95.0))[0]
+                lbl = labels.get(nid, f"Post-Processing (nodo {nid})")
+                job["postprocess_stage_label"] = lbl
+                job["postprocess_progress_pct"] = max(float(job.get("postprocess_progress_pct") or 0.0), start_pct)
+                job["node_label"] = f"Pass 2 · {lbl}"
+                job["progress_pct"] = job["postprocess_progress_pct"]
+            elif "progress_pct" in p:
+                nid = pp_state["node"]
+                lo, hi = ranges.get(nid, (10.0, 95.0))
+                local_pct = float(p.get("progress_pct") or 0.0)
+                mapped = round(lo + (hi - lo) * (local_pct / 100.0), 1)
+                job["postprocess_progress_pct"] = mapped
+                job["progress_pct"] = mapped
+                job["step"] = int(p.get("step") or 0)
+                job["total_steps"] = int(p.get("total_steps") or 0)
+            hub.broadcast_sync({"type": "job_update", "job": job})
+
+        history = await comfy_client.execute_prompt_and_wait(pp_graph, progress_cb=on_pp_progress)
         outs = history.get("outputs", {}).get("204", {})
         vids = outs.get("gifs") or outs.get("videos") or outs.get("images") or []
         if not vids:
@@ -1116,6 +1158,9 @@ async def _run_postprocess_pass(
         job["postprocessed_video_path"] = str(enh_path)
         job["postprocessed_url"] = f"/api/v1/outputs/{enh_name}"
         job["postprocess_status"] = "completed"
+        job["postprocess_progress_pct"] = 100.0
+        job["postprocess_stage_label"] = "Post-Processing completato"
+        job["progress_pct"] = 100.0
         job["node_label"] = "Post-Processing completato"
         hub.broadcast_sync({"type": "job_update", "job": job})
         await job_store.update_job(
