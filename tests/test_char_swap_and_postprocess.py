@@ -68,6 +68,39 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
             ok, msg = validate_model_header(pth)
             self.assertTrue(ok, msg)
 
+    def test_project_persists_source_video(self):
+        import tempfile
+        from app.projects import ProjectStore
+
+        with tempfile.TemporaryDirectory() as td:
+            td_path = Path(td)
+            staged = td_path / "srcvid_demo.mp4"
+            staged.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 128)
+            store = ProjectStore(td_path / "projects")
+            saved = store.save_project({
+                "name": "Swap Demo",
+                "studio": {"tier": "T11_character_swap", "genForm": {"arch_mode": "char_swap"}},
+                "source_video": {
+                    "filename": "srcvid_demo.mp4",
+                    "staged_path": str(staged),
+                    "fps": 24.0,
+                    "duration_sec": 5.2,
+                    "recommended_frames": 124,
+                },
+            })
+            self.assertIsNotNone(saved.get("source_video"))
+            self.assertTrue(saved["source_video"]["rel_path"].startswith("assets/"))
+            loaded = store.get_project(saved["id"])
+            self.assertIn("/api/v1/projects/", loaded["source_video"]["url"])
+            # Salvataggio successivo preserva il file senza staged_path
+            resaved = store.save_project({
+                "id": saved["id"],
+                "name": "Swap Demo",
+                "studio": {"tier": "T11_character_swap"},
+                "source_video": loaded["source_video"],
+            })
+            self.assertTrue(store.resolve_asset(saved["id"], resaved["source_video"]["rel_path"]).is_file())
+
 
 if __name__ == "__main__":
     unittest.main()

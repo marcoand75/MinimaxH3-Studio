@@ -1439,6 +1439,12 @@ async def open_projects_folder(_: None = Depends(verify_api_key)):
 @app.post("/api/v1/projects")
 async def save_project(payload: Dict[str, Any], _: None = Depends(verify_api_key)):
     try:
+        sv = payload.get("source_video")
+        if isinstance(sv, dict) and sv.get("filename") and not sv.get("rel_path"):
+            staging_dir = Path(config_store.data.paths.input_staging_dir).resolve()
+            cand = (staging_dir / Path(str(sv["filename"])).name).resolve()
+            if str(cand).startswith(str(staging_dir)) and cand.is_file():
+                sv["staged_path"] = str(cand)
         saved = project_store.save_project(payload)
         return {"project": saved}
     except ValueError as e:
@@ -1458,7 +1464,19 @@ async def import_project(file: UploadFile = File(...), _: None = Depends(verify_
 @app.get("/api/v1/projects/{project_id}")
 async def get_project(project_id: str, _: None = Depends(verify_api_key)):
     try:
-        return {"project": project_store.get_project(project_id)}
+        proj = project_store.get_project(project_id)
+        sv = proj.get("source_video")
+        if isinstance(sv, dict) and sv.get("rel_path") and sv.get("filename"):
+            staging_dir = Path(config_store.data.paths.input_staging_dir)
+            staging_dir.mkdir(parents=True, exist_ok=True)
+            dst = staging_dir / Path(str(sv["filename"])).name
+            if not dst.is_file():
+                try:
+                    src = project_store.resolve_asset(project_id, sv["rel_path"])
+                    shutil.copy2(src, dst)
+                except Exception:
+                    pass
+        return {"project": proj}
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail="Progetto non trovato")
     except ValueError as e:

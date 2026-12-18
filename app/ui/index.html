@@ -1655,6 +1655,7 @@ var restoredRoles={};
 if(slotList.length===stagedList.length){
   // Ordine di invio noto: ripristiniamo ogni reference nel suo slot di origine.
   state.refImages=[];
+  state.sourceVideo=null;
   for(var si=0;si<stagedList.length;si++){
     var slotIdx=parseInt(slotList[si],10);
     if(isNaN(slotIdx)||slotIdx<0) slotIdx=si;
@@ -1664,7 +1665,8 @@ if(slotList.length===stagedList.length){
   state.pb.roles=restoredRoles;
 }else{
   // Storico precedente a ref_slots: ripristino posizionale (ordine di invio).
-  state.refImages=[]; for(var fi=0;fi<stagedList.length;fi++){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(stagedList[fi]),data:null,name:stagedList[fi],libDesc:descList[fi]||''}); }
+  state.refImages=[];
+  state.sourceVideo=null; for(var fi=0;fi<stagedList.length;fi++){ state.refImages.push({preview:'/api/v1/inputs/'+encodeURIComponent(stagedList[fi]),data:null,name:stagedList[fi],libDesc:descList[fi]||''}); }
   if(roleList.length){ var posRoles={}; for(var ri=0;ri<roleList.length;ri++){ posRoles[ri]=roleList[ri]; } state.pb.roles=posRoles; }
 }
 // I ruoli ripristinati sono scelte esplicite: il cambio di tier li conserva.
@@ -3531,6 +3533,7 @@ function resetStudioNew(){
   state.step=1; state.maxStep=1; state.tier=null; state.extraSlots=0; state.promptEdited=false;
   state.modifiers={m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}};
   state.refImages=[];
+  state.sourceVideo=null;
   state.genForm=Object.assign({},state.genForm,{prompt:'',quality_preset:'balanced',arch_mode:'auto',enabled_enhancers:[],use_turbo_lora:'true',quality_mode:'turbo',video_vae_mode:'int8',scheduler:'simple',text_encoder_mode:'nvfp4',ref_image_size:'',steps:8,duration_sec:10.0,aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1});
   state.pb={template:'character_scene',roles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''};
   ['f-prompt','f-action','f-speech','f-text','f-extra'].forEach(function(fid){ var el=document.getElementById(fid); if(el) el.value=''; });
@@ -3589,7 +3592,8 @@ async function saveCurrentProject(nameOverride, saveAsNew){
       extraSlots: state.extraSlots||0
     },
     ref_images: refs,
-    m3_assets: m3Assets
+    m3_assets: m3Assets,
+    source_video: state.sourceVideo ? Object.assign({}, state.sourceVideo) : null
   };
   var r=await api('/api/v1/projects',{method:'POST',body:JSON.stringify(payload)});
   if(!r.ok){ notify(await h3ApiErr(r),'error'); return false; }
@@ -3598,6 +3602,9 @@ async function saveCurrentProject(nameOverride, saveAsNew){
   state.projectDirty=false;
   if(d.project&&d.project.assets){
     d.project.assets.forEach(function(a,i){ if(state.refImages[i]) state.refImages[i].rel_path=a.rel_path; });
+  }
+  if(d.project&&d.project.source_video){
+    state.sourceVideo=d.project.source_video;
   }
   var box=document.getElementById('proj-save-inline'); if(box) box.hidden=true;
   notify(t('projects.saved_ok'));
@@ -3677,6 +3684,7 @@ async function openProject(pid){
   // nel cambio di tier (userRoles), gli slot vuoti seguono il default del tier.
   state.pb.userRoles=Object.assign({},restoredRoles);
   state.refImages=loadedRefs;
+  state.sourceVideo=(p.source_video&&p.source_video.filename)?Object.assign({},p.source_video,{url:p.source_video.url||('/api/v1/inputs/'+encodeURIComponent(p.source_video.filename))}):null;
   if(state.tier){
     var savedTemplate=state.pb.template;
     var savedExtraSlots=state.extraSlots;

@@ -165,6 +165,9 @@ class ProjectStore:
             rel = m.get("rel_path")
             if rel:
                 m["url"] = f"/api/v1/projects/{project_id}/asset/{rel}"
+        sv = data.get("source_video")
+        if isinstance(sv, dict) and sv.get("rel_path"):
+            sv["url"] = f"/api/v1/projects/{project_id}/asset/{sv['rel_path']}"
         return data
 
     def save_project(self, payload: Dict[str, Any]) -> Dict[str, Any]:
@@ -259,6 +262,33 @@ class ProjectStore:
                 }
             )
 
+        # Salviamo eventuale video sorgente (Character Swap) dentro assets/
+        saved_source_video: Optional[Dict[str, Any]] = None
+        sv = payload.get("source_video")
+        if isinstance(sv, dict) and (sv.get("filename") or sv.get("rel_path")):
+            rel_sv = str(sv.get("rel_path") or "")
+            staged_sv = sv.get("staged_path")
+            if staged_sv and Path(staged_sv).is_file():
+                src_f = Path(staged_sv)
+                ext = src_f.suffix.lower() or ".mp4"
+                dest_name = f"srcvid_{uuid.uuid4().hex[:8]}{ext}"
+                shutil.copy2(src_f, assets_dir / dest_name)
+                rel_sv = f"assets/{dest_name}"
+            elif rel_sv and (pdir / rel_sv).is_file():
+                pass
+            else:
+                rel_sv = ""
+            if rel_sv:
+                keep_files.add(Path(rel_sv).name)
+                saved_source_video = {
+                    "filename": str(sv.get("filename") or Path(rel_sv).name),
+                    "rel_path": rel_sv,
+                    "fps": sv.get("fps"),
+                    "duration_sec": sv.get("duration_sec"),
+                    "frames_at_24fps": sv.get("frames_at_24fps"),
+                    "recommended_frames": sv.get("recommended_frames"),
+                }
+
         # Pulizia vecchi asset orfani non più referenziati nel progetto
         for old_file in assets_dir.iterdir():
             if old_file.is_file() and old_file.name not in keep_files:
@@ -275,6 +305,7 @@ class ProjectStore:
             "studio": studio,
             "assets": saved_assets,
             "m3_assets": saved_m3,
+            "source_video": saved_source_video,
         }
         meta_file.write_text(
             json.dumps(doc, ensure_ascii=False, indent=2), encoding="utf-8"
