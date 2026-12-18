@@ -6,6 +6,15 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto — 2026-12-18
+
+- **Character Swap (Viggle Remake GGUF) & Post-Processing Globale (Pass 2 Dual-Output):**
+  - Aggiunti i template API [h3_char_swap_api.json](app/templates/h3_char_swap_api.json) e [h3_postprocess_api.json](app/templates/h3_postprocess_api.json).
+  - Esteso [app/models_catalog.json](app/models_catalog.json) con la sezione `extra_modes` (`viggle_remake_swap-Q4_K_M.gguf` 14.3 GB, `viggle_remake_swap_pruned_int8_convrot.safetensors` 21 GB, `RealESRGAN_x2plus.pth`, `RelayVSR`, `rife49.pth`).
+  - Aggiunti `compute_h3_char_swap_frames`, `build_char_swap_graph` e `build_postprocess_graph` in [app/workflow_builder.py](app/workflow_builder.py).
+  - Estesa la tabella `jobs` in [app/job_queue.py](app/job_queue.py) con le colonne Dual-Output (`output_video_path`, `postprocessed_video_path`, `postprocess_config`, `postprocess_status`).
+  - Aggiunti test unitari in [tests/test_char_swap_and_postprocess.py](tests/test_char_swap_and_postprocess.py) (43/43 test passati).
+
 ### Aggiunto — 2026-12-17
 
 - Sito di progetto statico bilingue (IT/EN) in `web/`, conforme a `SITE_STANDARD.md` v2.1: homepage user-oriented (potenziale GPU + 6 passi + screenshot Studio), pagina download con pulsanti release (link da definire), pagine tecniche (API, architettura, modelli), installazione e indice documentazione. Analytics reali configurati (`GTM-PN75LZSK`/`G-NYQWMM5BNX`) su tutte le pagine. `.github/workflows/pages.yml` ora pubblica `web/` su GitHub Pages.

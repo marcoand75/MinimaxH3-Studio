@@ -496,5 +496,52 @@
       "strength_turbo": 0.80,
       "incompatible_with": ["camera_crossview"]
     }
-  ]
+  ],
+  "extra_modes": {
+    "char_swap": {
+      "unet_gguf": {
+        "filename": "viggle_remake_swap-Q4_K_M.gguf",
+        "repo": "Viggle/Viggle-Remake",
+        "subfolder": "gguf",
+        "subdir": "diffusion_models",
+        "size_gb": 14.3,
+        "recommended_vram": "8gb",
+        "loader": "UnetLoaderGGUF",
+        "notes": "Consigliato 8-12 GB VRAM. Swap già fuso nei pesi (non caricare LoRA sopra)."
+      },
+      "unet_int8": {
+        "filename": "viggle_remake_swap_pruned_int8_convrot.safetensors",
+        "repo": "Viggle/Viggle-Remake",
+        "subfolder": "",
+        "subdir": "diffusion_models",
+        "size_gb": 21.0,
+        "recommended_vram": "16gb",
+        "loader": "UNETLoader",
+        "notes": "Alternativa opzionale per GPU >= 16 GB VRAM."
+      }
+    },
+    "postprocess": {
+      "upscale_fast_2x": {
+        "filename": "RealESRGAN_x2plus.pth",
+        "repo": "ai-forever/Real-ESRGAN",
+        "subdir": "upscale_models",
+        "size_gb": 0.064,
+        "requires_triton": false,
+        "notes": "Default 8 GB VRAM. Velocissimo, nessun requisito Triton."
+      },
+      "upscale_relayvsr_2x": {
+        "filename": "relayvsr_x2_lightx2v_int8_convrot.safetensors",
+        "vae_filename": "relayvsr_flash_vae_x2_fp32.safetensors",
+        "subdir": "RelayVSR",
+        "size_gb": 4.0,
+        "requires_triton": true,
+        "notes": "Opzionale AI Video 2x. Richiede triton-windows su Windows."
+      },
+      "rife": {
+        "filename": "rife49.pth",
+        "size_gb": 0.021,
+        "notes": "Scaricato automaticamente da ComfyUI-Frame-Interpolation."
+      }
+    }
+  }
 }

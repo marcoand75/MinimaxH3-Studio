@@ -637,3 +637,103 @@ class H3WorkflowBuilder:
         if warnings:
             wf["_warnings"] = warnings
         return wf
+
+
+
+def compute_h3_char_swap_frames(video_frames_at_24fps: int, max_vram_frames: int = 124) -> int:
+    """Calcola il massimo numero di frame 17n+5 <= min(video_frames, max_vram_frames)."""
+    limit = min(int(video_frames_at_24fps), int(max_vram_frames))
+    if limit < 56:
+        raise ValueError("Il video sorgente deve durare almeno 2.3 secondi (56 frame a 24 fps).")
+    n = (limit - 5) // 17
+    return 17 * n + 5
+
+
+def build_char_swap_graph(
+    base_template: Dict[str, Any],
+    prompt: str,
+    source_video_filename: str,
+    ref_images: List[str],
+    frames: int = 124,
+    short_edge: int = 480,
+    seed: int = -1,
+    use_int8: bool = False,
+) -> Dict[str, Any]:
+    """Costruisce il grafo API per Character Swap (Viggle Remake GGUF/INT8)."""
+    if not ref_images:
+        raise ValueError("Character Swap richiede almeno 1 immagine di riferimento (Persona da sostituire).")
+    wf = copy.deepcopy(base_template)
+    if use_int8:
+        wf["100"]["class_type"] = "UNETLoader"
+        wf["100"]["inputs"] = {
+            "unet_name": "viggle_remake_swap_pruned_int8_convrot.safetensors",
+            "weight_dtype": "default",
+        }
+    wf["104"]["inputs"]["video"] = source_video_filename
+    wf["104"]["inputs"]["frame_load_cap"] = int(frames)
+    wf["108"]["inputs"]["text"] = prompt or ""
+    wf["110"]["inputs"]["frames"] = int(frames)
+    wf["110"]["inputs"]["short_edge"] = int(short_edge)
+    wf["113"]["inputs"]["noise_seed"] = random.randint(0, 2**31 - 1) if seed < 0 else int(seed)
+
+    wf["105"]["inputs"]["image"] = ref_images[0]
+    if len(ref_images) >= 2 and ref_images[1]:
+        wf["106"]["inputs"]["image"] = ref_images[1]
+    else:
+        wf.pop("106", None)
+        wf["110"]["inputs"].pop("ref_2", None)
+
+    if len(ref_images) >= 3 and ref_images[2]:
+        wf["107"]["inputs"]["image"] = ref_images[2]
+    else:
+        wf.pop("107", None)
+        wf["110"]["inputs"].pop("ref_3", None)
+    return wf
+
+
+def build_postprocess_graph(
+    base_template: Dict[str, Any],
+    input_video_filename: str,
+    upscale_mode: str = "none",
+    rife_mode: str = "none",
+    source_fps: int = 24,
+    filename_prefix: str = "h3_postprocessed",
+) -> Dict[str, Any]:
+    """Costruisce il grafo API globale Pass 2 (Upscale + RIFE)."""
+    wf = copy.deepcopy(base_template)
+    wf["200"]["inputs"]["video"] = input_video_filename
+    wf["204"]["inputs"]["filename_prefix"] = filename_prefix
+
+    frames_ref: List[Any] = ["200", 0]
+    if upscale_mode == "fast_2x":
+        wf["201"]["inputs"]["model_name"] = "RealESRGAN_x2plus.pth"
+        wf["202"]["inputs"]["image"] = frames_ref
+        frames_ref = ["202", 0]
+    elif upscale_mode == "relayvsr_2x":
+        wf.pop("201", None)
+        wf["202"] = {
+            "class_type": "RelayVSR",
+            "inputs": {"image": frames_ref, "scale": 2},
+        }
+        frames_ref = ["202", 0]
+    else:
+        wf.pop("201", None)
+        wf.pop("202", None)
+
+    if rife_mode == "2x_48fps":
+        wf["203"]["inputs"]["multiplier"] = 2
+        wf["203"]["inputs"]["frames"] = frames_ref
+        frames_ref = ["203", 0]
+        out_fps = source_fps * 2
+    elif rife_mode == "60fps":
+        wf["203"]["inputs"]["multiplier"] = 3
+        wf["203"]["inputs"]["frames"] = frames_ref
+        frames_ref = ["203", 0]
+        out_fps = 60
+    else:
+        wf.pop("203", None)
+        out_fps = source_fps
+
+    wf["204"]["inputs"]["images"] = frames_ref
+    wf["204"]["inputs"]["frame_rate"] = out_fps
+    return wf

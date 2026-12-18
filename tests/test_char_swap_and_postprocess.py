@@ -1,0 +1,55 @@
+"""Test unitari per Character Swap (Viggle Remake) e Post-Processing Globale (Pass 2)."""
+
+import json
+import unittest
+from pathlib import Path
+
+from app.workflow_builder import (
+    build_char_swap_graph,
+    build_postprocess_graph,
+    compute_h3_char_swap_frames,
+)
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+class CharSwapAndPostprocessTest(unittest.TestCase):
+    def test_compute_char_swap_frames(self):
+        self.assertEqual(compute_h3_char_swap_frames(200, 124), 124)
+        self.assertEqual(compute_h3_char_swap_frames(100, 124), 90)
+        self.assertEqual(compute_h3_char_swap_frames(56, 124), 56)
+        with self.assertRaises(ValueError):
+            compute_h3_char_swap_frames(40, 124)
+
+    def test_build_char_swap_graph_refs(self):
+        tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_char_swap_api.json").read_text(encoding="utf-8"))
+        wf1 = build_char_swap_graph(tpl, "swap test", "src.mp4", ["p1.png"], frames=90, use_int8=False)
+        self.assertEqual(wf1["100"]["class_type"], "UnetLoaderGGUF")
+        self.assertNotIn("106", wf1)
+        self.assertNotIn("107", wf1)
+        self.assertNotIn("ref_2", wf1["110"]["inputs"])
+
+        wf3 = build_char_swap_graph(
+            tpl, "swap test", "src.mp4", ["p1.png", "p2.png", "p3.png"], frames=124, use_int8=True
+        )
+        self.assertEqual(wf3["100"]["class_type"], "UNETLoader")
+        self.assertIn("106", wf3)
+        self.assertIn("107", wf3)
+        self.assertEqual(wf3["106"]["inputs"]["image"], "p2.png")
+        self.assertEqual(wf3["107"]["inputs"]["image"], "p3.png")
+
+    def test_build_postprocess_graph(self):
+        tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_postprocess_api.json").read_text(encoding="utf-8"))
+        wf_fast = build_postprocess_graph(tpl, "orig.mp4", upscale_mode="fast_2x", rife_mode="2x_48fps")
+        self.assertEqual(wf_fast["201"]["inputs"]["model_name"], "RealESRGAN_x2plus.pth")
+        self.assertEqual(wf_fast["204"]["inputs"]["frame_rate"], 48)
+
+        wf_none = build_postprocess_graph(tpl, "orig.mp4", upscale_mode="none", rife_mode="none")
+        self.assertNotIn("201", wf_none)
+        self.assertNotIn("202", wf_none)
+        self.assertNotIn("203", wf_none)
+        self.assertEqual(wf_none["204"]["inputs"]["frame_rate"], 24)
+
+
+if __name__ == "__main__":
+    unittest.main()

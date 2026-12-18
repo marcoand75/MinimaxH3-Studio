@@ -79,6 +79,10 @@ class JobStore:
                 ("project_id", "TEXT"),
                 ("project_name", "TEXT"),
                 ("finished_at", "REAL"),
+                ("output_video_path", "TEXT"),
+                ("postprocessed_video_path", "TEXT"),
+                ("postprocess_config", "TEXT"),
+                ("postprocess_status", "TEXT DEFAULT 'none'"),
             ):
                 if column not in columns:
                     await db.execute(
