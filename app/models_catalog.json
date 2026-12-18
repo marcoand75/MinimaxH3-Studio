@@ -512,7 +512,7 @@
       "unet_int8": {
         "filename": "viggle_remake_swap_pruned_int8_convrot.safetensors",
         "repo": "Viggle/Viggle-Remake",
-        "subfolder": "",
+        "subfolder": "int8",
         "subdir": "diffusion_models",
         "size_gb": 21.0,
         "recommended_vram": "16gb",
@@ -523,7 +523,8 @@
     "postprocess": {
       "upscale_fast_2x": {
         "filename": "RealESRGAN_x2plus.pth",
-        "repo": "ai-forever/Real-ESRGAN",
+        "repo": "xinntao/Real-ESRGAN",
+        "url": "https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth",
         "subdir": "upscale_models",
         "size_gb": 0.064,
         "requires_triton": false,

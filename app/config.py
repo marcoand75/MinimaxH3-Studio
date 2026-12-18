@@ -126,14 +126,14 @@ class ModelAssetsConfig(BaseModel):
     char_swap_unet_int8: ModelAssetSpec = Field(
         default_factory=lambda: ModelAssetSpec(
             path=str(BASE_DIR / "models" / "diffusion_models" / "viggle_remake_swap_pruned_int8_convrot.safetensors"),
-            source_url="https://huggingface.co/Viggle/Viggle-Remake/resolve/main/viggle_remake_swap_pruned_int8_convrot.safetensors",
+            source_url="https://huggingface.co/Viggle/Viggle-Remake/resolve/main/int8/viggle_remake_swap_pruned_int8_convrot.safetensors",
             format="safetensors",
         )
     )
     upscale_fast_2x: ModelAssetSpec = Field(
         default_factory=lambda: ModelAssetSpec(
             path=str(BASE_DIR / "models" / "upscale_models" / "RealESRGAN_x2plus.pth"),
-            source_url="https://huggingface.co/ai-forever/Real-ESRGAN/resolve/main/RealESRGAN_x2plus.pth",
+            source_url="https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.1/RealESRGAN_x2plus.pth",
         )
     )
     extra_models_catalog: List[Dict[str, str]] = Field(default_factory=list)
