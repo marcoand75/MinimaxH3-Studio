@@ -3,7 +3,7 @@
 [![CI](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/ci.yml)
 [![Docs](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/pages.yml/badge.svg)](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/pages.yml)
 [![Release](https://img.shields.io/github/v/release/marcoand75/MiniMaxH3-Studio?label=release)](https://github.com/marcoand75/MiniMaxH3-Studio/releases/latest)
-[![License](https://img.shields.io/github/license/marcoand75/MiniMaxH3-Studio)](https://github.com/marcoand75/MiniMaxH3-Studio/blob/main/LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/marcoand75/MinimaxH3-Studio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12%2F3.13-3776AB)](https://python.org)
 [![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6)](https://microsoft.com/windows)
 
@@ -142,3 +142,9 @@ Contratto completo: `docs/API.md`.
 
 Il nodo nativo presenta automaticamente le reference come `<Picture i>: ` in ordine; i tag
 `<Image N>` usati nei prompt restano convenzione testuale dell'utente (vedi `docs/MODELS.md`).
+
+
+## Licenza
+
+Distribuito sotto licenza **MIT** — vedi [`LICENSE`](LICENSE).  
+Per le licenze dei componenti e modelli di terze parti, vedi [`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt).
