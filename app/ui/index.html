@@ -2385,7 +2385,7 @@ function renderMediaSlots(){
   wrap.innerHTML=html;
   var svBtn=document.getElementById('btn-pick-src-video'), svInp=document.getElementById('src-video-input'), svDel=document.getElementById('btn-del-src-video');
   if(svBtn&&svInp) svBtn.onclick=function(){ svInp.click(); };
-  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; renderStepPanels(); };
+  if(svDel) svDel.onclick=function(){ state.sourceVideo=null; state.projectDirty=true; renderStepPanels(); };
   if(svInp) svInp.onchange=async function(){
     var f=this.files&&this.files[0]; if(!f) return;
     var fd=new FormData(); fd.append('file',f);
@@ -2507,6 +2507,7 @@ function renderMediaSlots(){
     }
   });
   wrap.querySelectorAll('.media-del').forEach(function(b){
+    if(b.id==='btn-del-src-video') return;
     b.onclick=function(){
       var idx=parseInt(b.dataset.idx,10);
       delete state.refImages[idx];

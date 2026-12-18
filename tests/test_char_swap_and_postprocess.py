@@ -107,7 +107,30 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
                 "studio": {"tier": "T11_character_swap"},
                 "source_video": loaded["source_video"],
             })
-            self.assertTrue(store.resolve_asset(saved["id"], resaved["source_video"]["rel_path"]).is_file())
+            old_rel = resaved["source_video"]["rel_path"]
+            self.assertTrue(store.resolve_asset(saved["id"], old_rel).is_file())
+
+            # Sostituzione con un nuovo video: il vecchio file deve essere eliminato da assets/
+            staged2 = td_path / "srcvid_new.mp4"
+            staged2.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"\x01" * 128)
+            replaced = store.save_project({
+                "id": saved["id"],
+                "name": "Swap Demo",
+                "studio": {"tier": "T11_character_swap"},
+                "source_video": {
+                    "filename": "srcvid_new.mp4",
+                    "staged_path": str(staged2),
+                    "fps": 24.0,
+                    "duration_sec": 4.5,
+                    "recommended_frames": 107,
+                },
+            })
+            new_rel = replaced["source_video"]["rel_path"]
+            self.assertNotEqual(old_rel, new_rel)
+            self.assertTrue(store.resolve_asset(saved["id"], new_rel).is_file())
+            assets_files = list((td_path / "projects" / saved["id"] / "assets").iterdir())
+            self.assertEqual(len(assets_files), 1)
+            self.assertEqual(assets_files[0].name, Path(new_rel).name)
 
 
 if __name__ == "__main__":
