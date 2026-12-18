@@ -126,8 +126,9 @@ class JobStore:
                    (job_id, status, prompt, staged_images, overrides, webhook_url,
                     output_filename, output_url, error, progress_pct, step,
                     total_steps, created_at, updated_at, project_id, project_name,
-                    finished_at)
-                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    finished_at, output_video_path, postprocessed_video_path,
+                    postprocess_config, postprocess_status)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 (
                     job["job_id"],
                     status,
@@ -146,6 +147,10 @@ class JobStore:
                     project_id,
                     project_name,
                     finished_at,
+                    job.get("output_video_path"),
+                    job.get("postprocessed_video_path"),
+                    json.dumps(job.get("postprocess_config") or {}),
+                    job.get("postprocess_status") or "none",
                 ),
             )
             await db.commit()
@@ -166,6 +171,9 @@ class JobStore:
         for key, col in (
             ("output_filename", "output_filename"),
             ("output_url", "output_url"),
+            ("output_video_path", "output_video_path"),
+            ("postprocessed_video_path", "postprocessed_video_path"),
+            ("postprocess_status", "postprocess_status"),
             ("error", "error"),
             ("progress_pct", "progress_pct"),
             ("step", "step"),
@@ -176,6 +184,9 @@ class JobStore:
             if key in updates:
                 fields.append(f"{col} = ?")
                 values.append(updates[key])
+        if "postprocess_config" in updates:
+            fields.append("postprocess_config = ?")
+            values.append(json.dumps(updates["postprocess_config"] or {}))
         if "staged_images" in updates:
             fields.append("staged_images = ?")
             values.append(json.dumps(updates["staged_images"]))
@@ -233,14 +244,20 @@ class JobStore:
             return cur.rowcount > 0
 
     async def mark_stale_running(self) -> int:
-        """Segna come 'interrupted' i job rimasti queued/running dopo un riavvio."""
+        """Segna come 'interrupted' i job rimasti queued/running dopo un riavvio (o 'completed' se in upscaling con originale salvo)."""
         await self.initialize()
+        now = time.time()
         async with self._connect() as db:
+            await db.execute(
+                "UPDATE jobs SET status = 'completed', postprocess_status = 'failed', updated_at = ? "
+                "WHERE status = 'upscaling'",
+                (now,),
+            )
             cur = await db.execute(
                 "UPDATE jobs SET status = 'interrupted', "
                 "finished_at = CASE WHEN finished_at IS NULL THEN ? ELSE finished_at END, "
                 "updated_at = ? WHERE status IN ('queued', 'running')",
-                (time.time(), time.time()),
+                (now, now),
             )
             await db.commit()
             return cur.rowcount
@@ -277,4 +294,7 @@ class JobStore:
         data = dict(row)
         data["staged_images"] = json.loads(data.get("staged_images") or "[]")
         data["overrides"] = json.loads(data.get("overrides") or "{}")
+        data["postprocess_config"] = json.loads(data.get("postprocess_config") or "{}")
+        if data.get("postprocessed_video_path"):
+            data["postprocessed_url"] = f"/api/v1/outputs/{Path(data['postprocessed_video_path']).name}"
         return data

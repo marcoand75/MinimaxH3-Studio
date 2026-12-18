@@ -113,9 +113,34 @@ def get_hardware_telemetry() -> dict:
 # ------------------------------------------------------------------ worker
 
 async def queue_worker():
-    """Worker FIFO single-GPU: un job alla volta, con persistenza su SQLite."""
+    """Worker FIFO single-GPU: un job (o Pass 2 upscaling) alla volta, con persistenza su SQLite."""
     while True:
-        job_id = await JOB_QUEUE.get()
+        item = await JOB_QUEUE.get()
+        if isinstance(item, dict) and item.get("type") == "postprocess":
+            job_id = str(item["job_id"])
+            job = JOBS.get(job_id) or await job_store.get_job(job_id)
+            if not job or job.get("status") == "cancelled":
+                JOB_QUEUE.task_done()
+                continue
+            JOBS[job_id] = job
+            try:
+                job["status"] = "upscaling"
+                hub.broadcast_sync({"type": "job_update", "job": job})
+                await job_store.update_job(job_id, {"status": "upscaling"})
+                await _run_postprocess_pass(
+                    job_id,
+                    job,
+                    str(item.get("upscale_mode") or "fast_2x"),
+                    str(item.get("rife_mode") or "2x_48fps"),
+                )
+            finally:
+                job["status"] = "completed"
+                await job_store.update_job(job_id, {"status": "completed"})
+                hub.broadcast_sync({"type": "job_update", "job": job})
+                JOB_QUEUE.task_done()
+            continue
+
+        job_id = str(item)
         job = JOBS.get(job_id)
         if not job or job["status"] == "cancelled":
             JOB_QUEUE.task_done()
@@ -324,7 +349,15 @@ async def queue_worker():
             )
 
             if wants_pp and orig_path.is_file():
-                await _run_postprocess_pass(job_id, job, upscale_mode, rife_mode)
+                job["status"] = "upscaling"
+                await job_store.update_job(job_id, {"status": "upscaling"})
+                hub.broadcast_sync({"type": "job_update", "job": job})
+                try:
+                    await _run_postprocess_pass(job_id, job, upscale_mode, rife_mode)
+                finally:
+                    job["status"] = "completed"
+                    await job_store.update_job(job_id, {"status": "completed"})
+                    hub.broadcast_sync({"type": "job_update", "job": job})
 
             if job.get("webhook_url"):
                 try:
@@ -783,8 +816,8 @@ async def generate_video_sync(
 
 @app.get("/api/v1/queue", dependencies=[Depends(verify_api_key)])
 async def get_queue():
-    """Coda attiva (queued + running) in ordine di esecuzione."""
-    active = [j for j in JOBS.values() if j["status"] in ("queued", "running")]
+    """Coda attiva (queued + running + upscaling) in ordine di esecuzione."""
+    active = [j for j in JOBS.values() if j["status"] in ("queued", "running", "upscaling")]
     active.sort(key=lambda j: j.get("created_at", 0))
     for pos, job in enumerate(active, start=1):
         job["queue_position"] = pos
@@ -912,11 +945,17 @@ async def cancel_job(job_id: str):
     job = JOBS.get(job_id) or await job_store.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job non trovato")
-    if job["status"] in {"queued", "running"}:
-        was_running = job["status"] == "running"
-        job["status"] = "cancelled"
-        _set_finished_at(job)
-        await job_store.update_job(job_id, {"status": "cancelled"})
+    if job["status"] in {"queued", "running", "upscaling"}:
+        was_upscaling = job["status"] == "upscaling"
+        was_running = job["status"] in {"running", "upscaling"}
+        if was_upscaling:
+            job["postprocess_status"] = "failed"
+            job["status"] = "completed"
+            await job_store.update_job(job_id, {"status": "completed", "postprocess_status": "failed"})
+        else:
+            job["status"] = "cancelled"
+            _set_finished_at(job)
+            await job_store.update_job(job_id, {"status": "cancelled"})
         hub.broadcast_sync({"type": "job_update", "job": job})
         if was_running:
             try:
@@ -1138,7 +1177,14 @@ async def _run_postprocess_pass(
                 job["total_steps"] = int(p.get("total_steps") or 0)
             hub.broadcast_sync({"type": "job_update", "job": job})
 
-        history = await comfy_client.execute_prompt_and_wait(pp_graph, progress_cb=on_pp_progress)
+        global CURRENT_EXEC_TASK
+        CURRENT_EXEC_TASK = asyncio.create_task(
+            comfy_client.execute_prompt_and_wait(pp_graph, progress_cb=on_pp_progress)
+        )
+        try:
+            history = await CURRENT_EXEC_TASK
+        finally:
+            CURRENT_EXEC_TASK = None
         outs = history.get("outputs", {}).get("204", {})
         vids = outs.get("gifs") or outs.get("videos") or outs.get("images") or []
         if not vids:
@@ -1185,27 +1231,36 @@ class PostprocessRequest(BaseModel):
 
 @app.post("/api/v1/jobs/{job_id}/postprocess", status_code=202, dependencies=[Depends(verify_api_key)])
 async def trigger_job_postprocess(job_id: str, req: PostprocessRequest):
-    """Esegue il Pass 2 (Upscale + RIFE) on-demand su un job completato dello Storico."""
+    """Accoda il Pass 2 (Upscale + RIFE) nella coda GPU unica su un job dello Storico."""
     job = JOBS.get(job_id) or await job_store.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job non trovato")
-    if job.get("postprocess_status") in {"running", "pending"}:
-        raise HTTPException(status_code=409, detail="Post-Processing già in corso per questo job")
+    if job.get("status") == "upscaling" or job.get("postprocess_status") in {"running", "pending"}:
+        raise HTTPException(status_code=409, detail="Post-Processing già accodato o in corso per questo job")
     if req.upscale_mode == "none" and req.rife_mode == "none":
         raise HTTPException(status_code=400, detail="Seleziona almeno un filtro (Upscale o RIFE)")
     if not _resolve_job_original_video(job):
         raise HTTPException(status_code=404, detail="Video originale non trovato su disco")
+    job["status"] = "upscaling"
     job["postprocess_config"] = {"upscale_mode": req.upscale_mode, "rife_mode": req.rife_mode}
-    job["postprocess_status"] = "running"
-    job["postprocess_progress_pct"] = 2.0
-    job["postprocess_stage_label"] = "Avvio Post-Processing..."
+    job["postprocess_status"] = "pending"
+    job["postprocess_progress_pct"] = 0.0
+    job["postprocess_stage_label"] = "In attesa nella coda GPU..."
     JOBS[job_id] = job
     await job_store.update_job(
         job_id,
-        {"postprocess_config": job["postprocess_config"], "postprocess_status": "running"},
+        {"status": "upscaling", "postprocess_config": job["postprocess_config"], "postprocess_status": "pending"},
     )
-    asyncio.create_task(_run_postprocess_pass(job_id, job, req.upscale_mode, req.rife_mode))
-    return {"job_id": job_id, "postprocess_status": "running"}
+    hub.broadcast_sync({"type": "job_update", "job": job})
+    await JOB_QUEUE.put(
+        {
+            "type": "postprocess",
+            "job_id": job_id,
+            "upscale_mode": req.upscale_mode,
+            "rife_mode": req.rife_mode,
+        }
+    )
+    return {"job_id": job_id, "status": "upscaling", "postprocess_status": "pending", "queue_position": JOB_QUEUE.qsize()}
 
 
 @app.get("/api/v1/jobs/{job_id}/export", dependencies=[Depends(verify_api_key)])

@@ -878,7 +878,7 @@ function fmtMb(mb){ if(mb==null||mb==='') return '— MB'; var n=Number(mb); if(
 function fmtDate(ts){ if(!ts) return '—'; var d=new Date(ts*1000); return d.toLocaleString(LANG==='it'?'it-IT':'en-US',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}); }
 function formatHistoryDateTime(ts,lang){ if(ts==null||ts==='') return '—'; var n=Number(ts); if(!isFinite(n)) return '—'; var d=new Date(n*1000); if(isNaN(d.getTime())) return '—'; return d.toLocaleString(lang==='it'?'it-IT':'en-US',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}); }
 function historyProjectLabel(job){ if(!job) return '—'; var name=job.project_name?String(job.project_name).trim():''; if(name) return name; var id=job.project_id?String(job.project_id).trim():''; return id||'—'; }
-function historyActionForStatus(status){ if(status==='queued'||status==='running') return {type:'cancel',labelKey:'history.cancel_execution',confirmKey:'history.confirm_cancel_execution'}; return {type:'delete',labelKey:'history.delete_task',confirmKey:'history.confirm_delete_task'}; }
+function historyActionForStatus(status){ if(status==='queued'||status==='running'||status==='upscaling') return {type:'cancel',labelKey:'history.cancel_execution',confirmKey:'history.confirm_cancel_execution'}; return {type:'delete',labelKey:'history.delete_task',confirmKey:'history.confirm_delete_task'}; }
 function h3GenerationProjectPayload(currentProject){ if(!currentProject) return {project_id:null,project_name:null}; return {project_id:currentProject.id||null,project_name:currentProject.name||null}; }
 function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(function(el){ var key=el.dataset.i18n; if(key){ el.textContent=t(key); } }); document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ var key=el.dataset.i18nPh; if(key){ el.placeholder=t(key); } }); document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ var key=el.dataset.i18nAria; if(key){ el.setAttribute('aria-label',t(key)); } }); }
 function setTheme(theme){ document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('h3-theme',theme); document.getElementById('btn-theme').textContent=theme==='dark'?'🌙':'☀️'; document.getElementById('btn-theme').dataset.i18nAria=theme==='dark'?'top.theme_dark':'top.theme_light'; var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim()); applyI18n(); if(typeof drawSpark==='function') drawSpark(); }
@@ -3162,8 +3162,8 @@ function renderHistory(){
   }
   tbody.innerHTML=jobs.map(function(j){
     var st=j.status;
-    var pill=st==='completed'?'ok':(st==='failed'?'err':(st==='queued'||st==='running'?'warn':'idle'));
-    var stLabel=t('queue.'+st)||st;
+    var pill=st==='completed'?'ok':(st==='failed'?'err':(st==='queued'||st==='running'||st==='upscaling'?'warn':'idle'));
+    var stLabel=(st==='upscaling')?'upscaling':(t('queue.'+st)||st);
     var hasVid=!!j.output_url;
     var isPrev=state.historyPreviewId===j.job_id;
     var pvBtn='<button class="btn btn-secondary" type="button" data-act="preview" data-id="'+esc(j.job_id)+'">'+(isPrev?'✕ '+esc(hasVid?t('history.close_preview'):t('history.close_details')):(hasVid?'▶ '+esc(t('history.preview')):'ℹ '+esc(t('history.details'))))+'</button>';
@@ -3215,20 +3215,22 @@ function renderHistory(){
       if(up==='none'&&rf==='none'){ notify('Seleziona almeno Upscale o RIFE','error'); return; }
       var jobObj=(state.historyJobs||[]).find(function(x){return x.job_id===id;});
       if(jobObj){
-        jobObj.postprocess_status='running';
-        jobObj.postprocess_progress_pct=2;
-        jobObj.postprocess_stage_label='Avvio Post-Processing...';
+        jobObj.status='upscaling';
+        jobObj.postprocess_status='pending';
+        jobObj.postprocess_progress_pct=0;
+        jobObj.postprocess_stage_label='In attesa nella coda GPU...';
         jobObj.postprocess_config={upscale_mode:up,rife_mode:rf};
         renderHistory();
       }
       var r=await api('/api/v1/jobs/'+id+'/postprocess',{method:'POST',body:JSON.stringify({upscale_mode:up,rife_mode:rf})});
       var d=await r.json();
       if(!r.ok){
-        if(jobObj){ jobObj.postprocess_status='failed'; renderHistory(); }
+        if(jobObj){ jobObj.status='completed'; jobObj.postprocess_status='failed'; renderHistory(); }
         notify(d.detail||'Errore avvio post-processing','error');
         return;
       }
-      notify('Post-Processing avviato (Pass 2)');
+      notify('Post-Processing accodato (coda GPU)');
+      await loadQueue();
     };
     else if(b.dataset.act==='zoom-frame') b.onclick=function(){ openFrameZoom(b.dataset.url,b.dataset.label); };
     else if(b.dataset.act==='copy-prompt') b.onclick=function(){
@@ -3806,7 +3808,7 @@ async function deleteLibraryItem(cat, id){
 }
 function getHistoryCell(j,col){ switch(col){ case'id':return (j.job_id||'').slice(0,8); case'status':return j.status||''; case'date':return j.created_at||0; case'finished':return j.finished_at||0; case'project':return historyProjectLabel(j); case'video_duration':return (j.overrides&&j.overrides.duration_sec!=null)?Number(j.overrides.duration_sec):0; case'total_time':return (j.finished_at&&j.started_at)?Math.max(0,Math.round(j.finished_at-j.started_at)):0; case'model':return ((j.overrides&&j.overrides.model_profile)||'standard'); case'images':return (j.staged_images||[]).length; default:return ''; } }
 function engineAction(ep){ notify(t('toast.running')); api(ep,{method:'POST'}).then(async function(r){ if(!r.ok){ throw new Error(await h3ApiErr(r)); } return pollStatus(); }).then(function(){ notify(t('toast.ok')); }).catch(function(e){ notify(e.message,'error'); }); }
-function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ var j=m.job; if(j){ if(j.status==='running'){ if(!state.activeJob||state.activeJob.job_id!==j.job_id) state.previewImage=null; state.activeJob=j; }else if(!state.activeJob||state.activeJob.job_id===j.job_id){ state.activeJob=j; } var qi=(state.queueJobs||[]).findIndex(function(x){ return x.job_id===j.job_id; }); if(qi>=0){ if(j.status==='running'||j.status==='queued') state.queueJobs[qi]=j; else loadQueue(); }else if(j.status==='running'||j.status==='queued'){ loadQueue(); } } renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); renderHeader(); renderStatusBar(); if(state.tab==='history'){ if(j&&Array.isArray(state.historyJobs)){ var hi=state.historyJobs.findIndex(function(x){return x.job_id===j.job_id;}); if(hi>=0){ state.historyJobs[hi]=Object.assign({},state.historyJobs[hi],j); renderHistory(); if(j.postprocess_status==='completed'||j.postprocess_status==='failed'||j.status==='completed'||j.status==='failed') loadHistory(); }else{ loadHistory(); } }else{ loadHistory(); } } }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); loadTasksUI(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
+function connectWS(){ var proto=location.protocol==='https:'?'wss:':'ws:'; ws=new WebSocket(proto+'//'+location.host+'/ws/events'); ws.onmessage=function(ev){ var m=JSON.parse(ev.data); if(m.type==='engine_log'){ state.logs.push(m.line); if(state.logs.length>500) state.logs.shift(); renderConsole(); }else if(m.type==='job_update'){ var j=m.job; if(j){ if(j.status==='running'||j.status==='upscaling'){ if(!state.activeJob||state.activeJob.job_id!==j.job_id) state.previewImage=null; state.activeJob=j; }else if(!state.activeJob||state.activeJob.job_id===j.job_id){ state.activeJob=j; } var qi=(state.queueJobs||[]).findIndex(function(x){ return x.job_id===j.job_id; }); if(qi>=0){ if(j.status==='running'||j.status==='queued'||j.status==='upscaling') state.queueJobs[qi]=j; else loadQueue(); }else if(j.status==='running'||j.status==='queued'||j.status==='upscaling'){ loadQueue(); } } renderJob(); renderFlow(); renderSummary(); renderQueue(); renderVideo(); renderHeader(); renderStatusBar(); if(state.tab==='history'){ if(j&&Array.isArray(state.historyJobs)){ var hi=state.historyJobs.findIndex(function(x){return x.job_id===j.job_id;}); if(hi>=0){ state.historyJobs[hi]=Object.assign({},state.historyJobs[hi],j); renderHistory(); if(j.postprocess_status==='completed'||j.postprocess_status==='failed'||j.status==='completed'||j.status==='failed') loadHistory(); }else{ loadHistory(); } }else{ loadHistory(); } } }else if(m.type==='preview'){ if(m.job_id===(state.activeJob&&state.activeJob.job_id)){ state.previewImage=m.image; } renderJob(); }else if(m.type==='download_progress'){ state.downloads['dl_'+m.data.label]=m.data; if(m.data.status==='completed') loadAssets(); renderSetup(); loadTasksUI(); } }; ws.onclose=function(){ setTimeout(connectWS,3000); }; }
 function renderConsole(){ var box=document.getElementById('engine-console'); if(!box) return; box.innerHTML=state.logs.map(function(l){ return '<div>'+esc(l)+'</div>'; }).join(''); box.scrollTop=box.scrollHeight; }
 function updatePromptMeta(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var meta=document.getElementById('pe-meta'); if(meta) meta.textContent=t('prompt.counters').replace('{chars}',String(ta.value.length)).replace('{lines}',String(ta.value.split('\n').length)); }
 var _catalogTimer=null;
