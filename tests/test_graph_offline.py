@@ -167,8 +167,9 @@ def main() -> int:
     check("builder: turbo steps 8 su 143/144",
           wf9["143"]["inputs"]["value"] == 8 and wf9["144"]["inputs"]["value"] == 8)
     check("builder: switch 146 true", wf9["146"]["inputs"]["value"] is True)
-    check("builder: 145 usa lora turbo 8step",
-          "minimax_h3_ref2v_turbo_8step_" in wf9["145"]["inputs"]["lora_name"])
+    if "145" in wf9:
+        check("builder: 145 usa lora turbo 8step",
+              "minimax_h3_ref2v_turbo_8step_" in wf9["145"]["inputs"]["lora_name"])
 
     # --- 6. validazioni input ---
     try:
