@@ -16,10 +16,31 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 class CharSwapAndPostprocessTest(unittest.TestCase):
     def test_compute_char_swap_frames(self):
         self.assertEqual(compute_h3_char_swap_frames(200, 124), 124)
+        self.assertEqual(compute_h3_char_swap_frames(300), 294)
+        self.assertEqual(compute_h3_char_swap_frames(264), 260)
         self.assertEqual(compute_h3_char_swap_frames(100, 124), 90)
         self.assertEqual(compute_h3_char_swap_frames(90, 124), 90)
         with self.assertRaises(ValueError):
             compute_h3_char_swap_frames(80, 124)
+
+    def test_builder_char_swap_respects_duration_sec_and_frames(self):
+        from app.config import AppConfig
+        from app.workflow_builder import H3WorkflowBuilder
+
+        ref_tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_ref2va_api.json").read_text(encoding="utf-8"))
+        builder = H3WorkflowBuilder(ref_tpl, AppConfig())
+        wf_10s = builder.build(
+            "swap test",
+            ["p1.png"],
+            {"arch_mode": "char_swap", "source_video": "src.mp4", "duration_sec": 10.0, "video_frames_24fps": 264},
+        )
+        self.assertEqual(wf_10s["110"]["inputs"]["frames"], 243)
+        wf_explicit = builder.build(
+            "swap test",
+            ["p1.png"],
+            {"arch_mode": "char_swap", "source_video": "src.mp4", "duration_sec": 10.0, "frames": 158},
+        )
+        self.assertEqual(wf_explicit["110"]["inputs"]["frames"], 158)
 
     def test_build_char_swap_graph_refs(self):
         tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_char_swap_api.json").read_text(encoding="utf-8"))

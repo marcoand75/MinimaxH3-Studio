@@ -113,10 +113,18 @@ class H3WorkflowBuilder:
             if not src_video:
                 raise ValueError("Modalità Character Swap richiede un video sorgente.")
             use_int8 = bool(overrides.get("char_swap_use_int8", False))
-            frames = int(overrides.get("frames") or compute_h3_char_swap_frames(
-                int(overrides.get("video_frames_24fps") or 124),
-                int(overrides.get("max_vram_frames") or 124),
-            ))
+            if overrides.get("frames"):
+                frames = int(overrides["frames"])
+            elif overrides.get("duration_sec"):
+                want_raw = max(90, compute_h3_frame_length(float(overrides["duration_sec"])))
+                max_vram = int(overrides.get("max_vram_frames") or 345)
+                src_lim = int(overrides["video_frames_24fps"]) if overrides.get("video_frames_24fps") else max_vram
+                frames = compute_h3_char_swap_frames(min(want_raw, src_lim), max_vram)
+            else:
+                frames = compute_h3_char_swap_frames(
+                    int(overrides.get("video_frames_24fps") or 124),
+                    int(overrides.get("max_vram_frames") or 345),
+                )
             short_edge = int(overrides.get("short_edge") or 480)
             seed = int(overrides.get("seed") if overrides.get("seed") is not None else -1)
             pins = str(overrides.get("pins") or "").strip()

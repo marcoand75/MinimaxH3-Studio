@@ -20,6 +20,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   - Migliorata l'esecuzione desktop: conferma esplicita alla chiusura dell'app e avvio silenzioso senza finestra console DOS persistente tramite `MiniMaxH3Studio.vbs` (e chiusura pulita da `start.bat`).
   - Aggiornati documentazione (`README.md`, `README.en.md`, `docs/USER_GUIDE.md`, `THIRD-PARTY-NOTICES.txt`), note di rilascio bilingue (`docs/RELEASE_NOTES/1.3.0.md`) e tutte le pagine del sito GitHub Pages (`web/`), includendo i template `Character Swap` e `Post-Processing Pass 2`, i nuovi custom nodes ed endpoint API e la lettura dinamica dell'ultima release direttamente dalle GitHub API in `web/assets/site.js`.
   - Sincronizzato `/api/v1/config` (`app_version`) e la UI interna ([app/ui/index.html](app/ui/index.html)) con `VERSION` tramite `get_current_version()`.
+  - Risolto disallineamento durata in Character Swap: `duration_sec` da Step 3 / progetti salvati / REST API e `#f-cs-frames` in Step 4 ora restano sincronizzati (es. `10 s` → `243 frame` su video da 11s), corrette etichetta architettura (`Character Swap`) e durata reale nei dettagli e nella tabella dello Storico.
   - Aggiunti test unitari in [tests/test_char_swap_and_postprocess.py](tests/test_char_swap_and_postprocess.py).
 
 ### Aggiunto — 2026-12-17
