@@ -119,7 +119,7 @@ async def queue_worker():
         if isinstance(item, dict) and item.get("type") == "postprocess":
             job_id = str(item["job_id"])
             job = JOBS.get(job_id) or await job_store.get_job(job_id)
-            if not job or job.get("status") == "cancelled":
+            if not job or job.get("status") in {"cancelled", "completed"} and job.get("postprocess_status") in {"failed", "cancelled", "completed"}:
                 JOB_QUEUE.task_done()
                 continue
             JOBS[job_id] = job

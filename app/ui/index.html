@@ -3277,6 +3277,11 @@ function renderHistory(){
         navigator.clipboard.writeText(txt).then(function(){ notify(t('prompt.copied')); });
       }
     };
+    else if(b.dataset.act==='cancel-postprocess') b.onclick=async function(){
+      await cancelJob(id,'history.confirm_cancel_execution');
+      var jobObj=(state.historyJobs||[]).find(function(x){return x.job_id===id;});
+      if(jobObj){ jobObj.status='completed'; jobObj.postprocess_status='failed'; renderHistory(); }
+    };
     else if(b.dataset.act==='cancel'||b.dataset.act==='delete') b.onclick=function(){
       var jobObj=state.historyJobs.find(function(x){ return x.job_id===id; });
       var currentAction=historyActionForStatus(jobObj?jobObj.status:'completed');
@@ -3414,7 +3419,7 @@ function renderHistoryDetailHtml(j){
     var ppPct=Math.min(100,Math.max(0,Number(j.postprocess_progress_pct||0)));
     var ppStage=j.postprocess_stage_label||'Inizializzazione Pass 2...';
     var ppStepTxt=(j.total_steps>0)?(' · frame '+j.step+'/'+j.total_steps):'';
-    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>⏳ Post-Processing in corso...</span>'+(ppBadge?'<span class="badge">'+esc(ppBadge)+'</span>':'')+'</div>'
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>⏳ Post-Processing in corso...</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+(ppBadge?'<span class="badge">'+esc(ppBadge)+'</span>':'')+'<button type="button" class="btn btn-danger btn-sm" data-act="cancel-postprocess" data-id="'+esc(j.job_id)+'">⊗ Annulla</button></div></div>'
       +'<div style="display:flex;flex-direction:column;gap:6px;padding:6px 0">'
       +'<div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);font-weight:700"><span>'+esc(ppStage)+'</span><span>'+esc(ppPct.toFixed(0))+'%'+esc(ppStepTxt)+'</span></div>'
       +'<div style="height:8px;background:var(--bg-surface-1);border-radius:999px;overflow:hidden;border:1px solid var(--border-default)"><div style="height:100%;width:'+ppPct+'%;background:var(--accent-primary);transition:width .25s"></div></div>'
