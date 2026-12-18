@@ -1189,10 +1189,21 @@ async def trigger_job_postprocess(job_id: str, req: PostprocessRequest):
     job = JOBS.get(job_id) or await job_store.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job non trovato")
+    if job.get("postprocess_status") in {"running", "pending"}:
+        raise HTTPException(status_code=409, detail="Post-Processing già in corso per questo job")
     if req.upscale_mode == "none" and req.rife_mode == "none":
         raise HTTPException(status_code=400, detail="Seleziona almeno un filtro (Upscale o RIFE)")
     if not _resolve_job_original_video(job):
         raise HTTPException(status_code=404, detail="Video originale non trovato su disco")
+    job["postprocess_config"] = {"upscale_mode": req.upscale_mode, "rife_mode": req.rife_mode}
+    job["postprocess_status"] = "running"
+    job["postprocess_progress_pct"] = 2.0
+    job["postprocess_stage_label"] = "Avvio Post-Processing..."
+    JOBS[job_id] = job
+    await job_store.update_job(
+        job_id,
+        {"postprocess_config": job["postprocess_config"], "postprocess_status": "running"},
+    )
     asyncio.create_task(_run_postprocess_pass(job_id, job, req.upscale_mode, req.rife_mode))
     return {"job_id": job_id, "postprocess_status": "running"}
 

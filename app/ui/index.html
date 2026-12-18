@@ -3212,11 +3212,23 @@ function renderHistory(){
     else if(b.dataset.act==='run-postprocess') b.onclick=async function(){
       var up=(document.getElementById('pp-up-'+id)||{}).value||'fast_2x';
       var rf=(document.getElementById('pp-rife-'+id)||{}).value||'2x_48fps';
+      if(up==='none'&&rf==='none'){ notify('Seleziona almeno Upscale o RIFE','error'); return; }
+      var jobObj=(state.historyJobs||[]).find(function(x){return x.job_id===id;});
+      if(jobObj){
+        jobObj.postprocess_status='running';
+        jobObj.postprocess_progress_pct=2;
+        jobObj.postprocess_stage_label='Avvio Post-Processing...';
+        jobObj.postprocess_config={upscale_mode:up,rife_mode:rf};
+        renderHistory();
+      }
       var r=await api('/api/v1/jobs/'+id+'/postprocess',{method:'POST',body:JSON.stringify({upscale_mode:up,rife_mode:rf})});
       var d=await r.json();
-      if(!r.ok){ notify(d.detail||'Errore avvio post-processing','error'); return; }
+      if(!r.ok){
+        if(jobObj){ jobObj.postprocess_status='failed'; renderHistory(); }
+        notify(d.detail||'Errore avvio post-processing','error');
+        return;
+      }
       notify('Post-Processing avviato (Pass 2)');
-      await loadHistory();
     };
     else if(b.dataset.act==='zoom-frame') b.onclick=function(){ openFrameZoom(b.dataset.url,b.dataset.label); };
     else if(b.dataset.act==='copy-prompt') b.onclick=function(){
@@ -3347,13 +3359,13 @@ function renderHistoryDetailHtml(j){
   if(!hasVid){
     return '<div class="history-preview-head" style="margin-bottom:8px"><span>'+esc(j.job_id.slice(0,12))+'</span><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_details'))+'</button></div><div class="history-detail-grid no-video">'+sideHtml+'</div>';
   }
-  var ppUrl=j.postprocessed_url||'';
+  var ppUrl=j.postprocessed_url||(j.postprocessed_video_path?('/api/v1/outputs/'+encodeURIComponent(String(j.postprocessed_video_path).split(/[\\/]/).pop())):'');
   var ppCfg=j.postprocess_config||{};
   var ppBadge=(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?ppCfg.upscale_mode:'')+(ppCfg.rife_mode&&ppCfg.rife_mode!=='none'?(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?' · ':'')+ppCfg.rife_mode:'');
   var ppHtml='';
   if(ppUrl){
     ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processato ('+esc(ppBadge||'Enhanced')+')</span><a class="btn btn-secondary btn-sm" href="'+esc(ppUrl)+'" download>⬇ Scarica Enhanced</a></div><video src="'+esc(ppUrl)+'" controls muted playsinline preload="metadata"></video></div>';
-  }else if(j.postprocess_status==='running'){
+  }else if(j.postprocess_status==='running'||j.postprocess_status==='pending'){
     var ppPct=Math.min(100,Math.max(0,Number(j.postprocess_progress_pct||0)));
     var ppStage=j.postprocess_stage_label||'Inizializzazione Pass 2...';
     var ppStepTxt=(j.total_steps>0)?(' · frame '+j.step+'/'+j.total_steps):'';
