@@ -1246,6 +1246,48 @@ function buildComposedPrompt(lib,params){
   if(n<1) throw new Error('Aggiungi almeno un\'immagine di riferimento.');
 
   var rolesLib=lib.roles||{}, compose=lib.compose||{}, cameras=lib.cameras||{}, musics=lib.musics||{}, lightings=lib.lightings||{}, stylesLib=(lib.styles&&Object.keys(lib.styles).length)?lib.styles:H3_DEFAULT_STYLES, avatarSet=(lib.avatar_settings&&Object.keys(lib.avatar_settings).length)?lib.avatar_settings:H3_DEFAULT_AVATAR_SETTINGS;
+  if(params.genForm&&params.genForm.arch_mode==='char_swap'){
+    var outCs=['subject_definitions:'];
+    var csFrames=Number(params.genForm.char_swap_frames||124);
+    var csDur=(csFrames/24.0).toFixed(1);
+    var origPerson=h3Norm(params.genForm.char_swap_target||'the original person in the source video');
+    var csAction=h3Norm(params.pb.action||'moves, gestures and acts with the exact timing of the source video');
+    var newCharDesc=(ordered[0]&&ordered[0].img&&ordered[0].img.libDesc)?h3Norm(ordered[0].img.libDesc):'the target character shown in <Picture 1>';
+    outCs.push('<Video 1> is the source video for the editing task: one continuous '+csDur+' s take in which '+origPerson+' appears and '+csAction+'.');
+    outCs.push('<Picture 1> is a frame of the target video from [Shot 1].');
+    outCs.push('<Subject 1> is '+newCharDesc+', exactly as shown in <Picture 1>. This character replaces '+origPerson+' in <Video 1>.');
+    for(var csi=1;csi<n;csi++){
+      var csDesc=(ordered[csi].img&&ordered[csi].img.libDesc)?h3Norm(ordered[csi].img.libDesc):('the visual details shown in <Picture '+(csi+1)+'>');
+      var csRole=rolesLib[ordered[csi].roleId]||{definition:ordered[csi].roleId};
+      outCs.push('<Picture '+(csi+1)+'> provides '+h3Norm(csRole.definition)+': '+csDesc+'.');
+    }
+    outCs.push(
+      '',
+      'summary: [video editing + character replacement] The target video is an edited version of <Video 1> in which '+origPerson+' becomes <Subject 1>, looking exactly as in <Picture 1>'+(n>1?' with the attributes from the additional reference pictures':'')+', who '+csAction+' with the same timing. The setting, the single continuous shot, the camera, the motion and the timing of <Video 1> are kept.',
+      '',
+      'retention_analysis:',
+      '<Video 1> (source video editing): fully_preserved - the single continuous shot with no cut, the framing and the camera movement, the whole background and every object in it, the lighting, and the motion, timing and mouth movement of every head and body gesture are copied frame for frame.',
+      '<Picture 1> (appears in [Shot 1]): reference - a frame of the target video. The new character\'s face, hair, body, skin and everything worn are taken faithfully from <Picture 1>.'
+    );
+    for(var csk=1;csk<n;csk++){
+      outCs.push('<Picture '+(csk+1)+'> (appears in [Shot 1]): reference - apply the attributes from <Picture '+(csk+1)+'> consistently.');
+    }
+    outCs.push(
+      '<Subject 1> (appears in [Shot 1]): fully_preserved - the new character looks identical to <Picture 1> in every frame, also when moving fast.',
+      '',
+      'detailed_description:',
+      'The target video is a realistic scene with the same light, colours and look as <Video 1>.',
+      '[Shot 1] At 00:00.000 <Subject 1> is where '+origPerson+' was in <Video 1> and '+csAction+', with the same timing as <Video 1>. The camera is the same as in <Video 1> throughout.',
+      'In every frame, from the first to the last, the person in <Video 1> is this same character exactly as in <Picture 1>, with no trace of '+origPerson+'. Only this character changes, and everything else stays as in <Video 1>.',
+      '',
+      'overall_soundscape:',
+      'The source soundtrack continues throughout.',
+      '',
+      'non_diegetic_music:',
+      'N/A'
+    );
+    return outCs.join('\n');
+  }
   var roleMap=h3BuildRoleMap(ordered);
 
   var used=new Array(n).fill(false);
@@ -1302,47 +1344,6 @@ function buildComposedPrompt(lib,params){
   });
 
   var out=['subject_definitions:'];
-  if(params.genForm&&params.genForm.arch_mode==='char_swap'){
-    var csFrames=Number(params.genForm.char_swap_frames||124);
-    var csDur=(csFrames/24.0).toFixed(1);
-    var origPerson=h3Norm(params.genForm.char_swap_target||'the original person in the source video');
-    var csAction=h3Norm(params.pb.action||'moves, gestures and acts with the exact timing of the source video');
-    var newCharDesc=(ordered[0]&&ordered[0].img&&ordered[0].img.libDesc)?h3Norm(ordered[0].img.libDesc):'the target character shown in <Picture 1>';
-    out.push('<Video 1> is the source video for the editing task: one continuous '+csDur+' s take in which '+origPerson+' appears and '+csAction+'.');
-    out.push('<Picture 1> is a frame of the target video from [Shot 1].');
-    out.push('<Subject 1> is '+newCharDesc+', exactly as shown in <Picture 1>. This character replaces '+origPerson+' in <Video 1>.');
-    for(var csi=1;csi<n;csi++){
-      var csDesc=(ordered[csi].img&&ordered[csi].img.libDesc)?h3Norm(ordered[csi].img.libDesc):('the visual details shown in <Picture '+(csi+1)+'>');
-      var csRole=rolesLib[ordered[csi].roleId]||{definition:ordered[csi].roleId};
-      out.push('<Picture '+(csi+1)+'> provides '+h3Norm(csRole.definition)+': '+csDesc+'.');
-    }
-    out.push(
-      '',
-      'summary: [video editing + character replacement] The target video is an edited version of <Video 1> in which '+origPerson+' becomes <Subject 1>, looking exactly as in <Picture 1>'+(n>1?' with the attributes from the additional reference pictures':'')+', who '+csAction+' with the same timing. The setting, the single continuous shot, the camera, the motion and the timing of <Video 1> are kept.',
-      '',
-      'retention_analysis:',
-      '<Video 1> (source video editing): fully_preserved - the single continuous shot with no cut, the framing and the camera movement, the whole background and every object in it, the lighting, and the motion, timing and mouth movement of every head and body gesture are copied frame for frame.',
-      '<Picture 1> (appears in [Shot 1]): reference - a frame of the target video. The new character\'s face, hair, body, skin and everything worn are taken faithfully from <Picture 1>.'
-    );
-    for(var csk=1;csk<n;csk++){
-      out.push('<Picture '+(csk+1)+'> (appears in [Shot 1]): reference - apply the attributes from <Picture '+(csk+1)+'> consistently.');
-    }
-    out.push(
-      '<Subject 1> (appears in [Shot 1]): fully_preserved - the new character looks identical to <Picture 1> in every frame, also when moving fast.',
-      '',
-      'detailed_description:',
-      'The target video is a realistic scene with the same light, colours and look as <Video 1>.',
-      '[Shot 1] At 00:00.000 <Subject 1> is where '+origPerson+' was in <Video 1> and '+csAction+', with the same timing as <Video 1>. The camera is the same as in <Video 1> throughout.',
-      'In every frame, from the first to the last, the person in <Video 1> is this same character exactly as in <Picture 1>, with no trace of '+origPerson+'. Only this character changes, and everything else stays as in <Video 1>.',
-      '',
-      'overall_soundscape:',
-      'The source soundtrack continues throughout.',
-      '',
-      'non_diegetic_music:',
-      'N/A'
-    );
-    return out.join('\n');
-  }
   for(var i=0;i<n;i++){
     var rId=ordered[i].roleId;
     var role=rolesLib[rId]||{definition:rId};

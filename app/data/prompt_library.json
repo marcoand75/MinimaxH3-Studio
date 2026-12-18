@@ -1423,7 +1423,7 @@
         "max_pictures": 3
       },
       "compatible_modifiers": ["M4_shot_budget"],
-      "maps_to_templates": ["character_scene"]
+      "maps_to_templates": ["identity"]
     }
   },
   "modifiers": {
