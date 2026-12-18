@@ -409,7 +409,7 @@ def main(argv: Optional[list] = None) -> int:
                 r = httpx.get(f"{base_url}/api/v1/queue", headers=headers, timeout=0.8)
                 if r.status_code == 200:
                     q = r.json().get("queue") or []
-                    active = [j for j in q if j.get("status") in ("running", "queued")]
+                    active = [j for j in q if j.get("status") in ("running", "queued", "upscaling")]
                     if active:
                         reasons.append(f"• {len(active)} lavori in coda o in esecuzione")
             except Exception:
@@ -422,14 +422,19 @@ def main(argv: Optional[list] = None) -> int:
                         reasons.append(f"• {act_cnt} download o task in background in corso")
             except Exception:
                 pass
-            if reasons and sys.platform == "win32":
+            if sys.platform == "win32":
                 import ctypes
-                msg = "Attenzione prima di chiudere MiniMax H3 Studio:\n\n" + "\n".join(reasons) + "\n\nVuoi chiudere comunque? Eventuali modifiche non salvate o elaborazioni in corso andranno perse."
+                if reasons:
+                    msg = "Attenzione prima di chiudere MiniMax H3 Studio:\n\n" + "\n".join(reasons) + "\n\nVuoi chiudere comunque? Eventuali modifiche non salvate o elaborazioni in corso andranno perse."
+                    flags = 0x04 | 0x30 | 0x100
+                else:
+                    msg = "Vuoi davvero chiudere MiniMax H3 Studio?"
+                    flags = 0x04 | 0x20 | 0x100
                 res = ctypes.windll.user32.MessageBoxW(
                     0,
                     msg,
                     "Conferma chiusura",
-                    0x04 | 0x30 | 0x100,
+                    flags,
                 )
                 if res != 6:  # 6 = IDYES
                     return False

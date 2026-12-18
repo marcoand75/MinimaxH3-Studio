@@ -4307,8 +4307,8 @@ function applySmartPreset(v){
 
 window.h3CheckBeforeClose=function(){
   var reasons=[];
-  var qBusy=(state.queueJobs||[]).filter(function(j){ return j.status==='running'||j.status==='queued'; }).length;
-  if(!qBusy && state.activeJob && (state.activeJob.status==='running'||state.activeJob.status==='queued')) qBusy=1;
+  var qBusy=(state.queueJobs||[]).filter(function(j){ return j.status==='running'||j.status==='queued'||j.status==='upscaling'; }).length;
+  if(!qBusy && state.activeJob && (state.activeJob.status==='running'||state.activeJob.status==='queued'||state.activeJob.status==='upscaling')) qBusy=1;
   if(qBusy>0) reasons.push(qBusy+' '+t('queue.count')+' in coda o in esecuzione');
   var dlBusy=Object.keys(state.downloads||{}).some(function(k){ var d=state.downloads[k]; return d&&(d.status==='downloading'||d.status==='queued'); });
   var tb=document.getElementById('tasks-badge');
