@@ -866,7 +866,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div class="modal" id="frame-zoom-modal" hidden>
 <div class="modal-card" role="dialog" aria-modal="true" style="max-width:94vw;width:auto">
 <div class="modal-header"><h3 class="modal-title" id="frame-zoom-title">Frame</h3><button class="modal-close" id="frame-zoom-close" type="button" data-i18n-aria="about.close" aria-label="Chiudi">&times;</button></div>
-<div class="modal-body" style="text-align:center"><img id="frame-zoom-img" class="frame-zoom-img" src="" alt=""/></div>
+<div class="modal-body" style="text-align:center"><img id="frame-zoom-img" class="frame-zoom-img" src="" alt=""/><video id="frame-zoom-video" class="frame-zoom-img" controls playsinline style="max-height:78vh;max-width:88vw;border-radius:8px;background:#000" hidden></video></div>
 </div>
 </div>
 <script>
@@ -3288,7 +3288,7 @@ function renderHistory(){
       notify('Post-Processing accodato (coda GPU)');
       await loadQueue();
     };
-    else if(b.dataset.act==='zoom-frame') b.onclick=function(){ openFrameZoom(b.dataset.url,b.dataset.label); };
+    else if(b.dataset.act==='zoom-frame') b.onclick=function(){ openFrameZoom(b.dataset.url,b.dataset.label,b.dataset.isVideo==='1'); };
     else if(b.dataset.act==='copy-prompt') b.onclick=function(){
       var txt=b.dataset.prompt||'';
       if(navigator.clipboard&&navigator.clipboard.writeText&&txt){
@@ -3421,7 +3421,10 @@ function renderHistoryDetailHtml(j){
   var enhHtml='<div class="hist-panel-card"><h4 class="hist-panel-title">'+esc(t('history.enhancers_title'))+' ('+enhBadges.length+')</h4>'+(enhBadges.length?'<div class="hist-enh-list">'+enhBadges.join('')+'</div>':'<span class="hint">'+esc(t('history.enhancers_none'))+'</span>')+'</div>';
 
   var staged=Array.isArray(j.staged_images)?j.staged_images:[];
-  var refsHtml=staged.length?'<div class="hist-panel-card"><h4 class="hist-panel-title">'+esc(t('history.refs_title'))+' ('+staged.length+')</h4><div class="hist-ref-strip">'+staged.map(function(fn,idx){ var url='/api/v1/inputs/'+encodeURIComponent(fn); return '<img class="hist-ref-thumb" src="'+esc(url)+'" alt="Ref '+(idx+1)+'" title="<Picture '+(idx+1)+'> · '+esc(fn)+'" data-act="zoom-frame" data-url="'+esc(url)+'" data-label="Reference '+(idx+1)+'"/>'; }).join('')+'</div></div>':'';
+  var srcVidName=o.source_video?String(o.source_video).trim():'';
+  var srcVidItem=srcVidName?('<button type="button" class="hist-ref-thumb" style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:var(--bg-surface-2);color:var(--text-primary)" data-act="zoom-frame" data-is-video="1" data-url="/api/v1/inputs/'+encodeURIComponent(srcVidName)+'" data-label="Video di riferimento · '+esc(srcVidName)+'" title="<Video 1> · '+esc(srcVidName)+'"><span style="font-size:20px;line-height:1">🎬</span><span style="font-size:10px;font-weight:700">Video</span></button>'):'';
+  var refCount=staged.length+(srcVidName?1:0);
+  var refsHtml=refCount?'<div class="hist-panel-card"><h4 class="hist-panel-title">'+esc(t('history.refs_title'))+' ('+refCount+')</h4><div class="hist-ref-strip">'+srcVidItem+staged.map(function(fn,idx){ var url='/api/v1/inputs/'+encodeURIComponent(fn); return '<img class="hist-ref-thumb" src="'+esc(url)+'" alt="Ref '+(idx+1)+'" title="<Picture '+(idx+1)+'> · '+esc(fn)+'" data-act="zoom-frame" data-url="'+esc(url)+'" data-label="Reference '+(idx+1)+'"/>'; }).join('')+'</div></div>':'';
 
   var actTxt=(o.action&&String(o.action).trim())?o.action:'';
   var extraTxt=(o.extra_notes&&String(o.extra_notes).trim())?o.extra_notes:'';
@@ -3467,10 +3470,22 @@ function renderHistoryDetailHtml(j){
     +ppHtml+'</div>';
   return '<div class="history-detail-grid is-dual">'+videosGrid+sideHtml+'</div>';
 }
-function openFrameZoom(url,label){
-  var m=document.getElementById('frame-zoom-modal'), img=document.getElementById('frame-zoom-img'), ttl=document.getElementById('frame-zoom-title');
+function openFrameZoom(url,label,isVideo){
+  var m=document.getElementById('frame-zoom-modal'), img=document.getElementById('frame-zoom-img'), vid=document.getElementById('frame-zoom-video'), ttl=document.getElementById('frame-zoom-title');
   if(!m||!img) return;
-  img.src=url||'';
+  var asVid=!!isVideo||/\.(mp4|mov|webm|mkv|avi)(\?|$)/i.test(url||'');
+  if(vid){
+    if(asVid){
+      img.hidden=true; img.src='';
+      vid.hidden=false; vid.src=url||'';
+    }else{
+      try{ vid.pause(); }catch(_){}
+      vid.hidden=true; vid.src='';
+      img.hidden=false; img.src=url||'';
+    }
+  }else{
+    img.src=url||'';
+  }
   if(ttl) ttl.textContent=label||'Frame';
   m.hidden=false;
 }
@@ -4408,9 +4423,9 @@ async function init(){
   var pickerModal=document.getElementById('picker-modal'); if(pickerModal){ pickerModal.addEventListener('click',function(ev){ if(ev.target===pickerModal) pickerModal.hidden=true; }); }
   var consoleModal=document.getElementById('console-modal'); if(consoleModal){ consoleModal.addEventListener('click',function(ev){ if(ev.target===consoleModal) consoleModal.hidden=true; }); }
   var tasksModal=document.getElementById('tasks-modal'); if(tasksModal){ tasksModal.addEventListener('click',function(ev){ if(ev.target===tasksModal) tasksModal.hidden=true; }); }
-  var fzm=document.getElementById('frame-zoom-modal'); if(fzm){ fzm.addEventListener('click',function(ev){ if(ev.target===fzm) fzm.hidden=true; }); }
+  var fzm=document.getElementById('frame-zoom-modal'); if(fzm){ fzm.addEventListener('click',function(ev){ if(ev.target===fzm){ fzm.hidden=true; var zv=document.getElementById('frame-zoom-video'); if(zv){ try{ zv.pause(); }catch(_){} } } }); }
   var helpModal=document.getElementById('help-modal'); if(helpModal){ helpModal.addEventListener('click',function(ev){ if(ev.target===helpModal) helpModal.hidden=true; }); }
-  safeOn('frame-zoom-close','onclick',function(){ var m=document.getElementById('frame-zoom-modal'); if(m) m.hidden=true; });
+  safeOn('frame-zoom-close','onclick',function(){ var m=document.getElementById('frame-zoom-modal'); if(m) m.hidden=true; var zv=document.getElementById('frame-zoom-video'); if(zv){ try{ zv.pause(); }catch(_){} } });
   var spark=document.getElementById('spark'); if(spark&&window.ResizeObserver){ new ResizeObserver(function(){ if(typeof drawSpark==='function') drawSpark(); }).observe(spark); }
   var promptArea=document.getElementById('f-prompt'); if(promptArea){ promptArea.addEventListener('input',updatePromptMeta); }
   await bootStep(function(){ return fetch('/static/i18n.json',{cache:'no-store'}).then(function(r){return r.json();}).then(function(d){I18N=d;}).catch(function(){I18N={};}); });
