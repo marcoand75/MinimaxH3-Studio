@@ -47,24 +47,25 @@ def main() -> int:
           cfg.model_assets.unet_model.path)
     check("config: linking mode auto", cfg.linking.mode == "auto")
 
-    # --- 2. asset linker sui file reali ---
-    linker = AssetLinker(cfg)
-    results = linker.sync_all_assets()
-    check("assets: 7 slot verificati", len(results) == 7, str(list(results)))
-    check("assets: text_encoder_int4 presente", "text_encoder_int4" in results and results["text_encoder_int4"]["valid"] is True)
-    for slot, info in results.items():
-        if slot == "unet_model_10gb":
-            continue  # profilo 12 GB: presente in config ma non scaricato
-        check(f"assets[{slot}] valido", info["valid"] is True, info["message"])
-    yaml_path = linker.extra_model_paths_path()
-    check("assets: extra_model_paths.yaml scritto", yaml_path.exists(), str(yaml_path))
-    import yaml
+    # --- 2. asset linker sui file reali (solo se la libreria modelli locale esiste) ---
+    if Path(cfg.paths.default_models_dir).is_dir():
+        linker = AssetLinker(cfg)
+        results = linker.sync_all_assets()
+        check("assets: 7 slot verificati", len(results) == 7, str(list(results)))
+        check("assets: text_encoder_int4 presente", "text_encoder_int4" in results and results["text_encoder_int4"]["valid"] is True)
+        for slot, info in results.items():
+            if slot == "unet_model_10gb":
+                continue  # profilo 12 GB: presente in config ma non scaricato
+            check(f"assets[{slot}] valido", info["valid"] is True, info["message"])
+        yaml_path = linker.extra_model_paths_path()
+        check("assets: extra_model_paths.yaml scritto", yaml_path.exists(), str(yaml_path))
+        import yaml
 
-    yml = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
-    has_registry = "minimax_h3_registry" in yml
-    has_direct = any(k.startswith("minimax_h3_src_") for k in yml)
-    check("assets: yaml ha registry o direct", has_registry or has_direct,
-          f"registry={has_registry} direct={has_direct}")
+        yml = yaml.safe_load(yaml_path.read_text(encoding="utf-8"))
+        has_registry = "minimax_h3_registry" in yml
+        has_direct = any(k.startswith("minimax_h3_src_") for k in yml)
+        check("assets: yaml ha registry o direct", has_registry or has_direct,
+              f"registry={has_registry} direct={has_direct}")
 
     # --- 3. frame length (replica nodo 131) ---
     check("frames 10s = 243", compute_h3_frame_length(10.0) == 243, str(compute_h3_frame_length(10.0)))
