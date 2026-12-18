@@ -1392,3 +1392,11 @@ footer a:hover { text-decoration: underline; }
 
 /* Small text helper */
 .small { font-size: 13px; color: var(--faint); }
+
+
+/* === Fix icone SVG, code wrapping e breadcrumb === */
+.model-node { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.model-node svg { width: 14px; height: 14px; flex-shrink: 0; }
+.model-icon svg, .feature-icon svg, .hero-badge svg, .tech-badge svg { width: 20px; height: 20px; flex-shrink: 0; }
+.card code, .model-card code { overflow-wrap: anywhere; word-break: break-word; }
+.breadcrumb { max-width: var(--max, 1180px); margin: 0 auto; padding: 12px 24px 0; }
