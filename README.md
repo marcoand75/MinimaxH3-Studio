@@ -18,8 +18,17 @@ ed espone REST API + WebSocket per controllo remoto, coda job, telemetria e life
   installazione offline dal wheelhouse) e **aggiornamento incrementale** che preserva
   configurazioni e dati utente — [`docs/INSTALLER.md`](docs/INSTALLER.md)
 
-> **English version:** [`README.en.md`](README.en.md) · **Sito documentazione:** `mkdocs serve`
-> (vedi [`docs/index.md`](docs/index.md))
+> **English version:** [`README.en.md`](README.en.md) · **Sito ufficiale:** https://marcoand75.github.io/MinimaxH3-Studio/
+
+## Anteprima interfaccia
+
+| Reference & Ruoli (Step 2) | Stile & Prompt AI (Step 5) |
+| :---: | :---: |
+| ![Studio Step 2](web/assets/img/04-studio-step2-immagini-caricate.webp) | ![Studio Step 5](web/assets/img/07-studio-step5-stile.webp) |
+
+| Review & Generazione (Step 6) | Storico & Export |
+| :---: | :---: |
+| ![Studio Step 6](web/assets/img/08-studio-step6-review.webp) | ![Storico](web/assets/img/11-storico.webp) |
 
 ## Installazione (pacchetto portable o installer)
 
