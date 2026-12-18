@@ -245,7 +245,7 @@ async def queue_worker():
                 job.update(p)
                 if p.get("node"):
                     lang = "it"
-                    info = label_for(str(p["node"]), lang)
+                    info = label_for(str(p["node"]), lang, arch="char_swap" if is_char_swap else "ref2va")
                     job["node"] = str(p["node"])
                     job["node_label"] = info["label"]
                     job["node_stage"] = info["stage"]

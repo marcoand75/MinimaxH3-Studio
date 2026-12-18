@@ -172,6 +172,11 @@ class ComfyAPIClient:
                 m_type = msg.get("type")
                 data = msg.get("data", {})
 
+                if m_type == "execution_interrupted":
+                    if data.get("prompt_id") in (None, prompt_id):
+                        raise RuntimeError("Esecuzione interrotta su ComfyUI (execution_interrupted)")
+                    continue
+
                 if data.get("prompt_id") != prompt_id:
                     continue
 

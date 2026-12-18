@@ -49,12 +49,39 @@ NODE_LABELS: Dict[str, Dict[str, str]] = {
     "154": {"stage": "sampling", "it": "Attenzione sparsa H3", "en": "H3 sparse attention"},
 }
 
+CHAR_SWAP_NODE_LABELS: Dict[str, Dict[str, str]] = {
+    "100": {"stage": "loaders", "it": "Caricamento UNet Character Swap", "en": "Loading Character Swap UNet"},
+    "101": {"stage": "loaders", "it": "Caricamento text encoder (CPU)", "en": "Loading text encoder (CPU)"},
+    "102": {"stage": "loaders", "it": "Caricamento Video VAE", "en": "Loading Video VAE"},
+    "103": {"stage": "loaders", "it": "Caricamento Audio VAE", "en": "Loading Audio VAE"},
+    "104": {"stage": "conditioning", "it": "Caricamento video sorgente", "en": "Loading source video"},
+    "105": {"stage": "conditioning", "it": "Caricamento Persona (ref_1)", "en": "Loading Person (ref_1)"},
+    "106": {"stage": "conditioning", "it": "Caricamento Accessori (ref_2)", "en": "Loading Outfit/Props (ref_2)"},
+    "107": {"stage": "conditioning", "it": "Caricamento Ambiente (ref_3)", "en": "Loading Scene (ref_3)"},
+    "110": {"stage": "conditioning", "it": "Conditioning Viggle Remake", "en": "Viggle Remake conditioning"},
+    "111": {"stage": "sampling", "it": "Ottimizzazione memoria H3", "en": "H3 memory optimization"},
+    "112": {"stage": "sampling", "it": "Remake Keyframe Until", "en": "Remake Keyframe Until"},
+    "113": {"stage": "sampling", "it": "Generazione rumore Remake", "en": "Remake noise generation"},
+    "114": {"stage": "sampling", "it": "Selezione sampler (euler)", "en": "Sampler select (euler)"},
+    "115": {"stage": "sampling", "it": "Manual Sigmas (6 step)", "en": "Manual Sigmas (6 steps)"},
+    "116": {"stage": "sampling", "it": "Guida condizionamento", "en": "Conditioning guide"},
+    "117": {"stage": "sampling", "it": "Sampling Character Swap", "en": "Character Swap sampling"},
+    "118": {"stage": "decode", "it": "Decodifica video", "en": "Video decode"},
+    "119": {"stage": "decode", "it": "Decodifica audio", "en": "Audio decode"},
+    "120": {"stage": "output", "it": "Assemblaggio video + audio", "en": "Video + audio assembly"},
+    "121": {"stage": "output", "it": "Salvataggio MP4", "en": "Saving MP4"},
+}
+
 # Nodi dinamici iniettati dal builder (riferimenti immagine)
 _DYNAMIC_PREFIXES = ("90", "91")  # 90x = LoadImage, 91x = ResizeImageMaskNode
 
 
-def label_for(node_id: str, lang: str = "it") -> Dict[str, str]:
-    """Etichetta e fase per un node_id (supporta i nodi dinamici 90x/91x, 148 e 200+)."""
+def label_for(node_id: str, lang: str = "it", arch: str = "ref2va") -> Dict[str, str]:
+    """Etichetta e fase per un node_id (supporta ref2va, char_swap, 90x/91x, 148 e 200+)."""
+    if arch == "char_swap":
+        cs_entry = CHAR_SWAP_NODE_LABELS.get(node_id)
+        if cs_entry:
+            return {"stage": cs_entry["stage"], "label": cs_entry.get(lang) or cs_entry["it"]}
     if node_id == "148":
         return {"stage": "sampling", "label": "Anteprima live (TAESD)" if lang != "en" else "Live preview (TAESD)"}
     entry = NODE_LABELS.get(node_id)
