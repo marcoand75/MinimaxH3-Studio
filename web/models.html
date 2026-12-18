@@ -225,6 +225,54 @@
           <span class="pill">→</span>
         </a>
       </article>
+      <article class="model-card">
+        <div class="model-header">
+          <div class="model-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <div>
+            <div class="model-name">char_swap_unet</div>
+            <div class="model-role"><span class="it">Character Swap GGUF Q4_K_M (14.3 GB)</span><span class="en">Character Swap GGUF Q4_K_M (14.3 GB)</span></div>
+          </div>
+        </div>
+        <p><span class="it">UNet Viggle Remake quantizzato Q4_K_M per sostituzione persona su GPU da 8 GB VRAM. Swap già fuso nei pesi.</span><span class="en">Q4_K_M quantized Viggle Remake UNet for character replacement on 8 GB VRAM GPUs. Swap weights pre-merged.</span></p>
+        <code class="model-file">viggle_remake_swap-Q4_K_M.gguf</code>
+        <span class="model-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> UnetLoaderGGUF #100</span>
+        <a class="link-card" href="https://huggingface.co/Viggle/Viggle-Remake/tree/main/gguf" target="_blank" rel="noopener noreferrer" style="margin-top:12px">
+          <div class="link-content"><span class="link-title">Viggle Remake GGUF</span><span class="link-desc">Hugging Face</span></div>
+          <span class="pill">→</span>
+        </a>
+      </article>
+      <article class="model-card">
+        <div class="model-header">
+          <div class="model-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <div>
+            <div class="model-name">char_swap_unet_int8</div>
+            <div class="model-role"><span class="it">Character Swap INT8 ConvRot (opzionale ≥16 GB)</span><span class="en">Character Swap INT8 ConvRot (optional ≥16 GB)</span></div>
+          </div>
+        </div>
+        <p><span class="it">Alternativa INT8 ad alta fedeltà per schede con almeno 16 GB di VRAM.</span><span class="en">High-fidelity INT8 alternative for GPUs with 16+ GB VRAM.</span></p>
+        <code class="model-file">viggle_remake_swap_pruned_int8_convrot.safetensors</code>
+        <span class="model-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> UNETLoader #100</span>
+        <a class="link-card" href="https://huggingface.co/Viggle/Viggle-Remake/tree/main/int8" target="_blank" rel="noopener noreferrer" style="margin-top:12px">
+          <div class="link-content"><span class="link-title">Viggle Remake INT8</span><span class="link-desc">Hugging Face</span></div>
+          <span class="pill">→</span>
+        </a>
+      </article>
+      <article class="model-card">
+        <div class="model-header">
+          <div class="model-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+          <div>
+            <div class="model-name">upscale_fast_2x</div>
+            <div class="model-role"><span class="it">Upscale Fast 2x &amp; RIFE 48/60 fps</span><span class="en">Fast 2x Upscale &amp; RIFE 48/60 fps</span></div>
+          </div>
+        </div>
+        <p><span class="it">Modello RealESRGAN 2x (64 MB) eseguito nel Pass 2 dopo <code>POST /free</code> insieme a RIFE (`rife49.pth`).</span><span class="en">RealESRGAN 2x model (64 MB) executed in Pass 2 after <code>POST /free</code> alongside RIFE (`rife49.pth`).</span></p>
+        <code class="model-file">RealESRGAN_x2plus.pth</code>
+        <span class="model-node"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/></svg> UpscaleModelLoader #201 + RIFE VFI #203</span>
+        <a class="link-card" href="https://github.com/xinntao/Real-ESRGAN/releases/tag/v0.2.1" target="_blank" rel="noopener noreferrer" style="margin-top:12px">
+          <div class="link-content"><span class="link-title">Real-ESRGAN v0.2.1</span><span class="link-desc">GitHub Release</span></div>
+          <span class="pill">→</span>
+        </a>
+      </article>
     </div>
   </section>
 

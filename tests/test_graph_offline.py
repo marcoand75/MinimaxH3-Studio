@@ -54,8 +54,8 @@ def main() -> int:
         check("assets: slot verificati", len(results) >= 7, str(list(results)))
         check("assets: text_encoder_int4 presente", "text_encoder_int4" in results and results["text_encoder_int4"]["valid"] is True)
         for slot, info in results.items():
-            if slot == "unet_model_10gb":
-                continue  # profilo 12 GB: presente in config ma non scaricato
+            if slot in ("unet_model_10gb", "char_swap_unet_int8"):
+                continue  # profili opzionali (12/16+ GB): presenti in config ma non scaricati su 8 GB
             check(f"assets[{slot}] valido", info["valid"] is True, info["message"])
         yaml_path = linker.extra_model_paths_path()
         check("assets: extra_model_paths.yaml scritto", yaml_path.exists(), str(yaml_path))

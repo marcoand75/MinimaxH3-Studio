@@ -80,6 +80,16 @@ generated text never contradicts the content passed to the generator.
 Guides: [docs/guide/index.md](docs/guide/index.md) ·
 [docs/FAQ.md](docs/FAQ.md#assistente-ai)
 
+## Character Swap (Viggle Remake GGUF) & Global Post-Processing (v1.3.0)
+
+- **Character Swap (`T11_character_swap`):** replaces the subject in a source video while preserving camera framing, motion, environment, and the original audio track using `viggle_remake_swap-Q4_K_M.gguf` (14.3 GB, 8 GB VRAM friendly) and `ComfyUI-Viggle-Remake` (`RemakeConditioning`, `RemakeKeyframeUntil`, `RemakeNoise`).
+  - Upload `<Video 1>` (minimum 90 frames / 3.75 s at 24 fps, $17n+5$ rule) plus `ref_1` target character (required) and optional `ref_2` outfit/props and `ref_3` environment. Attached videos are persisted inside saved projects (`assets/`).
+  - Uses official Viggle Remake `ManualSigmas`, optional `pins` (`""` / `"0"`), and dedicated 6-section `[video editing + character replacement]` prompt generation (both local composer and AI Assistant).
+- **Global Post-Processing (Decoupled Pass 2 · Dual-Output):** works across `Ref2VA`, `FL2VA`, and `Character Swap`, and can also be triggered on-demand from History.
+  - After Pass 1 saves `{job_id}_original.mp4`, the worker sends `POST /free` to ComfyUI to clear VRAM and runs **Upscale 2x (`RealESRGAN_x2plus.pth`)** and/or **RIFE Frame Interpolation (`rife49.pth`, 48/60 fps)** producing `{job_id}_enhanced.mp4`.
+  - Runs inside the same single-GPU FIFO queue (`upscaling` status, live progress bar, cancel support), with side-by-side preview in History, delete-with-confirm for the enhanced video, and Dual-Output ZIP export (`/api/v1/jobs/{id}/export`).
+- **Desktop UX:** `start.bat` detaches `pythonw -m app.desktop` and closes the DOS window immediately (`MiniMaxH3Studio.vbs` launches with zero console flash), and closing the desktop window always asks for confirmation.
+
 ## License
 
 Orchestrator code: **MIT** (see [LICENSE](LICENSE)). Third-party components and

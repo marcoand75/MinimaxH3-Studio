@@ -34,6 +34,24 @@ ComfyUI-GGUF (https://github.com/city96/ComfyUI-GGUF)
     Licenza: Apache-2.0.
     Fornisce: UnetLoaderGGUF, CLIPLoaderGGUF (loader per pesi .gguf).
 
+ComfyUI-Viggle-Remake (https://huggingface.co/Viggle/Viggle-Remake)
+    Licenza: Apache-2.0 (codice nodi custom `comfyui/ComfyUI-Viggle-Remake`).
+    Fornisce: RemakeConditioning, RemakeKeyframeUntil, RemakeNoise, RemakePrefix.
+    Pesi modello (`viggle_remake_swap-Q4_K_M.gguf` / `_int8_convrot.safetensors`):
+    derivati da MiniMax H3 sotto `minimax-h3-community-license-agreement`.
+
+ComfyUI-Frame-Interpolation (https://github.com/Fannovel16/ComfyUI-Frame-Interpolation)
+    Licenza: MIT.
+    Fornisce: RIFE VFI (`rife49.pth`) per interpolazione framerate.
+
+ComfyUI-VideoHelperSuite (https://github.com/Kosinkadink/ComfyUI-VideoHelperSuite)
+    Licenza: GNU GPL-3.0.
+    Fornisce: VHS_LoadVideo, VHS_VideoCombine.
+
+Real-ESRGAN (`RealESRGAN_x2plus.pth`, https://github.com/xinntao/Real-ESRGAN)
+    Licenza: BSD-3-Clause.
+    Fornisce: modello upscaling 2x per Pass 2 Post-Processing.
+
 --------------------------------------------------------------------------------
 2. FILE MODELLO (puntati in locale da config.json — mai copiati nel repo)
 --------------------------------------------------------------------------------

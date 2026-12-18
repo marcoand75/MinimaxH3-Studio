@@ -451,6 +451,30 @@
     </div>
   </section>
 
+  <!-- ===== CHARACTER SWAP & POST-PROCESSING DUAL-OUTPUT ===== -->
+  <section class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2>
+        <span class="it">Character Swap (Viggle Remake GGUF) &amp; Post-Processing Pass 2</span>
+        <span class="en">Character Swap (Viggle Remake GGUF) &amp; Pass 2 Post-Processing</span>
+      </h2>
+    </div>
+    <div class="feature-grid reveal">
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/><path d="M4 4l5 5"/></svg></div>
+        <h3><span class="it">Character Swap GGUF (Q4_K_M)</span><span class="en">Character Swap GGUF (Q4_K_M)</span></h3>
+        <p><span class="it">Sostituisce la persona in un video sorgente tramite ComfyUI-Viggle-Remake preservando movimento, espressioni, sfondo, illuminazione e traccia audio originale. Frame vincolati a <code>17n+5</code> (da 90 a 345 frame, fino a ~14.38s) calcolati in automatico dal video caricato.</span><span class="en">Replaces the person in a source video via ComfyUI-Viggle-Remake while preserving motion, expressions, background, lighting, and original audio track. Frames follow <code>17n+5</code> (90 to 345 frames, up to ~14.38s) computed automatically from the uploaded video.</span></p>
+        <div class="feature-tags"><span class="kw">UnetLoaderGGUF</span><span class="kw is-sec-b">14.3 GB Q4_K_M</span><span class="kw">17n+5</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <h3><span class="it">Pass 2 Disaccoppiato &amp; Dual-Output</span><span class="en">Decoupled Pass 2 &amp; Dual-Output</span></h3>
+        <p><span class="it">Al termine del Pass 1 il video originale viene subito salvato. Il backend invia <code>POST /free</code> a ComfyUI per liberare la VRAM ed esegue Upscale 2x (RealESRGAN_x2plus 8 GB Safe o RelayVSR opzionale) e/o interpolazione RIFE (48/60 fps) in coda singola FIFO con confronto affiancato nello Storico.</span><span class="en">After Pass 1 completes, the original video is saved immediately. The backend sends <code>POST /free</code> to ComfyUI to clear VRAM and runs 2x Upscale (8 GB Safe RealESRGAN_x2plus or optional RelayVSR) and/or RIFE interpolation (48/60 fps) on a single FIFO queue with side-by-side comparison in History.</span></p>
+        <div class="feature-tags"><span class="kw">POST /free</span><span class="kw is-sec-b">RealESRGAN 2x</span><span class="kw">RIFE VFI</span></div>
+      </article>
+    </div>
+  </section>
+
   <!-- ===== VEDI ANCHE ===== -->
   <section class="section-lg wrap reveal-stagger">
     <div class="section-head reveal">

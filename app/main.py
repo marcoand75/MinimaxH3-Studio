@@ -1036,14 +1036,17 @@ def _probe_video_stats(video_path: Path) -> Dict[str, Any]:
             pass
     frames_24 = max(0, int(round(duration_sec * 24.0)))
     try:
+        max_frames = compute_h3_char_swap_frames(frames_24, 345) if frames_24 >= 90 else 0
         valid_frames = compute_h3_char_swap_frames(frames_24, 124) if frames_24 >= 90 else 0
     except ValueError:
+        max_frames = 0
         valid_frames = 0
     return {
         "fps": round(fps, 2),
         "duration_sec": round(duration_sec, 2),
         "frames_at_24fps": frames_24,
         "recommended_frames": valid_frames,
+        "max_frames": max_frames,
     }
 
 

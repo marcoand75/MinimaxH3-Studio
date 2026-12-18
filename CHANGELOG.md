@@ -4,19 +4,22 @@ Tutte le modifiche rilevanti a questo progetto sono documentate in questo file.
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
-## [Unreleased]
+## [1.3.0] — 2026-12-18
 
-### Aggiunto — 2026-12-18
+### Aggiunto
 
 - **Character Swap (Viggle Remake GGUF) & Post-Processing Globale (Pass 2 Dual-Output):**
   - Aggiunti i template API [h3_char_swap_api.json](app/templates/h3_char_swap_api.json) e [h3_postprocess_api.json](app/templates/h3_postprocess_api.json).
   - Esteso [app/models_catalog.json](app/models_catalog.json) e [app/config.py](app/config.py) (`ModelAssetsConfig`) con i nuovi slot configurabili in Settings e scaricabili (`char_swap_unet`, `char_swap_unet_int8`, `upscale_fast_2x`).
   - Esteso [app/asset_manager.py](app/asset_manager.py) con la categoria `upscale_models` e la validazione header per `.pth`/`.pt`/`.ckpt`.
-  - Aggiunti `compute_h3_char_swap_frames`, `build_char_swap_graph`, `build_postprocess_graph` e il supporto `arch_mode == "char_swap"` in [app/workflow_builder.py](app/workflow_builder.py).
+  - Aggiunti `compute_h3_char_swap_frames`, `build_char_swap_graph`, `build_postprocess_graph` e il supporto `arch_mode == "char_swap"` in [app/workflow_builder.py](app/workflow_builder.py), con limite dinamico fino a `345` frame (`~14.38s` in step `17n+5`, `90..345`) vincolato alla lunghezza del video sorgente.
   - Estesa la tabella `jobs` in [app/job_queue.py](app/job_queue.py) con le colonne Dual-Output (`output_video_path`, `postprocessed_video_path`, `postprocess_config`, `postprocess_status`).
-  - Implementati in [app/main.py](app/main.py) il flusso automatico Pass 1 → `POST /free` → Pass 2, `POST /api/v1/staging/video`, `POST /api/v1/jobs/{job_id}/postprocess` e `GET /api/v1/jobs/{job_id}/export` (ZIP Dual-Output).
-  - Aggiunti in [app/ui/index.html](app/ui/index.html) e [app/data/prompt_library.json](app/data/prompt_library.json) il tier `T11_character_swap`, upload video sorgente con calcolo $17n+5$, controlli Post-Processing globali, anteprima affiancata nello Storico e i nuovi slot modello in Settings.
-  - Aggiunti test unitari in [tests/test_char_swap_and_postprocess.py](tests/test_char_swap_and_postprocess.py) (44/44 test passati).
+  - Implementati in [app/main.py](app/main.py) il flusso automatico Pass 1 → `POST /free` → Pass 2, `POST /api/v1/staging/video`, `POST /api/v1/jobs/{job_id}/postprocess`, `POST /api/v1/jobs/{job_id}/postprocess/cancel`, `DELETE /api/v1/jobs/{job_id}/postprocess` e `GET /api/v1/jobs/{job_id}/export` (ZIP Dual-Output); esposto il video sorgente dei job `char_swap` anche nello Storico con anteprima modale.
+  - Serializzazione coda GPU unica in [app/job_queue.py](app/job_queue.py): stato job `upscaling` visibile in coda durante Pass 2, blocco avvio nuovi job finché l'upscale è in esecuzione e coda FIFO rispettata.
+  - Aggiunti in [app/ui/index.html](app/ui/index.html) e [app/data/prompt_library.json](app/data/prompt_library.json) il tier `T11_character_swap`, upload video sorgente visibile solo nello Step 2 con calcolo `17n+5` (fino a 345 frame), controlli Post-Processing globali, barra progresso percentuale Upscale/RIFE con annullamento e rigenerazione/eliminazione enhanced, anteprima affiancata Originale vs Enhanced nello Storico senza flicker, persistenza del video sorgente nei progetti salvati (inclusa sostituzione pulita) e i nuovi slot modello in Settings.
+  - Migliorata l'esecuzione desktop: conferma esplicita alla chiusura dell'app e avvio silenzioso senza finestra console DOS persistente tramite `MiniMaxH3Studio.vbs` (e chiusura pulita da `start.bat`).
+  - Aggiornati documentazione (`README.md`, `README.en.md`, `docs/USER_GUIDE.md`, `THIRD-PARTY-NOTICES.txt`), note di rilascio bilingue (`docs/RELEASE_NOTES/1.3.0.md`) e sito GitHub Pages (`web/index.html`, `web/models.html`, `web/install.html`, `web/engine.html`, `web/assets/i18n.js`).
+  - Aggiunti test unitari in [tests/test_char_swap_and_postprocess.py](tests/test_char_swap_and_postprocess.py).
 
 ### Aggiunto — 2026-12-17
 

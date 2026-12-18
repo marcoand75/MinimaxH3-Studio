@@ -692,9 +692,9 @@ class H3WorkflowBuilder:
 
 
 
-def compute_h3_char_swap_frames(video_frames_at_24fps: int, max_vram_frames: int = 124) -> int:
-    """Calcola il massimo numero di frame 17n+5 >= 90 <= min(video_frames, max_vram_frames)."""
-    limit = min(int(video_frames_at_24fps), int(max_vram_frames))
+def compute_h3_char_swap_frames(video_frames_at_24fps: int, max_vram_frames: int = 345) -> int:
+    """Calcola il massimo numero di frame 17n+5 in [90, 345] <= min(video_frames, max_vram_frames)."""
+    limit = min(int(video_frames_at_24fps), int(max_vram_frames), 345)
     if limit < 90:
         raise ValueError("Il video sorgente per Character Swap deve durare almeno 3.75 secondi (90 frame a 24 fps).")
     n = (limit - 5) // 17

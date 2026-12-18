@@ -171,3 +171,26 @@ Contratto completo: [`docs/API.md`](API.md).
 - Imposta una **API Key** (tab Modelli & Percorsi): tutte le chiamate REST
   richiedono l'header `X-API-Key`. Il WebSocket eventi non è autenticato.
 - Il motore ComfyUI resta su `127.0.0.1:8188`, mai esposto.
+
+
+## Character Swap (Viggle Remake GGUF) — Guida rapida
+
+1. **Step 1 (Modalità):** scegli il tier **Character Swap (Viggle Remake)**.
+2. **Step 2 (Media):**
+   - Carica il **Video Sorgente (`<Video 1>`)** in `.mp4` / `.mov` / `.webm` (durata minima **3.75 s / 90 frame** a 24 fps; il sistema calcola automaticamente i frame validi secondo la regola $17n+5$: `90, 107, 124, ...`).
+   - Carica la foto **Persona da sostituire (`ref_1`, obbligatoria)** e, se utili, **Accessori / Outfit (`ref_2`)** e **Ambiente (`ref_3`)**.
+   - Se salvi il progetto, anche il video sorgente allegato viene salvato in `data/projects/<id>/assets/` e riprodotto cliccando sull'icona **🎬 Video** nei dettagli dello Storico.
+3. **Step 4 (Parametri):** regola `frames` ($17n+5 \ge 90$), `short_edge` (`480` default 8 GB VRAM), `pins` (`""` per foto di riferimento generiche, `"0"` se `ref_1` ricalca il frame 0) e l'eventuale descrizione breve della *Persona da sostituire nel video*.
+4. **Step 5 (Prompt):** il compositore e **Componi con AI** generano automaticamente il prompt a 6 sezioni con `[video editing + character replacement]`, `<Video 1>`, `<Picture 1>` e `<Subject 1>`.
+
+## Post-Processing Globale (Upscale 2x & RIFE · Pass 2 Dual-Output)
+
+- Disponibile globalmente nello **Step 4** per tutti i flussi (`Ref2VA`, `FL2VA`, `Character Swap`) e on-demand dallo **Storico**:
+  - **Upscale Fast 2x:** `RealESRGAN_x2plus.pth` (~64 MB, 8 GB VRAM safe, nessun requisito Triton).
+  - **Interpolazione RIFE:** `rife49.pth` tramite `ComfyUI-Frame-Interpolation` (`48 fps` o `60 fps`, con `batch_size=1`, `dtype=float32`, preservando durata e sincronia audio).
+- **Garanzia Dual-Output:** il video originale del Pass 1 (`{job_id}_original.mp4`) viene salvato subito prima di inviare `POST /free` a ComfyUI. Il Pass 2 gira nella coda GPU unica in stato **`upscaling`** (mostrando barra percentuale in-place e pulsante `Annulla`). Al termine compaiono nello Storico i due player affiancati (**Originale** vs **Post-Processato**), il pulsante **Elimina** con conferma (solo sul file enhanced) e l'export **ZIP** completo.
+
+## Troubleshooting 8 GB VRAM
+
+- Con pesi GGUF (`viggle_remake_swap-Q4_K_M.gguf`, 14.3 GB), imposta `--reserve-vram` nelle regole avanzate (es. `0.9`–`4.0`) per evitare errori CUDA durante i picchi delle attivazioni e consentire lo streaming fluido da RAM di sistema.
+- Mantieni `short_edge = 480` e `frames <= 124` su schede da 8 GB VRAM. I primi ~2–3 minuti a `0/6` servono all'inizializzazione del modello offloaded prima del primo step di sampling.
