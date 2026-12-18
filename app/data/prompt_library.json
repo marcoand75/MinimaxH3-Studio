@@ -1,6 +1,6 @@
 {
-  "version": "1.2.0",
-  "updated": "2026-12-10",
+  "version": "1.3.0",
+  "updated": "2026-12-18",
   "description": "Libreria parametrica espansa per la composizione dei prompt MiniMax H3 (Ref2VA). Tutti i testi sono modificabili senza toccare il codice: la UI legge questo file via GET /api/v1/prompt-library.",
   "sources": [
     "https://huggingface.co/MiniMaxAI/MiniMax-H3/blob/main/docs/VIDEO_PROMPT_WRITING_GUIDE_ref_en.md",

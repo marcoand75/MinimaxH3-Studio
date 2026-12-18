@@ -152,7 +152,7 @@
         </div>
         <div class="topo-node is-active">
           <div class="topo-layer">ENGINE</div>
-          <b>ComfyUI headless</b><span>ref2va + stereo audio</span>
+          <b>ComfyUI headless</b><span>Ref2VA · Char Swap · Pass 2</span>
         </div>
         <div class="topo-node">
           <div class="topo-layer">OUTPUT</div>
@@ -223,6 +223,42 @@
         <h3 class="mono">bootstrap_engine.py</h3>
         <p data-i18n="arch.comp.bootstrap"></p>
       </article>
+    </div>
+  </section>
+
+  <!-- ===== TEMPLATE WORKFLOW ===== -->
+  <section id="templates" class="section-lg wrap reveal-stagger">
+    <div class="section-head reveal">
+      <h2><span class="it">Template API supportati</span><span class="en">Supported API templates</span></h2>
+      <p class="section-lead reveal"><span class="it">I 3 grafi modulari orchestrati da <code>workflow_builder.py</code> in <code>app/templates/</code>.</span><span class="en">The 3 modular graphs orchestrated by <code>workflow_builder.py</code> inside <code>app/templates/</code>.</span></p>
+    </div>
+    <div class="compare-table reveal">
+      <table>
+        <thead>
+          <tr>
+            <th>Template</th>
+            <th><span class="it">Modalità</span><span class="en">Mode</span></th>
+            <th><span class="it">Input &amp; Caratteristiche</span><span class="en">Inputs &amp; Features</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>h3_ref2va_api.json</code></td>
+            <td><b>Ref2VA / FL2VA / T2VA</b></td>
+            <td><span class="it">0..9 reference image + audio stereo nativo, Turbo LoRA 8-step e H3-Optimizations.</span><span class="en">0..9 reference images + native stereo audio, 8-step Turbo LoRA and H3-Optimizations.</span></td>
+          </tr>
+          <tr>
+            <td><code>h3_char_swap_api.json</code></td>
+            <td><b>Character Swap (Viggle Remake)</b></td>
+            <td><span class="it">Video sorgente + 1..3 reference (<code>Q4_K_M</code> GGUF 14.3 GB o INT8), regola <code>17n+5</code> (<code>90..345</code> frame), audio originale preservato.</span><span class="en">Source video + 1..3 references (<code>Q4_K_M</code> GGUF 14.3 GB or INT8), <code>17n+5</code> rule (<code>90..345</code> frames), source audio preserved.</span></td>
+          </tr>
+          <tr>
+            <td><code>h3_postprocess_api.json</code></td>
+            <td><b>Post-Processing Pass 2</b></td>
+            <td><span class="it">Eseguito dopo <code>POST /free</code> su qualsiasi output MP4: <code>RealESRGAN_x2plus</code> (o <code>RelayVSR</code>) + <code>RIFE VFI</code> (48/60 fps) in Dual-Output.</span><span class="en">Executed after <code>POST /free</code> on any output MP4: <code>RealESRGAN_x2plus</code> (or <code>RelayVSR</code>) + <code>RIFE VFI</code> (48/60 fps) in Dual-Output.</span></td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </section>
 

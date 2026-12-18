@@ -244,6 +244,11 @@
               <td><code>/api/v1/generate/sync</code></td>
               <td data-i18n="api.ep.generate.sync"></td>
             </tr>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span></td>
+              <td><code>/api/v1/staging/video</code></td>
+              <td><span class="it">upload video sorgente Character Swap + analisi durata/17n+5</span><span class="en">upload Character Swap source video + duration/17n+5 probe</span></td>
+            </tr>
           </tbody>
         </table>
       </div>
@@ -268,6 +273,21 @@
               <td><span class="tech-badge is-violet">DELETE</span></td>
               <td><code>/api/v1/jobs/{id}</code></td>
               <td data-i18n="api.ep.jobs.delete"></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span></td>
+              <td><code>/api/v1/jobs/{id}/postprocess</code></td>
+              <td><span class="it">avvia Pass 2 Upscale 2x / RIFE sul job esistente</span><span class="en">trigger Pass 2 2x Upscale / RIFE on existing job</span></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-cyan">POST</span> / <span class="tech-badge is-violet">DELETE</span></td>
+              <td><code>/api/v1/jobs/{id}/postprocess/cancel</code> · <code>/postprocess</code></td>
+              <td><span class="it">annulla Pass 2 in coda o elimina il file enhanced</span><span class="en">cancel queued Pass 2 or delete enhanced output</span></td>
+            </tr>
+            <tr>
+              <td><span class="tech-badge is-teal">GET</span></td>
+              <td><code>/api/v1/jobs/{id}/export</code></td>
+              <td><span class="it">esporta pacchetto ZIP Dual-Output (Originale + Enhanced)</span><span class="en">export Dual-Output ZIP bundle (Original + Enhanced)</span></td>
             </tr>
           </tbody>
         </table>

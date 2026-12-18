@@ -781,6 +781,183 @@ function initScrollFX() {
   }
 }
 
+const GITHUB_REPO = 'marcoand75/MinimaxH3-Studio';
+const RELEASE_CACHE_KEY = STORAGE_PREFIX + 'gh_latest_release_v1';
+const RELEASE_CACHE_TTL_MS = 10 * 60 * 1000;
+let LATEST_RELEASE_DATA = null;
+
+function formatReleaseDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Intl.DateTimeFormat(LANG === 'en' ? 'en-US' : 'it-IT', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    }).format(new Date(iso));
+  } catch (error) {
+    return iso.slice(0, 10);
+  }
+}
+
+function formatBytesMb(bytes) {
+  if (!bytes || typeof bytes !== 'number') return '';
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function extractReleaseBullets(body, lang) {
+  if (!body) return [];
+  const text = String(body).replace(/\r\n/g, '\n');
+  const itMatch = text.match(/##\s*Italiano\b([\s\S]*?)(?=\n##\s|$)/i);
+  const enMatch = text.match(/##\s*English\b([\s\S]*?)(?=\n##\s|$)/i);
+  const section = lang === 'en'
+    ? (enMatch?.[1] || text)
+    : (itMatch?.[1] || text);
+  return section
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith('- '))
+    .map((line) => line.slice(2).replace(/\*\*(.*?)\*\*/g, '$1').replace(/`([^`]+)`/g, '$1').trim())
+    .slice(0, 6);
+}
+
+function renderGitHubRelease(rel) {
+  if (!rel || !rel.tag_name) return;
+  const ver = String(rel.tag_name).replace(/^v/i, '');
+  const dateLabel = formatReleaseDate(rel.published_at || rel.created_at);
+  const assets = Array.isArray(rel.assets) ? rel.assets : [];
+  const portable = assets.find((a) => /portable.*\.zip$/i.test(a.name)) || assets.find((a) => /\.zip$/i.test(a.name));
+  const installerExe = assets.find((a) => /\.exe$/i.test(a.name));
+  const wheels = assets.find((a) => /wheels.*\.zip$/i.test(a.name));
+  const secondaryAsset = installerExe || wheels;
+
+  document.querySelectorAll('[data-gh-release="kicker"]').forEach((el) => {
+    el.textContent = LANG === 'en'
+      ? `Version ${ver} · Windows 10/11 x64`
+      : `Versione ${ver} · Windows 10/11 x64`;
+  });
+
+  document.querySelectorAll('[data-gh-release="badge"]').forEach((el) => {
+    el.textContent = dateLabel
+      ? `Release ${rel.tag_name} · ${dateLabel}`
+      : `Release ${rel.tag_name}`;
+  });
+
+  document.querySelectorAll('[data-gh-release="portable"]').forEach((el) => {
+    if (portable?.browser_download_url) {
+      el.setAttribute('href', portable.browser_download_url);
+      const sz = formatBytesMb(portable.size);
+      el.textContent = LANG === 'en'
+        ? `⬇ Portable package (.zip${sz ? ' · ' + sz : ''})`
+        : `⬇ Pacchetto portable (.zip${sz ? ' · ' + sz : ''})`;
+    } else if (rel.html_url) {
+      el.setAttribute('href', rel.html_url);
+    }
+  });
+
+  document.querySelectorAll('[data-gh-release="secondary"]').forEach((el) => {
+    if (secondaryAsset?.browser_download_url) {
+      el.setAttribute('href', secondaryAsset.browser_download_url);
+      const sz = formatBytesMb(secondaryAsset.size);
+      if (installerExe) {
+        el.textContent = LANG === 'en'
+          ? `⬇ Installer (.exe${sz ? ' · ' + sz : ''})`
+          : `⬇ Installer (.exe${sz ? ' · ' + sz : ''})`;
+      } else {
+        el.textContent = LANG === 'en'
+          ? `⬇ Offline wheels (.zip${sz ? ' · ' + sz : ''})`
+          : `⬇ Dipendenze offline (wheels.zip${sz ? ' · ' + sz : ''})`;
+      }
+    } else if (rel.html_url) {
+      el.setAttribute('href', rel.html_url);
+    }
+  });
+
+  document.querySelectorAll('[data-gh-release="note"]').forEach((el) => {
+    const linkLabel = LANG === 'en' ? `View release ${rel.tag_name} on GitHub` : `Vedi release ${rel.tag_name} su GitHub`;
+    const prefix = LANG === 'en'
+      ? `Live latest GitHub release: ${rel.name || rel.tag_name}.`
+      : `Ultima release letta live da GitHub: ${rel.name || rel.tag_name}.`;
+    el.textContent = '';
+    el.appendChild(document.createTextNode(prefix + ' '));
+    if (rel.html_url) {
+      const a = document.createElement('a');
+      a.href = rel.html_url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = linkLabel + ' →';
+      el.appendChild(a);
+    }
+  });
+
+  document.querySelectorAll('[data-gh-release="notes-box"]').forEach((box) => {
+    const bullets = extractReleaseBullets(rel.body, LANG);
+    const titleEl = box.querySelector('[data-gh-notes-title]');
+    const listEl = box.querySelector('[data-gh-notes-list]');
+    const linkEl = box.querySelector('[data-gh-notes-link]');
+    if (titleEl) {
+      titleEl.textContent = LANG === 'en'
+        ? `What's new in ${rel.tag_name}${dateLabel ? ' (' + dateLabel + ')' : ''}`
+        : `Novità nella release ${rel.tag_name}${dateLabel ? ' (' + dateLabel + ')' : ''}`;
+    }
+    if (listEl) {
+      listEl.innerHTML = '';
+      bullets.forEach((b) => {
+        const li = document.createElement('li');
+        li.textContent = b;
+        listEl.appendChild(li);
+      });
+    }
+    if (linkEl && rel.html_url) {
+      linkEl.href = rel.html_url;
+      linkEl.textContent = LANG === 'en'
+        ? `Full notes & assets for ${rel.tag_name} on GitHub →`
+        : `Note complete e asset ${rel.tag_name} su GitHub →`;
+    }
+    box.hidden = bullets.length === 0 && !rel.html_url;
+  });
+}
+
+async function initGitHubRelease() {
+  const targets = document.querySelectorAll('[data-gh-release]');
+  if (!targets.length) return;
+
+  try {
+    const raw = sessionStorage.getItem(RELEASE_CACHE_KEY);
+    if (raw) {
+      const cached = JSON.parse(raw);
+      if (cached && cached.ts && Date.now() - cached.ts < RELEASE_CACHE_TTL_MS && cached.data) {
+        LATEST_RELEASE_DATA = cached.data;
+        renderGitHubRelease(LATEST_RELEASE_DATA);
+        return;
+      }
+    }
+  } catch (error) {
+    /* ignore sessionStorage errors */
+  }
+
+  try {
+    const res = await fetch(`https://api.github.com/repos/${GITHUB_REPO}/releases/latest`, {
+      headers: { Accept: 'application/vnd.github+json' },
+    });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (!data || !data.tag_name) return;
+    LATEST_RELEASE_DATA = data;
+    try {
+      sessionStorage.setItem(RELEASE_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+    } catch (error) {
+      /* ignore quota errors */
+    }
+    renderGitHubRelease(LATEST_RELEASE_DATA);
+  } catch (error) {
+    /* network unavailable: keep safe static fallback */
+  }
+}
+
+document.addEventListener('h3:languagechange', () => {
+  if (LATEST_RELEASE_DATA) renderGitHubRelease(LATEST_RELEASE_DATA);
+});
+
 function init() {
   // applyLang/applyTheme per prime: impostano lingua e tema prima dei componenti.
   applyLang();
@@ -795,6 +972,7 @@ function init() {
     initReveals,
     initLightbox,
     initScrollFX,
+    initGitHubRelease,
   ].forEach((fn) => {
     try {
       fn();

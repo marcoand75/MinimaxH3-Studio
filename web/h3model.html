@@ -189,6 +189,18 @@
         <p><span class="it">Tag <code>&lt;d&gt;</code> per parlato sincronizzato labiale. Il personaggio parla davvero.</span><span class="en"><code>&lt;d&gt;</code> tags for lip-synced speech. The character actually speaks.</span></p>
         <div class="feature-tags"><span class="kw">&lt;d&gt;</span><span class="kw is-sec-b">Lip-sync</span></div>
       </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/></svg></div>
+        <h3><span class="it">Character Swap (Viggle Remake)</span><span class="en">Character Swap (Viggle Remake)</span></h3>
+        <p><span class="it">Sostituisce la persona in un video sorgente preservando movimenti, luce, camera e audio originale (<code>17n+5</code> da 90 a 345 frame a 24 fps).</span><span class="en">Replaces the person in a source video preserving motion, lighting, camera and original audio (<code>17n+5</code>, 90 to 345 frames at 24 fps).</span></p>
+        <div class="feature-tags"><span class="kw">Char Swap</span><span class="kw is-sec-b">GGUF Q4_K_M</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <h3><span class="it">Post-Processing Dual-Output</span><span class="en">Dual-Output Post-Processing</span></h3>
+        <p><span class="it">Pass 2 disaccoppiato dopo <code>POST /free</code>: Upscale 2x (RealESRGAN_x2plus / RelayVSR) + RIFE 48/60 fps con video originale e enhanced affiancati.</span><span class="en">Decoupled Pass 2 after <code>POST /free</code>: 2x Upscale (RealESRGAN_x2plus / RelayVSR) + RIFE 48/60 fps with original &amp; enhanced saved side by side.</span></p>
+        <div class="feature-tags"><span class="kw">RealESRGAN 2x</span><span class="kw is-sec-b">RIFE VFI</span></div>
+      </article>
     </div>
   </section>
 
@@ -228,6 +240,18 @@
             <td><span class="it">Solo prompt</span><span class="en">Prompt only</span></td>
             <td><span class="it">Generazione pura da testo, concept art, ideazione</span><span class="en">Pure text-to-video, concept art, ideation</span></td>
             <td><span class="kw is-violet">Disponibile</span></td>
+          </tr>
+          <tr>
+            <td><b>Character Swap (Viggle Remake)</b></td>
+            <td><span class="it">Video sorgente + persona (<code>ref_1</code>) + accessori/ambiente opzionali</span><span class="en">Source video + person (<code>ref_1</code>) + optional outfit/env refs</span></td>
+            <td><span class="it">Sostituzione personaggio su 8 GB VRAM (<code>h3_char_swap_api.json</code>, audio preservato)</span><span class="en">Character replacement on 8 GB VRAM (<code>h3_char_swap_api.json</code>, audio preserved)</span></td>
+            <td><span class="kw is-teal"><span class="it">Nuovo</span><span class="en">New</span></span></td>
+          </tr>
+          <tr>
+            <td><b>Post-Processing Pass 2</b></td>
+            <td><span class="it">Video MP4 generato da qualsiasi flusso (automatico o on-demand)</span><span class="en">MP4 video from any workflow (automatic or on-demand)</span></td>
+            <td><span class="it">Upscale 2x + RIFE 48/60 fps in coda singola Dual-Output (<code>h3_postprocess_api.json</code>)</span><span class="en">2x Upscale + RIFE 48/60 fps on single Dual-Output queue (<code>h3_postprocess_api.json</code>)</span></td>
+            <td><span class="kw is-cyan"><span class="it">Globale</span><span class="en">Global</span></span></td>
           </tr>
         </tbody>
       </table>

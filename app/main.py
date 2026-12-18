@@ -34,6 +34,7 @@ from app.projects import ProjectStore
 from app.resource_library import ResourceLibraryStore
 from app.supervisor import ComfyEngineSupervisor
 from app.telemetry import HardwareTelemetry
+from app.updater import get_current_version
 from app.workflow_builder import H3WorkflowBuilder, build_postprocess_graph, compute_h3_char_swap_frames
 from app.workflow_nodes import label_for, stage_info
 
@@ -440,7 +441,7 @@ async def lifespan(app: FastAPI):
     await supervisor.stop_async_safe()
 
 
-app = FastAPI(title="MiniMax H3 Studio & API Server", version="1.2.0", lifespan=lifespan)
+app = FastAPI(title="MiniMax H3 Studio & API Server", version=get_current_version(), lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -1382,7 +1383,9 @@ async def serve_output_video_in_subfolder(subfolder: str, filename: str):
 
 @app.get("/api/v1/config", dependencies=[Depends(verify_api_key)])
 async def get_config():
-    return config_store.data.model_dump()
+    data = config_store.data.model_dump()
+    data["app_version"] = get_current_version()
+    return data
 
 
 @app.patch("/api/v1/config", dependencies=[Depends(verify_api_key)])

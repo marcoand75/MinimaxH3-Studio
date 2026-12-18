@@ -285,7 +285,7 @@
     </div>
     <div class="highlight-box reveal">
       <h3><span class="it">Architetture supportate</span><span class="en">Supported architectures</span></h3>
-      <p><span class="it"><b>Stable Diffusion</b>: 1.5, 2.1, XL, 3, Turbo, LCM<br><b>Flux</b>: Schnell, Dev, Schnell-GGUF<br><b>MiniMax H3</b>: Ref2VA, FL2VA, T2VA (nativo + GGUF)<br><b>Hunyuan Video</b>, <b>LTX Video</b>, <b>Wan</b>, <b>CogVideoX</b>, <b>Pyramid Flow</b><br><b>Audio</b>: RVC, Bark, AudioLDM, MusicGen, MiniMax H3 Audio VAE</span><span class="en"><b>Stable Diffusion</b>: 1.5, 2.1, XL, 3, Turbo, LCM<br><b>Flux</b>: Schnell, Dev, Schnell-GGUF<br><b>MiniMax H3</b>: Ref2VA, FL2VA, T2VA (native + GGUF)<br><b>Hunyuan Video</b>, <b>LTX Video</b>, <b>Wan</b>, <b>CogVideoX</b>, <b>Pyramid Flow</b><br><b>Audio</b>: RVC, Bark, AudioLDM, MusicGen, MiniMax H3 Audio VAE</span></p>
+      <p><span class="it"><b>Stable Diffusion</b>: 1.5, 2.1, XL, 3, Turbo, LCM<br><b>Flux</b>: Schnell, Dev, Schnell-GGUF<br><b>MiniMax H3</b>: Ref2VA, FL2VA, T2VA, <b>Character Swap (Viggle Remake GGUF/INT8)</b><br><b>Post-Processing Pass 2</b>: <b>RealESRGAN 2x</b>, <b>RelayVSR</b>, <b>RIFE VFI (48/60 fps)</b><br><b>Audio</b>: MiniMax H3 Audio VAE + passthrough audio sorgente (VHS)</span><span class="en"><b>Stable Diffusion</b>: 1.5, 2.1, XL, 3, Turbo, LCM<br><b>Flux</b>: Schnell, Dev, Schnell-GGUF<br><b>MiniMax H3</b>: Ref2VA, FL2VA, T2VA, <b>Character Swap (Viggle Remake GGUF/INT8)</b><br><b>Pass 2 Post-Processing</b>: <b>RealESRGAN 2x</b>, <b>RelayVSR</b>, <b>RIFE VFI (48/60 fps)</b><br><b>Audio</b>: MiniMax H3 Audio VAE + source audio passthrough (VHS)</span></p>
     </div>
   </section>
 
@@ -322,6 +322,18 @@
         <p><span class="it">Gestore custom nodes integrato: installa, aggiorna, disabilita nodi con un click. Preinstallato nel setup.</span><span class="en">Integrated custom node manager: install, update, disable nodes in one click. Preinstalled in setup.</span></p>
         <div class="feature-tags"><span class="kw">Manager</span><span class="kw is-sec-b">Auto-update</span></div>
       </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5"/><path d="M4 20L21 3"/><path d="M21 16v5h-5"/><path d="M15 15l6 6"/></svg></div>
+        <h3><span class="it">ComfyUI-Viggle-Remake</span><span class="en">ComfyUI-Viggle-Remake</span></h3>
+        <p><span class="it">Nodi <code>RemakeConditioning</code>, <code>RemakeKeyframeUntil</code>, <code>RemakeNoise</code> per il template Character Swap su GGUF/INT8.</span><span class="en"><code>RemakeConditioning</code>, <code>RemakeKeyframeUntil</code>, <code>RemakeNoise</code> nodes for the GGUF/INT8 Character Swap template.</span></p>
+        <div class="feature-tags"><span class="kw">Char Swap</span><span class="kw is-sec-b">17n+5</span></div>
+      </article>
+      <article class="feature-card">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+        <h3><span class="it">VideoHelperSuite &amp; Frame-Interpolation</span><span class="en">VideoHelperSuite &amp; Frame-Interpolation</span></h3>
+        <p><span class="it"><code>VHS_LoadVideo</code>, <code>VHS_VideoCombine</code> e <code>RIFE VFI</code> per estrazione frame a 24 fps, passthrough audio, Upscale 2x e 48/60 fps nel Pass 2.</span><span class="en"><code>VHS_LoadVideo</code>, <code>VHS_VideoCombine</code> and <code>RIFE VFI</code> for 24 fps extraction, audio passthrough, 2x Upscale and 48/60 fps in Pass 2.</span></p>
+        <div class="feature-tags"><span class="kw">VHS</span><span class="kw is-sec-b">RIFE VFI</span></div>
+      </article>
     </div>
   </section>
 
@@ -335,7 +347,7 @@
     </div>
     <div class="cta-section reveal">
       <h3><span class="it">Tutto questo, pronto all'uso in MiniMax H3 Studio</span><span class="en">All this, ready-to-use in MiniMax H3 Studio</span></h3>
-      <p><span class="it">Non devi installare ComfyUI, cercare nodi, configurare workflow. Il setup fa tutto: scarica i pesi, preinstalla i custom nodes, costruisce il grafo Ref2VA. Tu apri lo Studio e generi.</span><span class="en">You don't install ComfyUI, hunt for nodes, configure workflows. Setup does it all: downloads weights, preinstalls custom nodes, builds the Ref2VA graph. You open Studio and generate.</span></p>
+      <p><span class="it">Non devi installare ComfyUI, cercare nodi o configurare workflow. Il setup rileva i pesi, preinstalla i custom nodes e costruisce automaticamente i grafi <code>Ref2VA</code>, <code>Character Swap</code> e <code>Post-Processing Pass 2</code>.</span><span class="en">You don't install ComfyUI, hunt for nodes or configure workflows. Setup detects weights, preinstalls custom nodes and builds the <code>Ref2VA</code>, <code>Character Swap</code> and <code>Pass 2 Post-Processing</code> graphs automatically.</span></p>
       <div class="cta">
         <a class="btn primary" href="download.html" data-i18n="download.btn.portable">Scarica MiniMax H3 Studio</a>
         <a class="btn ghost" href="engine.html" data-i18n="nav.engine">Vedi il motore completo</a>
