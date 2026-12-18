@@ -30,9 +30,11 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
         self.assertNotIn("ref_2", wf1["110"]["inputs"])
 
         wf3 = build_char_swap_graph(
-            tpl, "swap test", "src.mp4", ["p1.png", "p2.png", "p3.png"], frames=124, use_int8=True
+            tpl, "swap test", "src.mp4", ["p1.png", "p2.png", "p3.png"], frames=124, use_int8=True, pins="0"
         )
         self.assertEqual(wf3["100"]["class_type"], "UNETLoader")
+        self.assertEqual(wf3["110"]["inputs"]["pins"], "0")
+        self.assertEqual(wf3["115"]["inputs"]["sigmas"], "1.0, 0.990476, 0.965243, 0.923077, 0.8, 0.631579, 0.0")
         self.assertIn("106", wf3)
         self.assertIn("107", wf3)
         self.assertEqual(wf3["106"]["inputs"]["image"], "p2.png")
@@ -43,6 +45,9 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
         wf_fast = build_postprocess_graph(tpl, "orig.mp4", upscale_mode="fast_2x", rife_mode="2x_48fps")
         self.assertEqual(wf_fast["201"]["inputs"]["model_name"], "RealESRGAN_x2plus.pth")
         self.assertEqual(wf_fast["204"]["inputs"]["frame_rate"], 48)
+        wf_fb = build_postprocess_graph(tpl, "orig.mp4", upscale_mode="relayvsr_2x", rife_mode="60fps")
+        self.assertEqual(wf_fb["201"]["class_type"], "UpscaleModelLoader")
+        self.assertEqual(wf_fb["204"]["inputs"]["frame_rate"], 60)
 
         wf_none = build_postprocess_graph(tpl, "orig.mp4", upscale_mode="none", rife_mode="none")
         self.assertNotIn("201", wf_none)

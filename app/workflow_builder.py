@@ -119,6 +119,7 @@ class H3WorkflowBuilder:
             ))
             short_edge = int(overrides.get("short_edge") or 480)
             seed = int(overrides.get("seed") if overrides.get("seed") is not None else -1)
+            pins = str(overrides.get("pins") or "").strip()
             wf_cs = build_char_swap_graph(
                 cs_tpl,
                 prompt=prompt,
@@ -128,6 +129,7 @@ class H3WorkflowBuilder:
                 short_edge=short_edge,
                 seed=seed,
                 use_int8=use_int8,
+                pins=pins,
             )
             # Risolvi nomi file reali dagli slot configurati
             slot_unet = "char_swap_unet_int8" if use_int8 else "char_swap_unet"
@@ -708,6 +710,7 @@ def build_char_swap_graph(
     short_edge: int = 480,
     seed: int = -1,
     use_int8: bool = False,
+    pins: str = "",
 ) -> Dict[str, Any]:
     """Costruisce il grafo API per Character Swap (Viggle Remake GGUF/INT8)."""
     if not ref_images:
@@ -722,6 +725,7 @@ def build_char_swap_graph(
     wf["104"]["inputs"]["video"] = source_video_filename
     wf["104"]["inputs"]["frame_load_cap"] = int(frames)
     wf["110"]["inputs"]["prompt"] = prompt or ""
+    wf["110"]["inputs"]["pins"] = pins or ""
     wf["110"]["inputs"]["frames"] = max(90, int(frames))
     wf["110"]["inputs"]["short_edge"] = int(short_edge)
     wf["113"]["inputs"]["seed"] = random.randint(0, 2**31 - 1) if seed < 0 else int(seed)
@@ -755,16 +759,9 @@ def build_postprocess_graph(
     wf["204"]["inputs"]["filename_prefix"] = filename_prefix
 
     frames_ref: List[Any] = ["200", 0]
-    if upscale_mode == "fast_2x":
+    if upscale_mode in ("fast_2x", "relayvsr_2x"):
         wf["201"]["inputs"]["model_name"] = "RealESRGAN_x2plus.pth"
         wf["202"]["inputs"]["image"] = frames_ref
-        frames_ref = ["202", 0]
-    elif upscale_mode == "relayvsr_2x":
-        wf.pop("201", None)
-        wf["202"] = {
-            "class_type": "RelayVSR",
-            "inputs": {"image": frames_ref, "scale": 2},
-        }
         frames_ref = ["202", 0]
     else:
         wf.pop("201", None)

@@ -316,13 +316,14 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div class="step4-grid">
 <div><label for="f-cs-frames">Frame target (17n+5 a 24 fps)</label><select id="f-cs-frames" class="fld"><option value="90">90 frame (~3.75s)</option><option value="107">107 frame (~4.45s)</option><option value="124" selected>124 frame (~5.16s · Max 8 GB)</option><option value="141">141 frame (~5.87s · 12+ GB)</option><option value="158">158 frame (~6.58s · 16+ GB)</option></select><span class="hint">Clamped automaticamente alla durata del video sorgente (minimo 90 frame).</span></div>
 <div><label for="f-cs-short-edge">Risoluzione lato corto (short_edge)</label><select id="f-cs-short-edge" class="fld"><option value="480" selected>480 px (Default 8 GB VRAM)</option><option value="576">576 px (Bilanciato 12 GB)</option><option value="720">720 px (Alta 16+ GB)</option></select><span class="hint">Lato corto del video generato.</span></div>
+<div><label for="f-cs-pins">Ancoraggio Reference (pins)</label><select id="f-cs-pins" class="fld"><option value="">Solo riferimento (consigliato per foto diverse)</option><option value="0">Ancora al frame 0 (se ref_1 ricalca il frame iniziale)</option></select><span class="hint">Su Q4_K_M l'ancoraggio al frame 0 rafforza l'identità iniziale.</span></div>
 <div style="display:flex;align-items:center;gap:8px;padding-top:18px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="f-cs-int8"/><span>Usa UNet INT8 ConvRot (21 GB, &ge; 16 GB VRAM)</span></label></div>
 </div>
 </div>
 <div id="postprocess-global-group" class="step4-group" style="margin-top:.85rem;border-top:1px dashed var(--app-border);padding-top:.75rem">
 <h4 class="step4-group-title">✨ Post-Processing Globale (Pass 2 Disaccoppiato · Dual-Output)</h4>
 <div class="step4-grid">
-<div><label for="f-upscale-mode">Upscale Video (Pass 2)</label><select id="f-upscale-mode" class="fld"><option value="none" selected>Nessuno (originale)</option><option value="fast_2x">Fast 2x (RealESRGAN - 8GB Safe)</option><option value="relayvsr_2x">AI Video 2x (RelayVSR - Opzionale)</option></select><span class="hint">Eseguito dopo POST /free a VRAM libera.</span></div>
+<div><label for="f-upscale-mode">Upscale Video (Pass 2)</label><select id="f-upscale-mode" class="fld"><option value="none" selected>Nessuno (originale)</option><option value="fast_2x">Fast 2x (RealESRGAN_x2plus - 8GB Safe)</option></select><span class="hint">Eseguito dopo POST /free a VRAM libera.</span></div>
 <div><label for="f-rife-mode">Interpolazione Framerate (RIFE)</label><select id="f-rife-mode" class="fld"><option value="none" selected>Originale (24 fps)</option><option value="2x_48fps">Fluido 2x (48 fps)</option><option value="60fps">Cinema / Web (60 fps)</option></select><span class="hint">Preserva durata e sincronia audio originale.</span></div>
 <div class="hint" style="grid-column:1/-1;margin-top:.2rem">ℹ️ Verranno salvati entrambi i file: il video originale e, in automatico al termine, la versione upscalata/interpolata affiancata nello Storico.</div>
 </div>
@@ -895,7 +896,7 @@ browser:{open:false,targetSlot:'',currentPath:'C:\\\\',parent:'C:\\\\',entries:[
 promptLibrary:null,templates:[],presets:[],identityFlags:[],sceneUsageOptions:[],cameraOptions:[],lightingOptions:[],musicOptions:[],styleOptions:[],avatarBgOptions:[],avatarFramingOptions:[],avatarModeOptions:[],avatarLayoutOptions:[],
 pb:{template:'character_scene',roles:{},userRoles:{},preserve:{face:true,outfit:false,body:false},sceneUse:'reference',camera:'push',lighting:'volumetric',music:'ambient',style:'live_action',action:'',speechText:'',avatarEnabled:false,avatarLayout:'fullscreen',avatarBg:'keep_photo',avatarFraming:'auto',avatarMode:'presenter',textOverlay:'',titleTracks:[],extra:''},
 promptEdited:false,extraSlots:0,
-genForm:{prompt:'',quality_preset:'balanced',arch_mode:'auto',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'int8',scheduler:'simple',text_encoder_mode:'nvfp4',ref_image_size:'',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[],upscale_mode:'none',rife_mode:'none',char_swap_frames:124,char_swap_short_edge:480,char_swap_use_int8:false},
+genForm:{prompt:'',quality_preset:'balanced',arch_mode:'auto',use_turbo_lora:'false',quality_mode:'full',video_vae_mode:'int8',scheduler:'simple',text_encoder_mode:'nvfp4',ref_image_size:'',steps:20,duration_sec:10.0,model_profile:'standard',aspect_ratio:'9:16 (Portrait Widescreen)',megapixels:0.4,seed:-1,enabled_enhancers:[],upscale_mode:'none',rife_mode:'none',char_swap_frames:124,char_swap_short_edge:480,char_swap_pins:'',char_swap_use_int8:false},
 tier:null,openCats:{},
 modifiers:{m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},
 rules:{text_encoder_device:'cpu',attention_backend:'sage',reserve_vram:0.9,ref_resize:{enabled:true,max_megapixels:1.0}}
@@ -1301,7 +1302,41 @@ function buildComposedPrompt(lib,params){
 
   var out=['subject_definitions:'];
   if(params.genForm&&params.genForm.arch_mode==='char_swap'){
-    out.push('* video_1: <Video 1> source clip motion, framing, and original audio.');
+    out.push('<Video 1> is the source video for the editing task: continuous scene whose camera framing, motion, timing, background and audio are kept.');
+    for(var csi=0;csi<n;csi++){
+      var csDesc=(ordered[csi].img&&ordered[csi].img.libDesc)?h3Norm(ordered[csi].img.libDesc):('the target appearance shown in <Picture '+(csi+1)+'>');
+      if(csi===0){
+        out.push('<Picture 1> defines <Subject 1>, '+csDesc+'. <Subject 1> completely replaces the main person seen in <Video 1> in every frame.');
+      }else{
+        var csRole=rolesLib[ordered[csi].roleId]||{definition:ordered[csi].roleId};
+        out.push('<Picture '+(csi+1)+'> provides '+h3Norm(csRole.definition)+': '+csDesc+'.');
+      }
+    }
+    var csAction=h3Norm(params.pb.action||'performs the exact motion, poses, expressions and timing of the person in <Video 1>');
+    out.push(
+      '',
+      'summary: [video editing + character replacement] The target video is an edited version of <Video 1> in which the main person becomes <Subject 1>, looking exactly as in <Picture 1>'+(n>1?' with the attributes from the additional reference pictures':'')+'. The camera movement, motion, timing, background and environment of <Video 1> are kept.',
+      '',
+      'retention_analysis:',
+      '<Video 1> (source video editing): fully_preserved - the continuous shot, camera framing and movement, background environment, lighting mood, motion and timing are copied frame for frame. Only the main person is replaced by <Subject 1>.',
+      '<Picture 1> (appears in [Shot 1]): reference - the identity, face, hair, outfit and proportions of <Subject 1> are taken faithfully from <Picture 1>.'
+    );
+    for(var csk=1;csk<n;csk++){
+      out.push('<Picture '+(csk+1)+'> (appears in [Shot 1]): reference - apply the visual details from <Picture '+(csk+1)+'> onto the target video.');
+    }
+    out.push(
+      '<Subject 1> (appears in [Shot 1]): fully_preserved - the face, hair, outfit and appearance of <Subject 1> from <Picture 1> stay identical in every frame from start to finish, replacing the original person of <Video 1>.',
+      '',
+      'detailed_description:',
+      style+'. [Shot 1] From 00:00.000 to the end of the clip, <Subject 1> from <Picture 1> '+csAction+'. In every frame, the original person of <Video 1> is completely replaced by <Subject 1> matching <Picture 1>, while the surrounding environment, lighting and camera motion remain identical to <Video 1>.',
+      '',
+      'overall_soundscape:',
+      'The source soundtrack from <Video 1> continues cleanly throughout.',
+      '',
+      'non_diegetic_music:',
+      'N/A'
+    );
+    return out.join('\n');
   }
   for(var i=0;i<n;i++){
     var rId=ordered[i].roleId;
@@ -1524,6 +1559,7 @@ async function submitGeneration(){
         source_video:(archMode==='char_swap'&&state.sourceVideo)?state.sourceVideo.filename:'',
         frames:archMode==='char_swap'?Number(state.genForm.char_swap_frames||124):undefined,
         short_edge:archMode==='char_swap'?Number(state.genForm.char_swap_short_edge||480):undefined,
+        pins:archMode==='char_swap'?String(state.genForm.char_swap_pins||''):'',
         char_swap_use_int8:archMode==='char_swap'?!!state.genForm.char_swap_use_int8:false,
         upscale_mode:state.genForm.upscale_mode||'none',
         rife_mode:state.genForm.rife_mode||'none',
@@ -3381,7 +3417,7 @@ function renderHistoryDetailHtml(j){
       +'</div></div>';
   }else{
     var failNote=(j.postprocess_status==='failed')?'<div class="hint" style="color:var(--status-danger)">⚠ Ultimo Pass 2 fallito (originale salvo). Puoi riprovare qui sotto:</div>':'';
-    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processing On-Demand</span></div><div style="display:flex;flex-direction:column;gap:8px;padding:4px 0">'+failNote+'<select class="fld" id="pp-up-'+esc(j.job_id)+'"><option value="fast_2x">Upscale Fast 2x (RealESRGAN)</option><option value="relayvsr_2x">AI Video 2x (RelayVSR)</option><option value="none">Nessun Upscale</option></select><select class="fld" id="pp-rife-'+esc(j.job_id)+'"><option value="2x_48fps">RIFE 2x (48 fps)</option><option value="60fps">RIFE (60 fps)</option><option value="none">Mantieni 24 fps</option></select><button type="button" class="btn btn-primary btn-sm" data-act="run-postprocess" data-id="'+esc(j.job_id)+'">✨ Applica Upscale / RIFE</button></div></div>';
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processing On-Demand</span></div><div style="display:flex;flex-direction:column;gap:8px;padding:4px 0">'+failNote+'<select class="fld" id="pp-up-'+esc(j.job_id)+'"><option value="fast_2x">Upscale Fast 2x (RealESRGAN_x2plus)</option><option value="none">Nessun Upscale</option></select><select class="fld" id="pp-rife-'+esc(j.job_id)+'"><option value="2x_48fps">RIFE 2x (48 fps)</option><option value="60fps">RIFE (60 fps)</option><option value="none">Mantieni 24 fps</option></select><button type="button" class="btn btn-primary btn-sm" data-act="run-postprocess" data-id="'+esc(j.job_id)+'">✨ Applica Upscale / RIFE</button></div></div>';
   }
   var videosGrid='<div class="history-dual-videos">'
     +'<div class="history-preview-box"><div class="history-preview-head"><span>🎬 Originale · '+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><a class="btn btn-secondary btn-sm" href="/api/v1/jobs/'+esc(j.job_id)+'/export" download>📦 ZIP</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls muted playsinline preload="metadata"></video><div class="frame-extract-bar"><button type="button" class="btn btn-secondary btn-sm" data-act="extract-frames" data-id="'+esc(j.job_id)+'">🎞️ '+esc(t('history.extract_frames'))+'</button></div>'+renderJobFramesHtml(j.job_id)+'</div>'
@@ -4210,6 +4246,7 @@ function applySmartPreset(v){
   var csBox=document.getElementById('char-swap-params'); if(csBox) csBox.hidden=(state.genForm.arch_mode!=='char_swap');
   var fcsf=document.getElementById('f-cs-frames'); if(fcsf) fcsf.value=String(state.genForm.char_swap_frames||124);
   var fcsse=document.getElementById('f-cs-short-edge'); if(fcsse) fcsse.value=String(state.genForm.char_swap_short_edge||480);
+  var fcsp=document.getElementById('f-cs-pins'); if(fcsp) fcsp.value=String(state.genForm.char_swap_pins||'');
   var fcsi=document.getElementById('f-cs-int8'); if(fcsi) fcsi.checked=!!state.genForm.char_swap_use_int8;
   var fum=document.getElementById('f-upscale-mode'); if(fum) fum.value=state.genForm.upscale_mode||'none';
   var frm=document.getElementById('f-rife-mode'); if(frm) frm.value=state.genForm.rife_mode||'none';
@@ -4382,6 +4419,7 @@ async function init(){
     safeOn('f-arch-mode','onchange',function(){ state.genForm.arch_mode=this.value||'auto'; if(typeof window.syncEnhCompat==='function') window.syncEnhCompat(); var csBox=document.getElementById('char-swap-params'); if(csBox) csBox.hidden=(state.genForm.arch_mode!=='char_swap'); renderStepPanels(); });
     safeOn('f-cs-frames','onchange',function(){ state.genForm.char_swap_frames=parseInt(this.value,10)||124; });
     safeOn('f-cs-short-edge','onchange',function(){ state.genForm.char_swap_short_edge=parseInt(this.value,10)||480; });
+    safeOn('f-cs-pins','onchange',function(){ state.genForm.char_swap_pins=this.value||''; });
     safeOn('f-cs-int8','onchange',function(){ state.genForm.char_swap_use_int8=!!this.checked; });
     safeOn('f-upscale-mode','onchange',function(){ state.genForm.upscale_mode=this.value||'none'; });
     safeOn('f-rife-mode','onchange',function(){ state.genForm.rife_mode=this.value||'none'; });
