@@ -4,6 +4,24 @@ Tutte le modifiche rilevanti a questo progetto sono documentate in questo file.
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
+## [1.3.1] — 2026-12-18
+
+### Aggiunto & Risolto
+
+- **Multilingua completo IT/EN in App UI ([app/ui/index.html](app/ui/index.html), [app/ui/static/i18n.json](app/ui/static/i18n.json)):**
+  - Aggiunte tutte le chiavi IT/EN mancanti per l'intera sezione **Configurazione** (`#view-settings`: subtab, Hardware/VRAM/RAM/NSFW, Bundle/LoRA catalogo, Motore AIMDO e H3-Optimizations, AI Assistant AIMODE, Scanner modelli/Percorsi/Setup, Versione & Aggiornamenti GitHub), **Studio Step 2/4/5** (Qualità & Preset, Comportamento Motore, Character Swap, Post-Processing Pass 2, Parametri Tecnici Avanzati, pulsanti AI, Console), **Storico Pass 2** e modale **Task & Download**.
+  - Aggiornato `setLang()` per ri-renderizzare anche catalogo Hardware/LoRA (`renderSetupCatalog`), Enhancer Step 4 (`renderStep4Enhancers`) e `applySmartPreset` al cambio lingua.
+- **Fix durata Character Swap (`17n+5`) & Storico ([app/ui/index.html](app/ui/index.html), [app/workflow_builder.py](app/workflow_builder.py)):**
+  - Sincronizzato automaticamente `char_swap_frames` con `duration_sec` da Step 3 (`M4`), caricamento video sorgente (`Step 2`) e apertura progetti salvati (`csFramesManual`), e sincronizzato `Durata (s)` al cambio manuale di `#f-cs-frames` (es. `10 s` → `243 frame` su video da `11 s`).
+  - Ripristinati `sourceVideo` e parametri Character Swap in `reloadJob()`; corretta l'etichetta architettura (`Character Swap`) e la durata reale nello Storico.
+  - Supportato il calcolo `duration_sec` → `17n+5` fino a `345` frame in `H3WorkflowBuilder.build` quando `frames` non è specificato esplicitamente.
+- **Sito Web live GitHub Releases & Sync Versione ([web/](web/), [app/main.py](app/main.py)):**
+  - Aggiunta lettura live dell'ultima release tramite GitHub API in `web/assets/site.js` (`initGitHubRelease`) su `index.html` e `download.html`, eliminando le versioni statiche hardcoded.
+  - Aggiornate tutte le pagine tecniche del sito (`h3model.html`, `architecture.html`, `comfyui.html`, `models.html`, `api.html`, `assets/i18n.js`) con `Character Swap`, `Post-Processing Pass 2`, custom nodes ed endpoint REST.
+  - Sincronizzato `FastAPI` e `/api/v1/config` (`app_version`) con `VERSION` via `get_current_version()`.
+- **Git & Test:**
+  - Aggiunta `models/` in [`.gitignore`](.gitignore) per evitare il tracciamento di file modello locali scaricati; sostituiti `font-size` inline con token CSS del design system e rese robuste le opzioni DOM nei test JS (`7/7` file JS e `46/46` unittest Python passati).
+
 ## [1.3.0] — 2026-12-18
 
 ### Aggiunto

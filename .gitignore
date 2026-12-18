@@ -4,6 +4,7 @@
 
 # --- Runtime isolato (generato dal bootstrapper, mai versionato) ---
 runtime/
+models/
 !.gitkeep
 
 # --- Motore Mini-ComfyUI (installato da app/bootstrap_engine.py) ---

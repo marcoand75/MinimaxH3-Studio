@@ -202,7 +202,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
     <img class="boot-logo" src="/static/icon.svg" alt="" width="76" height="76"/>
     <div class="boot-title">MiniMax H3 Studio</div>
     <div class="boot-sub">Reference-to-Video &middot; Audio Stereo</div>
-    <div class="boot-ver" id="boot-ver">v1.3.0</div>
+    <div class="boot-ver" id="boot-ver">v1.3.1</div>
     <div class="boot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="boot-bar"><div id="boot-fill"></div></div>
     <div class="boot-status" id="boot-status">Avvio&hellip;</div>
     <div class="boot-error" id="boot-error" role="alert"></div>
@@ -217,7 +217,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div class="title-main">MiniMax H3 Studio</div>
 <div class="title-sub" data-i18n="app.subtitle">Reference-to-Video · Audio Stereo</div>
 </div>
-<span class="version-chip" id="app-version">v1.3.0</span>
+<span class="version-chip" id="app-version">v1.3.1</span>
 </div>
 <nav class="app-tabs" aria-label="Navigazione principale" data-i18n-aria="a11y.main_nav">
   <button class="tab-btn active" type="button" data-tab="studio" data-i18n="nav.studio" aria-current="page">Studio</button>
@@ -302,48 +302,48 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <p class="hint" data-i18n="quality.desc">Imposta risoluzione, passi di campionamento, durata e stile prima della generazione.</p>
 <div class="step-nav"><button id="s4-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s4-next" class="btn btn-primary" data-i18n="steps.4.next_style" disabled>Avanti → Stile</button></div>
 <div class="step4-group">
-<h4 class="step4-group-title">Qualità, Modalità &amp; Formato</h4>
+<h4 class="step4-group-title" data-i18n="adv.group1_title">Qualità, Modalità &amp; Formato</h4>
 <div class="step4-grid">
-<div class="step4-full quality-field"><label id="lbl-quality" data-i18n="params.quality_speed">Qualità &amp; Velocità</label><select id="f-quality-preset" class="sr-file" tabindex="-1" aria-hidden="true"><option value="draft">Bozza Rapida · Prove in pochi secondi</option><option value="balanced" selected>Bilanciato · Consigliato per risultati ottimali</option><option value="hq">Alta Qualità · Massimo dettaglio</option><option value="cinema">Cinema Master · 720p+ esteso (16+ GB VRAM)</option><option value="">Personalizzato (Avanzato)</option></select><div class="preset-cards" id="quality-cards" role="radiogroup" aria-labelledby="lbl-quality"></div><span class="hint" id="smart-preset-summary">L'app seleziona automaticamente parametri, modello e ottimizzazioni per il tuo hardware.</span></div>
-<div><label for="f-arch-mode">Comportamento Motore</label><select id="f-arch-mode" class="fld"><option value="auto">Automatico (Consigliato)</option><option value="ref2va">Avatar &amp; Multi-Riferimento (Ref2VA)</option><option value="fl2va">Immagine Singola / Solo Testo (FL2VA)</option><option value="char_swap">Character Swap (Viggle Remake GGUF)</option></select><span class="hint" id="arch-mode-hint">Sceglie automaticamente il motore giusto per foto, testo e LoRA scelte.</span></div>
+<div class="step4-full quality-field"><label id="lbl-quality" data-i18n="params.quality_speed">Qualità &amp; Velocità</label><select id="f-quality-preset" class="sr-file" tabindex="-1" aria-hidden="true"><option value="draft" data-i18n="params.quality_draft">Bozza Rapida · Prove in pochi secondi</option><option value="balanced" selected data-i18n="params.quality_balanced">Bilanciato · Consigliato per risultati ottimali</option><option value="hq" data-i18n="params.quality_hq">Alta Qualità · Massimo dettaglio</option><option value="cinema" data-i18n="params.quality_cinema">Cinema Master · 720p+ esteso (16+ GB VRAM)</option><option value="" data-i18n="params.quality_custom">Personalizzato (Avanzato)</option></select><div class="preset-cards" id="quality-cards" role="radiogroup" aria-labelledby="lbl-quality"></div><span class="hint" id="smart-preset-summary" data-i18n="adv.smart_summary_default">L'app seleziona automaticamente parametri, modello e ottimizzazioni per il tuo hardware.</span></div>
+<div><label for="f-arch-mode" data-i18n="adv.arch_lbl">Comportamento Motore</label><select id="f-arch-mode" class="fld"><option value="auto" data-i18n="adv.arch_auto">Automatico (Consigliato)</option><option value="ref2va" data-i18n="adv.arch_ref2va">Avatar &amp; Multi-Riferimento (Ref2VA)</option><option value="fl2va" data-i18n="adv.arch_fl2va">Immagine Singola / Solo Testo (FL2VA)</option><option value="char_swap" data-i18n="adv.arch_cs">Character Swap (Viggle Remake GGUF)</option></select><span class="hint" id="arch-mode-hint" data-i18n="adv.arch_hint">Sceglie automaticamente il motore giusto per foto, testo e LoRA scelte.</span></div>
 <div class="duration-field"><label for="f-duration" data-i18n="params.duration">Durata (s)</label><input id="f-duration" name="duration_sec" type="number" class="fld duration-card" step="0.5" min="1" max="15" value="10" inputmode="decimal" readonly aria-readonly="true"/><span class="hint" data-i18n="params.duration_h">Lunghezza del video generato (1–15 secondi)</span><span class="hint duration-source" data-i18n="params.duration_from_modifiers">Definita nello Step 3 · Modificatori (budget inquadratura e durata)</span></div>
 <div><label id="lbl-format" data-i18n="params.format">Formato</label><div class="segmented w-full" id="seg-format" role="radiogroup" aria-labelledby="lbl-format"><button type="button" class="seg-option" role="radio" aria-checked="true" data-fmt="9:16 (Portrait Widescreen)"><svg class="seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i18n="params.fmt_916_short">9:16</span></button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="16:9 (Widescreen)"><svg class="seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i18n="params.fmt_169_short">16:9</span></button><button type="button" class="seg-option" role="radio" aria-checked="false" data-fmt="1:1 (Square)"><svg class="seg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="5" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span data-i18n="params.fmt_11_short">1:1</span></button></div><select id="f-format" name="aspect_ratio" class="sr-file" tabindex="-1" aria-hidden="true"><option value="9:16 (Portrait Widescreen)">9:16</option><option value="16:9 (Widescreen)">16:9</option><option value="1:1 (Square)">1:1</option></select></div>
 <div id="enhancers-warning" class="hint warn-note" data-i18n="params.enhancers_warning" style="grid-column:1/-1;margin-top:.35rem;display:none"></div>
 <div id="enhancers-box" style="grid-column:1/-1;margin-top:.35rem"></div>
 </div>
 <div id="char-swap-params" class="step4-group" hidden style="margin-top:.85rem;border-top:1px dashed var(--app-border);padding-top:.75rem">
-<h4 class="step4-group-title">🎭 Parametri Character Swap (Viggle Remake)</h4>
+<h4 class="step4-group-title" data-i18n="cs.group_title">🎭 Parametri Character Swap (Viggle Remake)</h4>
 <div class="step4-grid">
-<div><label for="f-cs-frames">Frame target (17n+5 a 24 fps)</label><select id="f-cs-frames" class="fld"><option value="90">90 frame (~3.75s)</option><option value="107">107 frame (~4.46s)</option><option value="124" selected>124 frame (~5.17s · Consigliato 8 GB)</option><option value="141">141 frame (~5.88s)</option><option value="158">158 frame (~6.58s)</option><option value="175">175 frame (~7.29s)</option><option value="192">192 frame (~8.00s)</option><option value="209">209 frame (~8.71s)</option><option value="226">226 frame (~9.42s)</option><option value="243">243 frame (~10.13s)</option><option value="260">260 frame (~10.83s)</option><option value="277">277 frame (~11.54s)</option><option value="294">294 frame (~12.25s)</option><option value="311">311 frame (~12.96s)</option><option value="328">328 frame (~13.67s)</option><option value="345">345 frame (~14.38s · Max)</option></select><span class="hint" id="cs-frames-hint">Seleziona la durata effettiva del video Character Swap (fino alla durata del video sorgente).</span></div>
-<div><label for="f-cs-short-edge">Risoluzione lato corto (short_edge)</label><select id="f-cs-short-edge" class="fld"><option value="480" selected>480 px (Default 8 GB VRAM)</option><option value="576">576 px (Bilanciato 12 GB)</option><option value="720">720 px (Alta 16+ GB)</option></select><span class="hint">Lato corto del video generato.</span></div>
-<div><label for="f-cs-pins">Ancoraggio Reference (pins)</label><select id="f-cs-pins" class="fld"><option value="">Solo riferimento (consigliato per foto diverse)</option><option value="0">Ancora al frame 0 (se ref_1 ricalca il frame iniziale)</option></select><span class="hint">Su Q4_K_M l'ancoraggio al frame 0 rafforza l'identità iniziale.</span></div>
-<div><label for="f-cs-target">Persona da sostituire nel video (opzionale)</label><input id="f-cs-target" type="text" class="fld" placeholder="es. man in black jacket, woman with blonde hair"/><span class="hint">Aiuta il prompt a rimuovere ogni traccia del soggetto originale.</span></div>
-<div style="display:flex;align-items:center;gap:8px;padding-top:18px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="f-cs-int8"/><span>Usa UNet INT8 ConvRot (21 GB, &ge; 16 GB VRAM)</span></label></div>
+<div><label for="f-cs-frames" data-i18n="cs.frames_lbl">Frame target (17n+5 a 24 fps)</label><select id="f-cs-frames" class="fld"><option value="90">90 frame (~3.75s)</option><option value="107">107 frame (~4.46s)</option><option value="124" selected>124 frame (~5.17s · Default 8 GB)</option><option value="141">141 frame (~5.88s)</option><option value="158">158 frame (~6.58s)</option><option value="175">175 frame (~7.29s)</option><option value="192">192 frame (~8.00s)</option><option value="209">209 frame (~8.71s)</option><option value="226">226 frame (~9.42s)</option><option value="243">243 frame (~10.13s)</option><option value="260">260 frame (~10.83s)</option><option value="277">277 frame (~11.54s)</option><option value="294">294 frame (~12.25s)</option><option value="311">311 frame (~12.96s)</option><option value="328">328 frame (~13.67s)</option><option value="345">345 frame (~14.38s · Max)</option></select><span class="hint" id="cs-frames-hint" data-i18n="cs.frames_hint">Seleziona la durata effettiva del video Character Swap (fino alla durata del video sorgente).</span></div>
+<div><label for="f-cs-short-edge" data-i18n="cs.short_edge_lbl">Risoluzione lato corto (short_edge)</label><select id="f-cs-short-edge" class="fld"><option value="480" selected data-i18n="cs.se_480">480 px (Default 8 GB VRAM)</option><option value="576" data-i18n="cs.se_576">576 px (Bilanciato 12 GB)</option><option value="720" data-i18n="cs.se_720">720 px (Alta 16+ GB)</option></select><span class="hint" data-i18n="cs.short_edge_hint">Lato corto del video generato.</span></div>
+<div><label for="f-cs-pins" data-i18n="cs.pins_lbl">Ancoraggio Reference (pins)</label><select id="f-cs-pins" class="fld"><option value="" data-i18n="cs.pins_none">Solo riferimento (consigliato per foto diverse)</option><option value="0" data-i18n="cs.pins_0">Ancora al frame 0 (se ref_1 ricalca il frame iniziale)</option></select><span class="hint" data-i18n="cs.pins_hint">Su Q4_K_M l'ancoraggio al frame 0 rafforza l'identità iniziale.</span></div>
+<div><label for="f-cs-target" data-i18n="cs.target_lbl">Persona da sostituire nel video (opzionale)</label><input id="f-cs-target" type="text" class="fld" data-i18n-ph="cs.target_ph" placeholder="es. man in black jacket, woman with blonde hair"/><span class="hint" data-i18n="cs.target_hint">Aiuta il prompt a rimuovere ogni traccia del soggetto originale.</span></div>
+<div style="display:flex;align-items:center;gap:8px;padding-top:18px"><label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="f-cs-int8"/><span data-i18n="cs.int8_lbl">Usa UNet INT8 ConvRot (21 GB, ≥ 16 GB VRAM)</span></label></div>
 </div>
 </div>
 <div id="postprocess-global-group" class="step4-group" style="margin-top:.85rem;border-top:1px dashed var(--app-border);padding-top:.75rem">
-<h4 class="step4-group-title">✨ Post-Processing Globale (Pass 2 Disaccoppiato · Dual-Output)</h4>
+<h4 class="step4-group-title" data-i18n="pp.group_title">✨ Post-Processing Globale (Pass 2 Disaccoppiato · Dual-Output)</h4>
 <div class="step4-grid">
-<div><label for="f-upscale-mode">Upscale Video (Pass 2)</label><select id="f-upscale-mode" class="fld"><option value="none" selected>Nessuno (originale)</option><option value="fast_2x">Fast 2x (RealESRGAN_x2plus - 8GB Safe)</option></select><span class="hint">Eseguito dopo POST /free a VRAM libera.</span></div>
-<div><label for="f-rife-mode">Interpolazione Framerate (RIFE)</label><select id="f-rife-mode" class="fld"><option value="none" selected>Originale (24 fps)</option><option value="2x_48fps">Fluido 2x (48 fps)</option><option value="60fps">Cinema / Web (60 fps)</option></select><span class="hint">Preserva durata e sincronia audio originale.</span></div>
-<div class="hint" style="grid-column:1/-1;margin-top:.2rem">ℹ️ Verranno salvati entrambi i file: il video originale e, in automatico al termine, la versione upscalata/interpolata affiancata nello Storico.</div>
+<div><label for="f-upscale-mode" data-i18n="pp.upscale_lbl">Upscale Video (Pass 2)</label><select id="f-upscale-mode" class="fld"><option value="none" selected data-i18n="pp.up_none">Nessuno (originale)</option><option value="fast_2x" data-i18n="pp.up_fast2x">Fast 2x (RealESRGAN_x2plus - 8GB Safe)</option></select><span class="hint" data-i18n="pp.upscale_hint">Eseguito dopo POST /free a VRAM libera.</span></div>
+<div><label for="f-rife-mode" data-i18n="pp.rife_lbl">Interpolazione Framerate (RIFE)</label><select id="f-rife-mode" class="fld"><option value="none" selected data-i18n="pp.rife_none">Originale (24 fps)</option><option value="2x_48fps" data-i18n="pp.rife_48">Fluido 2x (48 fps)</option><option value="60fps" data-i18n="pp.rife_60">Cinema / Web (60 fps)</option></select><span class="hint" data-i18n="pp.rife_hint">Preserva durata e sincronia audio originale.</span></div>
+<div class="hint" style="grid-column:1/-1;margin-top:.2rem" data-i18n="pp.dual_note">ℹ️ Verranno salvati entrambi i file: il video originale e, in automatico al termine, la versione upscalata/interpolata affiancata nello Storico.</div>
 </div>
 </div>
 <div id="step4-advanced-wrap" hidden style="margin-top:.85rem;border-top:1px dashed var(--app-border);padding-top:.75rem">
-<h4 class="step4-group-title">⚙️ Parametri Tecnici Avanzati (Modalità Personalizzata)</h4>
-<p class="hint" style="margin-bottom:.5rem">Questa sezione è visibile e attiva solo quando scegli <strong>Personalizzato (Avanzato)</strong>. Ogni campo controlla direttamente il grafo ComfyUI.</p>
+<h4 class="step4-group-title" data-i18n="adv.wrap_title">⚙️ Parametri Tecnici Avanzati (Modalità Personalizzata)</h4>
+<p class="hint" style="margin-bottom:.5rem" data-i18n="adv.wrap_desc">Questa sezione è visibile e attiva solo quando scegli Personalizzato (Avanzato). Ogni campo controlla direttamente il grafo ComfyUI.</p>
 <div id="step4-advanced-grid" class="step4-grid">
-<div><label for="f-model" data-i18n="params.model">Modello Base (UNet)</label><select id="f-model" name="model_profile" class="fld"></select><span class="hint" id="model-hint">Checkpoint di diffusione caricato dal motore (INT8/W6A8/GGUF)</span></div>
-<div><label id="lbl-mode" data-i18n="params.mode">Modalità Campionamento</label><div class="segmented w-full" id="seg-mode" role="radiogroup" aria-labelledby="lbl-mode"><button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="full" data-i18n="params.mode_full_short">Full (20)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="turbo" data-i18n="params.mode_turbo_short">Turbo (8)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="superdraft" data-i18n="params.mode_superdraft_short">SuperDraft (4)</button></div><select id="f-mode" name="quality_mode" class="sr-file" tabindex="-1" aria-hidden="true"><option value="full">Full</option><option value="turbo">Turbo</option><option value="superdraft">SuperDraft</option></select><span class="hint" id="mode-hint">Full = nessuna Turbo LoRA · Turbo = accelerazione 8 step · SuperDraft = 4 step</span></div>
-<div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select><span class="hint">Decoder dei fotogrammi video: INT8 dimezza l'uso VRAM su GPU 6–8 GB</span></div>
-<div><label for="f-te-mode">Text Encoder (Qwen3-VL)</label><select id="f-te-mode" class="fld"><option value="nvfp4">Qwen3-VL NVFP4 (14.6 GB RAM)</option><option value="int4_convrot">Qwen3-VL INT4 ConvRot (13.9 GB RAM)</option></select><span class="hint">Modello di comprensione testo/immagini eseguito in RAM di sistema</span></div>
-<div><label for="f-steps" data-i18n="params.steps">Steps di Denoise</label><input id="f-steps" name="steps" type="number" class="fld" min="1" max="100" value="20" inputmode="numeric"/><span class="hint">Numero di passaggi: 4–8 con Turbo LoRA, 20–28 senza Turbo LoRA</span></div>
-<div><label for="f-mp" data-i18n="params.mp">Megapixel Output</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2">0.2 · Test (~512×288)</option><option value="0.25">0.25 · Draft 6GB (~640×384)</option><option value="0.3">0.3 · Veloce (~640×360)</option><option value="0.35">0.35 · Balanced 6GB (~768×448)</option><option value="0.4">0.4 · Consigliato (~864×480)</option><option value="0.5">0.5 · Balanced 8GB (~960×512)</option><option value="0.6">0.6 · Alta (~960×544)</option><option value="0.65">0.65 · HQ 8GB (~1056×608)</option><option value="0.7">0.7 · Balanced 16GB (~1120×640)</option><option value="0.98">0.98 · HD (~1280×720)</option><option value="1">1.0 · Nativo (~1344×736)</option><option value="1.04">1.04 · Nativo 16:9 (1344×768)</option></select><span class="hint">Area pixel totale: valori alti aumentano dettaglio ma richiedono più VRAM/tempo</span></div>
-<div><label for="f-scheduler">Scheduler</label><select id="f-scheduler" class="fld"><option value="simple">simple (Consigliato)</option><option value="beta">beta (Azione veloce)</option></select><span class="hint">Curva dei sigma (Sampler: res_multistep / euler su Turbo 4-step e NSFW)</span></div>
-<div><label for="f-ref-size">Dimensione Reference (Ref2VA)</label><select id="f-ref-size" class="fld"><option value="">Auto (match su 4-step, max sugli altri)</option><option value="max">max (Max fedeltà volto)</option><option value="match">match (Più veloce)</option></select><span class="hint">Risoluzione interna usata dal nodo Ref2VA per i riferimenti</span></div>
+<div><label for="f-model" data-i18n="params.model">Modello Base (UNet)</label><select id="f-model" name="model_profile" class="fld"></select><span class="hint" id="model-hint" data-i18n="adv.model_hint">Checkpoint di diffusione caricato dal motore (INT8/W6A8/GGUF)</span></div>
+<div><label id="lbl-mode" data-i18n="params.mode">Modalità Campionamento</label><div class="segmented w-full" id="seg-mode" role="radiogroup" aria-labelledby="lbl-mode"><button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="full" data-i18n="params.mode_full_short">Full (20)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="turbo" data-i18n="params.mode_turbo_short">Turbo (8)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="superdraft" data-i18n="params.mode_superdraft_short">SuperDraft (4)</button></div><select id="f-mode" name="quality_mode" class="sr-file" tabindex="-1" aria-hidden="true"><option value="full">Full</option><option value="turbo">Turbo</option><option value="superdraft">SuperDraft</option></select><span class="hint" id="mode-hint" data-i18n="adv.mode_hint_all">Full = nessuna Turbo LoRA · Turbo = accelerazione 8 step · SuperDraft = 4 step</span></div>
+<div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select><span class="hint" data-i18n="adv.vae_hint">Decoder dei fotogrammi video: INT8 dimezza l'uso VRAM su GPU 6–8 GB</span></div>
+<div><label for="f-te-mode" data-i18n="adv.te_lbl">Text Encoder (Qwen3-VL)</label><select id="f-te-mode" class="fld"><option value="nvfp4">Qwen3-VL NVFP4 (14.6 GB RAM)</option><option value="int4_convrot">Qwen3-VL INT4 ConvRot (13.9 GB RAM)</option></select><span class="hint" data-i18n="adv.te_hint">Modello di comprensione testo/immagini eseguito in RAM di sistema</span></div>
+<div><label for="f-steps" data-i18n="params.steps">Steps di Denoise</label><input id="f-steps" name="steps" type="number" class="fld" min="1" max="100" value="20" inputmode="numeric"/><span class="hint" data-i18n="adv.steps_hint">Numero di passaggi: 4–8 con Turbo LoRA, 20–28 senza Turbo LoRA</span></div>
+<div><label for="f-mp" data-i18n="params.mp">Megapixel Output</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2">0.2 · Test (~512×288)</option><option value="0.25">0.25 · Draft 6GB (~640×384)</option><option value="0.3">0.3 · Fast (~640×360)</option><option value="0.35">0.35 · Balanced 6GB (~768×448)</option><option value="0.4">0.4 · Recommended (~864×480)</option><option value="0.5">0.5 · Balanced 8GB (~960×512)</option><option value="0.6">0.6 · High (~960×544)</option><option value="0.65">0.65 · HQ 8GB (~1056×608)</option><option value="0.7">0.7 · Balanced 16GB (~1120×640)</option><option value="0.98">0.98 · HD (~1280×720)</option><option value="1">1.0 · Native (~1344×736)</option><option value="1.04">1.04 · Native 16:9 (1344×768)</option></select><span class="hint" data-i18n="adv.mp_hint">Area pixel totale: valori alti aumentano dettaglio ma richiedono più VRAM/tempo</span></div>
+<div><label for="f-scheduler" data-i18n="adv.sched_lbl">Scheduler</label><select id="f-scheduler" class="fld"><option value="simple" data-i18n="adv.sched_simple">simple (Consigliato)</option><option value="beta" data-i18n="adv.sched_beta">beta (Azione veloce)</option></select><span class="hint" data-i18n="adv.sched_hint">Curva dei sigma (Sampler: res_multistep / euler su Turbo 4-step e NSFW)</span></div>
+<div><label for="f-ref-size" data-i18n="adv.ref_size_lbl">Dimensione Reference (Ref2VA)</label><select id="f-ref-size" class="fld"><option value="" data-i18n="adv.ref_size_auto">Auto (match su 4-step, max sugli altri)</option><option value="max" data-i18n="adv.ref_size_max">max (Max fedeltà volto)</option><option value="match" data-i18n="adv.ref_size_match">match (Più veloce)</option></select><span class="hint" data-i18n="adv.ref_size_hint">Risoluzione interna usata dal nodo Ref2VA per i riferimenti</span></div>
 <div><label for="f-seed" data-i18n="params.seed">Seed</label><input id="f-seed" name="seed" type="number" class="fld" value="-1" inputmode="numeric"/><span class="hint" data-i18n="params.seed_h">Seme casuale (-1 = nuovo ogni volta; valore fisso = riproducibile)</span></div>
-<div><label for="f-kj-preview">Anteprima Live (TAESD)</label><select id="f-kj-preview" class="fld"><option value="false">Disattiva (veloce)</option><option value="true">Attiva (TAESD)</option></select><span class="hint">Mostra fotogrammi intermedi durante il sampling (richiede più VRAM su 8 GB)</span></div>
-<div><label for="f-kj-frames">Fotogrammi Preview</label><select id="f-kj-frames" class="fld"><option value="8">8 frame</option><option value="12">12 frame</option><option value="20" selected>20 frame</option></select><span class="hint">Numero di fotogrammi campionati per la mini preview live</span></div>
+<div><label for="f-kj-preview" data-i18n="adv.kj_lbl">Anteprima Live (TAESD)</label><select id="f-kj-preview" class="fld"><option value="false" data-i18n="adv.kj_off">Disattiva (veloce)</option><option value="true" data-i18n="adv.kj_on">Attiva (TAESD)</option></select><span class="hint" data-i18n="adv.kj_hint">Mostra fotogrammi intermedi durante il sampling (richiede più VRAM su 8 GB)</span></div>
+<div><label for="f-kj-frames" data-i18n="adv.kj_frames_lbl">Fotogrammi Preview</label><select id="f-kj-frames" class="fld"><option value="8">8 frame</option><option value="12">12 frame</option><option value="20" selected>20 frame</option></select><span class="hint" data-i18n="adv.kj_frames_hint">Numero di fotogrammi campionati per la mini preview live</span></div>
 </div>
 </div>
 </div>
@@ -353,15 +353,15 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <p class="hint" data-i18n="steps.5.desc">Regia, avatar, titoli, preset e prompt composto.</p>
 <div class="step-nav"><button id="s5-prev" class="btn btn-secondary" data-i18n="steps.prev">← Indietro</button><button id="s5-next" class="btn btn-primary" data-i18n="steps.5.next_review" disabled>Avanti → Review</button></div>
 <div class="step4-group">
-<h4 class="step4-group-title">Regia &amp; Stile</h4>
+<h4 class="step4-group-title" data-i18n="adv.step5_group">Regia &amp; Stile</h4>
 <div class="step4-grid">
 <div><label for="f-style" data-i18n="params.style">Stile visivo</label><select id="f-style" name="style" class="fld"></select></div>
 <div><label for="f-camera" data-i18n="params.camera">Camera</label><select id="f-camera" name="camera" class="fld"></select></div>
 <div><label for="f-light" data-i18n="params.light">Luce</label><select id="f-light" name="lighting" class="fld"></select><span class="hint" id="light-hint"></span></div>
 <div><label for="f-music" data-i18n="params.music">Musica</label><select id="f-music" name="music" class="fld"></select></div>
 <div><label for="f-text" data-i18n="params.text">Testo su schermo</label><input id="f-text" name="text_overlay" type="text" class="fld" data-i18n-ph="params.text_ph" placeholder="Testo opzionale nel video..."/></div>
-<div><label for="f-extra" data-i18n="params.extra">Dettagli extra</label><div class="ai-lbl-row"><span class="hint"></span><button type="button" class="ai-btn ai-only" id="btn-ai-extra">✨ Migliora</button></div><input id="f-extra" name="extra_notes" type="text" class="fld" data-i18n-ph="params.extra_ph" placeholder="Particolari aggiuntivi per lo shot..."/></div>
-<div style="grid-column:1/-1"><div class="ai-lbl-row"><label for="f-action" data-i18n="params.action">Descrizione azione</label><button type="button" class="ai-btn ai-only" id="btn-ai-action">✨ Migliora azione</button></div><textarea id="f-action" name="action" class="fld" rows="2" data-i18n-ph="params.action_ph" placeholder="Descrivi cosa accade nella scena (opzionale)..."></textarea><span class="hint" data-i18n="params.action_h">Azione principale del soggetto e dinamica della scena</span></div>
+<div><label for="f-extra" data-i18n="params.extra">Dettagli extra</label><div class="ai-lbl-row"><span class="hint"></span><button type="button" class="ai-btn ai-only" id="btn-ai-extra" data-i18n="ai_cfg.btn_enhance_short">✨ Migliora</button></div><input id="f-extra" name="extra_notes" type="text" class="fld" data-i18n-ph="params.extra_ph" placeholder="Particolari aggiuntivi per lo shot..."/></div>
+<div style="grid-column:1/-1"><div class="ai-lbl-row"><label for="f-action" data-i18n="params.action">Descrizione azione</label><button type="button" class="ai-btn ai-only" id="btn-ai-action" data-i18n="ai_cfg.btn_enhance_action">✨ Migliora azione</button></div><textarea id="f-action" name="action" class="fld" rows="2" data-i18n-ph="params.action_ph" placeholder="Descrivi cosa accade nella scena (opzionale)..."></textarea><span class="hint" data-i18n="params.action_h">Azione principale del soggetto e dinamica della scena</span></div>
 </div>
 </div>
 <div class="step4-fields">
@@ -374,7 +374,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div><label for="f-avatar-mode" data-i18n="params.avatar_mode">Modalità avatar</label><select id="f-avatar-mode" name="avatar_mode" class="fld"></select></div>
 <div><label for="f-avatar-framing" data-i18n="params.avatar_framing">Inquadratura</label><select id="f-avatar-framing" name="avatar_framing" class="fld"></select></div>
 <div><label for="f-avatar-bg" data-i18n="params.avatar_bg">Sfondo (senza foto scena)</label><select id="f-avatar-bg" name="avatar_bg" class="fld"></select><span class="hint" id="avatar-bg-hint"></span></div>
-<div style="grid-column:1/-1"><div class="ai-lbl-row"><label for="f-speech" data-i18n="params.speech">Testo parlato / Dialogo (&lt;d&gt;)</label><button type="button" class="ai-btn ai-only" id="btn-ai-speech">✨ Migliora parlato</button></div><div class="chiprow" id="speech-tags-bar" style="margin-bottom:6px"><button type="button" class="chip" data-stag="<chuckle>">+ &lt;chuckle&gt;</button><button type="button" class="chip" data-stag="<sighs>">+ &lt;sighs&gt;</button><button type="button" class="chip" data-stag="<inhale>">+ &lt;inhale&gt;</button><button type="button" class="chip" data-stag="<exhale>">+ &lt;exhale&gt;</button><button type="button" class="chip" data-stag="<emm>">+ &lt;emm&gt;</button><button type="button" class="chip" data-stag="<whisper></whisper>">+ &lt;whisper&gt;</button></div><textarea id="f-speech" name="speech_text" class="fld" rows="2" data-i18n-ph="params.speech_ph" placeholder="Scrivi la frase che il personaggio deve pronunciare..."></textarea><span class="hint" id="speech-hint" data-i18n="params.speech_h">Usa il tag nativo &lt;d&gt;...&lt;/d&gt; di MiniMax H3 per il lip-sync</span></div>
+<div style="grid-column:1/-1"><div class="ai-lbl-row"><label for="f-speech" data-i18n="params.speech">Testo parlato / Dialogo (&lt;d&gt;)</label><button type="button" class="ai-btn ai-only" id="btn-ai-speech" data-i18n="ai_cfg.btn_enhance_speech">✨ Migliora parlato</button></div><div class="chiprow" id="speech-tags-bar" style="margin-bottom:6px"><button type="button" class="chip" data-stag="<chuckle>">+ &lt;chuckle&gt;</button><button type="button" class="chip" data-stag="<sighs>">+ &lt;sighs&gt;</button><button type="button" class="chip" data-stag="<inhale>">+ &lt;inhale&gt;</button><button type="button" class="chip" data-stag="<exhale>">+ &lt;exhale&gt;</button><button type="button" class="chip" data-stag="<emm>">+ &lt;emm&gt;</button><button type="button" class="chip" data-stag="<whisper></whisper>">+ &lt;whisper&gt;</button></div><textarea id="f-speech" name="speech_text" class="fld" rows="2" data-i18n-ph="params.speech_ph" placeholder="Scrivi la frase che il personaggio deve pronunciare..."></textarea><span class="hint" id="speech-hint" data-i18n="params.speech_h">Usa il tag nativo &lt;d&gt;...&lt;/d&gt; di MiniMax H3 per il lip-sync</span></div>
 </div>
 </details>
 <details id="titles-details" class="avatar-details step4-full">
@@ -383,7 +383,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div class="titles-list" id="titles-list"></div>
 </details>
 <details class="advanced-panel step4-full"><summary><span class="queue-title" data-i18n="params.presets_title">Preset rapidi</span></summary><div id="presets" class="chiprow" style="margin-top:8px"></div></details>
-<div class="step4-full"><label for="f-prompt" data-i18n="params.prompt_preview">Prompt composto</label><p class="hint" data-i18n="params.prompt_auto_note">Il prompt viene generato automaticamente da template e impostazioni, ma puoi modificarlo liberamente.</p><div class="prompt-editor"><div class="pe-toolbar"><span class="pe-title" data-i18n="prompt.editor_title">prompt_template.h3</span><button id="btn-compose" class="btn-ghost-sm" type="button" data-i18n="params.recompose">Rigenera</button><button id="pe-ai-compose" class="ai-btn ai-only" type="button">🤖 Componi con AI</button><button id="pe-ai-enhance" class="ai-btn ai-only" type="button" data-i18n="ai.enhance_prompt">✨ Migliora prompt</button><button id="pe-format" class="btn-ghost-sm" type="button" data-i18n="prompt.format">Formatta</button><button id="pe-copy" class="btn-ghost-sm" type="button" data-i18n="prompt.copy">Copia</button><button id="pe-validate" class="btn-ghost-sm" type="button" data-i18n="prompt.validate">Valida</button><button id="pe-expand" class="btn-ghost-sm" type="button" data-i18n="prompt.expand">Espandi</button><button id="pe-fullscreen" class="btn-ghost-sm" type="button" data-i18n="prompt.fullscreen">Schermo intero</button></div><textarea id="f-prompt" name="prompt" class="pe-area" rows="6"></textarea><div class="pe-footer"><span class="pe-status" id="pe-status" style="padding:0"></span><span class="pe-meta" id="pe-meta">0 · 0</span></div></div></div>
+<div class="step4-full"><label for="f-prompt" data-i18n="params.prompt_preview">Prompt composto</label><p class="hint" data-i18n="params.prompt_auto_note">Il prompt viene generato automaticamente da template e impostazioni, ma puoi modificarlo liberamente.</p><div class="prompt-editor"><div class="pe-toolbar"><span class="pe-title" data-i18n="prompt.editor_title">prompt_template.h3</span><button id="btn-compose" class="btn-ghost-sm" type="button" data-i18n="params.recompose">Rigenera</button><button id="pe-ai-compose" class="ai-btn ai-only" type="button" data-i18n="ai_cfg.btn_compose_ai">🤖 Componi con AI</button><button id="pe-ai-enhance" class="ai-btn ai-only" type="button" data-i18n="ai.enhance_prompt">✨ Migliora prompt</button><button id="pe-format" class="btn-ghost-sm" type="button" data-i18n="prompt.format">Formatta</button><button id="pe-copy" class="btn-ghost-sm" type="button" data-i18n="prompt.copy">Copia</button><button id="pe-validate" class="btn-ghost-sm" type="button" data-i18n="prompt.validate">Valida</button><button id="pe-expand" class="btn-ghost-sm" type="button" data-i18n="prompt.expand">Espandi</button><button id="pe-fullscreen" class="btn-ghost-sm" type="button" data-i18n="prompt.fullscreen">Schermo intero</button></div><textarea id="f-prompt" name="prompt" class="pe-area" rows="6"></textarea><div class="pe-footer"><span class="pe-status" id="pe-status" style="padding:0"></span><span class="pe-meta" id="pe-meta">0 · 0</span></div></div></div>
 </div>
 </div>
 <div id="step6" class="step-panel" hidden>
@@ -493,63 +493,63 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 </div>
 </section>
 <section class="view" id="view-settings" hidden>
-<div class="settings-subtabs" id="settings-subtabs" role="tablist" aria-label="Sezioni Configurazione">
-  <button type="button" class="settings-subtab active" data-set="hardware">🖥️ Hardware, Modelli &amp; LoRA</button>
-  <button type="button" class="settings-subtab" data-set="engine">⚡ Motore &amp; VRAM</button>
-  <button type="button" class="settings-subtab" data-set="ai">🤖 AI Assistant (AIMODE)</button>
-  <button type="button" class="settings-subtab" data-set="paths">📂 Percorsi, Slot &amp; Rete</button>
-  <button type="button" class="settings-subtab" data-set="info">ℹ️ Aggiornamenti &amp; Info</button>
+<div class="settings-subtabs" id="settings-subtabs" role="tablist" data-i18n-aria="settings.tabs_aria" aria-label="Sezioni Configurazione">
+  <button type="button" class="settings-subtab active" data-set="hardware" data-i18n="settings.sub_hardware">🖥️ Hardware, Modelli &amp; LoRA</button>
+  <button type="button" class="settings-subtab" data-set="engine" data-i18n="settings.sub_engine">⚡ Motore &amp; VRAM</button>
+  <button type="button" class="settings-subtab" data-set="ai" data-i18n="settings.sub_ai">🤖 AI Assistant (AIMODE)</button>
+  <button type="button" class="settings-subtab" data-set="paths" data-i18n="settings.sub_paths">📂 Percorsi, Slot &amp; Rete</button>
+  <button type="button" class="settings-subtab" data-set="info" data-i18n="settings.sub_info">ℹ️ Aggiornamenti &amp; Info</button>
 </div>
 
 <div class="settings-pane" id="set-pane-hardware">
   <div class="app-card" id="catalog-panel" style="margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
       <div>
-        <h3 class="step-name" style="margin-top:0">🖥️ 1 · Configurazione Hardware &amp; Preferenze</h3>
-        <p class="hint">Seleziona la memoria della tua scheda video e RAM di sistema (oppure lascia <strong>Auto</strong>): l'app configurerà automaticamente modelli, qualità e sicurezza memoria.</p>
+        <h3 class="step-name" style="margin-top:0" data-i18n="hw.title">🖥️ 1 · Configurazione Hardware &amp; Preferenze</h3>
+        <p class="hint" data-i18n="hw.desc">Seleziona la memoria della tua scheda video e RAM di sistema (oppure lascia Auto): l'app configurerà automaticamente modelli, qualità e sicurezza memoria.</p>
       </div>
-      <button type="button" id="btn-hw-detect" class="btn btn-secondary btn-sm">🔄 Aggiorna Rilevamento</button>
+      <button type="button" id="btn-hw-detect" class="btn btn-secondary btn-sm" data-i18n="hw.refresh_btn">🔄 Aggiorna Rilevamento</button>
     </div>
-    <div id="catalog-hw-banner" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size: var(--fs-md)">Rilevamento hardware in corso...</div>
+    <div id="catalog-hw-banner" style="margin-top:10px;padding:10px 12px;border-radius:8px;background:var(--bg-surface-2);border:1px solid var(--border-subtle);font-size: var(--fs-md)" data-i18n="hw.detecting">Rilevamento hardware in corso...</div>
 
     <div class="setup-hero-grid">
       <div class="big-selector-box">
-        <div class="big-selector-title">Memoria Scheda Video (VRAM GPU)</div>
-        <div class="big-selector-sub">Determina risoluzione massima, modello base consigliato e strategie anti-OOM.</div>
+        <div class="big-selector-title" data-i18n="hw.vram_title">Memoria Scheda Video (VRAM GPU)</div>
+        <div class="big-selector-sub" data-i18n="hw.vram_sub">Determina risoluzione massima, modello base consigliato e strategie anti-OOM.</div>
         <div class="big-pill-group" id="vram-big-pills">
-          <button type="button" class="big-pill" data-vram=""><span class="big-pill-main">Auto</span><span class="big-pill-tag">Rilevata</span></button>
-          <button type="button" class="big-pill" data-vram="6"><span class="big-pill-main">6 GB</span><span class="big-pill-tag">Compatto</span></button>
-          <button type="button" class="big-pill" data-vram="8"><span class="big-pill-main">8 GB</span><span class="big-pill-tag">Bilanciato</span></button>
-          <button type="button" class="big-pill" data-vram="16"><span class="big-pill-main">16 GB</span><span class="big-pill-tag">Alta Qualità</span></button>
-          <button type="button" class="big-pill" data-vram="24"><span class="big-pill-main">24+ GB</span><span class="big-pill-tag">Studio</span></button>
+          <button type="button" class="big-pill" data-vram=""><span class="big-pill-main" data-i18n="hw.pill_auto">Auto</span><span class="big-pill-tag" data-i18n="hw.pill_detected">Rilevata</span></button>
+          <button type="button" class="big-pill" data-vram="6"><span class="big-pill-main">6 GB</span><span class="big-pill-tag" data-i18n="hw.pill_compact">Compatto</span></button>
+          <button type="button" class="big-pill" data-vram="8"><span class="big-pill-main">8 GB</span><span class="big-pill-tag" data-i18n="hw.pill_balanced">Bilanciato</span></button>
+          <button type="button" class="big-pill" data-vram="16"><span class="big-pill-main">16 GB</span><span class="big-pill-tag" data-i18n="hw.pill_hq">Alta Qualità</span></button>
+          <button type="button" class="big-pill" data-vram="24"><span class="big-pill-main">24+ GB</span><span class="big-pill-tag" data-i18n="hw.pill_studio">Studio</span></button>
         </div>
       </div>
       <div class="big-selector-box">
-        <div class="big-selector-title">Memoria di Sistema (RAM)</div>
-        <div class="big-selector-sub">Usata per caricare il Text Encoder Qwen3-VL senza occupare preziosa VRAM GPU.</div>
+        <div class="big-selector-title" data-i18n="hw.ram_title">Memoria di Sistema (RAM)</div>
+        <div class="big-selector-sub" data-i18n="hw.ram_sub">Usata per caricare il Text Encoder Qwen3-VL senza occupare preziosa VRAM GPU.</div>
         <div class="big-pill-group" id="ram-big-pills">
-          <button type="button" class="big-pill" data-ram=""><span class="big-pill-main">Auto</span><span class="big-pill-tag">Rilevata</span></button>
-          <button type="button" class="big-pill" data-ram="16"><span class="big-pill-main">16 GB</span><span class="big-pill-tag">Minimo</span></button>
-          <button type="button" class="big-pill" data-ram="32"><span class="big-pill-main">32 GB</span><span class="big-pill-tag">Consigliato</span></button>
-          <button type="button" class="big-pill" data-ram="64"><span class="big-pill-main">64+ GB</span><span class="big-pill-tag">Ottimale</span></button>
+          <button type="button" class="big-pill" data-ram=""><span class="big-pill-main" data-i18n="hw.pill_auto">Auto</span><span class="big-pill-tag" data-i18n="hw.pill_detected">Rilevata</span></button>
+          <button type="button" class="big-pill" data-ram="16"><span class="big-pill-main">16 GB</span><span class="big-pill-tag" data-i18n="hw.pill_min">Minimo</span></button>
+          <button type="button" class="big-pill" data-ram="32"><span class="big-pill-main">32 GB</span><span class="big-pill-tag" data-i18n="hw.pill_rec">Consigliato</span></button>
+          <button type="button" class="big-pill" data-ram="64"><span class="big-pill-main">64+ GB</span><span class="big-pill-tag" data-i18n="hw.pill_opt">Ottimale</span></button>
         </div>
       </div>
     </div>
 
     <div class="nsfw-toggle-card" id="nsfw-master-card">
       <div>
-        <div class="big-selector-title">🔞 Contenuti Adulti &amp; Modelli NSFW (18+)</div>
-        <div class="big-selector-sub" style="margin-bottom:0">Se disattivato, tutte le LoRA e le opzioni NSFW restano completamente nascoste dall'interfaccia e dai download.</div>
+        <div class="big-selector-title" data-i18n="hw.nsfw_title">🔞 Contenuti Adulti &amp; Modelli NSFW (18+)</div>
+        <div class="big-selector-sub" style="margin-bottom:0" data-i18n="hw.nsfw_sub">Se disattivato, tutte le LoRA e le opzioni NSFW restano completamente nascoste dall'interfaccia e dai download.</div>
       </div>
-      <button type="button" class="nsfw-switch-btn" id="btn-nsfw-master-toggle">DISATTIVO</button>
+      <button type="button" class="nsfw-switch-btn" id="btn-nsfw-master-toggle" data-i18n="hw.nsfw_off">DISATTIVO</button>
     </div>
   </div>
 
   <div class="app-card" id="setup-models-card" style="margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <div>
-        <h3 class="step-name" style="margin-top:0">📦 2 · Modelli Consigliati per la tua Selezione</h3>
-        <p class="hint">Cartella libreria attiva: <code id="catalog-models-root">—</code> — i file già presenti sono riconosciuti automaticamente senza duplicazioni.</p>
+        <h3 class="step-name" style="margin-top:0" data-i18n="hw.rec_models_title">📦 2 · Modelli Consigliati per la tua Selezione</h3>
+        <p class="hint"><span data-i18n="hw.rec_models_desc">Cartella libreria attiva:</span> <code id="catalog-models-root">—</code> <span data-i18n="hw.rec_models_suffix">— i file già presenti sono riconosciuti automaticamente senza duplicazioni.</span></p>
       </div>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
         <span id="catalog-dl-status" class="hint"></span>
@@ -561,14 +561,14 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
   </div>
 
   <div class="app-card" id="setup-loras-common-card" style="margin-bottom:16px">
-    <h3 class="step-name" style="margin-top:0">✨ 3 · LoRA Comuni (Volti, Fisica, Movimento, Stile &amp; Camera)</h3>
-    <p class="hint">Add-on facoltativi scaricabili con un clic: una volta installati compaiono automaticamente come semplici spunte nel Wizard di creazione video.</p>
+    <h3 class="step-name" style="margin-top:0" data-i18n="hw.lora_common_title">✨ 3 · LoRA Comuni (Volti, Fisica, Movimento, Stile &amp; Camera)</h3>
+    <p class="hint" data-i18n="hw.lora_common_desc">Add-on facoltativi scaricabili con un clic: una volta installati compaiono automaticamente come semplici spunte nel Wizard di creazione video.</p>
     <div id="setup-loras-common" class="lora-cat-grid"></div>
   </div>
 
   <div class="app-card" id="setup-loras-nsfw-card" hidden style="margin-bottom:16px;border-color:rgba(245,158,11,0.45)">
-    <h3 class="step-name" style="margin-top:0">🔞 4 · LoRA NSFW (18+)</h3>
-    <p class="hint">Add-on per contenuti adulti (Action Adapter Video+Audio per modalità FL2VA e Anatomy Adapter impilabili). L'app gestisce in automatico trigger word, compatibilità e sampler richiesti.</p>
+    <h3 class="step-name" style="margin-top:0" data-i18n="hw.lora_nsfw_title">🔞 4 · LoRA NSFW (18+)</h3>
+    <p class="hint" data-i18n="hw.lora_nsfw_desc">Add-on per contenuti adulti (Action Adapter Video+Audio per modalità FL2VA e Anatomy Adapter impilabili). L'app gestisce in automatico trigger word, compatibilità e sampler richiesti.</p>
     <div id="setup-loras-nsfw" class="lora-cat-grid"></div>
   </div>
 </div>
@@ -594,16 +594,16 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
       <div><label for="e-resize" data-i18n="engine.resize">Resize reference</label><button id="e-resize" class="chip w-full" type="button" aria-pressed="true"><span id="e-resize-label" data-i18n="engine.resize_on">☑ Attivo</span></button></div>
       <div><label for="e-resize-mp" data-i18n="engine.resize_mp">Max megapixel reference</label><input id="e-resize-mp" name="max_reference_megapixels" type="number" class="fld" step="0.1" min="0.1" max="1.0" value="1.0" inputmode="decimal"/></div>
       <div><label for="e-cfg" data-i18n="engine.cfg">CFG (fisso)</label><input id="e-cfg" name="cfg" type="text" class="fld" value="1.0" disabled style="opacity:.6"/></div>
-      <div style="grid-column:1/-1"><label for="e-lowvram">Gestione VRAM (DynamicVRAM AIMDO)</label><select id="e-lowvram" class="fld"><option value="false">DynamicVRAM AIMDO attivo (Consigliato · veloce e compatibile anche ≤ 8 GB VRAM)</option><option value="true">Modalità legacy --lowvram (disattiva DynamicVRAM, async-offload e pinned-memory)</option></select><span class="hint">DynamicVRAM AIMDO attiva H3AIMDOResidencyLimiter e riduce drasticamente i picchi VRAM/tempi. Usa la modalità legacy solo in caso di instabilità specifica.</span></div>
+      <div style="grid-column:1/-1"><label for="e-lowvram" data-i18n="eng_opt.lowvram_lbl">Gestione VRAM (DynamicVRAM AIMDO)</label><select id="e-lowvram" class="fld"><option value="false" data-i18n="eng_opt.lowvram_off">DynamicVRAM AIMDO attivo (Consigliato · veloce e compatibile anche ≤ 8 GB VRAM)</option><option value="true" data-i18n="eng_opt.lowvram_on">Modalità legacy --lowvram (disattiva DynamicVRAM, async-offload e pinned-memory)</option></select><span class="hint" data-i18n="eng_opt.lowvram_hint">DynamicVRAM AIMDO attiva H3AIMDOResidencyLimiter e riduce drasticamente i picchi VRAM/tempi. Usa la modalità legacy solo in caso di instabilità specifica.</span></div>
     </div>
-    <h4 class="step4-group-title" style="margin-top:14px">Ottimizzazioni VRAM (H3-Optimizations) <span class="hint" style="font-weight:400">· gestite automaticamente per fascia VRAM in base al profilo/regime</span></h4>
+    <h4 class="step4-group-title" style="margin-top:14px"><span data-i18n="eng_opt.h3_title">Ottimizzazioni VRAM (H3-Optimizations)</span> <span class="hint" style="font-weight:400" data-i18n="eng_opt.h3_sub">· gestite automaticamente per fascia VRAM in base al profilo/regime</span></h4>
     <div class="step4-grid">
-      <div><label for="e-h3-vbar">AIMDO Residency</label><select id="e-h3-vbar" class="fld"><option value="2 blocks">2 blocks (Bilanciato · workflow originale)</option><option value="0 blocks">0 blocks (Minima VRAM · swap continuo)</option><option value="stock">stock (Default ComfyUI)</option></select><span class="hint">Quanti blocchi restano residenti in VRAM con DynamicVRAM attivo.</span></div>
-      <div><label for="e-h3-qkv">QKV Streaming Mode</label><select id="e-h3-qkv" class="fld"><option value="Auto">Auto (Consigliato · riduce picco VRAM)</option><option value="Off">Off (Disattivato)</option></select><span class="hint">Streaming dei chunk Q/K/V verso il carrier INT8: con Off aumenta fortemente l'uso VRAM.</span></div>
-      <div><label for="e-h3-budget">Sparse Attention Budget</label><input id="e-h3-budget" type="number" class="fld" step="0.05" min="0.1" max="1.0" value="0.35"/><span class="hint">0.35 (Turbo 8-step) · 0.20–0.25 (Full 20-step) · OFF su 4-step e Cinema; 1.0 = attention completa.</span></div>
-      <div><label for="e-h3-denser">Denser Early/Late Steps</label><select id="e-h3-denser" class="fld"><option value="true">Attivo (consigliato)</option><option value="false">Disattivo</option></select><span class="hint">Più precisione nei primi e ultimi step con Sparse Attention.</span></div>
-      <div><label for="e-h3-kitchen">Kitchen V-Memory Mode</label><select id="e-h3-kitchen" class="fld"><option value="Lower VRAM (slower)">Lower VRAM (slower)</option><option value="Standard">Standard</option></select><span class="hint">Riduce il picco VRAM durante la gestione dei tensori (forzato a Standard con Turbo LoRA).</span></div>
-      <div><label for="e-h3-chunk">Chunk Rows (MLP/QKV)</label><select id="e-h3-chunk" class="fld"><option value="4096">4096 (Default · workflow originale)</option><option value="2048">2048 (Meno VRAM)</option><option value="8192">8192 (Più veloce)</option></select><span class="hint">Dimensione blocchi di calcolo; valori più bassi riducono i picchi VRAM.</span></div>
+      <div><label for="e-h3-vbar" data-i18n="eng_opt.vbar_lbl">AIMDO Residency</label><select id="e-h3-vbar" class="fld"><option value="2 blocks" data-i18n="eng_opt.vbar_2">2 blocks (Bilanciato · workflow originale)</option><option value="0 blocks" data-i18n="eng_opt.vbar_0">0 blocks (Minima VRAM · swap continuo)</option><option value="stock" data-i18n="eng_opt.vbar_stock">stock (Default ComfyUI)</option></select><span class="hint" data-i18n="eng_opt.vbar_hint">Quanti blocchi restano residenti in VRAM con DynamicVRAM attivo.</span></div>
+      <div><label for="e-h3-qkv" data-i18n="eng_opt.qkv_lbl">QKV Streaming Mode</label><select id="e-h3-qkv" class="fld"><option value="Auto" data-i18n="eng_opt.qkv_auto">Auto (Consigliato · riduce picco VRAM)</option><option value="Off" data-i18n="eng_opt.qkv_off">Off (Disattivato)</option></select><span class="hint" data-i18n="eng_opt.qkv_hint">Streaming dei chunk Q/K/V verso il carrier INT8: con Off aumenta fortemente l'uso VRAM.</span></div>
+      <div><label for="e-h3-budget" data-i18n="eng_opt.budget_lbl">Sparse Attention Budget</label><input id="e-h3-budget" type="number" class="fld" step="0.05" min="0.1" max="1.0" value="0.35"/><span class="hint" data-i18n="eng_opt.budget_hint">0.35 (Turbo 8-step) · 0.20–0.25 (Full 20-step) · OFF su 4-step e Cinema; 1.0 = attention completa.</span></div>
+      <div><label for="e-h3-denser" data-i18n="eng_opt.denser_lbl">Denser Early/Late Steps</label><select id="e-h3-denser" class="fld"><option value="true" data-i18n="eng_opt.denser_on">Attivo (consigliato)</option><option value="false" data-i18n="eng_opt.denser_off">Disattivo</option></select><span class="hint" data-i18n="eng_opt.denser_hint">Più precisione nei primi e ultimi step con Sparse Attention.</span></div>
+      <div><label for="e-h3-kitchen" data-i18n="eng_opt.kitchen_lbl">Kitchen V-Memory Mode</label><select id="e-h3-kitchen" class="fld"><option value="Lower VRAM (slower)">Lower VRAM (slower)</option><option value="Standard">Standard</option></select><span class="hint" data-i18n="eng_opt.kitchen_hint">Riduce il picco VRAM durante la gestione dei tensori (forzato a Standard con Turbo LoRA).</span></div>
+      <div><label for="e-h3-chunk" data-i18n="eng_opt.chunk_lbl">Chunk Rows (MLP/QKV)</label><select id="e-h3-chunk" class="fld"><option value="4096" data-i18n="eng_opt.chunk_4096">4096 (Default · workflow originale)</option><option value="2048" data-i18n="eng_opt.chunk_2048">2048 (Meno VRAM)</option><option value="8192" data-i18n="eng_opt.chunk_8192">8192 (Più veloce)</option></select><span class="hint" data-i18n="eng_opt.chunk_hint">Dimensione blocchi di calcolo; valori più bassi riducono i picchi VRAM.</span></div>
     </div>
     <div class="hint" style="margin-top:.5rem;background:var(--app-surface-2);border:1px solid var(--app-border);border-radius:var(--app-radius);padding:.5rem"><span class="summary-label" data-i18n="engine.rules_notes">Note regole</span><br><span id="engine-rules-txt" data-i18n="engine.rules_notes_txt"></span></div>
     <button id="btn-save-rules" class="btn btn-success w-full" style="margin-top:.5rem" data-i18n="engine.save">Salva regole e riavvia motore</button>
@@ -612,29 +612,29 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 
 <div class="settings-pane" id="set-pane-ai" hidden>
   <div class="app-card">
-    <div class="ai-lbl-row"><h3 class="step-name">🤖 AI Mode &amp; Provider OpenAPI (OpenAI-compatible)</h3><label class="avatar-toggle-lbl"><input type="checkbox" id="e-aimode"/><span>Attiva AIMODE</span></label></div>
-    <p class="hint">Abilita i pulsanti di ottimizzazione testi, descrizione immagini (Vision), composizione e miglioramento del prompt AI e diagramma Mermaid. Alle chiamate AI viene passato il contesto completo della scena (setting, camera, luci, stile, azione, dialogo e descrizioni delle immagini di riferimento), cosi' i testi generati combaciano con i contenuti che verranno effettivamente prodotti.</p>
+    <div class="ai-lbl-row"><h3 class="step-name" data-i18n="ai_cfg.title">🤖 AI Mode &amp; Provider OpenAPI (OpenAI-compatible)</h3><label class="avatar-toggle-lbl"><input type="checkbox" id="e-aimode"/><span data-i18n="ai_cfg.enable">Attiva AIMODE</span></label></div>
+    <p class="hint" data-i18n="ai_cfg.desc">Abilita i pulsanti di ottimizzazione testi, descrizione immagini (Vision), composizione e miglioramento del prompt AI e diagramma Mermaid. Alle chiamate AI viene passato il contesto completo della scena (setting, camera, luci, stile, azione, dialogo e descrizioni delle immagini di riferimento), così i testi generati combaciano con i contenuti che verranno effettivamente prodotti.</p>
     <div class="step4-grid" style="margin-top:8px">
-      <div><label for="e-ai-active">Provider attivo</label><div style="display:flex;gap:6px"><select id="e-ai-active" class="fld"></select><button type="button" class="btn btn-secondary btn-sm" id="btn-ai-new">+</button><button type="button" class="btn btn-danger btn-sm" id="btn-ai-del">×</button></div></div>
-      <div><label for="e-ai-name">Nome provider</label><input type="text" id="e-ai-name" class="fld" placeholder="Es. Ollama Locale / OpenAI"/></div>
-      <div><label for="e-ai-url">Base URL (OpenAPI)</label><input type="text" id="e-ai-url" class="fld" placeholder="http://localhost:11434/v1"/></div>
-      <div><label for="e-ai-key">API Key (opzionale per locali)</label><input type="password" id="e-ai-key" class="fld" placeholder="sk-..."/></div>
-      <div><label for="e-ai-chat">Chat Model</label><input type="text" id="e-ai-chat" class="fld" list="ai-models-datalist" placeholder="qwen2.5:14b / gpt-4o-mini"/></div>
-      <div><label for="e-ai-vision">Vision Model</label><input type="text" id="e-ai-vision" class="fld" list="ai-models-datalist" placeholder="qwen2.5vl:7b / gpt-4o"/></div>
+      <div><label for="e-ai-active" data-i18n="ai_cfg.provider_active">Provider attivo</label><div style="display:flex;gap:6px"><select id="e-ai-active" class="fld"></select><button type="button" class="btn btn-secondary btn-sm" id="btn-ai-new">+</button><button type="button" class="btn btn-danger btn-sm" id="btn-ai-del">×</button></div></div>
+      <div><label for="e-ai-name" data-i18n="ai_cfg.provider_name">Nome provider</label><input type="text" id="e-ai-name" class="fld" data-i18n-ph="ai_cfg.provider_name_ph" placeholder="Es. Ollama Locale / OpenAI"/></div>
+      <div><label for="e-ai-url" data-i18n="ai_cfg.base_url">Base URL (OpenAPI)</label><input type="text" id="e-ai-url" class="fld" placeholder="http://localhost:11434/v1"/></div>
+      <div><label for="e-ai-key" data-i18n="ai_cfg.api_key">API Key (opzionale per locali)</label><input type="password" id="e-ai-key" class="fld" placeholder="sk-..."/></div>
+      <div><label for="e-ai-chat" data-i18n="ai_cfg.chat_model">Chat Model</label><input type="text" id="e-ai-chat" class="fld" list="ai-models-datalist" placeholder="qwen2.5:14b / gpt-4o-mini"/></div>
+      <div><label for="e-ai-vision" data-i18n="ai_cfg.vision_model">Vision Model</label><input type="text" id="e-ai-vision" class="fld" list="ai-models-datalist" placeholder="qwen2.5vl:7b / gpt-4o"/></div>
       <datalist id="ai-models-datalist"></datalist>
     </div>
     <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
-      <button type="button" class="btn btn-secondary btn-sm" id="btn-ai-test">🔌 Testa connessione &amp; carica modelli</button>
-      <button type="button" class="btn btn-primary btn-sm" id="btn-ai-save">💾 Salva impostazioni AI</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="btn-ai-test" data-i18n="ai_cfg.test_btn">🔌 Testa connessione &amp; carica modelli</button>
+      <button type="button" class="btn btn-primary btn-sm" id="btn-ai-save" data-i18n="ai_cfg.save_btn">💾 Salva impostazioni AI</button>
       <span class="hint" id="ai-test-status" style="align-self:center"></span>
       <button type="button" class="btn btn-secondary btn-sm" id="btn-ai-p-reset" data-i18n="ai.reset_prompts">Ripristina default prompt</button>
     </div>
-    <details class="advanced-panel" style="margin-top:10px"><summary><span class="queue-title">Prompt di sistema LLM (istruzioni &amp; formati)</span></summary>
+    <details class="advanced-panel" style="margin-top:10px"><summary><span class="queue-title" data-i18n="ai_cfg.sys_prompts">Prompt di sistema LLM (istruzioni &amp; formati)</span></summary>
       <div class="step4-grid" style="margin-top:8px">
-        <div style="grid-column:1/-1"><label for="e-ai-p-vision">Prompt Vision (descrizione immagini)</label><textarea id="e-ai-p-vision" class="fld" rows="2"></textarea></div>
-        <div style="grid-column:1/-1"><label for="e-ai-p-enhance">Prompt Enhance (migliora testi/dialoghi)</label><textarea id="e-ai-p-enhance" class="fld" rows="2"></textarea></div>
-        <div style="grid-column:1/-1"><label for="e-ai-p-compose">Prompt Director (composizione Ref2VA 6 sezioni)</label><textarea id="e-ai-p-compose" class="fld" rows="3"></textarea></div>
-        <div style="grid-column:1/-1"><label for="e-ai-p-mermaid">Prompt Mermaid (diagramma flusso finale)</label><textarea id="e-ai-p-mermaid" class="fld" rows="2"></textarea></div>
+        <div style="grid-column:1/-1"><label for="e-ai-p-vision" data-i18n="ai_cfg.p_vision">Prompt Vision (descrizione immagini)</label><textarea id="e-ai-p-vision" class="fld" rows="2"></textarea></div>
+        <div style="grid-column:1/-1"><label for="e-ai-p-enhance" data-i18n="ai_cfg.p_enhance">Prompt Enhance (migliora testi/dialoghi)</label><textarea id="e-ai-p-enhance" class="fld" rows="2"></textarea></div>
+        <div style="grid-column:1/-1"><label for="e-ai-p-compose" data-i18n="ai_cfg.p_compose">Prompt Director (composizione Ref2VA 6 sezioni)</label><textarea id="e-ai-p-compose" class="fld" rows="3"></textarea></div>
+        <div style="grid-column:1/-1"><label for="e-ai-p-mermaid" data-i18n="ai_cfg.p_mermaid">Prompt Mermaid (diagramma flusso finale)</label><textarea id="e-ai-p-mermaid" class="fld" rows="2"></textarea></div>
       </div>
     </details>
   </div>
@@ -644,23 +644,23 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
   <div class="app-card" style="margin-bottom:16px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
       <div>
-        <h3 class="step-name" style="margin-top:0">📂 1 · Scanner Cartella Modelli Locale</h3>
-        <p class="hint">Mappa automaticamente modelli da <code>./models</code> o da un'installazione ComfyUI esistente senza copiare file su disco.</p>
+        <h3 class="step-name" style="margin-top:0" data-i18n="paths_ui.scanner_title">📂 1 · Scanner Cartella Modelli Locale</h3>
+        <p class="hint" data-i18n="paths_ui.scanner_desc">Mappa automaticamente modelli da ./models o da un'installazione ComfyUI esistente senza copiare file su disco.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-        <button type="button" id="btn-scan-portable" class="btn btn-secondary btn-sm">📁 Usa ./models</button>
-        <button type="button" id="btn-scan-run" class="btn btn-primary btn-sm">🔎 Scansiona cartella</button>
+        <button type="button" id="btn-scan-portable" class="btn btn-secondary btn-sm" data-i18n="paths_ui.use_portable">📁 Usa ./models</button>
+        <button type="button" id="btn-scan-run" class="btn btn-primary btn-sm" data-i18n="paths_ui.scan_btn">🔎 Scansiona cartella</button>
       </div>
     </div>
     <div style="margin-top:10px">
-      <input id="scan-folder-path" type="text" class="fld" style="width:100%" placeholder="es. M:\ComfyUI_windows_portable\ComfyUI\models"/>
+      <input id="scan-folder-path" type="text" class="fld" style="width:100%" data-i18n-ph="paths_ui.scan_ph" placeholder="es. M:\ComfyUI_windows_portable\ComfyUI\models"/>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
-      <button type="button" id="btn-hw-apply" class="btn btn-primary btn-sm" hidden>✨ Applica profilo consigliato ai parametri motore</button>
+      <button type="button" id="btn-hw-apply" class="btn btn-primary btn-sm" hidden data-i18n="paths_ui.hw_apply">✨ Applica profilo consigliato ai parametri motore</button>
       <span id="hw-summary" class="hint"></span>
     </div>
     <div id="scan-results" class="hint" style="margin-top:6px"></div>
-    <div style="margin-top:8px"><button type="button" id="btn-scan-apply" class="btn btn-success btn-sm" hidden>✅ Mappa modelli trovati in config</button></div>
+    <div style="margin-top:8px"><button type="button" id="btn-scan-apply" class="btn btn-success btn-sm" hidden data-i18n="paths_ui.scan_apply">✅ Mappa modelli trovati in config</button></div>
   </div>
 
   <div class="app-card" style="margin-bottom:16px">
@@ -678,7 +678,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px">
       <div>
         <h3 class="step-name" style="margin-top:0" data-i18n="assets.dirs_title">🌐 3 · Directory di sistema &amp; rete</h3>
-        <p class="hint">Percorsi di lavoro per download/output e impostazioni di rete del server locale.</p>
+        <p class="hint" data-i18n="paths_ui.dirs_desc">Percorsi di lavoro per download/output e impostazioni di rete del server locale.</p>
       </div>
       <button id="btn-save-system" class="btn btn-success btn-sm" data-i18n="assets.save_all">Salva configurazione</button>
     </div>
@@ -697,7 +697,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
       </div>
       <div class="big-selector-box">
         <label for="a-apikey" data-i18n="assets.apikey">API Key</label>
-        <input id="a-apikey" name="api_key" type="text" class="fld" autocomplete="off" placeholder="vuota = LAN libera"/>
+        <input id="a-apikey" name="api_key" type="text" class="fld" autocomplete="off" data-i18n-ph="paths_ui.apikey_ph" placeholder="vuota = LAN libera"/>
       </div>
     </div>
   </div>
@@ -706,7 +706,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
       <div>
         <h3 class="step-name setup-title" style="margin-top:0" data-i18n="setup.title">⬇️ 4 · Slot Core &amp; Download Diretto</h3>
-        <p class="hint">Scarica direttamente i pesi core mancanti e completa la configurazione iniziale.</p>
+        <p class="hint" data-i18n="paths_ui.setup_desc">Scarica direttamente i pesi core mancanti e completa la configurazione iniziale.</p>
       </div>
       <div class="setup-actions" style="display:flex;gap:8px;flex-wrap:wrap">
         <button id="btn-download-all" class="btn btn-primary btn-sm" data-i18n="setup.download_all">Scarica tutti i mancanti</button>
@@ -719,13 +719,13 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 
 <div class="settings-pane" id="set-pane-info" hidden>
   <div class="app-card" style="margin-bottom:16px">
-    <h3 class="step-name">🔄 Versione &amp; Aggiornamenti (GitHub Releases)</h3>
-    <p class="hint">Verifica nuove release su GitHub, visualizza le note di rilascio e aggiorna automaticamente preservando configurazione, modelli e progetti.</p>
+    <h3 class="step-name" data-i18n="upd.title">🔄 Versione &amp; Aggiornamenti (GitHub Releases)</h3>
+    <p class="hint" data-i18n="upd.desc">Verifica nuove release su GitHub, visualizza le note di rilascio e aggiorna automaticamente preservando configurazione, modelli e progetti.</p>
     <div class="row-2" style="align-items:center;margin-top:10px">
-      <div><span class="hint">Versione installata:</span> <strong id="upd-current">—</strong> <span id="upd-badge" class="badge-pill" style="margin-left:8px" hidden></span></div>
+      <div><span class="hint" data-i18n="upd.installed_lbl">Versione installata:</span> <strong id="upd-current">—</strong> <span id="upd-badge" class="badge-pill" style="margin-left:8px" hidden></span></div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap">
-        <button type="button" id="btn-upd-check" class="btn btn-secondary btn-sm">🔍 Verifica aggiornamenti</button>
-        <button type="button" id="btn-upd-apply" class="btn btn-primary btn-sm" hidden>⬇️ Scarica e Aggiorna</button>
+        <button type="button" id="btn-upd-check" class="btn btn-secondary btn-sm" data-i18n="upd.check_btn">🔍 Verifica aggiornamenti</button>
+        <button type="button" id="btn-upd-apply" class="btn btn-primary btn-sm" hidden data-i18n="upd.apply_btn">⬇️ Scarica e Aggiorna</button>
       </div>
     </div>
     <div id="upd-status" class="hint" style="margin-top:8px"></div>
@@ -766,7 +766,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 </div>
 <div class="modal" id="console-modal" hidden>
 <div class="modal-card" role="dialog" aria-modal="true" style="max-width:900px;width:92vw">
-<div class="modal-header"><h3 class="modal-title" data-i18n="engine.console">Console motore (real-time)</h3><div style="display:flex;gap:6px;align-items:center"><button id="e-copy" type="button" class="btn-ghost-sm">📋 Copia log</button><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button><button class="modal-close" id="console-close" type="button" aria-label="Chiudi">&times;</button></div></div>
+<div class="modal-header"><h3 class="modal-title" data-i18n="engine.console">Console motore (real-time)</h3><div style="display:flex;gap:6px;align-items:center"><button id="e-copy" type="button" class="btn-ghost-sm" data-i18n="adv.console_copy">📋 Copia log</button><button id="e-clear" class="btn-ghost-sm" data-i18n="engine.clear">Pulisci</button><button class="modal-close" id="console-close" type="button" aria-label="Chiudi">&times;</button></div></div>
 <div class="modal-body"><div class="engine-console" id="engine-console" style="max-height:65vh;overflow:auto;user-select:text;-webkit-user-select:text"></div></div>
 </div>
 </div>
@@ -885,7 +885,7 @@ function h3GenerationProjectPayload(currentProject){ if(!currentProject) return 
 function applyI18n(){ document.querySelectorAll('[data-i18n]').forEach(function(el){ var key=el.dataset.i18n; if(key){ el.textContent=t(key); } }); document.querySelectorAll('[data-i18n-ph]').forEach(function(el){ var key=el.dataset.i18nPh; if(key){ el.placeholder=t(key); } }); document.querySelectorAll('[data-i18n-aria]').forEach(function(el){ var key=el.dataset.i18nAria; if(key){ el.setAttribute('aria-label',t(key)); } }); }
 function setTheme(theme){ document.documentElement.setAttribute('data-theme',theme); localStorage.setItem('h3-theme',theme); document.getElementById('btn-theme').textContent=theme==='dark'?'🌙':'☀️'; document.getElementById('btn-theme').dataset.i18nAria=theme==='dark'?'top.theme_dark':'top.theme_light'; var meta=document.querySelector('meta[name="theme-color"]'); if(meta) meta.setAttribute('content',getComputedStyle(document.documentElement).getPropertyValue('--bg-canvas').trim()); applyI18n(); if(typeof drawSpark==='function') drawSpark(); }
 function setFontScale(scale){ var s=String(scale||'1'); document.documentElement.style.setProperty('--fs-scale',s); localStorage.setItem('h3-font-scale',s); document.querySelectorAll('#font-scale-grp .font-scale-btn').forEach(function(b){ b.setAttribute('aria-pressed', b.dataset.scale===s?'true':'false'); }); }
-function setLang(lang){ LANG=lang; localStorage.setItem('h3-lang',lang); document.documentElement.setAttribute('lang',lang); var langBtn=document.getElementById('btn-lang'); if(langBtn) langBtn.textContent=lang==='it'?'EN':'IT'; applyI18n(); renderQualityCards(); renderAvatarSelects(); renderHeader(); renderStatusBar(); renderFlow(); renderQueue(); renderStepper(); renderStepPanels(); renderHistory(); renderAssets(); renderSetup(); renderAbout(); renderEngine(); renderProjectBar(); renderProjects(); if(typeof renderTasksModal==='function') renderTasksModal(); }
+function setLang(lang){ LANG=lang; localStorage.setItem('h3-lang',lang); document.documentElement.setAttribute('lang',lang); var langBtn=document.getElementById('btn-lang'); if(langBtn) langBtn.textContent=lang==='it'?'EN':'IT'; applyI18n(); renderQualityCards(); renderAvatarSelects(); renderHeader(); renderStatusBar(); renderFlow(); renderQueue(); renderStepper(); renderStepPanels(); renderHistory(); renderAssets(); renderSetup(); renderAbout(); renderEngine(); renderProjectBar(); renderProjects(); if(state.catalog){ renderSetupCatalog(state.catalog); renderStep4Enhancers(state.catalog); } if(typeof applySmartPreset==='function'){ applySmartPreset(state.genForm.quality_preset); } if(typeof renderTasksModal==='function') renderTasksModal(); }
 var state={
 tab:'studio', step:1, maxStep:1,
 status:{engine_status:'stopped',queue_size:0,telemetry:{}},
@@ -1846,7 +1846,7 @@ function stageClass(stageId){ var j=state.activeJob; if(!j) return 'pending'; va
 function jobSamples(){ var j=state.activeJob; return (j&&j.samples)?j.samples:[]; }
 function drawSpark(){ var c=document.getElementById('spark'); if(!c) return; var dpr=window.devicePixelRatio||1; var w=c.clientWidth||c.width/dpr; var h=c.clientHeight||c.height/dpr; c.width=w*dpr; c.height=h*dpr; var ctx=c.getContext('2d'); ctx.scale(dpr,dpr); var s=jobSamples(); var left=40, right=10, top=10, bottom=16; var iw=w-left-right, ih=h-top-bottom; ctx.clearRect(0,0,w,h); var cs=getComputedStyle(document.documentElement); var gridColor=cs.getPropertyValue('--chart-grid').trim(); var axisColor=cs.getPropertyValue('--border-subtle').trim()||gridColor; var areaA=cs.getPropertyValue('--chart-area-1').trim(); var areaB=cs.getPropertyValue('--chart-area-2').trim(); var pointStroke=cs.getPropertyValue('--bg-canvas').trim(); if(!gridColor||!areaA||!areaB) return; ctx.strokeStyle=gridColor; ctx.lineWidth=1; for(var k=1;k<4;k++){ var y=top+ih*k/4; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(left+iw,y); ctx.stroke(); } if(!s.length){ ctx.beginPath(); ctx.moveTo(left,top+ih); ctx.lineTo(left+iw,top+ih); ctx.strokeStyle=axisColor; ctx.stroke(); return; } var vramData=s.map(function(x){return x.vram_mb||0;}); var ramData=s.map(function(x){return (x.ram_gb||0)*1024;}); var maxV=Math.max.apply(null,vramData.concat(ramData)); if(maxV<=0) maxV=1; var ramp=ctx.createLinearGradient(0,0,0,h); ramp.addColorStop(0,areaA); ramp.addColorStop(1,areaB); ctx.fillStyle=ramp; ctx.fillRect(left,top,iw,ih); ctx.beginPath(); ctx.moveTo(left+iw,top+ih); ctx.lineTo(left+iw,top); ctx.lineTo(left,top); ctx.strokeStyle=axisColor; ctx.stroke(); var vrColor=cs.getPropertyValue('--app-spark-vram').trim(); var rmColor=cs.getPropertyValue('--app-spark-ram').trim(); if(!vrColor||!rmColor) return; function drawLine(data,color){ ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2; ctx.lineCap='round'; ctx.lineJoin='round'; for(var i=0;i<data.length;i++){ var x=left+(i/(Math.max(1,data.length-1)))*iw; var y=top+ih*(1-data[i]/maxV); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); } drawLine(vramData,vrColor); drawLine(ramData,rmColor); var last=s[s.length-1]; if(last){ var lx=left+iw; var lyV=top+ih*(1-(last.vram_mb||0)/maxV); var lyR=top+ih*(1-((last.ram_gb||0)*1024)/maxV); ctx.beginPath(); ctx.arc(lx,lyV,4,0,Math.PI*2); ctx.fillStyle=vrColor; ctx.fill(); ctx.strokeStyle=pointStroke; ctx.lineWidth=1; ctx.stroke(); ctx.beginPath(); ctx.arc(lx,lyR,4,0,Math.PI*2); ctx.fillStyle=rmColor; ctx.fill(); ctx.strokeStyle=pointStroke; ctx.stroke(); } }
 async function pollStatus(){ try{ var r=await api('/api/v1/engine/status'); if(r.ok){ state.status=await r.json(); renderHeader(); renderStatusBar(); } }catch(_){} }
-async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.config=await r.json(); loadCatalogUI(); var verTxt='v'+(state.config.app_version||'1.3.0'); document.getElementById('app-version').textContent=verTxt; var bv=document.getElementById('boot-ver'); if(bv) bv.textContent=verTxt; state.previewEnabled=!!(state.config.preview&&state.config.preview.enabled); if(state.config.rules){ state.rules=Object.assign({},state.rules,state.config.rules); state.rules.ref_resize=Object.assign({enabled:true,max_megapixels:1.0},state.config.rules.ref_resize||{}); }
+async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.config=await r.json(); loadCatalogUI(); var verTxt='v'+(state.config.app_version||'1.3.1'); document.getElementById('app-version').textContent=verTxt; var bv=document.getElementById('boot-ver'); if(bv) bv.textContent=verTxt; state.previewEnabled=!!(state.config.preview&&state.config.preview.enabled); if(state.config.rules){ state.rules=Object.assign({},state.rules,state.config.rules); state.rules.ref_resize=Object.assign({enabled:true,max_megapixels:1.0},state.config.rules.ref_resize||{}); }
 document.body.classList.toggle('aimode-on',!!(state.config.ai&&state.config.ai.aimode)); if(!state.config.setup_completed) setTab('settings','hardware'); fillModelSelect(); renderEngineForm(); renderAssetsForm(); renderSetup(); } }
 async function loadPromptLibrary(){ try{ var r=await api('/api/v1/prompt-library'); if(!r.ok) return; var lib=await r.json(); state.promptLibrary=lib; state.templates=lib.templates||[]; state.presets=lib.presets||[]; state.cameraOptions=Object.keys(lib.cameras||{}).map(function(id){return {id:id,label:lib.cameras[id].label};}); state.lightingOptions=Object.keys(lib.lightings||{}).map(function(id){return {id:id,label:lib.lightings[id].label};}); state.musicOptions=Object.keys(lib.musics||{}).map(function(id){return {id:id,label:lib.musics[id].label};}); var stylesSrc=(lib.styles&&Object.keys(lib.styles).length)?lib.styles:H3_DEFAULT_STYLES; state.styleOptions=Object.keys(stylesSrc).map(function(id){return {id:id,label:stylesSrc[id].label};}); var av=(lib.avatar_settings&&Object.keys(lib.avatar_settings).length)?lib.avatar_settings:H3_DEFAULT_AVATAR_SETTINGS; if(lib.tiers&&!lib.tiers.T5_talking_avatar) lib.tiers.T5_talking_avatar=H3_DEFAULT_T5_TIER; if(lib.templates&&!lib.templates.some(function(x){return x.id==='talking_avatar';})) lib.templates.push({id:'talking_avatar',name:'Avatar parlante (Lip-Sync)',desc:'Foto singolo soggetto che parla in camera con script sincronizzato',roles:['character'],summary:'Talking avatar performance of {character} delivering spoken dialogue directly with natural lip-sync and facial expression.',retention:'{character} is fully preserved in facial identity, hair, and attire.',shots:'{style}, {shot} frames {character}. {movement} {action}'}); var mapAv=function(obj){ return Object.keys(obj||{}).map(function(id){ var lbl=obj[id].label; return {id:id,label:(lbl&&typeof lbl==='object')?(lbl[LANG]||lbl.it||id):(lbl||id)}; }); }; state.avatarBgOptions=mapAv(av.backgrounds); state.avatarFramingOptions=mapAv(av.framings); state.avatarModeOptions=mapAv(av.modes); if(lib.compose&&lib.compose.identity_flags){ state.identityFlags=['face','outfit','body'].filter(function(id){return lib.compose.identity_flags[id];}).map(function(id){return {id:id,label:lib.compose.identity_flags[id].label};}); } if(lib.compose&&lib.compose.scene_usage){ state.sceneUsageOptions=Object.keys(lib.compose.scene_usage).map(function(id){return {id:id,label:lib.compose.scene_usage[id].label};}); } if(!state.genForm.prompt){ state.genForm.prompt='subject_definitions:\n* image_1: <Picture 1> Subject 1, primary character reference.\n\nsummary: Cinematic continuous shot featuring <Picture 1>.\n\noverall_soundscape: Soft environmental ambience and stereo spatial audio.\n\nnon_diegetic_music: N/A'; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; } renderStepPanels(); renderTemplates(); renderPresets(); renderIdentity(); renderPromptSelects(); renderStyleSelect(); renderAvatarSelects(); }catch(e){ console.error('loadPromptLibrary',e); } }
 function fillModelSelect(){ var sel=document.getElementById('f-model'); if(!sel) return; var cur=sel.value; var profs=usableProfiles(); var html=profs.map(function(p){ return '<option value="'+esc(p.id)+'">'+esc(p.label)+(p.vram?' · VRAM '+p.vram:'')+'</option>'; }).join(''); sel.innerHTML=html; if(profs.find(function(p){return p.id===cur;})) sel.value=cur; document.getElementById('model-hint').textContent=profileHint(); }
@@ -2368,10 +2368,10 @@ function renderMediaSlots(){
     var sv=state.sourceVideo;
     var svMaxF=sv?h3MaxSourceFrames(sv):345;
     html+='<div class="media-slot'+(sv?' filled':'')+'" style="grid-column:1/-1;margin-bottom:8px">'
-      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">&lt;Video 1&gt; · Video Sorgente (obbligatorio, min 3.75s)</span><span class="slot-required">*</span></div>'
+      +'<div class="media-slot-header"><span class="slot-num">🎬</span><span class="slot-role">'+esc(t('cs.src_video_role'))+'</span><span class="slot-required">*</span></div>'
       +(sv
-        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps||24))+' fps · max '+esc(String(svMaxF))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="Rimuovi">&times;</button></div>'
-        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>+ Carica Video Sorgente (.mp4 / .mov / .webm)</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
+        ?'<video src="'+esc(sv.url)+'" controls muted playsinline style="max-height:180px;width:100%;border-radius:6px;background:#000"></video><div class="media-slot-actions"><span class="hint">'+esc(sv.filename)+' · '+esc(String(sv.duration_sec))+'s ('+esc(String(sv.fps||24))+' fps · max '+esc(String(svMaxF))+' frame 17n+5)</span><button type="button" class="media-del" id="btn-del-src-video" aria-label="'+esc(t('about.close'))+'">&times;</button></div>'
+        :'<button type="button" class="media-add" id="btn-pick-src-video"><span>'+esc(t('cs.src_video_pick'))+'</span></button><input type="file" id="src-video-input" accept="video/*" class="sr-file"/>')
       +'</div>';
   }
   slots.forEach(function(slot){
@@ -2421,9 +2421,9 @@ function renderMediaSlots(){
       var maxF=h3MaxSourceFrames(d);
       state.genForm.char_swap_frames=h3CalcCharSwapFrames(state.genForm.duration_sec||5.17,maxF);
       state.genForm.csFramesManual=false;
-      notify('Video sorgente caricato ('+d.duration_sec+'s · max '+maxF+' frame)');
+      notify(t('cs.src_video_loaded').replace('{dur}',String(d.duration_sec)).replace('{max}',String(maxF)));
       renderStepPanels();
-    }catch(e){ notify(e.message||'Errore upload video','error'); }
+    }catch(e){ notify(e.message||t('cs.src_video_err'),'error'); }
     finally{ if(svBtn) svBtn.disabled=false; svInp.value=''; }
   };
   wrap.querySelectorAll('.media-role').forEach(function(sel){
@@ -3040,23 +3040,23 @@ async function checkSystemUpdates(btn){
   var st=document.getElementById('upd-status'), notes=document.getElementById('upd-notes'),
       badge=document.getElementById('upd-badge'), applyBtn=document.getElementById('btn-upd-apply');
   if(btn) btn.disabled=true;
-  if(st) st.textContent='Verifica aggiornamenti su GitHub in corso...';
+  if(st) st.textContent=t('upd.checking');
   try{
     var r=await api('/api/v1/system/updates');
     var d=await r.json();
     _updLatestInfo=d;
     if(!d.ok){
-      if(st) st.textContent=d.error||'Errore verifica aggiornamenti';
+      if(st) st.textContent=d.error||t('upd.err');
       return;
     }
     if(d.update_available){
-      if(badge){ badge.hidden=false; badge.textContent='Nuova v'+d.latest_version; }
-      if(st) st.textContent='Disponibile v'+d.latest_version+' (attuale v'+d.current_version+')';
+      if(badge){ badge.hidden=false; badge.textContent=t('upd.new_badge').replace('{v}',String(d.latest_version)); }
+      if(st) st.textContent=t('upd.avail').replace('{latest}',String(d.latest_version)).replace('{cur}',String(d.current_version));
       if(notes && d.release_notes){ notes.hidden=false; notes.textContent=d.release_notes; }
       if(applyBtn) applyBtn.hidden=false;
     }else{
-      if(badge){ badge.hidden=false; badge.textContent='Aggiornato'; }
-      if(st) st.textContent='Versione v'+d.current_version+' già aggiornata.';
+      if(badge){ badge.hidden=false; badge.textContent=t('upd.uptodate_badge'); }
+      if(st) st.textContent=t('upd.uptodate').replace('{cur}',String(d.current_version));
       if(applyBtn) applyBtn.hidden=true;
     }
   }finally{ if(btn) btn.disabled=false; }
@@ -3068,7 +3068,7 @@ async function applySystemUpdate(btn){
     var payload=_updLatestInfo?{asset_url:_updLatestInfo.asset_url,target_version:_updLatestInfo.latest_version}:{};
     var r=await api('/api/v1/system/updates/apply',{method:'POST',body:JSON.stringify(payload)});
     var d=await r.json();
-    if(!d.started){ if(st) st.textContent=d.message||'Impossibile avviare aggiornamento'; return; }
+    if(!d.started){ if(st) st.textContent=d.message||t('upd.start_err'); return; }
     var poll=setInterval(async function(){
       try{
         var sr=await api('/api/v1/system/updates/status');
@@ -3077,7 +3077,7 @@ async function applySystemUpdate(btn){
         if(sd.status==='done'||sd.status==='error'){
           clearInterval(poll);
           if(btn) btn.disabled=false;
-          notify(sd.message||'Aggiornamento terminato', sd.status==='done'?'success':'error');
+          notify(sd.message||t('upd.done'), sd.status==='done'?'success':'error');
         }
       }catch(_){ clearInterval(poll); if(btn) btn.disabled=false; }
     },1200);
@@ -3090,7 +3090,7 @@ async function detectHardware(btn){
     var r=await api('/api/v1/system/hardware');
     if(!r.ok) return;
     _hwProfile=await r.json();
-    if(sum) sum.textContent=_hwProfile.gpu_name+' · RAM '+_hwProfile.ram_gb+' GB · Disco libero '+_hwProfile.disk_free_gb+' GB — '+(_hwProfile.recommendation&&_hwProfile.recommendation.summary||'');
+    if(sum) sum.textContent=_hwProfile.gpu_name+' · RAM '+_hwProfile.ram_gb+' GB · '+t('hw.banner_free_disk')+' '+_hwProfile.disk_free_gb+' GB — '+(_hwProfile.recommendation&&_hwProfile.recommendation.summary||'');
     if(applyBtn) applyBtn.hidden=false;
     var inp=document.getElementById('scan-folder-path');
     if(inp && !inp.value && _hwProfile.portable_models_dir) inp.value=_hwProfile.portable_models_dir;
@@ -3107,18 +3107,18 @@ async function applyHardwareRecommendation(){
   var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({engine:{extra_cli_args:extraCli}})});
   if(r.ok) state.config=await r.json();
   renderStepPanels();
-  notify('Profilo hardware consigliato applicato ('+state.genForm.model_profile+' / '+state.genForm.video_vae_mode+')','success');
+  notify(t('paths_ui.hw_applied')+' ('+state.genForm.model_profile+' / '+state.genForm.video_vae_mode+')','success');
 }
 async function scanModelsFolder(btn){
   var inp=document.getElementById('scan-folder-path'), resEl=document.getElementById('scan-results'), applyBtn=document.getElementById('btn-scan-apply');
-  if(!inp||!inp.value.trim()){ notify('Inserisci una cartella da scansionare','error'); return; }
+  if(!inp||!inp.value.trim()){ notify(t('paths_ui.scan_need_folder'),'error'); return; }
   if(btn) btn.disabled=true;
   try{
     var r=await api('/api/v1/models/scan-folder',{method:'POST',body:JSON.stringify({folder:inp.value.trim()})});
     if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
     var d=await r.json();
     _scannedModels=d.models||[];
-    if(resEl) resEl.textContent=_scannedModels.length?('Trovati '+_scannedModels.length+' modelli: '+_scannedModels.map(function(m){return m.slot+': '+m.filename;}).join(' · ')):'Nessun modello compatibile trovato nella cartella.';
+    if(resEl) resEl.textContent=_scannedModels.length?(t('paths_ui.scan_found').replace('{n}',String(_scannedModels.length))+' '+_scannedModels.map(function(m){return m.slot+': '+m.filename;}).join(' · ')):t('paths_ui.scan_none');
     if(applyBtn) applyBtn.hidden=!_scannedModels.length;
   }finally{ if(btn) btn.disabled=false; }
 }
@@ -3128,7 +3128,7 @@ async function applyScannedModels(){
   _scannedModels.forEach(function(m){ if(!patch[m.slot]) patch[m.slot]=m.path; });
   var r=await api('/api/v1/models/assets',{method:'PUT',body:JSON.stringify(patch)});
   if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
-  notify('Modelli mappati in configurazione senza copiare file','success');
+  notify(t('paths_ui.scan_mapped'),'success');
   if(typeof loadAssets==='function') loadAssets();
 }
 function syncKitchenVMemoryCompatibility(){
@@ -3149,8 +3149,8 @@ function renderAbout(){
   var specs=Array.isArray(t('about.specs_items'))?t('about.specs_items'):[];
   var rawDocs=(I18N&&I18N.about&&Array.isArray(I18N.about.docs_links))?I18N.about.docs_links:[];
   var docs=rawDocs.map(function(d){ return {file:d.file,label:d[LANG]||d.it||d.en||d.file}; });
-  var appVer=state.config.app_version||'1.3.0';
-  var libVer=lib.version||'1.3.0';
+  var appVer=state.config.app_version||'1.3.1';
+  var libVer=lib.version||'1.3.1';
   var engSt=t('top.engine_'+(state.status.engine_status||'stopped'));
   var html='<div class="about-shell">';
   html+='<div class="about-hero"><div class="about-hero-main"><div class="about-hero-icon">H3</div><div><h3 class="about-hero-title">'+esc(t('about.title'))+'</h3><p class="about-hero-sub">'+esc(t('about.intro'))+'</p></div></div>';
@@ -3199,8 +3199,8 @@ function updateResMeters(tel){
   var dEl=document.getElementById('res-disk-val'), dBar=document.getElementById('res-disk-bar');
   if(dEl) dEl.textContent=dsk.toFixed(1)+' MB/s'; if(dBar) dBar.style.width=dskPct+'%';
 }
-function renderHeader(){ var dot=document.getElementById('engine-dot'); var st=state.status.engine_status||'stopped'; var isWorking=!!(state.activeJob&&(state.activeJob.status==='running'||state.activeJob.status==='upscaling')); var hasQueue=(state.status.queue_size||0)>0; var dotCls=(st==='ready'?(isWorking||hasQueue?'status-working':'status-ready'):(st==='starting'?'status-starting':(st==='error'?'status-error':'status-stopped'))); dot.className='status-dot '+dotCls; document.getElementById('engine-state').textContent=isWorking?(state.activeJob.status==='upscaling'?'Upscaling...':'Elaborazione...'):(hasQueue?'In coda...':t('top.engine_'+st)); var gpu=state.status.telemetry?.gpu; if(gpu&&gpu.available){ document.getElementById('vram-value').textContent='VRAM '+fmtMb(gpu.vram_used_mb)+' / '+fmtMb(gpu.vram_total_mb); }else{ document.getElementById('vram-value').textContent='VRAM —/— MB'; } var monitorDot=document.getElementById('monitor-dot'); if(monitorDot) monitorDot.className='status-dot '+dotCls; var ram=state.status.telemetry?.ram_used_gb; document.getElementById('ram-value').textContent='RAM '+(ram?(ram.toFixed(1)+' GB'):'— GB'); updateResMeters(state.status.telemetry); }
-function renderStatusBar(){ document.getElementById('foot-engine').textContent='Engine '+ (state.status.engine_status||'stopped'); document.getElementById('foot-queue').textContent='Queue '+ (state.status.queue_size||0); if(state.activeJob){ document.getElementById('foot-job').textContent='Job '+state.activeJob.status+' '+(state.activeJob.progress_pct||0)+'%'; }else{ document.getElementById('foot-job').textContent='Pronto'; } }
+function renderHeader(){ var dot=document.getElementById('engine-dot'); var st=state.status.engine_status||'stopped'; var isWorking=!!(state.activeJob&&(state.activeJob.status==='running'||state.activeJob.status==='upscaling')); var hasQueue=(state.status.queue_size||0)>0; var dotCls=(st==='ready'?(isWorking||hasQueue?'status-working':'status-ready'):(st==='starting'?'status-starting':(st==='error'?'status-error':'status-stopped'))); dot.className='status-dot '+dotCls; document.getElementById('engine-state').textContent=isWorking?(state.activeJob.status==='upscaling'?t('hist_pp.hdr_upscaling'):t('hist_pp.hdr_running')):(hasQueue?t('hist_pp.hdr_queued'):t('top.engine_'+st)); var gpu=state.status.telemetry?.gpu; if(gpu&&gpu.available){ document.getElementById('vram-value').textContent='VRAM '+fmtMb(gpu.vram_used_mb)+' / '+fmtMb(gpu.vram_total_mb); }else{ document.getElementById('vram-value').textContent='VRAM —/— MB'; } var monitorDot=document.getElementById('monitor-dot'); if(monitorDot) monitorDot.className='status-dot '+dotCls; var ram=state.status.telemetry?.ram_used_gb; document.getElementById('ram-value').textContent='RAM '+(ram?(ram.toFixed(1)+' GB'):'— GB'); updateResMeters(state.status.telemetry); }
+function renderStatusBar(){ document.getElementById('foot-engine').textContent='Engine '+ (state.status.engine_status||'stopped'); document.getElementById('foot-queue').textContent='Queue '+ (state.status.queue_size||0); if(state.activeJob){ document.getElementById('foot-job').textContent='Job '+state.activeJob.status+' '+(state.activeJob.progress_pct||0)+'%'; }else{ document.getElementById('foot-job').textContent=t('hist_pp.foot_ready'); } }
 function renderSummary(){ var s=jobSamples(); var vramNow=s.length?fmtMb(s[s.length-1].vram_mb):'— MB'; var vramPeak=s.length?fmtMb(Math.max.apply(null,s.map(function(x){return x.vram_mb||0;}))):'— MB'; var ramNow=s.length?((s[s.length-1].ram_gb||0).toFixed(1)+' GB'):'— GB'; var ramPeak=s.length?(Math.max.apply(null,s.map(function(x){return x.ram_gb||0;})).toFixed(1)+' GB'):'— GB'; document.getElementById('sum-vram-now').textContent=vramNow; document.getElementById('sum-vram-peak').textContent=vramPeak; document.getElementById('sum-ram-now').textContent=ramNow; document.getElementById('sum-ram-peak').textContent=ramPeak; drawSpark(); }
 function renderFlow(){ var bar=document.getElementById('flowbar'); if(!bar) return; var wb=document.getElementById('flow-working-bar'); if(wb) wb.hidden=!(state.activeJob&&(state.activeJob.status==='running'||state.activeJob.status==='queued'||state.activeJob.status==='upscaling')); var stgs=stages(); bar.innerHTML=stgs.map(function(s){ var cls=stageClass(s.id); return '<div><div class="flowfill" data-state="'+cls+'"></div><span class="flowname">'+esc(s.name)+'</span></div>'; }).join(''); var s=jobSamples(); var j=state.activeJob; if(!j){ document.getElementById('active-label').textContent=t('flow.waiting'); document.getElementById('active-dot').className='active-dot idle'; document.getElementById('active-res').textContent=''; }else{ var sn=stgs.find(function(x){return x.id===j.node_stage;}); document.getElementById('active-label').textContent=(sn?sn.name:j.node_stage||'')+(j.node_label?' · '+j.node_label:''); var dot=document.getElementById('active-dot'); var isRun=(j.status==='running'||j.status==='upscaling'); if(isRun) dot.className='active-dot running'; else if(j.status==='queued') dot.className='active-dot idle'; else if(j.status==='completed') dot.className='active-dot'; else if(j.status==='failed') dot.className='active-dot'; dot.style.background=isRun?'var(--app-primary)':(j.status==='completed'?'var(--app-success)':(j.status==='failed'?'var(--app-danger)':'var(--app-surface-3)')); var ls=j.last_sample; document.getElementById('active-res').textContent=ls?('VRAM '+fmtMb(ls.vram_mb)+' · RAM '+((ls.ram_gb||0).toFixed(1))+' GB'):''; } var wrap=document.getElementById('reslist'); if(!wrap) return; if(!s.length){ wrap.innerHTML='<p class="empty-hint" data-i18n="flow.no_samples">'+t('flow.no_samples')+'</p>'; return; } var html=s.map(function(x,i){ return '<div class="resitem '+(i===s.length-1&&j&&j.status==='running'?'current':'')+'"><span class="restime">'+x.t.toFixed(1)+'s</span><span class="reslabel">'+esc(x.label||x.node)+'</span><span class="resvram">'+fmtMb(x.vram_mb)+'</span><span class="resram">'+(x.ram_gb||0).toFixed(1)+'G</span></div>'; }).join(''); wrap.innerHTML=html; var chips=document.getElementById('nodechips'); if(!chips) return; if(!j||!j.node_label){ chips.innerHTML='<span class="empty-hint" data-i18n="flow.no_nodes">'+t('flow.no_nodes')+'</span>'; }else{ chips.innerHTML='<span class="nodechip">'+esc(j.node_label)+'</span>'; } }
 function renderJob(){ var panel=document.getElementById('job-panel'); if(!state.activeJob){ panel.hidden=true; return; } panel.hidden=false; var j=state.activeJob; document.getElementById('job-id').textContent='ID '+j.job_id.slice(0,10); var stEl=document.getElementById('job-status'); stEl.textContent=j.status.toUpperCase(); stEl.className='job-status '+j.status; var prog=document.getElementById('job-progress'); prog.innerHTML=''; var blocks=blocksTotal(); for(var b=1;b<=blocks;b++){ var d=document.createElement('div'); d.className=b<=j.step?'done':(b===j.step+1&&j.status==='running'?'current':''); prog.appendChild(d); } document.getElementById('job-elapsed').textContent=elapsedText(); document.getElementById('job-eta').textContent=etaText(); document.getElementById('job-finish').textContent=finishText(); var pv=document.getElementById('preview-wrap'), pi=document.getElementById('preview-img'); if(pv&&pi){ if(state.previewImage){ pi.src=state.previewImage; pv.hidden=false; }else{ pv.hidden=true; } } var err=document.getElementById('job-error'); if(j.error){ err.textContent=j.error; err.hidden=false; }else{ err.hidden=true; } }
@@ -3241,7 +3241,7 @@ function renderHistory(){
   tbody.innerHTML=jobs.map(function(j){
     var st=j.status;
     var pill=st==='completed'?'ok':(st==='failed'?'err':(st==='queued'||st==='running'||st==='upscaling'?'warn':'idle'));
-    var stLabel=(st==='upscaling')?'upscaling':(t('queue.'+st)||st);
+    var stLabel=(st==='upscaling')?t('hist_pp.upscaling'):(t('queue.'+st)||st);
     var hasVid=!!j.output_url;
     var isPrev=state.historyPreviewId===j.job_id;
     var pvBtn='<button class="btn btn-secondary" type="button" data-act="preview" data-id="'+esc(j.job_id)+'">'+(isPrev?'✕ '+esc(hasVid?t('history.close_preview'):t('history.close_details')):(hasVid?'▶ '+esc(t('history.preview')):'ℹ '+esc(t('history.details'))))+'</button>';
@@ -3290,13 +3290,13 @@ function renderHistory(){
     else if(b.dataset.act==='run-postprocess') b.onclick=async function(){
       var up=(document.getElementById('pp-up-'+id)||{}).value||'fast_2x';
       var rf=(document.getElementById('pp-rife-'+id)||{}).value||'2x_48fps';
-      if(up==='none'&&rf==='none'){ notify('Seleziona almeno Upscale o RIFE','error'); return; }
+      if(up==='none'&&rf==='none'){ notify(t('hist_pp.select_one'),'error'); return; }
       var jobObj=(state.historyJobs||[]).find(function(x){return x.job_id===id;});
       if(jobObj){
         jobObj.status='upscaling';
         jobObj.postprocess_status='pending';
         jobObj.postprocess_progress_pct=0;
-        jobObj.postprocess_stage_label='In attesa nella coda GPU...';
+        jobObj.postprocess_stage_label=t('hist_pp.waiting_gpu');
         jobObj.postprocess_config={upscale_mode:up,rife_mode:rf};
         renderHistory();
       }
@@ -3304,10 +3304,10 @@ function renderHistory(){
       var d=await r.json();
       if(!r.ok){
         if(jobObj){ jobObj.status='completed'; jobObj.postprocess_status='failed'; renderHistory(); }
-        notify(d.detail||'Errore avvio post-processing','error');
+        notify(d.detail||t('hist_pp.start_err'),'error');
         return;
       }
-      notify('Post-Processing accodato (coda GPU)');
+      notify(t('hist_pp.queued_toast'));
       await loadQueue();
     };
     else if(b.dataset.act==='zoom-frame') b.onclick=function(){ openFrameZoom(b.dataset.url,b.dataset.label,b.dataset.isVideo==='1'); };
@@ -3323,10 +3323,10 @@ function renderHistory(){
       if(jobObj){ jobObj.status='completed'; jobObj.postprocess_status='failed'; renderHistory(); }
     };
     else if(b.dataset.act==='delete-postprocess') b.onclick=async function(){
-      if(!confirm('Eliminare il video post-processato (Upscale / RIFE)? Il video originale resterà salvo e potrai rigenerare il post-processing.')) return;
+      if(!confirm(t('hist_pp.del_confirm'))) return;
       var r=await api('/api/v1/jobs/'+encodeURIComponent(id)+'/postprocess',{method:'DELETE'});
       var d=await r.json();
-      if(!r.ok){ notify(d.detail||'Errore eliminazione post-processing','error'); return; }
+      if(!r.ok){ notify(d.detail||t('hist_pp.del_err'),'error'); return; }
       var jobObj=(state.historyJobs||[]).find(function(x){return x.job_id===id;});
       if(jobObj){
         jobObj.postprocessed_video_path=null;
@@ -3334,7 +3334,7 @@ function renderHistory(){
         jobObj.postprocess_status='none';
         jobObj.postprocess_config={};
       }
-      notify('Video post-processato eliminato');
+      notify(t('hist_pp.del_ok'));
       renderHistory();
     };
     else if(b.dataset.act==='cancel'||b.dataset.act==='delete') b.onclick=function(){
@@ -3445,7 +3445,7 @@ function renderHistoryDetailHtml(j){
 
   var staged=Array.isArray(j.staged_images)?j.staged_images:[];
   var srcVidName=o.source_video?String(o.source_video).trim():'';
-  var srcVidItem=srcVidName?('<button type="button" class="hist-ref-thumb" style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:var(--bg-surface-2);color:var(--text-primary)" data-act="zoom-frame" data-is-video="1" data-url="/api/v1/inputs/'+encodeURIComponent(srcVidName)+'" data-label="Video di riferimento · '+esc(srcVidName)+'" title="<Video 1> · '+esc(srcVidName)+'"><span style="font-size:20px;line-height:1">🎬</span><span style="font-size:10px;font-weight:700">Video</span></button>'):'';
+  var srcVidItem=srcVidName?('<button type="button" class="hist-ref-thumb" style="display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;background:var(--bg-surface-2);color:var(--text-primary)" data-act="zoom-frame" data-is-video="1" data-url="/api/v1/inputs/'+encodeURIComponent(srcVidName)+'" data-label="'+esc(t('hist_pp.ref_vid_lbl'))+' · '+esc(srcVidName)+'" title="<Video 1> · '+esc(srcVidName)+'"><span style="font-size:var(--fs-lg);line-height:1">🎬</span><span style="font-size:var(--fs-2xs);font-weight:700">Video</span></button>'):'';
   var refCount=staged.length+(srcVidName?1:0);
   var refsHtml=refCount?'<div class="hist-panel-card"><h4 class="hist-panel-title">'+esc(t('history.refs_title'))+' ('+refCount+')</h4><div class="hist-ref-strip">'+srcVidItem+staged.map(function(fn,idx){ var url='/api/v1/inputs/'+encodeURIComponent(fn); return '<img class="hist-ref-thumb" src="'+esc(url)+'" alt="Ref '+(idx+1)+'" title="<Picture '+(idx+1)+'> · '+esc(fn)+'" data-act="zoom-frame" data-url="'+esc(url)+'" data-label="Reference '+(idx+1)+'"/>'; }).join('')+'</div></div>':'';
 
@@ -3461,9 +3461,9 @@ function renderHistoryDetailHtml(j){
   var shownPrompt=(res.final_prompt&&String(res.final_prompt).trim())||j.prompt||'';
   var promptHtml=shownPrompt?'<div class="hist-panel-card"><details class="hist-prompt-details"><summary><span>'+esc(t('history.prompt_title'))+' ('+shownPrompt.length+' car.)</span></summary><div style="display:flex;justify-content:flex-end;margin-top:6px"><button type="button" class="btn-ghost-sm" data-act="copy-prompt" data-prompt="'+esc(shownPrompt)+'">📋 '+esc(t('prompt.copy'))+'</button></div><pre class="hist-prompt-pre">'+esc(shownPrompt)+'</pre></details></div>':'';
 
-  var errHtml=j.error?'<div class="hist-panel-card"><h4 class="hist-panel-title" style="color:var(--status-danger)">Errore</h4><div class="error-msg" style="margin:0">'+esc(j.error)+'</div></div>':'';
+  var errHtml=j.error?'<div class="hist-panel-card"><h4 class="hist-panel-title" style="color:var(--status-danger)">'+esc(t('hist_pp.err_title'))+'</h4><div class="error-msg" style="margin:0">'+esc(j.error)+'</div></div>':'';
   var warnList=Array.isArray(res.warnings)?res.warnings:(Array.isArray(j.warnings)?j.warnings:[]);
-  var warnHtml=warnList.length?'<div class="hist-panel-card"><h4 class="hist-panel-title" style="color:var(--app-warning)">⚠ Avvisi Motore ('+warnList.length+')</h4>'+warnList.map(function(w){ return '<div class="hint" style="margin-bottom:4px">• '+esc(w)+'</div>'; }).join('')+'</div>':'';
+  var warnHtml=warnList.length?'<div class="hist-panel-card"><h4 class="hist-panel-title" style="color:var(--app-warning)">'+esc(t('hist_pp.warn_title'))+' ('+warnList.length+')</h4>'+warnList.map(function(w){ return '<div class="hint" style="margin-bottom:4px">• '+esc(w)+'</div>'; }).join('')+'</div>':'';
   var sideHtml='<div class="history-detail-side">'+settingsHtml+enhHtml+refsHtml+dirHtml+speechHtml+titlesHtml+promptHtml+warnHtml+errHtml+'</div>';
   if(!hasVid){
     return '<div class="history-preview-head" style="margin-bottom:8px"><span>'+esc(j.job_id.slice(0,12))+'</span><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_details'))+'</button></div><div class="history-detail-grid no-video">'+sideHtml+'</div>';
@@ -3473,23 +3473,23 @@ function renderHistoryDetailHtml(j){
   var ppBadge=(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?ppCfg.upscale_mode:'')+(ppCfg.rife_mode&&ppCfg.rife_mode!=='none'?(ppCfg.upscale_mode&&ppCfg.upscale_mode!=='none'?' · ':'')+ppCfg.rife_mode:'');
   var ppHtml='';
   if(ppUrl){
-    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processato ('+esc(ppBadge||'Enhanced')+')</span><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn btn-secondary btn-sm" href="'+esc(ppUrl)+'" download>⬇ Scarica Enhanced</a><button type="button" class="btn btn-danger btn-sm" data-act="delete-postprocess" data-id="'+esc(j.job_id)+'" title="Elimina video post-processato per rigenerarlo">🗑 Elimina</button></div></div><video src="'+esc(ppUrl)+'" controls muted playsinline preload="metadata"></video></div>';
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>'+esc(t('hist_pp.postprocessed_title'))+' ('+esc(ppBadge||'Enhanced')+')</span><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn btn-secondary btn-sm" href="'+esc(ppUrl)+'" download>'+esc(t('hist_pp.dl_enhanced'))+'</a><button type="button" class="btn btn-danger btn-sm" data-act="delete-postprocess" data-id="'+esc(j.job_id)+'" title="'+esc(t('hist_pp.del_enhanced_title'))+'">'+esc(t('hist_pp.del_enhanced_btn'))+'</button></div></div><video src="'+esc(ppUrl)+'" controls muted playsinline preload="metadata"></video></div>';
   }else if(j.postprocess_status==='running'||j.postprocess_status==='pending'){
     var ppPct=Math.min(100,Math.max(0,Number(j.postprocess_progress_pct||0)));
-    var ppStage=j.postprocess_stage_label||'Inizializzazione Pass 2...';
+    var ppStage=j.postprocess_stage_label||t('hist_pp.init_pass2');
     var ppStepTxt=(j.total_steps>0)?(' · frame '+j.step+'/'+j.total_steps):'';
-    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>⏳ Post-Processing in corso...</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+(ppBadge?'<span class="badge">'+esc(ppBadge)+'</span>':'')+'<button type="button" class="btn btn-danger btn-sm" data-act="cancel-postprocess" data-id="'+esc(j.job_id)+'">⊗ Annulla</button></div></div>'
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>'+esc(t('hist_pp.running_title'))+'</span><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'+(ppBadge?'<span class="badge">'+esc(ppBadge)+'</span>':'')+'<button type="button" class="btn btn-danger btn-sm" data-act="cancel-postprocess" data-id="'+esc(j.job_id)+'">'+esc(t('hist_pp.cancel_btn'))+'</button></div></div>'
       +'<div style="display:flex;flex-direction:column;gap:6px;padding:6px 0">'
       +'<div style="display:flex;justify-content:space-between;font-size:var(--fs-xs);font-weight:700"><span id="pp-stage-'+esc(j.job_id)+'">'+esc(ppStage)+'</span><span id="pp-pct-'+esc(j.job_id)+'">'+esc(ppPct.toFixed(0))+'%'+esc(ppStepTxt)+'</span></div>'
       +'<div style="height:8px;background:var(--bg-surface-1);border-radius:999px;overflow:hidden;border:1px solid var(--border-default)"><div id="pp-bar-'+esc(j.job_id)+'" style="height:100%;width:'+ppPct+'%;background:var(--accent-primary);transition:width .25s"></div></div>'
-      +'<p class="hint" style="margin:2px 0 0">Upscale / RIFE in esecuzione con VRAM dedicata (il video originale è già salvo).</p>'
+      +'<p class="hint" style="margin:2px 0 0">'+esc(t('hist_pp.running_hint'))+'</p>'
       +'</div></div>';
   }else{
-    var failNote=(j.postprocess_status==='failed')?'<div class="hint" style="color:var(--status-danger)">⚠ Ultimo Pass 2 fallito (originale salvo). Puoi riprovare qui sotto:</div>':'';
-    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>✨ Post-Processing On-Demand</span></div><div style="display:flex;flex-direction:column;gap:8px;padding:4px 0">'+failNote+'<select class="fld" id="pp-up-'+esc(j.job_id)+'"><option value="fast_2x">Upscale Fast 2x (RealESRGAN_x2plus)</option><option value="none">Nessun Upscale</option></select><select class="fld" id="pp-rife-'+esc(j.job_id)+'"><option value="2x_48fps">RIFE 2x (48 fps)</option><option value="60fps">RIFE (60 fps)</option><option value="none">Mantieni 24 fps</option></select><button type="button" class="btn btn-primary btn-sm" data-act="run-postprocess" data-id="'+esc(j.job_id)+'">✨ Applica Upscale / RIFE</button></div></div>';
+    var failNote=(j.postprocess_status==='failed')?'<div class="hint" style="color:var(--status-danger)">'+esc(t('hist_pp.failed_note'))+'</div>':'';
+    ppHtml='<div class="history-preview-box"><div class="history-preview-head"><span>'+esc(t('hist_pp.ondemand_title'))+'</span></div><div style="display:flex;flex-direction:column;gap:8px;padding:4px 0">'+failNote+'<select class="fld" id="pp-up-'+esc(j.job_id)+'"><option value="fast_2x">'+esc(t('hist_pp.up_fast2x'))+'</option><option value="none">'+esc(t('hist_pp.up_none'))+'</option></select><select class="fld" id="pp-rife-'+esc(j.job_id)+'"><option value="2x_48fps">'+esc(t('hist_pp.rife_48'))+'</option><option value="60fps">'+esc(t('hist_pp.rife_60'))+'</option><option value="none">'+esc(t('hist_pp.rife_none'))+'</option></select><button type="button" class="btn btn-primary btn-sm" data-act="run-postprocess" data-id="'+esc(j.job_id)+'">'+esc(t('hist_pp.apply_btn'))+'</button></div></div>';
   }
   var videosGrid='<div class="history-dual-videos">'
-    +'<div class="history-preview-box"><div class="history-preview-head"><span>🎬 Originale · '+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><a class="btn btn-secondary btn-sm" href="/api/v1/jobs/'+esc(j.job_id)+'/export" download>📦 ZIP</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls muted playsinline preload="metadata"></video><div class="frame-extract-bar"><button type="button" class="btn btn-secondary btn-sm" data-act="extract-frames" data-id="'+esc(j.job_id)+'">🎞️ '+esc(t('history.extract_frames'))+'</button></div>'+renderJobFramesHtml(j.job_id)+'</div>'
+    +'<div class="history-preview-box"><div class="history-preview-head"><span>'+esc(t('hist_pp.orig_lbl'))+' · '+esc(j.job_id.slice(0,12))+'</span><div style="display:flex;flex-wrap:wrap;gap:6px"><a class="btn btn-secondary btn-sm" href="'+esc(j.output_url)+'" download>⬇ '+esc(t('history.download'))+'</a><a class="btn btn-secondary btn-sm" href="/api/v1/jobs/'+esc(j.job_id)+'/export" download>📦 ZIP</a><button type="button" class="btn btn-secondary btn-sm" data-act="preview" data-id="'+esc(j.job_id)+'">'+esc(t('history.close_preview'))+'</button></div></div><video src="'+esc(j.output_url)+'" controls muted playsinline preload="metadata"></video><div class="frame-extract-bar"><button type="button" class="btn btn-secondary btn-sm" data-act="extract-frames" data-id="'+esc(j.job_id)+'">🎞️ '+esc(t('history.extract_frames'))+'</button></div>'+renderJobFramesHtml(j.job_id)+'</div>'
     +ppHtml+'</div>';
   return '<div class="history-detail-grid is-dual">'+videosGrid+sideHtml+'</div>';
 }
@@ -3939,19 +3939,19 @@ function renderConsole(){ var box=document.getElementById('engine-console'); if(
 function updatePromptMeta(){ var ta=document.getElementById('f-prompt'); if(!ta) return; var meta=document.getElementById('pe-meta'); if(meta) meta.textContent=t('prompt.counters').replace('{chars}',String(ta.value.length)).replace('{lines}',String(ta.value.split('\n').length)); }
 var _catalogTimer=null;
 function h3ArchLabel(archs){
-  if(!archs||!archs.length) return 'Tutte le modalità';
+  if(!archs||!archs.length) return t('adv.arch_all');
   var hasF=archs.indexOf('fl2va')>=0, hasR=archs.indexOf('ref2va')>=0;
-  if(hasF&&hasR) return 'Avatar/Multi-Ref + Singola/Testo';
-  if(hasF) return 'Solo Immagine Singola / Testo (FL2VA)';
-  return 'Solo Avatar & Multi-Riferimento (Ref2VA)';
+  if(hasF&&hasR) return t('adv.arch_both');
+  if(hasF) return t('adv.arch_fl2va_only');
+  return t('adv.arch_ref2va_only');
 }
 function h3FileStatusBadge(spec, dlMap){
   var fn=spec.download_filename||spec.filename;
   var dl=(dlMap&&dlMap[fn])||(dlMap&&dlMap[spec.filename]);
-  if(spec.installed) return '<span class="pill-badge ok">✓ Installato</span>';
-  if(dl&&(dl.status==='downloading'||dl.status==='queued')) return '<span class="pill-badge info">⬇ In download...</span>';
-  if(dl&&dl.status==='error') return '<span class="pill-badge miss" title="'+esc(dl.error||'')+'">⚠ Errore</span>';
-  return '<span class="pill-badge miss">Mancante</span>';
+  if(spec.installed) return '<span class="pill-badge ok">'+esc(t('hw.installed'))+'</span>';
+  if(dl&&(dl.status==='downloading'||dl.status==='queued')) return '<span class="pill-badge info">'+esc(t('hist_pp.dl_st_downloading'))+'</span>';
+  if(dl&&dl.status==='error') return '<span class="pill-badge miss" title="'+esc(dl.error||'')+'">'+esc(t('hist_pp.dl_st_error'))+'</span>';
+  return '<span class="pill-badge miss">'+esc(t('hist_pp.v_miss'))+'</span>';
 }
 async function loadCatalogUI(){
   try{
@@ -4004,7 +4004,7 @@ function renderTasksModal(){
       });
       dlEl.innerHTML=allDls.length?allDls.map(function(x){
         var cls=(x.status==='completed')?'ok':(x.status==='error'?'miss':'info');
-        var stLbl=x.status==='downloading'?'⬇ Download in corso':(x.status==='queued'?'⏳ In coda':(x.status==='completed'?'✓ Completato':'⚠ Errore'));
+        var stLbl=x.status==='downloading'?t('hist_pp.dl_st_downloading'):(x.status==='queued'?t('hist_pp.dl_st_queued'):(x.status==='completed'?t('hist_pp.dl_st_completed'):t('hist_pp.dl_st_error')));
         return '<div class="tasks-row"><div class="tasks-row-main"><div class="tasks-row-title">'+esc(x.name)+'</div>'+(x.sub?'<div class="tasks-row-sub">'+esc(x.sub)+'</div>':'')+(x.detail?'<div class="tasks-row-sub">'+esc(x.detail)+'</div>':'')+'</div><div class="tasks-row-actions"><span class="pill-badge '+cls+'">'+esc(stLbl)+'</span></div></div>';
       }).join(''):'<span class="hint">'+esc(t('tasks.dl_empty'))+'</span>';
     }
@@ -4038,7 +4038,7 @@ function renderTasksModal(){
       +'</div>';
     var rows=(vd.files||[]).map(function(f){
       var cls=f.valid?'ok':(f.exists?'miss':'warn');
-      var badge=f.valid?'✓ OK':(f.exists?'⚠ Corrotto':'Mancante');
+      var badge=f.valid?t('hist_pp.v_ok'):(f.exists?t('hist_pp.v_bad'):t('hist_pp.v_miss'));
       return '<div class="tasks-row"><div class="tasks-row-main"><div class="tasks-row-title">'+esc(f.filename)+(f.size_gb!=null?' ('+f.size_gb+' GB)':'')+'</div><div class="tasks-row-sub">'+esc(f.label)+' · '+esc(f.message)+'</div></div><div class="tasks-row-actions"><span class="pill-badge '+cls+'">'+badge+'</span></div></div>';
     }).join('');
     vBox.innerHTML=sumHtml+'<div class="verify-list">'+rows+'</div>';
@@ -4080,7 +4080,7 @@ async function deletePartialFile(path){
   if(!confirm(t('tasks.partial_confirm'))) return;
   var r=await api('/api/v1/system/tasks/partial?path='+encodeURIComponent(path),{method:'DELETE'});
   if(!r.ok){ notify(await h3ApiErr(r),'error'); return; }
-  notify('File parziale rimosso');
+  notify(t('hist_pp.partial_removed'));
   await loadTasksUI();
 }
 function renderSetupCatalog(cat){
@@ -4088,7 +4088,7 @@ function renderSetupCatalog(cat){
   var hb=document.getElementById('catalog-hw-banner');
   if(hb){
     var tierLbl=(cat.tiers&&cat.tiers[cat.active_tier])?cat.tiers[cat.active_tier].label:cat.active_tier;
-    hb.innerHTML='<strong>Hardware rilevato:</strong> '+esc(hw.gpu_name||'GPU')+' · VRAM: <strong>'+esc(String(hw.detected_vram_gb||0))+' GB</strong> · RAM: <strong>'+esc(String(hw.detected_ram_gb||0))+' GB</strong> · Disco libero: <strong>'+esc(String(hw.disk_free_gb||0))+' GB</strong><br/><span class="hint">Configurazione attiva in uso: <strong>'+esc(String(cat.effective_vram_gb))+' GB VRAM</strong> / <strong>'+esc(String(cat.effective_ram_gb))+' GB RAM</strong> → Profilo consigliato: <strong>'+esc(tierLbl)+'</strong></span>';
+    hb.innerHTML='<strong>'+esc(t('hw.banner_detected'))+'</strong> '+esc(hw.gpu_name||'GPU')+' · VRAM: <strong>'+esc(String(hw.detected_vram_gb||0))+' GB</strong> · RAM: <strong>'+esc(String(hw.detected_ram_gb||0))+' GB</strong> · '+esc(t('hw.banner_free_disk'))+' <strong>'+esc(String(hw.disk_free_gb||0))+' GB</strong><br/><span class="hint">'+esc(t('hw.banner_active_cfg'))+' <strong>'+esc(String(cat.effective_vram_gb))+' GB VRAM</strong> / <strong>'+esc(String(cat.effective_ram_gb))+' GB RAM</strong> → '+esc(t('hw.banner_rec_profile'))+' <strong>'+esc(tierLbl)+'</strong></span>';
   }
   var mroot=document.getElementById('catalog-models-root'); if(mroot) mroot.textContent=cat.models_root||'—';
   var vVal=(cat.vram_override_gb!==null&&cat.vram_override_gb!==undefined)?String(cat.vram_override_gb):'';
@@ -4106,14 +4106,14 @@ function renderSetupCatalog(cat){
   if(nCard) nCard.classList.toggle('active',!!cat.enable_nsfw);
   if(nBtn){
     nBtn.classList.toggle('on',!!cat.enable_nsfw);
-    nBtn.textContent=cat.enable_nsfw?'ATTIVO (18+)':'DISATTIVO';
+    nBtn.textContent=cat.enable_nsfw?t('hw.nsfw_on'):t('hw.nsfw_off');
     nBtn.onclick=function(){ toggleNsfwMaster(!cat.enable_nsfw); };
   }
 
   var dlMap=cat.active_downloads||{};
   var dlNames=Object.keys(dlMap).filter(function(k){ var st=dlMap[k].status; return st==='queued'||st==='downloading'; });
   var dlStat=document.getElementById('catalog-dl-status');
-  if(dlStat) dlStat.textContent=dlNames.length?('Download in corso ('+dlNames.length+' file)...'):'';
+  if(dlStat) dlStat.textContent=dlNames.length?(t('hw.dl_running')+' ('+dlNames.length+')...'):'';
 
   var tBox=document.getElementById('catalog-tiers');
   if(tBox&&cat.tiers){
@@ -4122,38 +4122,38 @@ function renderSetupCatalog(cat){
     var shVae=cat.shared_vae||{};
     var tur=cat.turbo_loras||{};
     tBox.innerHTML=keys.map(function(tid){
-      var t=cat.tiers[tid];
+      var tObj=cat.tiers[tid];
       var isRec=(tid===cat.active_tier);
       var rows=[];
       ['ref2va','fl2va'].forEach(function(arch){
-        var m=(t.models||{})[arch]; if(!m) return;
+        var m=(tObj.models||{})[arch]; if(!m) return;
         rows.push('<div class="bundle-file-row"><div><strong>'+esc(m.label||arch)+'</strong><div class="bundle-file-desc">'+esc(m.role_desc||'')+' · ~'+esc(String(m.size_gb||'?'))+' GB</div></div>'+h3FileStatusBadge(m,dlMap)+'</div>');
       });
-      var teList=t.text_encoders||[];
+      var teList=tObj.text_encoders||[];
       var teBest=teList.find(function(x){return x.installed;})||teList[0];
       if(teBest){
-        rows.push('<div class="bundle-file-row"><div><strong>Text Encoder: '+esc(teBest.label)+'</strong><div class="bundle-file-desc">Comprensione testo/immagini su RAM</div></div>'+h3FileStatusBadge(teBest,dlMap)+'</div>');
+        rows.push('<div class="bundle-file-row"><div><strong>Text Encoder: '+esc(teBest.label)+'</strong><div class="bundle-file-desc">'+esc(t('hw.te_desc'))+'</div></div>'+h3FileStatusBadge(teBest,dlMap)+'</div>');
       }
       if(shVae.video) rows.push('<div class="bundle-file-row"><div><strong>'+esc(shVae.video.label||'Video VAE')+'</strong></div>'+h3FileStatusBadge(shVae.video,dlMap)+'</div>');
       if(shVae.audio) rows.push('<div class="bundle-file-row"><div><strong>'+esc(shVae.audio.label||'Audio VAE')+'</strong></div>'+h3FileStatusBadge(shVae.audio,dlMap)+'</div>');
       var turArr=Object.keys(tur).map(function(k){return tur[k];});
       var turOk=turArr.filter(function(x){return x.installed;}).length;
-      rows.push('<div class="bundle-file-row"><div><strong>Acceleratori Turbo (4/8-step)</strong><div class="bundle-file-desc">'+turOk+' / '+turArr.length+' presenti</div></div><span class="pill-badge '+(turOk>=2?'ok':'warn')+'">'+(turOk>=2?'✓ Pronti':'Incompleti')+'</span></div>');
+      rows.push('<div class="bundle-file-row"><div><strong>'+esc(t('hw.turbo_acc'))+'</strong><div class="bundle-file-desc">'+turOk+' / '+turArr.length+' '+esc(t('hw.present'))+'</div></div><span class="pill-badge '+(turOk>=2?'ok':'warn')+'">'+esc(turOk>=2?t('hw.ready'):t('hw.incomplete'))+'</span></div>');
 
-      var btnTxt=t.ready?'✓ Bundle Completo (Verifica Mancanti)':'⬇️ Scarica Bundle Mancanti';
-      return '<div class="bundle-card'+(isRec?' recommended':'')+'"><div class="bundle-head"><div><div class="bundle-title">'+esc(t.label)+'</div><div class="bundle-file-desc">'+esc(t.summary||'')+'</div></div>'+(isRec?'<span class="pill-badge ok">★ Consigliato per te</span>':'')+'</div><div class="bundle-file-list">'+rows.join('')+'</div><button type="button" class="btn '+(isRec&&!t.ready?'btn-primary':'btn-secondary')+' btn-sm" data-dl-tier="'+esc(tid)+'">'+btnTxt+'</button></div>';
+      var btnTxt=tObj.ready?t('hw.bundle_ok'):t('hw.bundle_dl');
+      return '<div class="bundle-card'+(isRec?' recommended':'')+'"><div class="bundle-head"><div><div class="bundle-title">'+esc(tObj.label)+'</div><div class="bundle-file-desc">'+esc(tObj.summary||'')+'</div></div>'+(isRec?'<span class="pill-badge ok">'+esc(t('hw.rec_badge'))+'</span>':'')+'</div><div class="bundle-file-list">'+rows.join('')+'</div><button type="button" class="btn '+(isRec&&!tObj.ready?'btn-primary':'btn-secondary')+' btn-sm" data-dl-tier="'+esc(tid)+'">'+btnTxt+'</button></div>';
     }).join('');
     tBox.querySelectorAll('[data-dl-tier]').forEach(function(b){ b.onclick=function(){ downloadCatalogTier(b.dataset.dlTier); }; });
   }
 
   function renderLoraGrid(el, list, isNsfw){
     if(!el) return;
-    if(!list.length){ el.innerHTML='<span class="hint">Nessun add-on in questa sezione.</span>'; return; }
+    if(!list.length){ el.innerHTML='<span class="hint">'+esc(t('hw.no_addons'))+'</span>'; return; }
     el.innerHTML=list.map(function(e){
-      var reqWarn=(e.requires_node&&!e.node_installed)?'<span class="pill-badge warn">Nodo '+esc(e.requires_node)+' mancante</span>':'';
+      var reqWarn=(e.requires_node&&!e.node_installed)?'<span class="pill-badge warn">'+esc(t('hw.node_missing').replace('{n}',String(e.requires_node)))+'</span>':'';
       var archBadge='<span class="pill-badge info">'+esc(h3ArchLabel(e.compatible_arch))+'</span>';
-      var act=e.installed?'<span class="pill-badge ok">✓ Installata</span>':(e.repo?'<button type="button" class="btn btn-primary btn-sm" data-dl-enh="'+esc(e.id)+'">⬇️ Scarica</button>':'<span class="pill-badge warn">Solo locale</span>');
-      return '<div class="lora-card'+(isNsfw?' nsfw-card':'')+'"><div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><strong>'+esc(e.ui_label)+'</strong>'+act+'</div><div class="enh-desc" style="margin-top:4px">'+esc(e.ui_description||'')+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+archBadge+reqWarn+'</div>'+(e.prompt_rule?'<div class="enh-meta">Regola: '+esc(e.prompt_rule)+'</div>':'')+'</div></div>';
+      var act=e.installed?'<span class="pill-badge ok">'+esc(t('hw.installed'))+'</span>':(e.repo?'<button type="button" class="btn btn-primary btn-sm" data-dl-enh="'+esc(e.id)+'">'+esc(t('hw.dl_btn'))+'</button>':'<span class="pill-badge warn">'+esc(t('hw.local_only'))+'</span>');
+      return '<div class="lora-card'+(isNsfw?' nsfw-card':'')+'"><div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><strong>'+esc(e.ui_label)+'</strong>'+act+'</div><div class="enh-desc" style="margin-top:4px">'+esc(e.ui_description||'')+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px">'+archBadge+reqWarn+'</div>'+(e.prompt_rule?'<div class="enh-meta">'+esc(t('hw.rule_lbl'))+' '+esc(e.prompt_rule)+'</div>':'')+'</div></div>';
     }).join('');
     el.querySelectorAll('[data-dl-enh]').forEach(function(b){ b.onclick=function(){ downloadCatalogEnhancer(b.dataset.dlEnh); }; });
   }
@@ -4183,7 +4183,7 @@ function renderStep4Enhancers(cat){
   updateEnhancersWarning();
 
   if(!inst.length){
-    wEnh.innerHTML='<span class="hint">Nessuna LoRA Enhancer installata su disco. Puoi scaricarle dalla scheda <b>Setup</b>.</span>';
+    wEnh.innerHTML='<span class="hint">'+esc(t('adv.enh_empty'))+'</span>';
     return;
   }
 
@@ -4197,10 +4197,10 @@ function renderStep4Enhancers(cat){
   var nsfwList=inst.filter(function(e){return !!e.nsfw;});
   var html='';
   if(commonList.length){
-    html+='<label style="display:block;margin-bottom:4px;font-weight:700">✨ Miglioramenti Video (Enhancer)</label><div class="enh-card-grid">'+commonList.map(makeCard).join('')+'</div>';
+    html+='<label style="display:block;margin-bottom:4px;font-weight:700">'+esc(t('adv.enh_section'))+'</label><div class="enh-card-grid">'+commonList.map(makeCard).join('')+'</div>';
   }
   if(nsfwList.length&&cat.enable_nsfw){
-    html+='<label style="display:block;margin:10px 0 4px;font-weight:700;color:#f59e0b">🔞 Opzioni Contenuti Adulti (18+)</label><div class="hint warn-note">'+esc(t('params.nsfw_warning'))+'</div><div class="enh-card-grid">'+nsfwList.map(makeCard).join('')+'</div>';
+    html+='<label style="display:block;margin:10px 0 4px;font-weight:700;color:#f59e0b">'+esc(t('adv.nsfw_section'))+'</label><div class="hint warn-note">'+esc(t('params.nsfw_warning'))+'</div><div class="enh-card-grid">'+nsfwList.map(makeCard).join('')+'</div>';
   }
   wEnh.innerHTML=html;
 
@@ -4248,27 +4248,27 @@ function renderStep4Enhancers(cat){
 
 async function downloadCatalogTier(tid){
   var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({tier:tid})});
-  if(r.ok){ var d=await r.json(); notify(d.queued?('Download avviato ('+d.queued+' file mancanti)...'):'Tutti i file del bundle sono già presenti su disco'); loadCatalogUI(); loadTasksUI(); if(d.queued) openTasksModal(false); }
+  if(r.ok){ var d=await r.json(); notify(d.queued?t('hw.dl_started_n').replace('{n}',String(d.queued)):t('hw.dl_all_present')); loadCatalogUI(); loadTasksUI(); if(d.queued) openTasksModal(false); }
   else { notify(await h3ApiErr(r),'error'); }
 }
 async function downloadCatalogEnhancer(eid){
   var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({enhancer_id:eid})});
-  if(r.ok){ var d=await r.json(); notify(d.queued?'Download LoRA avviato...':'LoRA già presente su disco'); loadCatalogUI(); loadTasksUI(); if(d.queued) openTasksModal(false); }
+  if(r.ok){ var d=await r.json(); notify(d.queued?t('hw.dl_lora_started'):t('hw.dl_lora_present')); loadCatalogUI(); loadTasksUI(); if(d.queued) openTasksModal(false); }
   else { notify(await h3ApiErr(r),'error'); }
 }
 async function setVramOverride(val){
   var v=val?parseInt(val,10):null;
   var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({vram_override_gb:v})});
-  if(r.ok){ state.config=await r.json(); await loadCatalogUI(); if(state.genForm.quality_preset) applySmartPreset(state.genForm.quality_preset); notify('Profilo VRAM aggiornato'); }
+  if(r.ok){ state.config=await r.json(); await loadCatalogUI(); if(state.genForm.quality_preset) applySmartPreset(state.genForm.quality_preset); notify(t('hw.vram_toast')); }
 }
 async function setRamOverride(val){
   var v=val?parseInt(val,10):null;
   var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({ram_override_gb:v})});
-  if(r.ok){ state.config=await r.json(); await loadCatalogUI(); notify('Profilo RAM aggiornato'); }
+  if(r.ok){ state.config=await r.json(); await loadCatalogUI(); notify(t('hw.ram_toast')); }
 }
 async function toggleNsfwMaster(nextVal){
   var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({enable_nsfw:!!nextVal})});
-  if(r.ok){ state.config=await r.json(); await loadCatalogUI(); notify(nextVal?'Opzioni NSFW (18+) abilitate':'Opzioni NSFW nascoste'); }
+  if(r.ok){ state.config=await r.json(); await loadCatalogUI(); notify(nextVal?t('hw.nsfw_toast_on'):t('hw.nsfw_toast_off')); }
 }
 function setAdvDisabled(dis){
   var wrap=document.getElementById('step4-advanced-wrap');
@@ -4329,7 +4329,7 @@ function applySmartPreset(v){
   var fcsf=document.getElementById('f-cs-frames');
   if(fcsf){
     var maxSvF=h3MaxSourceFrames(state.sourceVideo);
-    Array.from(fcsf.options).forEach(function(opt){
+    Array.from(fcsf.options||[]).forEach(function(opt){
       var ov=parseInt(opt.value,10)||0;
       opt.disabled=(ov>maxSvF);
     });
@@ -4348,7 +4348,7 @@ function applySmartPreset(v){
     var hintEl=document.getElementById('cs-frames-hint');
     if(hintEl){
       var csSec=(Number(state.genForm.char_swap_frames||124)/24).toFixed(2);
-      hintEl.textContent='Durata reale generata: ~'+csSec+'s ('+(state.genForm.char_swap_frames||124)+' frame a 24 fps · max sorgente '+maxSvF+' frame).';
+      hintEl.textContent=t('cs.frames_hint_dyn').replace('{s}',csSec).replace('{f}',String(state.genForm.char_swap_frames||124)).replace('{max}',String(maxSvF));
     }
   }
   var fcsse=document.getElementById('f-cs-short-edge'); if(fcsse) fcsse.value=String(state.genForm.char_swap_short_edge||480);
@@ -4360,7 +4360,7 @@ function applySmartPreset(v){
   var sum=document.getElementById('smart-preset-summary');
   if(!v){
     setAdvDisabled(false);
-    if(sum) sum.textContent='Personalizzato: usa direttamente i parametri tecnici qui sotto.';
+    if(sum) sum.textContent=t('adv.smart_custom');
     if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
     renderQualityCards();
     return;
@@ -4384,11 +4384,11 @@ function applySmartPreset(v){
     state.genForm.quality_mode=(pSpec.use_turbo==='4step')?'superdraft':(pSpec.use_turbo==='8step'?'turbo':'full');
     state.genForm.megapixels=Number(pSpec.megapixels||0.4);
     state.genForm.scheduler=pSpec.scheduler||'simple';
-    desc=(v==='draft')?'Bozza ultra-veloce in 4 passaggi con risoluzione leggera.':((v==='balanced')?'Equilibrio ottimale: 8 passaggi accelerati e nitidezza elevata.':((v==='hq')?'Qualità alta a 20 passaggi senza accelerazione Turbo.':'Massima qualità a 28 passaggi (tempi più lunghi).'));
-  }else if(v==='draft'){ state.genForm.quality_mode='superdraft'; state.genForm.use_turbo_lora='true'; state.genForm.steps=4; state.genForm.megapixels=(vram>=16)?0.4:((vram>6.5)?0.3:0.25); state.genForm.scheduler='simple'; desc='Bozza ultra-veloce in 4 passaggi con risoluzione leggera.'; }
-  else if(v==='balanced'){ state.genForm.quality_mode='turbo'; state.genForm.use_turbo_lora='true'; state.genForm.steps=8; state.genForm.megapixels=(vram>=16)?0.7:((vram>6.5)?0.5:0.35); state.genForm.scheduler='beta'; desc='Equilibrio ottimale: 8 passaggi accelerati e nitidezza elevata.'; }
-  else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=(vram>=16)?1.0:((vram>6.5)?0.65:0.4); state.genForm.scheduler='simple'; desc='Qualità alta a 20 passaggi senza accelerazione Turbo.'; }
-  else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; state.genForm.scheduler='simple'; desc='Resa Cinema 720p+ a 28 passaggi (ideale con 16+ GB VRAM).'; }
+    desc=(v==='draft')?t('adv.smart_draft'):((v==='balanced')?t('adv.smart_balanced'):((v==='hq')?t('adv.smart_hq'):t('adv.smart_cinema')));
+  }else if(v==='draft'){ state.genForm.quality_mode='superdraft'; state.genForm.use_turbo_lora='true'; state.genForm.steps=4; state.genForm.megapixels=(vram>=16)?0.4:((vram>6.5)?0.3:0.25); state.genForm.scheduler='simple'; desc=t('adv.smart_draft'); }
+  else if(v==='balanced'){ state.genForm.quality_mode='turbo'; state.genForm.use_turbo_lora='true'; state.genForm.steps=8; state.genForm.megapixels=(vram>=16)?0.7:((vram>6.5)?0.5:0.35); state.genForm.scheduler='beta'; desc=t('adv.smart_balanced'); }
+  else if(v==='hq'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=20; state.genForm.megapixels=(vram>=16)?1.0:((vram>6.5)?0.65:0.4); state.genForm.scheduler='simple'; desc=t('adv.smart_hq'); }
+  else if(v==='cinema'){ state.genForm.quality_mode='full'; state.genForm.use_turbo_lora='false'; state.genForm.steps=28; state.genForm.megapixels=0.98; state.genForm.scheduler='simple'; desc=t('adv.smart_cinema'); }
   var fm=document.getElementById('f-model'); if(fm) fm.value=state.genForm.model_profile;
   var fmd=document.getElementById('f-mode'); if(fmd) fmd.value=state.genForm.quality_mode;
   document.querySelectorAll('#seg-mode .seg-option').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.mode===state.genForm.quality_mode?'true':'false'); });
@@ -4396,7 +4396,7 @@ function applySmartPreset(v){
   var fst=document.getElementById('f-steps'); if(fst) fst.value=state.genForm.steps;
   var fmp=document.getElementById('f-mp'); if(fmp) fmp.value=String(state.genForm.megapixels);
   var fsc=document.getElementById('f-scheduler'); if(fsc) fsc.value=state.genForm.scheduler;
-  if(sum) sum.textContent=desc+' Configurazione automatica per '+Math.round(vram)+' GB VRAM.';
+  if(sum) sum.textContent=desc+' '+t('adv.smart_auto_vram').replace('{vram}',String(Math.round(vram)));
   if(typeof h3SyncModelCompat==='function') h3SyncModelCompat();
   setAdvDisabled(true);
   renderQualityCards();
@@ -4406,11 +4406,11 @@ window.h3CheckBeforeClose=function(){
   var reasons=[];
   var qBusy=(state.queueJobs||[]).filter(function(j){ return j.status==='running'||j.status==='queued'||j.status==='upscaling'; }).length;
   if(!qBusy && state.activeJob && (state.activeJob.status==='running'||state.activeJob.status==='queued'||state.activeJob.status==='upscaling')) qBusy=1;
-  if(qBusy>0) reasons.push(qBusy+' '+t('queue.count')+' in coda o in esecuzione');
+  if(qBusy>0) reasons.push(qBusy+' '+t('queue.count')+' '+t('hist_pp.close_jobs'));
   var dlBusy=Object.keys(state.downloads||{}).some(function(k){ var d=state.downloads[k]; return d&&(d.status==='downloading'||d.status==='queued'); });
   var tb=document.getElementById('tasks-badge');
-  if(dlBusy || (tb&&!tb.hidden&&parseInt(tb.textContent||'0',10)>0)) reasons.push('Download o task in background in corso');
-  if(state.projectDirty) reasons.push('Modifiche al progetto o allo Studio non salvate');
+  if(dlBusy || (tb&&!tb.hidden&&parseInt(tb.textContent||'0',10)>0)) reasons.push(t('hist_pp.close_bg'));
+  if(state.projectDirty) reasons.push(t('hist_pp.close_dirty'));
   return {dirty:!!state.projectDirty, reasons:reasons};
 };
 
@@ -4611,7 +4611,7 @@ async function init(){
     safeOn('f-text','oninput',function(){ state.pb.textOverlay=this.value; state.promptEdited=false; });
     safeOn('f-extra','oninput',function(){ state.pb.extra=this.value; state.promptEdited=false; });
     safeOn('btn-history-refresh','onclick',loadHistory);
-    safeOn('e-copy','onclick',function(){ var txt=(state.logs||[]).join('\n'); if(!txt) return; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ notify('Log copiato'); }); } });
+    safeOn('e-copy','onclick',function(){ var txt=(state.logs||[]).join('\n'); if(!txt) return; if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(function(){ notify(t('adv.console_copied')); }); } });
     safeOn('btn-history-del-sel','onclick',deleteSelectedJobs);
     document.querySelectorAll('#lib-subtabs .lib-subtab').forEach(function(b){ b.onclick=function(){ state.libCat=b.dataset.libCat; resetLibraryForm(); renderLibrary(); }; });
     safeOn('btn-lib-imgs','onclick',function(){ var i=document.getElementById('lib-imgs-input'); if(i) i.click(); });

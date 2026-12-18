@@ -134,7 +134,7 @@ check("37.47 i18n media.describe_ai completo", (() => {
 const buildStart = html.indexOf("function buildComposedPrompt(lib,params){");
 check("37.49 buildComposedPrompt e' definito nel markup", buildStart >= 0);
 
-const descLine = html.slice(buildStart, buildStart + 6000).match(/var libDesc=[^\n]+/);
+const descLine = html.slice(buildStart, buildStart + 12000).match(/var libDesc=[^\n]+/);
 check("37.50 buildComposedPrompt legge libDesc dell'immagine", !!descLine && descLine[0].includes("libDesc"));
 check("37.51 la descrizione finisce in subject_definitions", html.includes("out.push('* image_'+(i+1)+': <Picture '+(i+1)+'> '+h3Norm(role.definition)+libDesc+'.');"));
 
