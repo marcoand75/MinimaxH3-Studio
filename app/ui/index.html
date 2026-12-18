@@ -1255,7 +1255,7 @@ function buildComposedPrompt(lib,params){
     var hasDesc=!!(ordered[0]&&ordered[0].img&&ordered[0].img.libDesc);
     var newCharDesc=hasDesc?h3Norm(ordered[0].img.libDesc):'the target person';
     var isPinned=String(params.genForm.char_swap_pins||'')!=='';
-    outCs.push('<Video 1> is the source video for the editing task: one continuous '+csDur+' s take in which '+origPerson+' appears and '+csAction+'.');
+    outCs.push('<Video 1> is the source video for the editing task: a single continuous take in which '+origPerson+' appears and '+csAction+'.');
     outCs.push(isPinned
       ? '<Picture 1> is a painted frame of the target video from [Shot 1], showing <Subject 1> in the scene.'
       : '<Picture 1> is the reference image defining the identity, face, hair, clothing and appearance of <Subject 1>.');
@@ -1284,7 +1284,7 @@ function buildComposedPrompt(lib,params){
       '',
       'detailed_description:',
       'The target video is a realistic scene with the exact lighting, colours, camera framing and environment of <Video 1>.',
-      '[Shot 1] From 00:00.000 to 00:'+csDur.padStart(4,'0')+'00, <Subject 1> occupies the exact position of '+origPerson+' in <Video 1> and '+csAction+' following the exact motion and timing of <Video 1>. The camera stays identical to <Video 1> throughout.',
+      '[Shot 1] From 00:00.000 to the end of the clip, <Subject 1> occupies the exact position of '+origPerson+' in <Video 1> and '+csAction+' following the exact motion and timing of <Video 1>. The camera stays identical to <Video 1> throughout.',
       'In every frame, from the first to the last, '+origPerson+' in <Video 1> is replaced by <Subject 1> matching <Picture 1>, with no trace of the original face or clothing. Only this character changes, and everything else stays as in <Video 1>.',
       '',
       'overall_soundscape:',
