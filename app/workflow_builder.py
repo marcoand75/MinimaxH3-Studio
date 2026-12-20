@@ -113,8 +113,21 @@ class H3WorkflowBuilder:
             if not src_video:
                 raise ValueError("Modalità Character Swap richiede un video sorgente.")
             use_int8 = bool(overrides.get("char_swap_use_int8", False))
+            duration_mode = str(overrides.get("duration_mode") or "").strip().lower()
             if overrides.get("frames"):
                 frames = int(overrides["frames"])
+                if overrides.get("video_frames_24fps") and frames > int(overrides["video_frames_24fps"]):
+                    # Mai oltre la lunghezza reale del sorgente (assert in RemakeConditioning).
+                    frames = compute_h3_char_swap_frames(
+                        int(overrides["video_frames_24fps"]),
+                        int(overrides.get("max_vram_frames") or 345),
+                    )
+            elif duration_mode == "source" and overrides.get("video_frames_24fps"):
+                # "Durata originale": massimo 17n+5 <= frame del video sorgente (cap 345).
+                frames = compute_h3_char_swap_frames(
+                    int(overrides["video_frames_24fps"]),
+                    int(overrides.get("max_vram_frames") or 345),
+                )
             elif overrides.get("duration_sec"):
                 want_raw = max(90, compute_h3_frame_length(float(overrides["duration_sec"])))
                 max_vram = int(overrides.get("max_vram_frames") or 345)

@@ -57,10 +57,23 @@ in Libreria.
 
 I modificatori M1-M4 controllano come il motore tratta le reference:
 
-- **M1** — conservazione (volto, abbigliamamento, corporatura);
-- **M2** — multi-riferimento (quante immagini usare insieme);
+- **M1** — ancoraggio temporale (keyframe: primo/ultimo fotogramma);
+- **M2** — modalità di conservazione dell'ambiente (spunto, layout parziale, scena bloccata);
 - **M3** — reference video/audio aggiuntive;
-- **M4** — budget di memoria e numero massimo di inquadrature.
+- **M4** — durata del video e numero massimo di inquadrature (tagli).
+
+**Durata (M4):** oltre ai preset **5 / 10 / 15 s** puoi inserire una **durata personalizzata**
+(1–15 s, ad es. `7.3`). In produzione la durata viene sempre arrotondata **per eccesso** alla
+griglia del modello MiniMax H3: `frame = 17n + 5` a 24 fps (es. `7.3 s → 175 frame ≈ 7,29 s`,
+`6 s → 158 frame ≈ 6,58 s`); la UI mostra subito i frame e i secondi effettivi. Sotto ~5 s
+(124 frame) il modello lavora fuori dal range di addestramento. Per le durate libere il numero
+massimo di tagli segue la fascia preset inferiore (es. 12 s → limiti dei 10 s). Il profilo VRAM
+può comunque ridurre la durata (6 GB: 124 frame · 8 GB: 192 frame · 16+ GB: 362 frame) e lo
+segnala tra gli avvisi del job.
+
+Nel template **Character Swap** M4 offre anche **Durata originale del video**: usa la lunghezza
+del video sorgente, arrotondata per difetto al valore `17n + 5` valido più vicino (max 345 frame
+≈ 14,38 s; es. sorgente 11 s → 260 frame ≈ 10,83 s).
 
 ![Modificatori](../UI/screenshots/05-studio-step3-modificatori.png)
 

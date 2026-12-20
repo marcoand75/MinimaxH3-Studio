@@ -173,6 +173,21 @@ async def queue_worker():
             )
             build_overrides = dict(job.get("overrides") or {})
             build_overrides["effective_vram_gb"] = eff_vram
+            if (
+                build_overrides.get("arch_mode") == "char_swap"
+                and build_overrides.get("source_video")
+                and not build_overrides.get("video_frames_24fps")
+            ):
+                # Frame reali del sorgente: servono al builder per la "durata originale"
+                # e per non chiedere a VHS/RemakeConditioning piu' frame di quelli esistenti.
+                try:
+                    src_p = Path(config_store.data.paths.input_staging_dir) / Path(str(build_overrides["source_video"])).name
+                    if src_p.is_file():
+                        src_f = int(_probe_video_stats(src_p).get("frames_at_24fps") or 0)
+                        if src_f > 0:
+                            build_overrides["video_frames_24fps"] = src_f
+                except Exception:
+                    pass
             graph = builder.build(job["prompt"], job["staged_images"], build_overrides)
             turbo_skipped = bool(graph.pop("_turbo_skipped", False))
             wf_warnings = list(graph.pop("_warnings", []) or [])
@@ -1058,7 +1073,9 @@ def _probe_video_stats(video_path: Path) -> Dict[str, Any]:
                     duration_sec = float(container.duration) / 1_000_000.0
         except Exception:
             pass
-    frames_24 = max(0, int(round(duration_sec * 24.0)))
+    # floor (non round): VHS_LoadVideo a 24 fps non restituisce mai piu' frame di quelli reali;
+    # arrotondare per eccesso poteva chiedere 1 frame in piu' e far fallire RemakeConditioning.
+    frames_24 = max(0, int(duration_sec * 24.0 + 1e-6))
     try:
         max_frames = compute_h3_char_swap_frames(frames_24, 345) if frames_24 >= 90 else 0
         valid_frames = compute_h3_char_swap_frames(frames_24, 124) if frames_24 >= 90 else 0

@@ -180,8 +180,9 @@ Contratto completo: [`docs/API.md`](API.md).
    - Carica il **Video Sorgente (`<Video 1>`)** in `.mp4` / `.mov` / `.webm` (durata minima **3.75 s / 90 frame** a 24 fps; il sistema calcola automaticamente i frame validi secondo la regola $17n+5$: `90, 107, 124, ...`).
    - Carica la foto **Persona da sostituire (`ref_1`, obbligatoria)** e, se utili, **Accessori / Outfit (`ref_2`)** e **Ambiente (`ref_3`)**.
    - Se salvi il progetto, anche il video sorgente allegato viene salvato in `data/projects/<id>/assets/` e riprodotto cliccando sull'icona **🎬 Video** nei dettagli dello Storico.
-3. **Step 4 (Parametri):** regola `frames` ($17n+5 \ge 90$), `short_edge` (`480` default 8 GB VRAM), `pins` (`""` per foto di riferimento generiche, `"0"` se `ref_1` ricalca il frame 0) e l'eventuale descrizione breve della *Persona da sostituire nel video*.
-4. **Step 5 (Prompt):** il compositore e **Componi con AI** generano automaticamente il prompt a 6 sezioni con `[video editing + character replacement]`, `<Video 1>`, `<Picture 1>` e `<Subject 1>`.
+3. **Step 3 (Modificatori · M4):** scegli la durata: preset 5/10/15 s, **Durata originale del video** (lunghezza del sorgente arrotondata per difetto a `17n+5`, max 345 frame ≈ 14,38 s) oppure **durata personalizzata** (min 3,75 s, max lunghezza del sorgente), arrotondata alla griglia `17n+5`.
+4. **Step 4 (Parametri):** regola `frames` ($17n+5 \ge 90$), `short_edge` (`480` default 8 GB VRAM), `pins` (`""` per foto di riferimento generiche, `"0"` se `ref_1` ricalca il frame 0) e l'eventuale descrizione breve della *Persona da sostituire nel video*.
+5. **Step 5 (Prompt):** il compositore e **Componi con AI** generano automaticamente il prompt a 6 sezioni con `[video editing + character replacement]`, `<Video 1>`, `<Picture 1>` e `<Subject 1>`.
 
 ## Post-Processing Globale (Upscale 2x & RIFE · Pass 2 Dual-Output)
 

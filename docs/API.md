@@ -70,6 +70,12 @@ Il builder commuta automaticamente `UNETLoader` → `UnetLoaderGGUF` per le este
 
 - `ref_images`: da 1 a 9 elementi; ciascuno con uno tra `data` (base64), `url`, `local_path`.
 - `overrides`: ogni chiave di `defaults` in `config.json` è sovrascrivibile; `seed = -1` = random.
+- `duration_sec`: qualsiasi valore (UI: 1–15 s); il builder lo converte in frame con la regola H3
+  `raw = max(5, round(s*24)); frame = raw + (5 - raw % 17) % 17` (griglia `17n+5`, per eccesso) e lo
+  riduce al limite `max_frames` del profilo VRAM. `duration_mode` (`preset` | `custom` | `source`) è
+  informativo per Ref2VA/FL2VA; con `arch_mode = "char_swap"` il valore `source` usa la durata del
+  video sorgente (max `17n+5` ≤ frame reali, cap 345) se `frames` non è indicato. In Character Swap
+  `frames` viene comunque riportato entro la lunghezza reale del video sorgente.
 
 ### Esempio cURL
 

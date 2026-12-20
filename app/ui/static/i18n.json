@@ -336,6 +336,34 @@
     "m1_need_2": {
       "it": "Richiede almeno 2 immagini",
       "en": "Requires at least 2 images"
+    },
+    "m4_custom_lbl": {
+      "it": "Durata personalizzata (s)",
+      "en": "Custom duration (s)"
+    },
+    "m4_custom_hint": {
+      "it": "Inserisci una durata libera (1–15 s): in produzione viene arrotondata per eccesso alla griglia MiniMax H3 di 17n+5 frame a 24 fps.",
+      "en": "Enter any duration (1–15 s): in production it is rounded up to the MiniMax H3 grid of 17n+5 frames at 24 fps."
+    },
+    "m4_custom_hint_cs": {
+      "it": "Inserisci una durata libera (min 3,75 s, max durata del video sorgente / 14,38 s): viene arrotondata alla griglia Viggle Remake di 17n+5 frame (90–345).",
+      "en": "Enter any duration (min 3.75 s, max source video length / 14.38 s): it is rounded to the Viggle Remake grid of 17n+5 frames (90–345)."
+    },
+    "m4_custom_eff": {
+      "it": "→ in produzione: {f} frame ≈ {s} s (24 fps).",
+      "en": "→ in production: {f} frames ≈ {s} s (24 fps)."
+    },
+    "m4_below_trained": {
+      "it": "Sotto ~5 s (124 frame) il modello lavora fuori dal range di addestramento: qualità meno prevedibile.",
+      "en": "Below ~5 s (124 frames) the model runs outside its trained range: less predictable quality."
+    },
+    "m4_source_lbl": {
+      "it": "Durata originale del video",
+      "en": "Original video duration"
+    },
+    "m4_source_need": {
+      "it": "Carica prima il video sorgente nello Step 2.",
+      "en": "Upload the source video in Step 2 first."
     }
   },
   "quality": {

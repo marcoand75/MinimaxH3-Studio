@@ -8,6 +8,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto
 
+- **Durata video libera e "durata originale" (Step 3 · M4) ([app/ui/index.html](app/ui/index.html), [app/ui/static/i18n.json](app/ui/static/i18n.json), [app/workflow_builder.py](app/workflow_builder.py), [app/main.py](app/main.py)):**
+  - Campo **Durata personalizzata (s)** accanto ai preset 5/10/15 s in tutti i template (1–15 s; Character Swap: 3,75 s → lunghezza del sorgente), con anteprima immediata di frame e secondi effettivi dopo l'arrotondamento di produzione `17n+5` a 24 fps; il budget tagli delle durate libere segue la fascia preset inferiore.
+  - Template **Character Swap**: nuova opzione **Durata originale del video** (max `17n+5` ≤ frame reali del sorgente, cap 345 frame) che si riallinea automaticamente quando si sostituisce il video sorgente; `duration_mode` (`preset`/`custom`/`source`) salvato nel job, ripristinato da Storico e progetti.
+  - Backend: `duration_mode = "source"` supportato dal builder Character Swap; il worker rileva i frame reali del sorgente (`video_frames_24fps`) e riporta `frames` entro la lunghezza del video (evita l'assert di `RemakeConditioning`); `_probe_video_stats` conta i frame per difetto.
 - **Nuove Enhancer LoRA NSFW (BYOM 18+) da `euro63000/mes-loras-minimax-H3` ([app/models_catalog.json](app/models_catalog.json), [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), [docs/MODEL_SELECTION_TECH.md](docs/MODEL_SELECTION_TECH.md)):**
   - Aggiunte in catalogo entrambe le LoRA `.safetensors` del repository (`FELL - Blowjob V1.5 - Minimax - v1.5.safetensors` rank 32 / 295.8 MB e `MAST - MiniMax H3 - Fingering LORA - Fingering V1.safetensors` rank 16 / 147.9 MB), scaricate e verificate SHA-256 in `M:\ComfyUI_windows_portable\ComfyUI\models\loras\minimax-h3\nsfw\` (nessun file binario nel repo Git).
   - Configurate come `fl2va` + `ref2va`, `strength_full=0.80` / `strength_turbo=0.70`, `modality_audio=0.0`, `modality_text=0.0`, `evict_model=true`, con incompatibilità simmetriche dichiarate verso `camera_crossview`, `nsfw_aio`, `nsfw_realism` e mutua esclusione tra `nsfw_mes_fell` e `nsfw_mes_mast`.
@@ -16,6 +20,12 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   - Il builder raggruppa le LoRA con `preferred_loader: "H3ModalityLoraLoader"` per maschera `(audio, text, evict_model)` con fallback sicuro a `LoraLoaderModelOnly` se il custom node manca.
   - Compatibilità verificata con `H3-Optimizations`: quando `H3ModalityLoraLoader` è attiva, il builder forza automaticamente `qkv_streaming_mode="Off"` e `mlp_memory="off"` sul nodo `152` (`H3MemoryOptimization`) così i kernel fusi/streamed non bypassano i wrapper `.forward()` delle LoRA.
   - Esteso `/api/v1/catalog/download` per rispettare `local_subdir`, verificare opzionalmente `sha256` post-download e aggiornare `/object_info/LoraLoaderModelOnly` quando il motore è pronto; aggiornato `_resolved.enhancer_loras` e i badge UI (catalogo, wizard e storico).
+
+### Risolto
+
+- **Arrotondamento frame UI ≠ motore:** `h3FrameCount` e `h3CalcCharSwapFrames` usavano il modulo JavaScript negativo e arrotondavano **per difetto** quando `raw % 17 > 5` (es. 6 s → 141 frame in UI contro 158 generati); ora replicano esattamente il nodo 131 / `compute_h3_frame_length` (per eccesso).
+- Prompt composer: i tempi dei cambi di focus prodotto usano la durata effettiva di produzione (`17n+5`) invece del valore digitato.
+- Documentazione Studio: descrizione M1–M4 corretta (M1 keyframe, M2 ambiente, M3 audio/motion, M4 durata e tagli).
 
 ## [1.3.2] — 2026-12-18
 

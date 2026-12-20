@@ -42,6 +42,36 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
         )
         self.assertEqual(wf_explicit["110"]["inputs"]["frames"], 158)
 
+    def test_builder_char_swap_source_duration_and_clamp(self):
+        from app.config import AppConfig
+        from app.workflow_builder import H3WorkflowBuilder
+
+        ref_tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_ref2va_api.json").read_text(encoding="utf-8"))
+        builder = H3WorkflowBuilder(ref_tpl, AppConfig())
+        # "Durata originale": 11 s di sorgente (264 frame) -> 260 frame (17n+5 per difetto)
+        wf_src = builder.build(
+            "swap test",
+            ["p1.png"],
+            {"arch_mode": "char_swap", "source_video": "src.mp4", "duration_mode": "source",
+             "duration_sec": 5.0, "video_frames_24fps": 264},
+        )
+        self.assertEqual(wf_src["110"]["inputs"]["frames"], 260)
+        # Sorgente piu' lungo del massimo modello -> cap 345
+        wf_long = builder.build(
+            "swap test",
+            ["p1.png"],
+            {"arch_mode": "char_swap", "source_video": "src.mp4", "duration_mode": "source", "video_frames_24fps": 900},
+        )
+        self.assertEqual(wf_long["110"]["inputs"]["frames"], 345)
+        # frames espliciti oltre la lunghezza del sorgente -> riportati entro il sorgente
+        wf_clamp = builder.build(
+            "swap test",
+            ["p1.png"],
+            {"arch_mode": "char_swap", "source_video": "src.mp4", "frames": 345, "video_frames_24fps": 200},
+        )
+        self.assertEqual(wf_clamp["110"]["inputs"]["frames"], 192)
+        self.assertEqual(wf_clamp["104"]["inputs"]["frame_load_cap"], 192)
+
     def test_build_char_swap_graph_refs(self):
         tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_char_swap_api.json").read_text(encoding="utf-8"))
         wf1 = build_char_swap_graph(tpl, "swap test", "src.mp4", ["p1.png"], frames=90, use_int8=False)
