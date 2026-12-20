@@ -46,10 +46,12 @@ poi `POST /api/v1/models/unload` tra un job e l'altro. In caso estremo:
 È la regola H3: `frames % 17 == 5` (240 → 243). Il calcolo replica esattamente
 il nodo `ComfyMathExpression` del workflow campione.
 
-**I tag `<Image 1>` nel prompt contano davvero?**
-Sono la convenzione testuale ereditata dal workflow campione. Il modello riceve
-le reference presentate automaticamente come `<Picture N>` in ordine di
-caricamento: l'ordine delle immagini è ciò che conta.
+**Che tag devo usare nel prompt?**
+`<Picture N>` per le immagini, `<Video N>` e `<Audio N>` per le reference M3, numerati per
+tipo. Il nodo presenta le reference al modello in ordine di caricamento e il composer ordina
+le immagini per ruolo (personaggio, secondo personaggio, outfit, oggetto, stile, scena): il
+prompt composto usa già la numerazione giusta. Il vecchio `<Image N>` non corrisponde ai tag con cui il
+nodo presenta le reference al modello.
 
 **Posso usare file `.gguf`?**
 Sì: imposta lo slot su un file `.gguf` (tab Modelli & Percorsi o

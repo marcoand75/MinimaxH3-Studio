@@ -26,11 +26,16 @@ function i18nGet(obj, key) {
 }
 
 // --- Estrazione del codice reale dal markup ---------------------------------
-const ctxStart = html.indexOf("function h3AiContext(extra){");
-check("37.1 h3AiContext() e' definito nel markup", ctxStart >= 0);
+const ctxStart = html.indexOf("function h3AiRefList(){");
+check("37.1 h3AiContext() e' definito nel markup", ctxStart >= 0 && html.indexOf("function h3AiContext(extra){") > ctxStart);
 
 const ctxEnd = html.indexOf("\n}", html.indexOf("return parts.join('\\n');", ctxStart)) + 2;
-const ctxCode = html.slice(ctxStart, ctxEnd);
+// I tag <Picture N> seguono l'ordinamento per ruolo: serve anche h3OrderedRefs.
+const ordStart = html.indexOf("function h3OrderedRefs(refImages,roleAssignments){");
+const ordCode = html.slice(ordStart, html.indexOf("\n}", ordStart) + 2);
+const ctxCode = "var H3_ROLE_PRIORITY={character:0,character2:1,outfit:2,prop:3,style:4,scene:5};\n"
+  + "var H3_DEFAULT_STYLES={};\nfunction h3FramesForDuration(){ return 124; }\n"
+  + ordCode + "\n" + html.slice(ctxStart, ctxEnd).replace(/\r\n/g, "\n");
 
 const sandbox = {
   console,
@@ -76,7 +81,9 @@ check("37.11 il contesto include il testo sovrapposto", ctx.includes("MARCO PRES
 check("37.12 il contesto include i titoli", ctx.includes("title tracks: 1"));
 check("37.13 il contesto include le descrizioni delle immagini", ctx.includes("uomo 35 anni con occhiali neri") && ctx.includes("studio moderno con banco in legno"));
 check("37.14 il contesto include i ruoli delle immagini", ctx.includes("(character)") && ctx.includes("(scene)"));
-check("37.15 il contesto non include gli slot vuoti", !ctx.includes("image 3"));
+check("37.15 il contesto non include gli slot vuoti", !ctx.includes("<Picture 3>"));
+check("37.15b il contesto usa i tag reali <Picture N>", ctx.includes("<Picture 1> (character)") && ctx.includes("<Picture 2> (scene)"));
+check("37.15c il contesto include la durata effettiva", ctx.includes("effective duration: 5.17 s (124 frames"));
 check("37.16 il contesto accetta un extra", sandbox.ctx("nota aggiuntiva").includes("nota aggiuntiva"));
 
 // --- Pulsanti e markup -------------------------------------------------------
@@ -95,7 +102,7 @@ check("37.26 aiEnhanceField non usa piu' solo il tier", !/context:state\.tier\|\
 check("37.27 aiComposePrompt include la scena", /var spec=\{[\s\S]*?scene:\{use:/.test(html));
 check("37.28 aiComposePrompt include l'azione", /var spec=\{[\s\S]*?action:pb\.action/.test(html));
 check("37.29 aiComposePrompt include il dialogo", /var spec=\{[\s\S]*?spoken_dialogue:pb\.speechText/.test(html));
-check("37.30 aiComposePrompt include il prompt corrente", /var spec=\{[\s\S]*?current_prompt:state\.genForm\.prompt/.test(html));
+check("37.30 aiComposePrompt include il prompt corrente", /var spec=\{[\s\S]*?current_prompt:[^\n]*state\.genForm\.prompt/.test(html));
 
 // --- Vision per-foto ----------------------------------------------------------
 check("37.31 esiste aiDescribeSlot per le immagini degli slot", html.indexOf("async function aiDescribeSlot(idx,btn){") >= 0);
@@ -136,7 +143,9 @@ check("37.49 buildComposedPrompt e' definito nel markup", buildStart >= 0);
 
 const descLine = html.slice(buildStart, buildStart + 12000).match(/var libDesc=[^\n]+/);
 check("37.50 buildComposedPrompt legge libDesc dell'immagine", !!descLine && descLine[0].includes("libDesc"));
-check("37.51 la descrizione finisce in subject_definitions", html.includes("out.push('* image_'+(i+1)+': <Picture '+(i+1)+'> '+h3Norm(role.definition)+libDesc+'.');"));
+check("37.51 la descrizione finisce in subject_definitions", html.includes("out.push('<Picture '+(i+1)+'>: '+h3Norm(role.definition)+libDesc+'.');"));
+check("37.51b aiComposePrompt invia il prompt locale come base", /var spec=\{[\s\S]*?baseline_prompt:baseline/.test(html));
+check("37.51c aiComposePrompt usa i tag ordinati", /var spec=\{[\s\S]*?refs:h3AiRefList\(\)/.test(html));
 
 // Verifica eseguita sul codice reale: la descrizione Vision deve comparire
 // nel prompt composto.

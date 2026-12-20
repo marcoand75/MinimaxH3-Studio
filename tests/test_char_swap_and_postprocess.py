@@ -72,6 +72,69 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
         self.assertEqual(wf_clamp["110"]["inputs"]["frames"], 192)
         self.assertEqual(wf_clamp["104"]["inputs"]["frame_load_cap"], 192)
 
+    def test_char_swap_short_edge_and_pins_sanitized(self):
+        from app.workflow_builder import sanitize_char_swap_pins, snap_char_swap_short_edge
+
+        self.assertEqual(snap_char_swap_short_edge(720), 736)
+        self.assertEqual(snap_char_swap_short_edge(480), 480)
+        self.assertEqual(snap_char_swap_short_edge(9999), 736)
+        self.assertEqual(snap_char_swap_short_edge(100), 480)
+        self.assertEqual(sanitize_char_swap_pins("0", 1, 124)[0], "0")
+        self.assertFalse(sanitize_char_swap_pins("0", 1, 124)[1])
+        pins, warn = sanitize_char_swap_pins("0", 2, 124)
+        self.assertEqual(pins, "")
+        self.assertTrue(warn)
+        pins, warn = sanitize_char_swap_pins("0,200", 2, 124)
+        self.assertEqual(pins, "")
+        self.assertTrue(warn)
+        self.assertEqual(sanitize_char_swap_pins("0,60", 2, 124)[0].replace(" ", ""), "0,60")
+        self.assertEqual(sanitize_char_swap_pins("", 3, 124)[0], "")
+
+    def test_builder_char_swap_warns_and_fixes_invalid_inputs(self):
+        from app.config import AppConfig
+        from app.workflow_builder import H3WorkflowBuilder
+
+        ref_tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_ref2va_api.json").read_text(encoding="utf-8"))
+        builder = H3WorkflowBuilder(ref_tpl, AppConfig())
+        wf = builder.build(
+            "swap test",
+            ["p1.png", "p2.png"],
+            {"arch_mode": "char_swap", "source_video": "src.mp4", "frames": 124, "short_edge": 720, "pins": "0"},
+        )
+        remake = [n for n in wf.values() if isinstance(n, dict) and n.get("class_type") == "RemakeConditioning"][0]
+        self.assertEqual(remake["inputs"]["short_edge"], 736)
+        self.assertEqual(remake["inputs"]["pins"], "")
+        self.assertEqual(len(wf["_warnings"]), 2)
+
+    def test_builder_ref2va_m3_media_and_m1_guides(self):
+        from app.config import AppConfig
+        from app.workflow_builder import H3WorkflowBuilder
+
+        ref_tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_ref2va_api.json").read_text(encoding="utf-8"))
+        builder = H3WorkflowBuilder(ref_tpl, AppConfig())
+        mods = {
+            "m1": "first_and_last",
+            "m3": {
+                "video_refs": [{"name": "walk.mp4", "file": "m3v_abc.mp4", "retention": "partially_preserved"}],
+                "audio_refs": [{"name": "voice.wav", "file": "m3a_def.wav", "retention": "reference"}],
+            },
+        }
+        wf = builder.build("test", ["p1.png", "p2.png"], {"arch_mode": "ref2va", "duration_sec": 5.0, "modifiers": mods})
+        self.assertEqual(wf["950"]["class_type"], "VHS_LoadVideo")
+        self.assertEqual(wf["950"]["inputs"]["video"], "m3v_abc.mp4")
+        self.assertEqual(wf["136"]["inputs"]["ref_videos.ref_video_0"], ["950", 0])
+        self.assertEqual(wf["960"]["inputs"]["audio"], "m3a_def.wav")
+        self.assertEqual(wf["136"]["inputs"]["ref_audios.ref_audio_0"], ["960", 0])
+        self.assertEqual(wf["970"]["inputs"]["frame_idx"], 0)
+        self.assertEqual(wf["971"]["inputs"]["frame_idx"], -1)
+        self.assertEqual(wf["971"]["inputs"]["positive"], ["970", 0])
+        self.assertEqual(wf["126"]["inputs"]["conditioning"], ["971", 0])
+        # Senza modificatori il grafo resta quello di prima.
+        wf_plain = builder.build("test", ["p1.png"], {"arch_mode": "ref2va", "duration_sec": 5.0})
+        self.assertNotIn("950", wf_plain)
+        self.assertNotIn("970", wf_plain)
+        self.assertEqual(wf_plain["126"]["inputs"]["conditioning"], ["136", 0])
+
     def test_build_char_swap_graph_refs(self):
         tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_char_swap_api.json").read_text(encoding="utf-8"))
         wf1 = build_char_swap_graph(tpl, "swap test", "src.mp4", ["p1.png"], frames=90, use_int8=False)
@@ -102,6 +165,11 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
         wf_fb = build_postprocess_graph(tpl, "orig.mp4", upscale_mode="relayvsr_2x", rife_mode="60fps")
         self.assertEqual(wf_fb["201"]["class_type"], "UpscaleModelLoader")
         self.assertEqual(wf_fb["204"]["inputs"]["frame_rate"], 60)
+        # 60 fps: RIFE x5 (24 -> 120) e poi un frame ogni 2 -> 60 fps reali, senza desincronizzare l'audio
+        self.assertEqual(wf_fb["203"]["inputs"]["multiplier"], 5)
+        self.assertEqual(wf_fb["205"]["class_type"], "VHS_SelectEveryNthImage")
+        self.assertEqual(wf_fb["205"]["inputs"]["select_every_nth"], 2)
+        self.assertEqual(wf_fb["204"]["inputs"]["images"], ["205", 0])
 
         wf_none = build_postprocess_graph(tpl, "orig.mp4", upscale_mode="none", rife_mode="none")
         self.assertNotIn("201", wf_none)

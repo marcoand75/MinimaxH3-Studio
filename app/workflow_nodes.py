@@ -90,6 +90,14 @@ def label_for(node_id: str, lang: str = "it", arch: str = "ref2va") -> Dict[str,
     if node_id.isdigit() and int(node_id) >= 200:
         n = int(node_id) - 199
         return {"stage": "loaders", "label": f"Enhancer LoRA #{n}"}
+    extra = {
+        "95": ("Caricamento video di riferimento (M3) #{i}", "Loading reference video (M3) #{i}"),
+        "96": ("Caricamento audio di riferimento (M3) #{i}", "Loading reference audio (M3) #{i}"),
+        "97": ("Ancoraggio keyframe (M1) #{i}", "Keyframe anchor (M1) #{i}"),
+    }
+    if len(node_id) == 3 and node_id[:2] in extra:
+        it_lbl, en_lbl = extra[node_id[:2]]
+        return {"stage": "conditioning", "label": (en_lbl if lang == "en" else it_lbl).format(i=node_id[2])}
     for prefix, kind in (("90", "load"), ("91", "resize")):
         if node_id.startswith(prefix) and node_id != prefix:
             idx = node_id[len(prefix):] or "?"
@@ -104,7 +112,7 @@ def label_for(node_id: str, lang: str = "it", arch: str = "ref2va") -> Dict[str,
                 "label": (f"Ridimensionamento riferimento #{idx}" if lang != "en"
                           else f"Resizing reference #{idx}"),
             }
-    return {"stage": "conditioning", "label": f"Nodo {node_id}"}
+    return {"stage": "conditioning", "label": (f"Node {node_id}" if lang == "en" else f"Nodo {node_id}")}
 
 
 def stage_info(stage_id: str, lang: str = "it") -> str:

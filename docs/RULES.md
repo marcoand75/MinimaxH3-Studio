@@ -24,6 +24,11 @@ Queste regole sono **fisse nel motore** (config `rules` + `vram_tiers`) e selezi
 | **>8–12 GB** | `minimax_h3_ref2va_pruned-Q4_K.gguf` (10,60 GB) | `unsloth/MiniMax-H3-GGUF` | `minimax_h3_video_vae_int8_convrot` (o fp16) | 1280×720 / 1344×768 (1 MP) | 3–5 | 192 (8 s) |
 | **12 GB** | `Q4_K` (solo config, non scaricato) | — | `int8_convrot` | 1344×768 | 5 | 192 |
 
+> I valori «Max frame» sono consigliati. Il limite **applicato** dall'app (`vram_tiers` in
+> `app/config.py`) è 124 frame per 6 GB, 192 per 8 GB e 362 per 16+ GB: oltre, il builder riduce
+> la durata a passi di 0,5 s e lo segnala nel job. Sotto 124 frame il modello lavora fuori dal
+> range di addestramento (124–362).
+
 ## Accorgimenti per caso d'uso
 
 - **6 GB**: il rischio è la **decodifica VAE** (il VAE standard da 5,21 GB manda in OOM). Usare `LightVAE Lite` (`DeepBeepMeep/MiniMax-H3`) o VAE Tiling. A 2-bit i volti piccoli si deformano: inquadrature ravvicinate e max 2 reference ben illuminate.

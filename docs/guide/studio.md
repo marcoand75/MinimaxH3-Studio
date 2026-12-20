@@ -57,9 +57,15 @@ in Libreria.
 
 I modificatori M1-M4 controllano come il motore tratta le reference:
 
-- **M1** — ancoraggio temporale (keyframe: primo/ultimo fotogramma);
+- **M1** — ancoraggio temporale (keyframe: primo/ultimo fotogramma). L'immagine viene
+  davvero agganciata al primo e/o all'ultimo frame tramite il nodo `MiniMaxH3AddGuide`
+  (primo+ultimo richiede 2 immagini) e il prompt resta su un'unica inquadratura;
 - **M2** — modalità di conservazione dell'ambiente (spunto, layout parziale, scena bloccata);
-- **M3** — reference video/audio aggiuntive;
+- **M3** — reference video/audio aggiuntive (max 3 video e 3 audio). I file vengono caricati
+  nel motore e passati al nodo come `<Video N>` (2–15 s, letti a 24 fps) e `<Audio N>`; nel
+  prompt compaiono con la loro retention (video: `fully_preserved`/`partially_preserved`/
+  `attribute_transfer`/`weak_reference`; audio: `fully_copy`/`partially_copy`/`reference`/
+  `weak_reference`);
 - **M4** — durata del video e numero massimo di inquadrature (tagli).
 
 **Durata (M4):** oltre ai preset **5 / 10 / 15 s** puoi inserire una **durata personalizzata**
@@ -73,14 +79,23 @@ segnala tra gli avvisi del job.
 
 Nel template **Character Swap** M4 offre anche **Durata originale del video**: usa la lunghezza
 del video sorgente, arrotondata per difetto al valore `17n + 5` valido più vicino (max 345 frame
-≈ 14,38 s; es. sorgente 11 s → 260 frame ≈ 10,83 s).
+≈ 14,38 s; es. sorgente 11 s → 260 frame ≈ 10,83 s). Se la durata scelta supera il limite
+della tua GPU, l'anteprima avvisa subito a quanti secondi verrà ridotta.
+
+**Character Swap — risoluzione e pins:** Viggle Remake accetta solo `short_edge` da 480 a
+736 a passi di 32: le opzioni sono 480 (default), 576 (sperimentale) e 736 (1280×736). I pins
+sono validi solo se ce n'è uno per ogni foto: con più foto l'opzione «Ancora al frame 0» è
+disattivata. Valori non validi arrivati via API vengono corretti dal backend e segnalati tra gli
+avvisi del job. Il text encoder resta su CPU come nel Ref2VA.
 
 ![Modificatori](../UI/screenshots/05-studio-step3-modificatori.png)
 
 ## Passaggio 4 — Parametri
 
 Modello (Standard/Fast/Ultra), qualità (draft/full/turbo), formato (9:16,
-16:9, 1:1), durata, megapixel, seed e preset di qualità.
+16:9, 1:1), durata, megapixel, seed e preset di qualità. Nel post-processing
+l'opzione **60 fps** interpola 24 → 120 fps con RIFE e tiene un frame ogni due,
+così la durata e la sincronia con l'audio restano identiche.
 
 ![Parametri](../UI/screenshots/06-studio-step4-parametri.png)
 
@@ -92,7 +107,7 @@ barra dell'editor:
 
 | Pulsante | Cosa fa |
 |---|---|
-| **🤖 Componi con AI** | ricompone il prompt da zero a partire da scena, azione, setting e descrizioni delle immagini |
+| **🤖 Componi con AI** | parte dal prompt composto localmente (tag, retention e tempi già corretti) e lo riscrive in modo più cinematografico usando scena, azione, setting, descrizioni delle immagini, durata effettiva e limiti del tier |
 | **✨ Migliora prompt** | migliora il prompt **già composto**, mantenendone le 6 sezioni, i tag `<Picture N>` e il dialogo `<d>…</d>` |
 
 Entrambi ricevono il contesto completo della scena: setting, camera, luci,

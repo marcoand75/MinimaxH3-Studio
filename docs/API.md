@@ -40,6 +40,7 @@ Il builder commuta automaticamente `UNETLoader` → `UnetLoaderGGUF` per le este
 | `DELETE` | `/api/v1/jobs/{job_id}` | rimuove da coda (`queued`) o interrompe (`running`) |
 | `POST` | `/api/v1/jobs/{job_id}/rerun` | riesegue un job dello storico (nuovo job, `202`) |
 | `GET` | `/api/v1/inputs/{filename}` | immagine di riferimento già caricata (anteprima/ricarica) |
+| `POST` | `/api/v1/staging/media?kind=video\|audio` | carica una reference M3 (multipart `file`); risponde `{filename, warning}`. Video < 2 s rifiutati, > 15 s segnalati |
 | `GET` | `/api/v1/prompt-library` | libreria parametrica di testi/prompt (`app/data/prompt_library.json`) |
 | `GET` | `/api/v1/outputs/{filename}` | download/stream MP4 con Range |
 
@@ -47,7 +48,7 @@ Il builder commuta automaticamente `UNETLoader` → `UnetLoaderGGUF` per le este
 
 ```json
 {
-  "prompt": "subject_definitions:\n* image_1: <Image 1> ...\n\nsummary: ... <Image 1> ...",
+  "prompt": "subject_definitions:\n<Picture 1>: ...\n\nsummary: [reference generation] ... <Picture 1> ...",
   "ref_images": [
     {"data": "data:image/png;base64,..."},
     {"local_path": "M:\\refs\\env.png"},
@@ -76,13 +77,20 @@ Il builder commuta automaticamente `UNETLoader` → `UnetLoaderGGUF` per le este
   informativo per Ref2VA/FL2VA; con `arch_mode = "char_swap"` il valore `source` usa la durata del
   video sorgente (max `17n+5` ≤ frame reali, cap 345) se `frames` non è indicato. In Character Swap
   `frames` viene comunque riportato entro la lunghezza reale del video sorgente.
+- `modifiers.m3.video_refs[]` / `audio_refs[]` (max 3 + 3): `{name, file, retention}`, dove `file` è il nome
+  restituito da `/api/v1/staging/media`; diventano `<Video N>` / `<Audio N>` sul nodo Ref2VA.
+  `modifiers.m1` (`first_frame` | `last_frame` | `first_and_last`) aggancia le immagini al primo/ultimo frame
+  con `MiniMaxH3AddGuide`.
+- Character Swap: `short_edge` viene riportato a 480–736 a passi di 32 e `pins` viene svuotato se non c'è
+  esattamente un pin per foto; le correzioni compaiono negli avvisi del job.
+- `ui_lang` (`it` | `en`): lingua delle etichette dei nodi nel monitoraggio.
 
 ### Esempio cURL
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/v1/generate \
   -H "Content-Type: application/json" \
-  -d '{"prompt":"summary: cinematic shot of <Image 1> in <Image 2>","ref_images":[{"local_path":"M:\\\\refs\\\\person.png"},{"local_path":"M:\\\\refs\\\\cave.png"}]}'
+  -d '{"prompt":"summary: cinematic shot of <Picture 1> in <Picture 2>","ref_images":[{"local_path":"M:\\\\refs\\\\person.png"},{"local_path":"M:\\\\refs\\\\cave.png"}]}'
 ```
 
 ## C. Sistema & configurazione

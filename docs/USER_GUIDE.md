@@ -55,7 +55,7 @@ avanzare (tier mancante, slot obbligatori non compilati, modello assente, …).
 
 1. **Tipo lavoro** — scegli il tier (Soggetto+Ambiente, Multi-soggetto, Avatar, …): ogni tier definisce quanti slot immagine servono e come vengono usati nel prompt;
 2. **Immagini** — carica le reference dalla Libreria e assegna a ogni slot un ruolo (Personaggio, Scena, Oggetto, …); il selettore "Da Libreria" è filtrato sulla categoria del ruolo;
-3. **Modificatori** — M1-M4: conservazione (volto/abbigliamento/corporatura), multi-riferimento, reference video/audio, budget memoria e numero inquadrature;
+3. **Modificatori** — M1 keyframe (primo/ultimo fotogramma), M2 modalità ambiente, M3 reference video/audio (max 3 + 3), M4 durata (preset 5/10/15 s, durata libera o durata originale in Character Swap) e numero di inquadrature;
 4. **Parametri** — modello (Standard/Fast/Ultra), qualità (draft/full/turbo), formato, durata, megapixel, seed;
 5. **Stile** — camera, luce, musica, stile visuale e testo parlato (`<d>`);
 6. **Review e conferma** — diagramma del flusso (fan-in delle reference), prompt composto e pulsante **Esegui generazione**; il job va in coda e il monitoraggio appare a destra.
@@ -152,7 +152,7 @@ curl http://127.0.0.1:8000/api/v1/engine/status
 # job asincrono
 curl -X POST http://127.0.0.1:8000/api/v1/generate \
   -H "Content-Type: application/json" \
-  -d '{"prompt":"cinematic shot of <Image 1>","ref_images":[{"local_path":"M:\\refs\\person.png"}]}'
+  -d '{"prompt":"cinematic shot of <Picture 1>","ref_images":[{"local_path":"M:\\refs\\person.png"}]}'
 
 # job sincrono (ritorna il payload, o stream MP4 con Accept)
 curl -X POST http://127.0.0.1:8000/api/v1/generate/sync \

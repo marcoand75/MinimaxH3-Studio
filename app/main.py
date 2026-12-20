@@ -27,7 +27,7 @@ import io
 import zipfile
 from app.asset_manager import SLOT_TO_COMFY_SUBDIR, AssetLinker, validate_model_header
 from app.comfy_client import ComfyAPIClient
-from app.config import config_store
+from app.config import AIPromptsConfig, config_store
 from app.installer_manager import ResilientDownloader
 from app.job_queue import JobStore
 from app.projects import ProjectStore
@@ -283,7 +283,7 @@ async def queue_worker():
             def on_progress(p: dict):
                 job.update(p)
                 if p.get("node"):
-                    lang = "it"
+                    lang = "en" if str((job.get("overrides") or {}).get("ui_lang") or "it").lower() == "en" else "it"
                     info = label_for(str(p["node"]), lang, arch="char_swap" if is_char_swap else "ref2va")
                     job["node"] = str(p["node"])
                     job["node_label"] = info["label"]
@@ -1091,6 +1091,38 @@ def _probe_video_stats(video_path: Path) -> Dict[str, Any]:
     }
 
 
+@app.post("/api/v1/staging/media", dependencies=[Depends(verify_api_key)])
+async def upload_staging_media(kind: str = "video", file: UploadFile = File(...)):
+    """Carica un video o un audio di riferimento (M3) nella cartella input del motore.
+
+    Ref2VA accetta video di riferimento da 2 a 15 s a 24 fps; gli audio vengono passati
+    come reference standalone (<Audio N>).
+    """
+    staging_dir = Path(config_store.data.paths.input_staging_dir)
+    staging_dir.mkdir(parents=True, exist_ok=True)
+    ext = Path(file.filename or "").suffix.lower()
+    video_ext = {".mp4", ".mov", ".webm", ".mkv", ".avi"}
+    audio_ext = {".wav", ".mp3", ".flac", ".ogg", ".m4a", ".aac", ".opus"}
+    if kind not in ("video", "audio"):
+        raise HTTPException(status_code=400, detail="kind deve essere 'video' o 'audio'")
+    allowed = video_ext if kind == "video" else audio_ext
+    if ext not in allowed:
+        raise HTTPException(status_code=400, detail=f"Formato {kind} non supportato: {ext or '?'}")
+    fname = f"m3{kind[0]}_{uuid.uuid4().hex[:10]}{ext}"
+    dst = staging_dir / fname
+    dst.write_bytes(await file.read())
+    info: Dict[str, Any] = {"filename": fname, "kind": kind}
+    if kind == "video":
+        stats = _probe_video_stats(dst)
+        if 0 < stats["duration_sec"] < 2.0:
+            dst.unlink(missing_ok=True)
+            raise HTTPException(status_code=400, detail="Il video di riferimento deve durare almeno 2 secondi.")
+        info.update(stats)
+        if stats["duration_sec"] > 15.0:
+            info["warning"] = "Video oltre 15 s: il motore usa solo i primi 15 s."
+    return info
+
+
 @app.post("/api/v1/staging/video", dependencies=[Depends(verify_api_key)])
 async def upload_staging_video(file: UploadFile = File(...)):
     """Carica un video sorgente per Character Swap e ne calcola durata/frame validi 17n+5."""
@@ -1103,7 +1135,13 @@ async def upload_staging_video(file: UploadFile = File(...)):
     dst = staging_dir / fname
     dst.write_bytes(await file.read())
     stats = _probe_video_stats(dst)
-    if stats["frames_at_24fps"] > 0 and stats["frames_at_24fps"] < 90:
+    if stats["frames_at_24fps"] <= 0:
+        dst.unlink(missing_ok=True)
+        raise HTTPException(
+            status_code=400,
+            detail="Impossibile leggere la durata del video sorgente (file danneggiato o codec non supportato).",
+        )
+    if stats["frames_at_24fps"] < 90:
         dst.unlink(missing_ok=True)
         raise HTTPException(
             status_code=400,
@@ -1186,17 +1224,18 @@ async def _run_postprocess_pass(
         has_up = upscale_mode != "none"
         has_rife = rife_mode != "none"
         if has_up and has_rife:
-            ranges = {"200": (5.0, 12.0), "201": (12.0, 15.0), "202": (15.0, 55.0), "203": (55.0, 90.0), "204": (90.0, 99.0)}
+            ranges = {"200": (5.0, 12.0), "201": (12.0, 15.0), "202": (15.0, 55.0), "203": (55.0, 88.0), "205": (88.0, 90.0), "204": (90.0, 99.0)}
         elif has_up:
             ranges = {"200": (5.0, 12.0), "201": (12.0, 15.0), "202": (15.0, 90.0), "204": (90.0, 99.0)}
         else:
-            ranges = {"200": (5.0, 12.0), "203": (12.0, 90.0), "204": (90.0, 99.0)}
+            ranges = {"200": (5.0, 12.0), "203": (12.0, 88.0), "205": (88.0, 90.0), "204": (90.0, 99.0)}
         labels = {
             "200": "Caricamento video sorgente",
             "201": "Caricamento modello Upscale",
             "202": "Upscale video 2x",
             "203": "Interpolazione framerate (RIFE)",
             "204": "Codifica e salvataggio MP4",
+            "205": "Selezione frame 60 fps",
         }
         pp_state = {"node": "200"}
 
@@ -1680,22 +1719,6 @@ async def ai_enhance_text(payload: Dict[str, Any]):
         raise HTTPException(status_code=502, detail=f"Errore AI Enhance: {e}")
 
 
-_CHAR_SWAP_COMPOSE_SYSTEM = (
-    "You are an expert prompt writer for Viggle Remake (MiniMax-H3 Character Swap). "
-    "Output ONLY the six-section English prompt in the exact order: "
-    "subject_definitions:, summary:, retention_analysis:, detailed_description:, overall_soundscape:, non_diegetic_music:. "
-    "Follow Viggle Remake rules strictly:\n"
-    "1) subject_definitions: define <Video 1> (source video duration and action), <Picture 1> (target character reference), "
-    "and <Subject 1> (detailed visual appearance from <Picture 1> replacing the original person in <Video 1>).\n"
-    "2) summary: start with '[video editing + character replacement]' explaining that the original person in <Video 1> becomes <Subject 1> looking exactly as in <Picture 1>, keeping camera, motion, timing and setting.\n"
-    "3) retention_analysis: list <Video 1> (source video editing): fully_preserved ..., <Picture 1> (appears in [Shot 1]): reference ..., and <Subject 1> (appears in [Shot 1]): fully_preserved ....\n"
-    "4) detailed_description: describe the scene from 00:00.000 matching <Video 1>'s timing and camera, ending with: "
-    "'In every frame, from the first to the last, the person in <Video 1> is this same character exactly as in <Picture 1>, with no trace of the original person. Only this character changes, and everything else stays as in <Video 1>.'\n"
-    "5) overall_soundscape: 'The source soundtrack continues throughout.'\n"
-    "6) non_diegetic_music: 'N/A'."
-)
-
-
 @app.post("/api/v1/ai/compose-prompt", dependencies=[Depends(verify_api_key)])
 async def ai_compose_prompt(payload: Dict[str, Any]):
     from app.ai_client import compose_prompt_ai
@@ -1704,8 +1727,10 @@ async def ai_compose_prompt(payload: Dict[str, Any]):
         raise HTTPException(status_code=400, detail="AIMODE non attivo nelle impostazioni")
     prov = _get_ai_provider(payload.get("provider_id"))
     spec = payload.get("spec") or {}
+    # Il prompt Character Swap e' configurabile come quello Ref2VA; se il
+    # config salvato non lo contiene si usa il default corrente.
     default_compose = (
-        _CHAR_SWAP_COMPOSE_SYSTEM
+        (ai_cfg.prompts.compose_char_swap or AIPromptsConfig().compose_char_swap)
         if spec.get("arch_mode") == "char_swap"
         else ai_cfg.prompts.compose_ref2va
     )

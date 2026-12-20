@@ -48,10 +48,11 @@ function state(overrides) {
 // 1. Base: 6 sezioni, tag ordine, retention face fully_preserved, scena da scene_usage
 const p1 = build(lib, state());
 check("1 sezioni obbligatorie presenti", sandbox.H3_REQUIRED_SECTIONS.every((s) => p1.indexOf(s + ":") >= 0));
-check("1 subject_definitions: 2 righe con tag", p1.indexOf("* image_1: <Picture 1>") >= 0 && p1.indexOf("* image_2: <Picture 2>") >= 0);
+check("1 subject_definitions: 2 righe con tag", p1.indexOf("\n<Picture 1>: Subject 1") >= 0 && p1.indexOf("\n<Picture 2>: environment") >= 0);
 check("1 summary usa entrambi i tag", p1.indexOf("featuring <Picture 1> inside <Picture 2>") >= 0);
-check("1 retention identità fully_preserved (face)", p1.indexOf("* <Picture 1>: fully_preserved — Keep the face") >= 0);
-check("1 retention scena da scene_usage (reference)", p1.indexOf("* <Picture 2>: reference — Use the scene") >= 0);
+check("1 retention identità fully_preserved (face)", p1.indexOf("<Picture 1> (appears in [Shot 1]): fully_preserved - Keep the face") >= 0);
+check("1 retention scena da scene_usage (reference -> partially_preserved)", p1.indexOf("<Picture 2> (appears in [Shot 1]): partially_preserved - Use the scene") >= 0);
+check("1 summary con tipo di task [reference generation]", p1.indexOf("summary: [reference generation] ") >= 0);
 check("1 lighting iniettato nello shot", p1.indexOf("Volumetric lighting with visible light shafts and soft atmospheric haze.") >= 0 && p1.indexOf("detailed_description:\n[Shot 1]") >= 0);
 check("1 detailed inizia con [Shot 1]", p1.indexOf("detailed_description:\n[Shot 1]") >= 0);
 
@@ -62,7 +63,7 @@ check("2 tag duplicati elencati ('and')", p2.indexOf("<Picture 2> and <Picture 3
 // 3. Retention dinamica: face(fully)+outfit(partially) -> fully_preserved vince (priorità), testi uniti
 const p3 = build(lib, state({ pb: { preserve: { face: true, outfit: true, body: false } } }));
 console.log("--- p3 retention block ---\n" + p3.split("\n").slice(0, 12).join("\n") + "\n---");
-check("3 retention dinamico fully_preserved (priorità)", p3.indexOf("* <Picture 1>: fully_preserved") >= 0);
+check("3 retention dinamico fully_preserved (priorità)", p3.indexOf("<Picture 1> (appears in [Shot 1]): fully_preserved") >= 0);
 check("3 testi flag uniti", p3.indexOf("Keep the face") >= 0 && p3.indexOf("Keep clothing") >= 0);
 
 // 4. Placeholder ruolo obbligatorio mancante -> errore esplicito
@@ -81,11 +82,11 @@ check("5 text overlay normalizzato", p5.indexOf("On-screen text: \"Ciao mondo\".
 const libMulti = JSON.parse(JSON.stringify(lib));
 libMulti.templates.push({ id: "mock_multi", name: "M", desc: "M", roles: ["character"], summary: "{character} moves.", retention: "", shots: "[Shot 1] The subject walks. [Shot 2] Close-up of the face." });
 const p6 = build(libMulti, state({ pb: { template: "mock_multi" } }));
-check("6 due shot con separatore in mezzo", p6.indexOf("[Shot 1] The subject walks.") >= 0 && p6.indexOf("At 00:05.000, the camera cuts to a close-up of <Picture 1>.") >= 0 && p6.indexOf("[Shot 2] Close-up of the face.") >= 0);
+check("6 due shot con separatore in mezzo", p6.indexOf("[Shot 1] The subject walks.") >= 0 && /\[Shot 2\] At 00:0\d\.\d{3}, the camera cuts to a close-up of <Picture 1>\. Close-up of the face\./.test(p6) && p6.indexOf("[Shot 1] [Shot 1]") < 0);
 
 // 7. Scena senza scene_usage -> default dal ruolo (partially_preserved)
 const p7 = build(lib, state({ pb: { sceneUse: "" } }));
-check("7 scena default partially_preserved dal ruolo", p7.indexOf("* <Picture 2>: partially_preserved — Reuse the environment layout") >= 0);
+check("7 scena default partially_preserved dal ruolo", p7.indexOf("<Picture 2> (appears in [Shot 1]): partially_preserved - Reuse the environment layout") >= 0);
 
 // 8. {character2} risolto (era non gestito); senza scena obbligatoria -> errore esplicito
 let err8 = "";
@@ -136,7 +137,7 @@ const p13 = build(lib, Object.assign(state(), {
   tier: "T1_subject_environment",
   modifiers: { m1: "none", m2: "fully_preserved", m3: { video_refs: [], audio_refs: [] }, m4: { duration_sec: 10, max_shots: 3 } }
 }));
-check("13 M2 fully_preserved congela scena e disabilita lighting", p13.indexOf("* <Picture 2>: fully_preserved — Keep the scene layout") >= 0 && p13.indexOf("Volumetric lighting") < 0);
+check("13 M2 fully_preserved congela scena e disabilita lighting", p13.indexOf("<Picture 2> (appears in [Shot 1]): fully_preserved - Keep the scene layout") >= 0 && p13.indexOf("Volumetric lighting") < 0);
 
 // 14. M3_audio_motion: video_refs senza <Picture N> e audio_refs fully_copy -> musica N/A
 const p14 = build(lib, Object.assign(state(), {
@@ -147,8 +148,8 @@ const p14 = build(lib, Object.assign(state(), {
     m4: { duration_sec: 10, max_shots: 3 }
   }
 }));
-check("14 M3 video motion ref senza <Picture N>", p14.indexOf("Motion reference: Video motion reference #1 (walk.mp4, retention: partially_copy).") >= 0 && p14.indexOf("<Picture 3>") < 0);
-check("14 M3 audio fully_copy forza non_diegetic_music N/A", p14.indexOf("Audio reference #1 (voice.wav, retention: fully_copy)") >= 0 && p14.indexOf("non_diegetic_music: N/A") >= 0);
+check("14 M3 video come <Video 1> senza <Picture N>", p14.indexOf("<Video 1>: motion and camera reference clip (walk.mp4).") >= 0 && p14.indexOf("<Video 1> (appears in [Shot 1]): partially_preserved") >= 0 && p14.indexOf("<Picture 3>") < 0);
+check("14 M3 audio fully_copy forza non_diegetic_music N/A", p14.indexOf("<Audio 1>: fully_copy - the soundtrack reuses <Audio 1> exactly.") >= 0 && p14.indexOf("[reference generation + audio reuse]") >= 0 && p14.indexOf("non_diegetic_music: N/A") >= 0);
 
 // 15. Slot 3 prop in T1 integrato in detailed_description (prop ha priorita 3 < scene 5 -> <Picture 2>)
 const p15 = build(lib, state({ n: 3, pb: { roles: ["character", "scene", "prop"] } }));

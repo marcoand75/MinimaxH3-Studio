@@ -138,9 +138,19 @@ class H3WorkflowBuilder:
                     int(overrides.get("video_frames_24fps") or 124),
                     int(overrides.get("max_vram_frames") or 345),
                 )
-            short_edge = int(overrides.get("short_edge") or 480)
+            cs_warnings: List[str] = []
+            short_edge = snap_char_swap_short_edge(overrides.get("short_edge") or 480)
+            if str(overrides.get("short_edge") or 480) != str(short_edge):
+                cs_warnings.append(
+                    f"short_edge {overrides.get('short_edge')} non valido per Viggle Remake "
+                    f"(480–736 a passi di 32): usato {short_edge}."
+                )
             seed = int(overrides.get("seed") if overrides.get("seed") is not None else -1)
-            pins = str(overrides.get("pins") or "").strip()
+            pins, pin_warn = sanitize_char_swap_pins(
+                str(overrides.get("pins") or ""), len([x for x in staged_image_filenames if x][:3]), frames
+            )
+            if pin_warn:
+                cs_warnings.append(pin_warn)
             wf_cs = build_char_swap_graph(
                 cs_tpl,
                 prompt=prompt,
@@ -165,7 +175,19 @@ class H3WorkflowBuilder:
                 if hit_clip:
                     wf_cs["101"]["inputs"]["clip_name"] = hit_clip[1]
                     if not str(hit_clip[1]).lower().endswith(".gguf"):
+                        # Regola H3: text encoder (Qwen3-VL 32B) sempre su CPU/RAM, come nel Ref2VA.
+                        te_device = overrides.get("text_encoder_device") or getattr(
+                            getattr(self.cfg, "rules", None), "text_encoder_device", "cpu"
+                        )
                         wf_cs["101"]["class_type"] = "CLIPLoader"
+                        wf_cs["101"]["inputs"] = {
+                            "clip_name": hit_clip[1],
+                            "type": "minimax",
+                            "device": te_device,
+                        }
+                    else:
+                        wf_cs["101"]["class_type"] = "CLIPLoaderGGUF"
+                        wf_cs["101"]["inputs"] = {"clip_name": hit_clip[1], "type": "minimax"}
             v_vae = getattr(self.cfg.model_assets, "video_vae", None)
             if v_vae and v_vae.path:
                 hit_v = self._resolve_model_ref(["vae"], [v_vae.path, Path(v_vae.path).name])
@@ -176,6 +198,8 @@ class H3WorkflowBuilder:
                 hit_a = self._resolve_model_ref(["vae"], [a_vae.path, Path(a_vae.path).name])
                 if hit_a:
                     wf_cs["103"]["inputs"]["vae_name"] = hit_a[1]
+            if cs_warnings:
+                wf_cs["_warnings"] = cs_warnings
             return wf_cs
 
         wf = copy.deepcopy(self.base_template)
@@ -715,10 +739,15 @@ class H3WorkflowBuilder:
                 "height": ["115", 1],
                 "length": target_frames,
             }
-            if len(refs_to_load) >= 1:
-                fl2_inputs["first_frame"] = ["910", 0]
-            if len(refs_to_load) >= 2:
-                fl2_inputs["last_frame"] = ["911", 0]
+            m1_fl = str(((overrides.get("modifiers") or {}) if isinstance(overrides.get("modifiers"), dict) else {}).get("m1") or "none")
+            if len(refs_to_load) == 1 and m1_fl == "last_frame":
+                # M1 "ultimo fotogramma" con una sola immagine: ancorata alla fine, non all'inizio.
+                fl2_inputs["last_frame"] = ["910", 0]
+            else:
+                if len(refs_to_load) >= 1:
+                    fl2_inputs["first_frame"] = ["910", 0]
+                if len(refs_to_load) >= 2:
+                    fl2_inputs["last_frame"] = ["911", 0]
             wf["136"] = {
                 "class_type": "MiniMaxH3ImageToVideo",
                 "inputs": fl2_inputs,
@@ -741,6 +770,63 @@ class H3WorkflowBuilder:
                 for idx in range(len(refs_to_load))
             }
             wf["136"]["inputs"].update(ref_inputs)
+
+            # M3: video/audio di riferimento reali (Autogrow ref_videos / ref_audios del nodo 136).
+            # I video entrano senza colonna sonora (solo motion/visivo): i tag restano <Video k> e
+            # gli audio standalone <Audio j>, numerati per tipo come nella presentazione del nodo.
+            m3 = ((overrides.get("modifiers") or {}).get("m3") or {}) if isinstance(overrides.get("modifiers"), dict) else {}
+            vids = [str(v.get("file")) for v in (m3.get("video_refs") or []) if isinstance(v, dict) and v.get("file")][:3]
+            auds = [str(a.get("file")) for a in (m3.get("audio_refs") or []) if isinstance(a, dict) and a.get("file")][:3]
+            for k, vname in enumerate(vids):
+                vid_id = f"95{k}"
+                wf[vid_id] = {
+                    "class_type": "VHS_LoadVideo",
+                    "inputs": {
+                        "video": vname,
+                        "force_rate": 24,
+                        "force_size": "Disabled",
+                        "custom_width": 0,
+                        "custom_height": 0,
+                        # Il nodo accetta reference video da 2 a 15 s a 24 fps.
+                        "frame_load_cap": 360,
+                        "skip_first_frames": 0,
+                        "select_every_nth": 1,
+                    },
+                }
+                wf["136"]["inputs"][f"ref_videos.ref_video_{k}"] = [vid_id, 0]
+            for k, aname in enumerate(auds):
+                aud_id = f"96{k}"
+                wf[aud_id] = {"class_type": "LoadAudio", "inputs": {"audio": aname}}
+                wf["136"]["inputs"][f"ref_audios.ref_audio_{k}"] = [aud_id, 0]
+
+            # M1: ancoraggio temporale reale con MiniMaxH3AddGuide (prima era solo testo nel prompt).
+            m1 = str(((overrides.get("modifiers") or {}) if isinstance(overrides.get("modifiers"), dict) else {}).get("m1") or "none")
+            guides: List[Tuple[str, int]] = []
+            if m1 == "first_frame" and refs_to_load:
+                guides.append(("900", 0))
+            elif m1 == "last_frame" and refs_to_load:
+                guides.append(("900", -1))
+            elif m1 == "first_and_last":
+                if len(refs_to_load) >= 2:
+                    guides = [("900", 0), ("901", -1)]
+                else:
+                    warnings.append("M1 primo+ultimo fotogramma richiede 2 immagini: keyframe ignorato.")
+            cond_ref: List[Any] = ["136", 0]
+            for gi, (img_node, fidx) in enumerate(guides):
+                gid = f"97{gi}"
+                wf[gid] = {
+                    "class_type": "MiniMaxH3AddGuide",
+                    "inputs": {
+                        "positive": cond_ref,
+                        "vae": ["119", 0],
+                        "latent": ["136", 1],
+                        "image": [img_node, 0],
+                        "frame_idx": fidx,
+                    },
+                }
+                cond_ref = [gid, 0]
+            if guides and "126" in wf:
+                wf["126"]["inputs"]["conditioning"] = cond_ref
 
         # VAEDecodeTiled automatico su tier 6GB/8GB o su 16GB > 243 frame (fix B3)
         use_tiled = overrides.get("vae_tiled")
@@ -767,6 +853,37 @@ class H3WorkflowBuilder:
             wf["_warnings"] = warnings
         return wf
 
+
+
+CHAR_SWAP_SHORT_EDGES = list(range(480, 737, 32))
+
+
+def snap_char_swap_short_edge(value: Any) -> int:
+    """short_edge valido per RemakeConditioning: 480..736 a passi di 32 (480 e 736 documentati)."""
+    try:
+        v = int(float(value))
+    except (TypeError, ValueError):
+        return 480
+    return min(CHAR_SWAP_SHORT_EDGES, key=lambda x: (abs(x - v), -x))
+
+
+def sanitize_char_swap_pins(pins: str, n_refs: int, frames: int) -> Tuple[str, Optional[str]]:
+    """RemakeConditioning vuole 0 pin oppure esattamente un pin per reference, in [0, frames)."""
+    raw = [p for p in (pins or "").replace(",", " ").split() if p]
+    if not raw:
+        return "", None
+    try:
+        vals = [int(p) for p in raw]
+    except ValueError:
+        return "", f"Pins '{pins}' non numerici: ancoraggio disattivato."
+    if any(v < 0 or v >= int(frames) for v in vals):
+        return "", f"Pins '{pins}' fuori dall'intervallo [0, {int(frames)}): ancoraggio disattivato."
+    if len(vals) != n_refs:
+        return "", (
+            f"Pins '{pins}': Viggle Remake richiede un pin per ciascuna delle {n_refs} immagini "
+            "(oppure nessuno): ancoraggio disattivato, le immagini restano reference."
+        )
+    return ", ".join(str(v) for v in vals), None
 
 
 def compute_h3_char_swap_frames(video_frames_at_24fps: int, max_vram_frames: int = 345) -> int:
@@ -850,10 +967,22 @@ def build_postprocess_graph(
         frames_ref = ["203", 0]
         out_fps = source_fps * 2
     elif rife_mode == "60fps":
-        wf["203"]["inputs"]["multiplier"] = 3
+        # 24 fps x5 = 120 fps, poi 1 frame su 2 = 60 fps esatti: durata e sincronia audio invariate.
+        # (multiplier 3 dava 72 fps salvati a 60 fps: video +20% e audio fuori sincrono.)
+        mult = 5 if int(source_fps) == 24 else max(2, round(120 / max(1, int(source_fps))))
+        wf["203"]["inputs"]["multiplier"] = mult
         wf["203"]["inputs"]["frames"] = frames_ref
         frames_ref = ["203", 0]
-        out_fps = 60
+        produced = int(source_fps) * mult
+        if produced % 60 == 0 and produced > 60:
+            wf["205"] = {
+                "class_type": "VHS_SelectEveryNthImage",
+                "inputs": {"images": frames_ref, "select_every_nth": produced // 60, "skip_first_images": 0},
+            }
+            frames_ref = ["205", 0]
+            out_fps = 60
+        else:
+            out_fps = produced
     else:
         wf.pop("203", None)
         out_fps = source_fps

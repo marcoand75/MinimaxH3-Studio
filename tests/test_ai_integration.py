@@ -32,6 +32,7 @@ class _FakeProvider:
         temperature: float = 0.4,
         max_tokens: int = 1200,
         timeout_sec: float = 60.0,
+        strict_length: bool = False,
     ) -> str:
         self.calls.append(
             {
@@ -229,12 +230,68 @@ class AiSystemPromptsTest(unittest.TestCase):
         prompts = AIPromptsConfig()
         self.assertIn("never contradict", prompts.compose_ref2va)
         self.assertIn("reference images", prompts.compose_ref2va)
+        # Regole ufficiali H3 e prompt Character Swap configurabile.
+        self.assertIn("[reference generation]", prompts.compose_ref2va)
+        self.assertIn("appears in [Shot 1]", prompts.compose_ref2va)
+        self.assertIn("baseline_prompt", prompts.compose_ref2va)
+        self.assertIn("Viggle Remake", prompts.compose_char_swap)
 
     def test_vision_prompt_forbids_inventing_details(self) -> None:
         from app.config import AIPromptsConfig
 
         prompts = AIPromptsConfig()
         self.assertIn("never invent", prompts.vision_describe.lower())
+
+
+class AiClientRobustnessTest(unittest.TestCase):
+    """Risposte dei provider: ragionamento, troncamento e modelli o*/gpt-5."""
+
+    def _run(self, model: str, response: Dict[str, Any], **kw: Any):
+        import httpx
+
+        sent: Dict[str, Any] = {}
+
+        def handler(request: httpx.Request) -> httpx.Response:
+            import json as _json
+
+            sent.update(_json.loads(request.content))
+            return httpx.Response(200, json=response)
+
+        orig = httpx.AsyncClient
+
+        class _Client(orig):  # type: ignore[misc]
+            def __init__(self, *a: Any, **k: Any) -> None:
+                k["transport"] = httpx.MockTransport(handler)
+                super().__init__(*a, **k)
+
+        httpx.AsyncClient = _Client  # type: ignore[misc]
+        try:
+            out = asyncio_run(chat_completion("http://x/v1", "", model, [{"role": "user", "content": "hi"}], **kw))
+        finally:
+            httpx.AsyncClient = orig  # type: ignore[misc]
+        return out, sent
+
+    def test_think_block_is_removed(self) -> None:
+        resp = {"choices": [{"message": {"content": "<think>ragiono...</think>\nsubject_definitions: ok"}, "finish_reason": "stop"}]}
+        out, _ = self._run("qwen3:14b", resp)
+        self.assertEqual(out, "subject_definitions: ok")
+
+    def test_truncated_compose_raises(self) -> None:
+        resp = {"choices": [{"message": {"content": "subject_definitions: met"}, "finish_reason": "length"}]}
+        with self.assertRaises(RuntimeError):
+            self._run("qwen3:14b", resp, strict_length=True)
+        out, _ = self._run("qwen3:14b", resp)
+        self.assertEqual(out, "subject_definitions: met")
+
+    def test_reasoning_models_use_max_completion_tokens(self) -> None:
+        resp = {"choices": [{"message": {"content": "ok"}, "finish_reason": "stop"}]}
+        _, sent = self._run("gpt-5-mini", resp, max_tokens=900)
+        self.assertEqual(sent.get("max_completion_tokens"), 900)
+        self.assertNotIn("max_tokens", sent)
+        self.assertNotIn("temperature", sent)
+        _, sent2 = self._run("qwen2.5:14b", resp, max_tokens=900)
+        self.assertEqual(sent2.get("max_tokens"), 900)
+        self.assertIn("temperature", sent2)
 
 
 def asyncio_run(coro):

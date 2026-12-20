@@ -6,10 +6,11 @@
     }
   },
   "101": {
-    "class_type": "CLIPLoaderGGUF",
+    "class_type": "CLIPLoader",
     "inputs": {
-      "clip_name": "qwen3vl_32b_minimax_h3-Q2_K_M.gguf",
-      "type": "minimax"
+      "clip_name": "qwen3vl_32b_minimax_h3_nvfp4_awq.safetensors",
+      "type": "minimax",
+      "device": "cpu"
     }
   },
   "102": {

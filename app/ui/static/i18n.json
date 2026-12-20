@@ -293,13 +293,17 @@
       "it": "Modificatori non disponibili.",
       "en": "Modifiers not available."
     },
+    "m3_upload_err": {
+      "it": "Caricamento del file reference non riuscito.",
+      "en": "Reference file upload failed."
+    },
     "m3_video": {
-      "it": "Video reference (max 2, no <Picture N>)",
-      "en": "Video references (max 2, no <Picture N>)"
+      "it": "Video reference (max 3, citati come <Video N>, 2–15 s)",
+      "en": "Video references (max 3, cited as <Video N>, 2–15 s)"
     },
     "m3_audio": {
-      "it": "Audio reference (max 2, no <Picture N>)",
-      "en": "Audio references (max 2, no <Picture N>)"
+      "it": "Audio reference (max 3, citati come <Audio N>)",
+      "en": "Audio references (max 3, cited as <Audio N>)"
     },
     "m3_add_video": {
       "it": "+ Aggiungi video",
@@ -352,6 +356,14 @@
     "m4_custom_eff": {
       "it": "→ in produzione: {f} frame ≈ {s} s (24 fps).",
       "en": "→ in production: {f} frames ≈ {s} s (24 fps)."
+    },
+    "m4_cs_note": {
+      "it": "Character Swap: un'unica ripresa continua; la durata non può superare il video sorgente (max 345 frame ≈ 14,4 s).",
+      "en": "Character Swap: a single continuous take; the duration cannot exceed the source video (max 345 frames ≈ 14.4 s)."
+    },
+    "m4_vram_cap": {
+      "it": "Supera il limite della tua GPU ({max} frame): in produzione la durata verrà ridotta a circa {s} s.",
+      "en": "Exceeds your GPU limit ({max} frames): in production the duration will be reduced to about {s} s."
     },
     "m4_below_trained": {
       "it": "Sotto ~5 s (124 frame) il modello lavora fuori dal range di addestramento: qualità meno prevedibile.",
@@ -2266,6 +2278,7 @@
     "p_vision": { "it": "Prompt Vision (descrizione immagini)", "en": "Vision Prompt (image description)" },
     "p_enhance": { "it": "Prompt Enhance (migliora testi/dialoghi)", "en": "Enhance Prompt (improve texts/dialogues)" },
     "p_compose": { "it": "Prompt Director (composizione Ref2VA 6 sezioni)", "en": "Director Prompt (6-section Ref2VA composition)" },
+    "p_compose_cs": { "it": "Prompt Director Character Swap (Viggle Remake)", "en": "Character Swap Director Prompt (Viggle Remake)" },
     "p_mermaid": { "it": "Prompt Mermaid (diagramma flusso finale)", "en": "Mermaid Prompt (final flow diagram)" },
     "btn_enhance_short": { "it": "✨ Migliora", "en": "✨ Enhance" },
     "btn_enhance_action": { "it": "✨ Migliora azione", "en": "✨ Enhance action" },
@@ -2324,8 +2337,9 @@
     "frames_hint_dyn": { "it": "Durata reale generata: ~{s}s ({f} frame a 24 fps · max sorgente {max} frame).", "en": "Actual generated duration: ~{s}s ({f} frames at 24 fps · source max {max} frames)." },
     "short_edge_lbl": { "it": "Risoluzione lato corto (short_edge)", "en": "Short-edge resolution (short_edge)" },
     "se_480": { "it": "480 px (Default 8 GB VRAM)", "en": "480 px (Default 8 GB VRAM)" },
-    "se_576": { "it": "576 px (Bilanciato 12 GB)", "en": "576 px (Balanced 12 GB)" },
-    "se_720": { "it": "720 px (Alta 16+ GB)", "en": "720 px (High 16+ GB)" },
+    "se_576": { "it": "576 px (Bilanciato 12 GB · sperimentale)", "en": "576 px (Balanced 12 GB · experimental)" },
+    "se_736": { "it": "736 px (Alta 16+ GB · 1280×736)", "en": "736 px (High 16+ GB · 1280×736)" },
+    "pins_multi": { "it": "Con più foto il pin \"0\" non è valido: Viggle Remake richiede un pin per ogni foto oppure nessuno.", "en": "With several photos pin \"0\" is invalid: Viggle Remake needs one pin per photo or none." },
     "short_edge_hint": { "it": "Lato corto del video generato.", "en": "Short side of the generated video." },
     "pins_lbl": { "it": "Ancoraggio Reference (pins)", "en": "Reference Pinning (pins)" },
     "pins_none": { "it": "Solo riferimento (consigliato per foto diverse)", "en": "Reference only (recommended for different photos)" },

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 from typing import Any, Dict, List, Optional
 
 import httpx
@@ -46,17 +47,20 @@ async def chat_completion(
     temperature: float = 0.4,
     max_tokens: int = 1200,
     timeout_sec: float = 60.0,
+    strict_length: bool = False,
 ) -> str:
     """Esegue una chiamata POST /chat/completions restituendo il testo della risposta."""
     if not (model or "").strip():
         raise ValueError("Nessun modello LLM configurato per questo provider")
     url = f"{_clean_base(base_url)}/chat/completions"
-    payload = {
-        "model": model.strip(),
-        "messages": messages,
-        "temperature": temperature,
-        "max_tokens": max_tokens,
-    }
+    payload: Dict[str, Any] = {"model": model.strip(), "messages": messages}
+    if _is_reasoning_model(model):
+        # I modelli di ragionamento OpenAI (o1/o3/o4, gpt-5) rifiutano
+        # max_tokens e temperature diverse dal default.
+        payload["max_completion_tokens"] = max_tokens
+    else:
+        payload["temperature"] = temperature
+        payload["max_tokens"] = max_tokens
     async with httpx.AsyncClient(timeout=timeout_sec) as client:
         r = await client.post(url, headers=_headers(api_key), json=payload)
         r.raise_for_status()
@@ -67,8 +71,37 @@ async def chat_completion(
     msg = choices[0].get("message") or {}
     content = msg.get("content")
     if isinstance(content, list):
-        return "".join(str(p.get("text", "")) for p in content if isinstance(p, dict)).strip()
-    return str(content or "").strip()
+        text = "".join(str(p.get("text", "")) for p in content if isinstance(p, dict))
+    else:
+        text = str(content or "")
+    text = strip_reasoning(text)
+    if choices[0].get("finish_reason") == "length" and (strict_length or not text):
+        # Testo troncato: un prompt H3 a meta' perde le ultime sezioni.
+        raise RuntimeError(
+            f"Risposta LLM troncata (limite di {max_tokens} token raggiunto): "
+            "aumentare il limite o usare un modello con meno ragionamento"
+        )
+    if not text:
+        raise RuntimeError("Risposta LLM vuota")
+    return text
+
+
+_THINK_RE = re.compile(r"<(think|thinking|reasoning)>.*?</\1>", re.IGNORECASE | re.DOTALL)
+
+
+def strip_reasoning(text: str) -> str:
+    """Rimuove i blocchi di ragionamento (<think>...</think>) dei modelli locali tipo Qwen3/DeepSeek-R1."""
+    out = _THINK_RE.sub("", text or "")
+    # Blocco aperto e mai chiuso: si tiene solo cio' che segue l'ultimo </think>.
+    low = out.lower()
+    if "</think>" in low:
+        out = out[low.rfind("</think>") + len("</think>"):]
+    return out.strip()
+
+
+def _is_reasoning_model(model: str) -> bool:
+    m = (model or "").strip().lower().split("/")[-1]
+    return bool(re.match(r"^(o[1-9]|gpt-5)", m))
 
 
 async def describe_image(
@@ -102,7 +135,7 @@ async def describe_image(
         model,
         messages,
         temperature=0.3,
-        max_tokens=350,
+        max_tokens=500,
         timeout_sec=float(provider.get("timeout_sec") or 60.0),
     )
 
@@ -132,7 +165,7 @@ async def enhance_text(
         {"role": "user", "content": user_msg},
     ]
     # Un prompt completo H3 richiede piu' token dei singoli campi.
-    max_tokens = 2000 if kind == "prompt" else 500
+    max_tokens = 2400 if kind == "prompt" else 500
     return await chat_completion(
         provider.get("base_url", ""),
         provider.get("api_key", ""),
@@ -140,6 +173,7 @@ async def enhance_text(
         messages,
         temperature=0.5,
         max_tokens=max_tokens,
+        strict_length=(kind == "prompt"),
         timeout_sec=float(provider.get("timeout_sec") or 60.0),
     )
 
@@ -161,7 +195,8 @@ async def compose_prompt_ai(
         model,
         messages,
         temperature=0.4,
-        max_tokens=1600,
+        max_tokens=2400,
+        strict_length=True,
         timeout_sec=float(provider.get("timeout_sec") or 90.0),
     )
 
