@@ -4,6 +4,19 @@ Tutte le modifiche rilevanti a questo progetto sono documentate in questo file.
 Il formato è basato su [Keep a Changelog](https://keepachangelog.com/it/1.1.0/) e il progetto
 aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
+## [Unreleased]
+
+### Aggiunto
+
+- **Nuove Enhancer LoRA NSFW (BYOM 18+) da `euro63000/mes-loras-minimax-H3` ([app/models_catalog.json](app/models_catalog.json), [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt), [docs/MODEL_SELECTION_TECH.md](docs/MODEL_SELECTION_TECH.md)):**
+  - Aggiunte in catalogo entrambe le LoRA `.safetensors` del repository (`FELL - Blowjob V1.5 - Minimax - v1.5.safetensors` rank 32 / 295.8 MB e `MAST - MiniMax H3 - Fingering LORA - Fingering V1.safetensors` rank 16 / 147.9 MB), scaricate e verificate SHA-256 in `M:\ComfyUI_windows_portable\ComfyUI\models\loras\minimax-h3\nsfw\` (nessun file binario nel repo Git).
+  - Configurate come `fl2va` + `ref2va`, `strength_full=0.80` / `strength_turbo=0.70`, `modality_audio=0.0`, `modality_text=0.0`, `evict_model=true`, con incompatibilità simmetriche dichiarate verso `camera_crossview`, `nsfw_aio`, `nsfw_realism` e mutua esclusione tra `nsfw_mes_fell` e `nsfw_mes_mast`.
+- **Supporto `H3ModalityLoraLoader` con fallback automatico ([app/workflow_builder.py](app/workflow_builder.py), [app/main.py](app/main.py), [app/bootstrap_engine.py](app/bootstrap_engine.py), [app/config.py](app/config.py), [app/ui/index.html](app/ui/index.html)):**
+  - Installato `ComfyUI-H3-Modality-Lora-Loader` v1.3.2 (MIT, zero dipendenze pip extra) in `engine/ComfyUI/custom_nodes/` e registrato nel bootstrap del motore.
+  - Il builder raggruppa le LoRA con `preferred_loader: "H3ModalityLoraLoader"` per maschera `(audio, text, evict_model)` con fallback sicuro a `LoraLoaderModelOnly` se il custom node manca.
+  - Compatibilità verificata con `H3-Optimizations`: quando `H3ModalityLoraLoader` è attiva, il builder forza automaticamente `qkv_streaming_mode="Off"` e `mlp_memory="off"` sul nodo `152` (`H3MemoryOptimization`) così i kernel fusi/streamed non bypassano i wrapper `.forward()` delle LoRA.
+  - Esteso `/api/v1/catalog/download` per rispettare `local_subdir`, verificare opzionalmente `sha256` post-download e aggiornare `/object_info/LoraLoaderModelOnly` quando il motore è pronto; aggiornato `_resolved.enhancer_loras` e i badge UI (catalogo, wizard e storico).
+
 ## [1.3.2] — 2026-12-18
 
 ### Aggiunto & Risolto

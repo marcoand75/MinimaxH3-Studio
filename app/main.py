@@ -176,17 +176,40 @@ async def queue_worker():
             graph = builder.build(job["prompt"], job["staged_images"], build_overrides)
             turbo_skipped = bool(graph.pop("_turbo_skipped", False))
             wf_warnings = list(graph.pop("_warnings", []) or [])
-            enh_applied = [
-                {
-                    "lora": graph[nid]["inputs"]["lora_name"],
-                    "strength": graph[nid]["inputs"].get("strength_model"),
-                }
-                for nid in sorted(
-                    (k for k in graph.keys() if k.isdigit() and int(k) >= 200),
-                    key=int,
-                )
-                if graph[nid].get("class_type") == "LoraLoaderModelOnly"
-            ]
+            enh_applied = []
+            for nid in sorted(
+                (k for k in graph.keys() if k.isdigit() and int(k) >= 200),
+                key=int,
+            ):
+                node = graph[nid]
+                ctype = node.get("class_type")
+                nin = node.get("inputs") or {}
+                if ctype == "LoraLoaderModelOnly":
+                    enh_applied.append(
+                        {
+                            "lora": nin["lora_name"],
+                            "strength": nin.get("strength_model"),
+                            "loader": ctype,
+                        }
+                    )
+                elif ctype == "H3ModalityLoraLoader":
+                    try:
+                        stack = json.loads(nin.get("stack_data") or "[]")
+                    except Exception:
+                        stack = []
+                    vid = float(nin.get("video", 1.0))
+                    aud = float(nin.get("audio", 0.0))
+                    txt = float(nin.get("text", 0.0))
+                    for slot in stack:
+                        if isinstance(slot, dict) and slot.get("lora"):
+                            enh_applied.append(
+                                {
+                                    "lora": slot["lora"],
+                                    "strength": round(vid * float(slot.get("str", 1.0)), 4),
+                                    "loader": ctype,
+                                    "modality": {"video": vid, "audio": aud, "text": txt},
+                                }
+                            )
             turbo_on = bool(graph.get("146", {}).get("inputs", {}).get("value", False))
             job["overrides"] = dict(job.get("overrides") or {})
             is_char_swap = build_overrides.get("arch_mode") == "char_swap"
@@ -2042,6 +2065,9 @@ async def get_models_catalog():
         item.update(_find_catalog_file(models_root, ["loras"], e))
         req_node = e.get("requires_node")
         item["node_installed"] = (custom_nodes_dir / req_node).exists() if req_node else True
+        mod_node = e.get("modality_node")
+        if mod_node:
+            item["modality_node_installed"] = (custom_nodes_dir / mod_node).exists()
         enhancers.append(item)
 
     data["enhancer_loras"] = enhancers
@@ -2074,7 +2100,7 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
     tier_id = payload.get("tier")
     enhancer_id = payload.get("enhancer_id")
 
-    def _enqueue(repo: str, dl_file: str, subfolder: str, dest_dir: Path):
+    def _enqueue(repo: str, dl_file: str, subfolder: str, dest_dir: Path, sha256: str = ""):
         if not repo or not dl_file:
             return
         key = dl_file
@@ -2086,6 +2112,7 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
             "filename": dl_file,
             "subfolder": subfolder,
             "dest_dir": str(dest_dir),
+            "sha256": str(sha256 or "").strip().lower(),
         })
 
     if tier_id and tier_id in data.get("tiers", {}):
@@ -2116,7 +2143,15 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
                 if e.get("nsfw") and not cfg.enable_nsfw:
                     raise HTTPException(status_code=403, detail="NSFW disabilitato nelle impostazioni")
                 if not _find_catalog_file(models_root, ["loras"], e)["installed"]:
-                    _enqueue(e.get("repo", ""), e.get("download_filename") or e["filename"], e.get("subfolder", ""), models_root / "loras")
+                    local_subdir = str(e.get("local_subdir") or "").strip().strip("/\\")
+                    lora_dest = (models_root / "loras" / local_subdir) if local_subdir else (models_root / "loras")
+                    _enqueue(
+                        e.get("repo", ""),
+                        e.get("download_filename") or e["filename"],
+                        e.get("subfolder", ""),
+                        lora_dest,
+                        e.get("sha256", ""),
+                    )
 
     def _run_downloads(dl_items: List[Dict[str, str]]):
         from huggingface_hub import hf_hub_download
@@ -2141,6 +2176,18 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
                 valid, vmsg = validate_model_header(downloaded_path)
                 if not valid:
                     raise ValueError(f"Verifica file post-download fallita: {vmsg}")
+                expected_sha = str(it.get("sha256") or "").strip().lower()
+                if expected_sha:
+                    import hashlib
+
+                    h = hashlib.sha256()
+                    with open(downloaded_path, "rb") as hf:
+                        for chunk in iter(lambda: hf.read(1024 * 1024), b""):
+                            h.update(chunk)
+                    actual_sha = h.hexdigest().lower()
+                    if actual_sha != expected_sha:
+                        raise ValueError(f"SHA-256 non valido: {actual_sha} != {expected_sha}")
+                    vmsg = f"{vmsg} · SHA-256 OK"
                 CATALOG_DOWNLOADS[key] = {
                     "status": "completed",
                     "filename": key,
@@ -2163,6 +2210,13 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
                 }
         try:
             AssetLinker(config_store.data).sync_all_assets()
+        except Exception:
+            pass
+        try:
+            if supervisor.status == "ready":
+                import urllib.request
+
+                urllib.request.urlopen(f"{supervisor.base_url}/object_info/LoraLoaderModelOnly", timeout=5).read()
         except Exception:
             pass
 

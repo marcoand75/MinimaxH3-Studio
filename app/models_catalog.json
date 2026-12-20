@@ -437,7 +437,7 @@
       "prompt_rule_en": "Disabled unless the CrossView V2V pipeline is active.",
       "strength_full": 0.90,
       "strength_turbo": 0.80,
-      "incompatible_with": ["avatar_realism", "avatar_speech", "physics_motion", "better_motion", "cinematic_look", "nsfw_unlocked", "nsfw_aio", "nsfw_realism", "nsfw_anatomy_breasts", "nsfw_anatomy_penis", "nsfw_anatomy_pussy"]
+      "incompatible_with": ["avatar_realism", "avatar_speech", "physics_motion", "better_motion", "cinematic_look", "nsfw_unlocked", "nsfw_aio", "nsfw_realism", "nsfw_mes_fell", "nsfw_mes_mast", "nsfw_anatomy_breasts", "nsfw_anatomy_penis", "nsfw_anatomy_pussy"]
     },
     {
       "id": "nsfw_unlocked",
@@ -480,7 +480,7 @@
       "prompt_rule_en": "FL2VA only. Trigger: hmmotion; euler+beta override (not applied in 4-step draft).",
       "strength_full": 0.75,
       "strength_turbo": 0.65,
-      "incompatible_with": ["nsfw_realism", "camera_crossview"]
+      "incompatible_with": ["nsfw_realism", "nsfw_mes_fell", "nsfw_mes_mast", "camera_crossview"]
     },
     {
       "id": "nsfw_realism",
@@ -502,7 +502,7 @@
       "prompt_rule_en": "FL2VA only. Incompatible with Cinematic Look or AIO v2.5.",
       "strength_full": 0.85,
       "strength_turbo": 0.70,
-      "incompatible_with": ["nsfw_aio", "cinematic_look", "camera_crossview"]
+      "incompatible_with": ["nsfw_aio", "nsfw_mes_fell", "nsfw_mes_mast", "cinematic_look", "camera_crossview"]
     },
     {
       "id": "nsfw_anatomy_breasts",
@@ -563,6 +563,64 @@
       "strength_full": 1.0,
       "strength_turbo": 0.80,
       "incompatible_with": ["camera_crossview"]
+    },
+    {
+      "id": "nsfw_mes_fell",
+      "priority": 20,
+      "ui_label": "Azione Adulti Oral (FELL v1.5 · Video-only)",
+      "ui_label_en": "Adult Oral Action (FELL v1.5 · Video-only)",
+      "ui_description": "LoRA MiniMax H3 (rank 32, BF16, 208 layer ai-toolkit) da euro63000/mes-loras-minimax-H3. Usa H3ModalityLoraLoader con audio=0.0 e text=0.0 per preservare voce e lip-sync. Nessuna licenza dichiarata (solo BYOM 18+).",
+      "ui_description_en": "MiniMax H3 LoRA (rank 32, BF16, 208 ai-toolkit layers) from euro63000/mes-loras-minimax-H3. Uses H3ModalityLoraLoader with audio=0.0 and text=0.0 to preserve voice and lip-sync. No license declared (BYOM 18+ only).",
+      "category": "nsfw",
+      "nsfw": true,
+      "compatible_arch": ["fl2va", "ref2va"],
+      "preferred_loader": "H3ModalityLoraLoader",
+      "modality_node": "ComfyUI-H3-Modality-Lora-Loader",
+      "modality_audio": 0.0,
+      "modality_text": 0.0,
+      "evict_model": true,
+      "filename": "FELL - Blowjob V1.5 - Minimax - v1.5.safetensors",
+      "repo": "euro63000/mes-loras-minimax-H3",
+      "subfolder": "",
+      "local_subdir": "minimax-h3/nsfw",
+      "sha256": "d2986d18497a9194195bbb5551d7a3fe187243bdbe00d004d88089884aa28ada",
+      "size_gb": 0.29,
+      "license": "unspecified (BYOM)",
+      "trigger_word": null,
+      "prompt_rule": "Nessuna Model Card / trigger dichiarato. Audio isolato a 0.0 via H3ModalityLoraLoader (fallback LoraLoaderModelOnly senza isolamento audio). Disattiva auto QKV streaming/MLP memory per compatibilità wrapper.",
+      "prompt_rule_en": "No Model Card / trigger declared. Audio isolated to 0.0 via H3ModalityLoraLoader (fallback LoraLoaderModelOnly without audio isolation). Auto-disables QKV streaming/MLP memory for wrapper compatibility.",
+      "strength_full": 0.80,
+      "strength_turbo": 0.70,
+      "incompatible_with": ["camera_crossview", "nsfw_aio", "nsfw_realism", "nsfw_mes_mast"]
+    },
+    {
+      "id": "nsfw_mes_mast",
+      "priority": 20,
+      "ui_label": "Azione Adulti Fingering (MAST v1 · Video-only)",
+      "ui_label_en": "Adult Fingering Action (MAST v1 · Video-only)",
+      "ui_description": "LoRA MiniMax H3 (rank 16, BF16, 208 layer ai-toolkit) da euro63000/mes-loras-minimax-H3. Usa H3ModalityLoraLoader con audio=0.0 e text=0.0 per preservare voce e lip-sync. Nessuna licenza dichiarata (solo BYOM 18+).",
+      "ui_description_en": "MiniMax H3 LoRA (rank 16, BF16, 208 ai-toolkit layers) from euro63000/mes-loras-minimax-H3. Uses H3ModalityLoraLoader with audio=0.0 and text=0.0 to preserve voice and lip-sync. No license declared (BYOM 18+ only).",
+      "category": "nsfw",
+      "nsfw": true,
+      "compatible_arch": ["fl2va", "ref2va"],
+      "preferred_loader": "H3ModalityLoraLoader",
+      "modality_node": "ComfyUI-H3-Modality-Lora-Loader",
+      "modality_audio": 0.0,
+      "modality_text": 0.0,
+      "evict_model": true,
+      "filename": "MAST - MiniMax H3 - Fingering LORA - Fingering V1.safetensors",
+      "repo": "euro63000/mes-loras-minimax-H3",
+      "subfolder": "",
+      "local_subdir": "minimax-h3/nsfw",
+      "sha256": "e758e831ff85aeb4c58f3db1b17ed8d0cc9ef8a778ad910efabb3e6e7513b4eb",
+      "size_gb": 0.14,
+      "license": "unspecified (BYOM)",
+      "trigger_word": null,
+      "prompt_rule": "Nessuna Model Card / trigger dichiarato. Audio isolato a 0.0 via H3ModalityLoraLoader (fallback LoraLoaderModelOnly senza isolamento audio). Disattiva auto QKV streaming/MLP memory per compatibilità wrapper.",
+      "prompt_rule_en": "No Model Card / trigger declared. Audio isolated to 0.0 via H3ModalityLoraLoader (fallback LoraLoaderModelOnly without audio isolation). Auto-disables QKV streaming/MLP memory for wrapper compatibility.",
+      "strength_full": 0.80,
+      "strength_turbo": 0.70,
+      "incompatible_with": ["camera_crossview", "nsfw_aio", "nsfw_realism", "nsfw_mes_fell"]
     }
   ],
   "extra_modes": {

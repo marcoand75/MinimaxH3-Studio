@@ -445,6 +445,7 @@ class H3WorkflowBuilder:
         valid_specs.sort(key=lambda item: int(item[0].get("priority", 50)))
 
         prompt_text = str(prompt or "")
+        used_modality_loader = False
         if valid_specs:
             active_ids = {s["id"] for s, _ in valid_specs}
             if len(valid_specs) > 3 or (use_turbo and len(valid_specs) > 2):
@@ -454,22 +455,44 @@ class H3WorkflowBuilder:
                 warnings.append("LoRA 'avatar_realism' attiva (trigger 'r34l1sm' iniettato): in scene con dialogo H3 può pronunciarlo ad alta voce.")
             both_motion = ("physics_motion" in active_ids) and ("better_motion" in active_ids)
             trigger_only_word: Optional[str] = None
+            next_nid = 200
+            modality_groups: Dict[Tuple[float, float, bool], List[Tuple[str, float]]] = {}
 
-            for idx, (spec, lora_name) in enumerate(valid_specs):
-                nid = str(200 + idx)
+            for spec, lora_name in valid_specs:
                 if both_motion and spec["id"] in ("physics_motion", "better_motion"):
                     strength = 0.35 if use_turbo else 0.45
                 else:
                     strength = float(spec.get("strength_turbo", 0.7) if use_turbo else spec.get("strength_full", 0.8))
-                wf[nid] = {
-                    "class_type": "LoraLoaderModelOnly",
-                    "inputs": {
-                        "model": model_after_loras,
-                        "lora_name": lora_name,
-                        "strength_model": strength,
-                    },
-                }
-                model_after_loras = [nid, 0]
+
+                use_modality = False
+                if spec.get("preferred_loader") == "H3ModalityLoraLoader":
+                    mod_dir_name = str(spec.get("modality_node") or "ComfyUI-H3-Modality-Lora-Loader")
+                    if (custom_nodes_dir / mod_dir_name).exists():
+                        use_modality = True
+                    else:
+                        warnings.append(
+                            f"LoRA '{spec['id']}': nodo '{mod_dir_name}' mancante, "
+                            "caricata con fallback LoraLoaderModelOnly (senza isolamento audio)."
+                        )
+
+                if use_modality:
+                    mod_audio = float(spec.get("modality_audio", 0.0))
+                    mod_text = float(spec.get("modality_text", 0.0))
+                    evict = bool(spec.get("evict_model", True))
+                    gkey = (mod_audio, mod_text, evict)
+                    modality_groups.setdefault(gkey, []).append((lora_name, strength))
+                else:
+                    nid = str(next_nid)
+                    next_nid += 1
+                    wf[nid] = {
+                        "class_type": "LoraLoaderModelOnly",
+                        "inputs": {
+                            "model": model_after_loras,
+                            "lora_name": lora_name,
+                            "strength_model": strength,
+                        },
+                    }
+                    model_after_loras = [nid, 0]
 
                 if spec.get("prompt_override_mode") == "trigger_only" and spec.get("trigger_word"):
                     trigger_only_word = spec["trigger_word"]
@@ -491,6 +514,29 @@ class H3WorkflowBuilder:
                         wf["123"]["inputs"]["sampler_name"] = spec["sampler_override"]
                     if spec.get("scheduler_override") and "124" in wf:
                         wf["124"]["inputs"]["scheduler"] = spec["scheduler_override"]
+
+            for (mod_audio, mod_text, evict), group_items in modality_groups.items():
+                nid = str(next_nid)
+                next_nid += 1
+                if len(group_items) == 1:
+                    video_str = group_items[0][1]
+                    stack = [{"lora": group_items[0][0], "str": 1.0}]
+                else:
+                    video_str = 1.0
+                    stack = [{"lora": ln, "str": st} for ln, st in group_items]
+                wf[nid] = {
+                    "class_type": "H3ModalityLoraLoader",
+                    "inputs": {
+                        "model": model_after_loras,
+                        "stack_data": json.dumps(stack, ensure_ascii=False),
+                        "audio": mod_audio,
+                        "video": video_str,
+                        "text": mod_text,
+                        "evict_model": evict,
+                    },
+                }
+                model_after_loras = [nid, 0]
+                used_modality_loader = True
 
             if trigger_only_word:
                 prompt_text = trigger_only_word
@@ -541,6 +587,16 @@ class H3WorkflowBuilder:
                 "kitchen_v_memory_mode": user_h3_opt.get("kitchen_v_memory_mode") or tier_kitchen,
             }
         )
+        if used_modality_loader and "152" in wf:
+            # H3ModalityLoraLoader usa object_patches sui forward di qkv_proj/fc1/fc2:
+            # QKV streaming e MLP memory di H3-Optimizations leggono i pesi grezzi
+            # saltando quei wrapper. Disattivarli garantisce l'isolamento video/audio/testo.
+            wf["152"]["inputs"]["qkv_streaming_mode"] = "Off"
+            wf["152"]["inputs"]["mlp_memory"] = "off"
+            warnings.append(
+                "H3ModalityLoraLoader attiva: qkv_streaming_mode='Off' e mlp_memory='off' "
+                "impostati su H3MemoryOptimization per evitare il bypass dei wrapper LoRA."
+            )
         last_model_ref = ["152", 0]
 
         u_res = user_h3_opt.get("vbar_residency")

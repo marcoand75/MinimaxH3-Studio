@@ -48,6 +48,12 @@ ComfyUI-VideoHelperSuite (https://github.com/Kosinkadink/ComfyUI-VideoHelperSuit
     Licenza: GNU GPL-3.0.
     Fornisce: VHS_LoadVideo, VHS_VideoCombine.
 
+ComfyUI-H3-Modality-Lora-Loader (https://github.com/Dantemss/ComfyUI-H3-Modality-Lora-Loader)
+    Licenza: MIT (v1.3.2).
+    Fornisce: H3ModalityLoraLoader (caricamento batch LoRA/LoKr con maschere per
+    modalità video/audio/text per isolare gli adattatori visivi dall'audio).
+    Nessuna dipendenza pip extra.
+
 Real-ESRGAN (`RealESRGAN_x2plus.pth`, https://github.com/xinntao/Real-ESRGAN)
     Licenza: BSD-3-Clause.
     Fornisce: modello upscaling 2x per Pass 2 Post-Processing.
@@ -75,6 +81,15 @@ Qwen3-VL-32B (text encoder)
 Embeddings MiniMaxH3 (es. minimaxh3_art_is_explosion.safetensors)
     Stessa licenza community del set MiniMax-H3; si invocano nel prompt con
     `embedding:<nome_file>` (vedi docs/MODELS.md).
+
+euro63000/mes-loras-minimax-H3 (LoRA NSFW opzionali, BYOM 18+)
+    Host: https://huggingface.co/euro63000/mes-loras-minimax-H3
+    File supportati: `FELL - Blowjob V1.5 - Minimax - v1.5.safetensors` e
+    `MAST - MiniMax H3 - Fingering LORA - Fingering V1.safetensors`.
+    Licenza: **nessuna licenza dichiarata** sul repository Hugging Face.
+    Gestiti esclusivamente in modalità BYOM (Bring Your Own Model) con download
+    on-demand lato utente e gate 18+ (`enable_nsfw`); nessun peso è incluso o
+    ridistribuito in questo repository.
 
 --------------------------------------------------------------------------------
 3. DIPENDENZE PYTHON (requirements.txt — licenze verificate su PyPI)

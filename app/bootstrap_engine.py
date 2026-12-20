@@ -24,6 +24,7 @@ from typing import Callable, List, Optional
 from app.config import (
     COMFYUI_GGUF_REPO,
     COMFYUI_REPO,
+    H3_MODALITY_LORA_LOADER_REPO,
     H3_OPTIMIZATIONS_REPO,
     ConfigStore,
 )
@@ -193,6 +194,13 @@ def install_mini_comfy_engine(
         rife_req = rife_dir / "requirements-no-cupy.txt"
         if rife_req.exists():
             run_cmd([py_exe, "-m", "pip", "install", "-r", str(rife_req)], log=log)
+
+    # 4-ter. H3 Modality LoRA Loader (MIT, nessuna dipendenza pip extra)
+    mod_lora_dir = custom_nodes / "ComfyUI-H3-Modality-Lora-Loader"
+    if not mod_lora_dir.exists():
+        copied = local_source and _copy_custom_node(local_source / "ComfyUI-H3-Modality-Lora-Loader", mod_lora_dir, log=log)
+        if not copied:
+            run_cmd(["git", "clone", "--depth", "1", H3_MODALITY_LORA_LOADER_REPO, str(mod_lora_dir)], log=log)
 
     # 5. Custom node interni gestiti dal repository (es. h3_audio_fix)
     sync_bundled_custom_nodes(comfy_dir, log=log)

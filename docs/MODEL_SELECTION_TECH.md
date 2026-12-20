@@ -145,9 +145,10 @@ Altre LoRA turbo presenti su disco ma **non** usate dal builder: `…hyperflow_E
 
 ---
 
-## 8. Enhancer LoRA (13 voci del catalogo)
+## 8. Enhancer LoRA (15 voci del catalogo)
 
-Ordine catena: `141` (base/Turbo) → LoRA enhancer nell'ordine di `enabled_enhancers` (nodi `200, 201, …`, tutti `LoraLoaderModelOnly`) → `152`.
+Ordine catena: `141` (base/Turbo) → LoRA enhancer nell'ordine di `enabled_enhancers` (nodi `200, 201, …`: `LoraLoaderModelOnly`, oppure `H3ModalityLoraLoader` per gli add-on con `preferred_loader: "H3ModalityLoraLoader"`, con fallback automatico a `LoraLoaderModelOnly` se `ComfyUI-H3-Modality-Lora-Loader` non è installato) → `152`.
+Se è attivo almeno un nodo `H3ModalityLoraLoader`, il builder imposta automaticamente `qkv_streaming_mode = "Off"` e `mlp_memory = "off"` sul nodo `152` (`H3MemoryOptimization`), poiché i kernel fusi/streamed di `H3-Optimizations` leggono i pesi grezzi tramite `comfy.ops.uncast_bias_weight` saltando i wrapper `.forward()` applicati da `H3ModalityLoraLoader`. `H3AIMDOResidencyLimiter` (153) e `H3SparseAttention` (154) restano attivi e compatibili.
 Strength: `strength_turbo` se Turbo attiva, altrimenti `strength_full`. Se **entrambe** `physics_motion` e `better_motion` sono attive: `0.35` (turbo) / `0.45` (full) ciascuna.
 Filtri applicati dal builder (nell'ordine): NSFW disabilitata→scartata, arch non compatibile→scartata, `requires_node` mancante (cartella in `custom_nodes`)→scartata, file LoRA non trovato→scartata; poi `incompatible_with` blocca le successive. **Gli scarti sono silenziosi** (nessun errore al backend; la UI previene la maggior parte dei casi).
 Prompt: `trigger_word` anteposto se assente; `prompt_append` aggiunto se assente; `prompt_override_mode=trigger_only` sostituisce l'intero prompt con il trigger; `HMPenis` aggiunge `front view` se mancano `front/back/side`. `sampler_override`/`scheduler_override` scrivono sui nodi `123`/`124` (l'ultima LoRA vince e **sovrascrive anche** i valori del preset/Turbo).
@@ -167,6 +168,8 @@ Prompt: `trigger_word` anteposto se assente; `prompt_append` aggiunto se assente
 | `nsfw_anatomy_breasts` | nsfw_anatomy | sì | fl2va, ref2va | `HMBreastsV2.safetensors` ✅ | `HMBreasts` | 0.90/0.75 | — | |
 | `nsfw_anatomy_penis` | nsfw_anatomy | sì | fl2va, ref2va | `HMPenis_v2_e35.safetensors` ✅ | `HMPenis` (+`front view`) | 0.90/0.75 | — | |
 | `nsfw_anatomy_pussy` | nsfw_anatomy | sì | fl2va, ref2va | `HMPussyV2.safetensors` ✅ | — | 0.90/0.75 | — | |
+| `nsfw_mes_fell` | nsfw | sì | fl2va, ref2va | `minimax-h3/nsfw/FELL - Blowjob V1.5 - Minimax - v1.5.safetensors` ✅ | — (rank 32, BF16, 208 layer ai-toolkit) | 0.80/0.70 (`video`, `audio=0.0`, `text=0.0`) | `camera_crossview`, `nsfw_aio`, `nsfw_realism`, `nsfw_mes_mast` | `H3ModalityLoraLoader` (`evict_model=true`), BYOM senza licenza |
+| `nsfw_mes_mast` | nsfw | sì | fl2va, ref2va | `minimax-h3/nsfw/MAST - MiniMax H3 - Fingering LORA - Fingering V1.safetensors` ✅ | — (rank 16, BF16, 208 layer ai-toolkit) | 0.80/0.70 (`video`, `audio=0.0`, `text=0.0`) | `camera_crossview`, `nsfw_aio`, `nsfw_realism`, `nsfw_mes_fell` | `H3ModalityLoraLoader` (`evict_model=true`), BYOM senza licenza |
 
 Le coppie di `incompatible_with` dichiarate sono tutte **simmetriche** (verificato leggendo il catalogo), quindi l'esito non dipende dall'ordine di selezione. Compatibilità fra `camera_crossview` e `nsfw_*` **non** è dichiarata (le NSFW non la elencano e viceversa): sono combinabili.
 LoRA presenti su disco ma non nel catalogo: `flymy_realism`, `M3_Unlocked_V2`, `Minimax H3 Authentic cinematic texture`.
