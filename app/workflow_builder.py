@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.config import AppConfig
+from app.gpu_backend import BACKEND_XPU, backend_of, strip_h3_optimizations
 from app.platform_utils import native_path
 
 
@@ -101,6 +102,28 @@ class H3WorkflowBuilder:
         return {}
 
     def build(
+        self,
+        prompt: str,
+        staged_image_filenames: List[str],
+        overrides: Dict[str, Any],
+    ) -> Dict[str, Any]:
+        """Costruisce il grafo; con backend Intel Arc toglie le parti solo NVIDIA."""
+        if backend_of(self.cfg) != BACKEND_XPU:
+            return self._build_graph(prompt, staged_image_filenames, overrides)
+
+        notes: List[str] = []
+        overrides = dict(overrides)
+        if str(overrides.get("arch_mode") or "").strip().lower() == "char_swap" and not overrides.get("char_swap_use_int8"):
+            overrides["char_swap_use_int8"] = True
+            notes.append("Intel Arc: Character Swap usa il modello INT8 al posto del GGUF.")
+        wf = self._build_graph(prompt, staged_image_filenames, overrides)
+        if strip_h3_optimizations(wf):
+            notes.append("Intel Arc: ottimizzazioni H3 per NVIDIA disattivate.")
+        if notes:
+            wf["_warnings"] = list(wf.get("_warnings") or []) + notes
+        return wf
+
+    def _build_graph(
         self,
         prompt: str,
         staged_image_filenames: List[str],
@@ -212,7 +235,8 @@ class H3WorkflowBuilder:
         if not vram:
             try:
                 from app.hardware import detect_hardware_profile
-                vram = (detect_hardware_profile() or {}).get("vram_gb") or 8
+                hw = detect_hardware_profile() or {}
+                vram = hw.get("effective_vram_gb") or hw.get("vram_gb") or 8
             except Exception:
                 vram = 8
         vram = float(vram)

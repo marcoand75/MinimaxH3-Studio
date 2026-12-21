@@ -10,13 +10,30 @@ from typing import Any, Dict, List, Optional
 
 import psutil
 
+from app.gpu_backend import BACKEND_XPU, backend_of, conservative_vram_gb, detect_intel_arc
+
 logger = logging.getLogger("minimax.hardware")
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 
 
+def _configured_backend() -> str:
+    from app.config import config_store
+
+    return backend_of(config_store.data)
+
+
 def _detect_gpu_info() -> Dict[str, Any]:
-    """Rileva nome GPU e VRAM totale (GB) tramite torch o nvidia-smi."""
+    """Rileva nome GPU e VRAM totale (GB) tramite torch o nvidia-smi.
+
+    Le Intel Arc vengono cercate solo se manca una GPU NVIDIA, oppure per
+    prime quando il motore è configurato per Intel.
+    """
+    if _configured_backend() == BACKEND_XPU:
+        arc = detect_intel_arc()
+        if arc:
+            return arc
+
     try:
         import torch
 
@@ -45,6 +62,10 @@ def _detect_gpu_info() -> Dict[str, Any]:
     except Exception:
         pass
 
+    arc = detect_intel_arc()
+    if arc:
+        return arc
+
     return {"gpu_name": "Nessuna GPU NVIDIA rilevata", "gpu_name_en": "No NVIDIA GPU detected", "vram_gb": 0.0, "cuda_available": False}
 
 
@@ -56,7 +77,26 @@ def detect_hardware_profile() -> Dict[str, Any]:
     disk_free_gb = round(disk.free / (1024**3), 1)
 
     vram = gpu["vram_gb"]
-    if vram <= 0:
+    is_arc = gpu.get("gpu_backend") == BACKEND_XPU
+    if is_arc:
+        eff = conservative_vram_gb(vram)
+        tier = "8gb" if eff <= 11.5 else "16gb"
+        rec_unet = "standard"
+        rec_vae = "int8" if tier == "8gb" else "fp16"
+        low_vram = False
+        if _configured_backend() == BACKEND_XPU:
+            summary = f"Intel Arc {vram} GB (sperimentale): limiti della fascia {'8' if tier == '8gb' else '16+'} GB."
+            summary_en = f"Intel Arc {vram} GB (experimental): {'8' if tier == '8gb' else '16+'} GB tier limits."
+        else:
+            summary = (
+                f"Intel Arc {vram} GB rilevata: supporto sperimentale non attivo. "
+                "Per attivarlo vedere docs/INTEL_ARC.md."
+            )
+            summary_en = (
+                f"Intel Arc {vram} GB detected: experimental support is not enabled. "
+                "See docs/INTEL_ARC.md to enable it."
+            )
+    elif vram <= 0:
         tier = "cpu_or_unknown"
         rec_unet = "standard"
         rec_vae = "int8"
@@ -85,7 +125,7 @@ def detect_hardware_profile() -> Dict[str, Any]:
         summary = f"GPU {vram} GB (tier 16+ GB): Standard INT8 ConvRot + VAE INT8/FP16 fino a 1344x768."
         summary_en = f"GPU {vram} GB (16+ GB tier): Standard INT8 ConvRot + INT8/FP16 VAE up to 1344x768."
 
-    return {
+    profile = {
         "gpu_name": gpu["gpu_name"],
         "gpu_name_en": gpu.get("gpu_name_en") or gpu["gpu_name"],
         "vram_gb": vram,
@@ -102,6 +142,10 @@ def detect_hardware_profile() -> Dict[str, Any]:
             "summary_en": summary_en,
         },
     }
+    if is_arc:
+        profile["gpu_backend"] = BACKEND_XPU
+        profile["effective_vram_gb"] = eff
+    return profile
 
 
 def _classify_model_file(filename: str) -> Optional[str]:

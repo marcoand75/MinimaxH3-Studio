@@ -3521,7 +3521,7 @@ function updateResMeters(tel){
   var cEl=document.getElementById('res-cpu-pct'), cBar=document.getElementById('res-cpu-bar');
   if(cEl) cEl.textContent=cpu.toFixed(0)+'%'; if(cBar) cBar.style.width=cpu+'%';
   var gEl=document.getElementById('res-gpu-pct'), gBar=document.getElementById('res-gpu-bar');
-  if(gEl) gEl.textContent=(tel.gpu&&tel.gpu.available)?(gpu.toFixed(0)+'%'):'N/D'; if(gBar) gBar.style.width=gpu+'%';
+  if(gEl) gEl.textContent=(tel.gpu&&tel.gpu.available&&tel.gpu.gpu_util_pct!==null)?(gpu.toFixed(0)+'%'):'N/D'; if(gBar) gBar.style.width=gpu+'%';
   var dEl=document.getElementById('res-disk-val'), dBar=document.getElementById('res-disk-bar');
   if(dEl) dEl.textContent=dsk.toFixed(1)+' MB/s'; if(dBar) dBar.style.width=dskPct+'%';
 }

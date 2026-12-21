@@ -44,6 +44,7 @@ from typing import Dict, List, Optional, Tuple
 
 from app.asset_manager import AssetLinker, validate_model_header
 from app.bootstrap_engine import check_engine, install_mini_comfy_engine
+from app.gpu_backend import BACKEND_CUDA, BACKEND_XPU, XpuRequirementError, backend_of
 from app.config import AppConfig, BASE_DIR, ConfigStore, ModelAssetsConfig
 from app.platform_utils import start_script_name, venv_python as platform_venv_python
 
@@ -537,11 +538,19 @@ def run_setup(args: argparse.Namespace) -> int:
 
         _bootstrap._store = lambda: store
         engine_status = _bootstrap.check_engine()
-        if all(engine_status.values()):
+        gpu_change = bool(args.gpu) and args.gpu != backend_of(store.data)
+        if all(engine_status.values()) and not gpu_change:
             _log("engine", "motore già installato e completo: nessuna azione")
         else:
             _log("engine", "provisioning motore (può richiedere diversi minuti: clone + PyTorch CUDA) ...")
-            _bootstrap.install_mini_comfy_engine(skip_torch=args.skip_torch)
+            if args.gpu:
+                try:
+                    _bootstrap.install_mini_comfy_engine(skip_torch=args.skip_torch, gpu=args.gpu)
+                except XpuRequirementError as exc:
+                    _log("engine", f"ERRORE: {exc}")
+                    return 2
+            else:
+                _bootstrap.install_mini_comfy_engine(skip_torch=args.skip_torch)
             status = check_engine()
             if not all(status.values()):
                 _log("engine", "ATTENZIONE: alcuni componenti del motore risultano mancanti")
@@ -588,6 +597,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--skip-assets", action="store_true", help="non sincronizzare i modelli")
     parser.add_argument("--skip-engine", action="store_true", help="non provisionare il motore Mini-ComfyUI")
     parser.add_argument("--skip-torch", action="store_true", help="provisiona il motore senza installare PyTorch")
+    parser.add_argument(
+        "--gpu", choices=[BACKEND_CUDA, BACKEND_XPU], default=None,
+        help="backend GPU: cuda (NVIDIA) o xpu (Intel Arc serie B, sperimentale)",
+    )
     parser.add_argument("--start-app", action="store_true", help="avvia l'app al termine")
     parser.add_argument("--non-interactive", action="store_true", help="nessuna richiesta interattiva")
     args = parser.parse_args(argv)

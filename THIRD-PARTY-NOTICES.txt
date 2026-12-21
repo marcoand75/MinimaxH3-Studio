@@ -23,12 +23,17 @@ ComfyUI — core engine (https://github.com/comfyanonymous/ComfyUI)
     Nota: il motore viene eseguito come processo separato; nessun codice
     ComfyUI è incorporato nel codice MIT di questo repository.
 
-H3-Optimizations (custom node ComfyUI)
+ComfyUI-Intel-Arc-XPU (https://github.com/wildersa/ComfyUI-Intel-Arc-XPU)
+    Licenza: Apache-2.0; il componente `comfy-aimdo-xpu-runtime` è GNU GPL-3.0.
+    Fornisce: DynamicVRAM e kernel XPU per Intel Arc serie B.
+    Nota: scaricato solo con il backend Intel; non è incluso nei pacchetti.
+
+H3-Optimizations (https://github.com/Zironic/H3-Optimizations)
     Fornisce: H3MemoryOptimization, H3AIMDOResidencyLimiter, H3SparseAttention.
     Licenza: **da verificare** — nessun file LICENSE trovato nella copia
     installata in M:\ComfyUI_windows_portable\ComfyUI\custom_nodes\
     H3-Optimizations (tracciato come task pre-release; vedere docs/DECISIONS.md,
-    ADR-003). URL sorgente da confermare prima della pubblicazione GitHub.
+    ADR-003).
 
 ComfyUI-GGUF (https://github.com/city96/ComfyUI-GGUF)
     Licenza: Apache-2.0.

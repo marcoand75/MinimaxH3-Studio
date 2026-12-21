@@ -11,6 +11,8 @@
 #     powershell -ExecutionPolicy Bypass -File setup\Setup.ps1 -Destination D:\Apps\MiniMaxH3
 #     setup\Setup.ps1 -ModelsDir M:\ComfyUI_windows_portable\ComfyUI\models -SkipEngine
 #
+#     setup\Setup.ps1 -Gpu intel     (Intel Arc serie B, sperimentale)
+#
 #  Parametri non forniti in modalità interattiva vengono richiesti con
 #  selezione cartella (file/folder picker nativo Windows).
 # =====================================================================
@@ -28,6 +30,8 @@ param(
     [switch] $SkipEngine,
     [switch] $SkipTorch,
     [switch] $StartApp,
+    [ValidateSet("", "nvidia", "intel")]
+    [string] $Gpu = "",
     [switch] $NonInteractive
 )
 
@@ -60,6 +64,34 @@ function Get-PythonLauncher() {
             try {
                 $version = & $cmd --version 2>&1
                 if ($version -match "Python 3\.(1[0-3])") { return $cmd.Source }
+            } catch { }
+        }
+    }
+    return ""
+}
+
+function Test-IntelArcOnly() {
+    # Vero solo con una Arc serie B e nessuna scheda NVIDIA.
+    try {
+        $cards = @(Get-CimInstance Win32_VideoController -ErrorAction Stop)
+    } catch { return $false }
+    if ($cards | Where-Object { $_.PNPDeviceID -match "VEN_10DE" }) { return $false }
+    return [bool]($cards | Where-Object { $_.PNPDeviceID -match "VEN_8086&DEV_E2[0-9A-F]{2}" })
+}
+
+function Get-Python313() {
+    if (Get-Command "py" -ErrorAction SilentlyContinue) {
+        try {
+            $exe = & py -3.13 -c "import sys; print(sys.executable)" 2>$null
+            if ($LASTEXITCODE -eq 0 -and $exe) { return "$exe".Trim() }
+        } catch { }
+    }
+    foreach ($name in @("python", "python3")) {
+        $cmd = Get-Command $name -ErrorAction SilentlyContinue
+        if ($cmd) {
+            try {
+                $version = & $cmd --version 2>&1
+                if ($version -match "Python 3\.13") { return $cmd.Source }
             } catch { }
         }
     }
@@ -175,7 +207,18 @@ if (Test-Path -LiteralPath $ExistingApp) {
 # ---------------------------------------------------------------------
 # 3.Interprete Python di sistema (il setup gira prima del venv)
 # ---------------------------------------------------------------------
-$PythonExe = Get-PythonLauncher
+if (-not $Gpu -and -not $NonInteractive -and -not $SkipEngine -and (Test-IntelArcOnly)) {
+    Write-Host ""
+    Write-Host " Rilevata una Intel Arc serie B: il supporto e' SPERIMENTALE e usa" -ForegroundColor Yellow
+    Write-Host " componenti di terze parti (vedi docs\INTEL_ARC.md)." -ForegroundColor Yellow
+    $answer = Read-Host " Installare il motore per Intel Arc? [s/N]"
+    if ($answer -eq "s" -or $answer -eq "S") { $Gpu = "intel" }
+}
+$PythonExe = if ($Gpu -eq "intel") { Get-Python313 } else { Get-PythonLauncher }
+if ($Gpu -eq "intel" -and -not $PythonExe) {
+    Write-Host " Intel Arc richiede Python 3.13: installarlo da python.org e riprovare." -ForegroundColor Red
+    exit 1
+}
 if (-not $PythonExe) {
     Write-Host ""
     Write-Host " Python 3.12+ non trovato. Installa Python 3.12/3.13 da python.org" -ForegroundColor Red
@@ -202,6 +245,8 @@ if ($Force)          { $setupArgs += "--force" }
 if ($NoBackup)       { $setupArgs += "--no-backup" }
 if ($SkipEngine)     { $setupArgs += "--skip-engine" }
 if ($SkipTorch)      { $setupArgs += "--skip-torch" }
+if ($Gpu -eq "intel")  { $setupArgs += @("--gpu", "xpu") }
+if ($Gpu -eq "nvidia") { $setupArgs += @("--gpu", "cuda") }
 if ($StartApp)       { $setupArgs += "--start-app" }
 
 Write-Step "Avvio setup ambiente (venv, dipendenze, modelli, motore)..."

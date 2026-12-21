@@ -6,6 +6,20 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto
+
+- **Supporto Intel Arc serie B, sperimentale e solo su richiesta ([app/gpu_backend.py](app/gpu_backend.py), [docs/INTEL_ARC.md](docs/INTEL_ARC.md), issue #10):** mai provato su una scheda Intel reale. Il backend predefinito resta `cuda` e il percorso NVIDIA è invariato.
+  - Attivazione con `setup\Setup.ps1 -Gpu intel` o `python -m app.bootstrap_engine --gpu xpu` (Windows 11, Python 3.13); ritorno con `--gpu cuda`. Nuovo campo `engine.gpu_backend` in `config.json`, modificato solo a installazione riuscita.
+  - Versioni bloccate di ComfyUI, PyTorch XPU ed estensione ComfyUI-Intel-Arc-XPU, con verifica di commit e SHA-256.
+  - Rilevamento della scheda, limiti prudenti della fascia 8 GB sotto i 20 GB di VRAM, DynamicVRAM attivo, telemetria VRAM letta dal motore, riavvio automatico dopo la perdita del dispositivo.
+  - Grafi senza nodi H3-Optimizations; Character Swap con modello INT8.
+- **Test [tests/test_gpu_backend.py](tests/test_gpu_backend.py):** fissano comandi di installazione, argomenti del motore, profilo hardware e grafo NVIDIA della 1.4.0.
+
+### Risolto
+
+- **Nuove installazioni bloccate sul download di H3-Optimizations ([app/config.py](app/config.py)):** l'indirizzo configurato non era accessibile pubblicamente; ora punta a `Zironic/H3-Optimizations`. Chi copia i custom node da una libreria locale non era interessato.
+- **`setup\Setup.ps1` ([setup/Setup.ps1](setup/Setup.ps1)):** il setup si fermava con un errore se la cartella di destinazione non esisteva ancora; ora la crea. Corretto anche il messaggio con la versione di Python.
+
 ## [1.4.0] — 2026-12-21
 
 > **Linux è una novità di questa versione ed è ancora da testare e verificare** su hardware reale: il codice e la CI sono pronti, ma setup, motore e generazione non sono ancora stati provati su una macchina Linux con GPU NVIDIA. Windows resta la piattaforma principale e il suo comportamento è invariato.

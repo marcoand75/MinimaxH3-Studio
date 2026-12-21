@@ -152,6 +152,9 @@ class EngineConfig(BaseModel):
     auto_start_on_boot: bool = True
     idle_unload_timeout_sec: int = 0
     cuda_device_id: int = 0
+    # cuda = NVIDIA (predefinito); xpu = Intel Arc serie B, sperimentale.
+    # Si cambia con "python -m app.bootstrap_engine --gpu ...", non a mano.
+    gpu_backend: Literal["cuda", "xpu"] = "cuda"
     extra_cli_args: List[str] = Field(
         default_factory=lambda: [
             "--disable-auto-launch",

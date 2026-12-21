@@ -14,11 +14,12 @@ import subprocess
 import sys
 import time
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Callable, List, Optional
 
 import httpx
 
 from app.config import AppConfig
+from app.gpu_backend import BACKEND_XPU, backend_of, installed_torch_build, xpu_engine_args
 from app.platform_utils import (
     background_popen_kwargs,
     start_script_name,
@@ -127,6 +128,57 @@ class ComfyEngineSupervisor:
 
     # ------------------------------------------------------------------ API
 
+    def _build_command(self, py_exe: Path, main_py: Path) -> List[str]:
+        """Riga di comando del motore (NVIDIA invariata; Intel in app/gpu_backend.py)."""
+        cmd = [
+            str(py_exe),
+            "-s",
+            str(main_py),
+            "--listen",
+            self.cfg.network.comfy_internal_host,
+            "--port",
+            str(self.cfg.network.comfy_internal_port),
+            "--output-directory",
+            self.cfg.paths.output_dir,
+            "--input-directory",
+            self.cfg.paths.input_staging_dir,
+        ]
+        if backend_of(self.cfg) == BACKEND_XPU:
+            cmd += xpu_engine_args(self.cfg.engine, getattr(self.cfg, "rules", None))
+            return self._with_preview(cmd)
+
+        cmd += [
+            "--cuda-device",
+            str(self.cfg.engine.cuda_device_id),
+            *self.cfg.engine.extra_cli_args,
+        ]
+
+        # Regole motore: reserve-vram e backend attention (docs/RULES.md)
+        rules = getattr(self.cfg, "rules", None)
+        if rules is not None:
+            reserve = float(getattr(rules, "reserve_vram", 0.0) or 0.0)
+            if reserve > 0:
+                cmd += ["--reserve-vram", f"{reserve:.2f}"]
+            backend = str(getattr(rules, "attention_backend", "default") or "default").lower()
+            if backend == "sage":
+                if self._module_available(py_exe, "sageattention"):
+                    cmd += ["--use-sage-attention"]
+                else:
+                    self._log(
+                        "[supervisor] SageAttention richiesto ma non installato: "
+                        "il motore userà l'attention di default"
+                    )
+            elif backend == "comfykitchen":
+                cmd += ["--use-ck-attention"]
+
+        return self._with_preview(cmd)
+
+    def _with_preview(self, cmd: List[str]) -> List[str]:
+        preview = getattr(self.cfg, "preview", None)
+        if preview is not None and getattr(preview, "enabled", False):
+            cmd += ["--preview-method", "latent2rgb"]
+        return cmd
+
     async def start(self) -> dict:
         from app.config import config_store
 
@@ -148,44 +200,14 @@ class ComfyEngineSupervisor:
                 self.status = "error"
                 raise FileNotFoundError(f"Motore Mini-ComfyUI non trovato in {main_py}")
 
-            cmd = [
-                str(py_exe),
-                "-s",
-                str(main_py),
-                "--listen",
-                self.cfg.network.comfy_internal_host,
-                "--port",
-                str(self.cfg.network.comfy_internal_port),
-                "--output-directory",
-                self.cfg.paths.output_dir,
-                "--input-directory",
-                self.cfg.paths.input_staging_dir,
-                "--cuda-device",
-                str(self.cfg.engine.cuda_device_id),
-                *self.cfg.engine.extra_cli_args,
-            ]
+            if backend_of(self.cfg) == BACKEND_XPU and installed_torch_build(install_dir) != "xpu":
+                self.status = "error"
+                raise RuntimeError(
+                    "Backend Intel Arc selezionato ma componenti non installati: eseguire "
+                    "'python -m app.bootstrap_engine --gpu xpu' con l'app chiusa."
+                )
 
-            # Regole motore: reserve-vram e backend attention (docs/RULES.md)
-            rules = getattr(self.cfg, "rules", None)
-            if rules is not None:
-                reserve = float(getattr(rules, "reserve_vram", 0.0) or 0.0)
-                if reserve > 0:
-                    cmd += ["--reserve-vram", f"{reserve:.2f}"]
-                backend = str(getattr(rules, "attention_backend", "default") or "default").lower()
-                if backend == "sage":
-                    if self._module_available(py_exe, "sageattention"):
-                        cmd += ["--use-sage-attention"]
-                    else:
-                        self._log(
-                            "[supervisor] SageAttention richiesto ma non installato: "
-                            "il motore userà l'attention di default"
-                        )
-                elif backend == "comfykitchen":
-                    cmd += ["--use-ck-attention"]
-
-            preview = getattr(self.cfg, "preview", None)
-            if preview is not None and getattr(preview, "enabled", False):
-                cmd += ["--preview-method", "latent2rgb"]
+            cmd = self._build_command(py_exe, main_py)
 
             import os
             from app.bootstrap_engine import sync_bundled_custom_nodes

@@ -28,6 +28,7 @@ import zipfile
 from app.asset_manager import SLOT_TO_COMFY_SUBDIR, AssetLinker, validate_model_header
 from app.comfy_client import ComfyAPIClient
 from app.config import AIPromptsConfig, config_store
+from app.gpu_backend import BACKEND_XPU, backend_of, is_xpu_fatal_error
 from app.installer_manager import ResilientDownloader
 from app.job_queue import JobStore
 from app.projects import ProjectStore
@@ -85,7 +86,14 @@ downloader = ResilientDownloader(
 job_store = JobStore(Path(config_store.data.paths.install_dir) / "data" / "state.db")
 project_store = ProjectStore(Path(config_store.data.paths.install_dir) / "data" / "projects")
 library_store = ResourceLibraryStore(Path(config_store.data.paths.install_dir) / "data" / "library")
-telemetry = HardwareTelemetry(config_store.data.engine.cuda_device_id)
+telemetry = HardwareTelemetry(
+    config_store.data.engine.cuda_device_id,
+    xpu_stats_url=lambda: (
+        f"{supervisor.base_url}/system_stats"
+        if backend_of(config_store.data) == BACKEND_XPU and supervisor.status == "ready"
+        else None
+    ),
+)
 
 JOBS: Dict[str, dict] = {}
 JOB_QUEUE: asyncio.Queue = asyncio.Queue()
@@ -165,7 +173,8 @@ async def queue_worker():
             builder = H3WorkflowBuilder(base_tpl, config_store.data)
             from app.hardware import detect_hardware_profile
             hw_now = detect_hardware_profile()
-            det_vram = (hw_now or {}).get("vram_gb") or 8
+            hw_now = hw_now or {}
+            det_vram = hw_now.get("effective_vram_gb") or hw_now.get("vram_gb") or 8
             eff_vram = (
                 config_store.data.vram_override_gb
                 if config_store.data.vram_override_gb is not None
@@ -431,6 +440,7 @@ async def queue_worker():
                     or "cuda_error_illegal_address" in low
                     or "h3 integrity guard" in low
                     or "avcodec_send_frame" in low
+                    or (backend_of(config_store.data) == BACKEND_XPU and is_xpu_fatal_error(low))
                 )
                 if cuda_sticky:
                     err_text += (
@@ -2075,7 +2085,7 @@ async def get_models_catalog():
     hw = detect_hardware_profile()
     det_vram = hw.get("vram_gb") or 8
     det_ram = hw.get("ram_gb") or 32
-    eff_vram = cfg.vram_override_gb if cfg.vram_override_gb is not None else det_vram
+    eff_vram = cfg.vram_override_gb if cfg.vram_override_gb is not None else (hw.get("effective_vram_gb") or det_vram)
     eff_ram = cfg.ram_override_gb if cfg.ram_override_gb is not None else det_ram
     active_tier = "6gb" if eff_vram <= 6.5 else ("8gb" if eff_vram <= 11.5 else "16gb")
 
