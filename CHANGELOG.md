@@ -6,6 +6,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Modificato
+
+- **Schermate della guida e del sito:** foto e nomi di persone reali sostituiti con personaggi illustrati inventati (Studio passo 2, Review, Progetti, Libreria).
+
 ## [1.4.1] — 2026-12-21
 
 ### Aggiunto
