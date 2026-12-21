@@ -481,9 +481,11 @@ class ConfigStore:
             if value == old:
                 setattr(cfg.paths, field, str(BASE_DIR / subdir))
                 changed = True
-            elif value.lower().startswith(old.lower() + "\\"):
-                rel = value[len(old):].lstrip("\\/")
-                setattr(cfg.paths, field, str(BASE_DIR / rel))
+            elif value.lower().startswith((old.lower() + "\\", old.lower() + "/")):
+                # Il percorso relativo puo' arrivare da un config.json Windows
+                # ("data\\inputs") letto su Linux: si ricompone per parti.
+                rel_parts = [p for p in value[len(old):].replace("\\", "/").split("/") if p]
+                setattr(cfg.paths, field, str(BASE_DIR.joinpath(*rel_parts)))
                 changed = True
         cfg.paths.install_dir = str(BASE_DIR)
         self.save(cfg)

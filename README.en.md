@@ -13,6 +13,11 @@ control, job queue, telemetry and model lifecycle.
 
 ## Quick start
 
+**Linux (x86_64 + NVIDIA):** run `./setup/setup.sh`, then `./start.sh` — see
+[docs/LINUX.md](docs/LINUX.md) (Italian) for requirements and options.
+
+**Windows:**
+
 ```bat
 start.bat
 ```

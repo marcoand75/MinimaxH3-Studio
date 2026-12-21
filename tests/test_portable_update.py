@@ -27,6 +27,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(BASE_DIR))
 
 FAILURES: list[str] = []
+# Versione del pacchetto corrente: era scritta fissa ("1.2.0") e il test
+# falliva a ogni rilascio successivo, su qualsiasi sistema.
+PKG_VERSION = (BASE_DIR / "VERSION").read_text(encoding="utf-8").strip()
 
 
 def check(name: str, cond: bool, detail: str = "") -> None:
@@ -113,12 +116,12 @@ def main() -> int:
             check("setup: backup contiene la config 0.9.0", backed.get("app_version") == "0.9.0")
 
         final_config = json.loads((install / "config.json").read_text(encoding="utf-8"))
-        check("config: app_version aggiornato", final_config.get("app_version") == "1.2.0", final_config.get("app_version"))
+        check("config: app_version aggiornato", final_config.get("app_version") == PKG_VERSION, final_config.get("app_version"))
         check("config: api_key preservata", final_config["network"]["api_key"] == "TEST-KEY-SEGRETA")
         check("config: output_dir personalizzato preservato",
               final_config["paths"]["output_dir"] == str(tmp / "MieiVideo"))
         check("config: VERSION destinazione aggiornato",
-              (install / "VERSION").read_text(encoding="utf-8").strip() == "1.2.0")
+              (install / "VERSION").read_text(encoding="utf-8").strip() == PKG_VERSION)
 
         # delta: file divergente riscritto, file mancante ripristinato, obsoleto rimosso
         check("sync: file divergente aggiornato",

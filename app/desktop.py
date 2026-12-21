@@ -293,14 +293,18 @@ def _start_server_process(port: int) -> subprocess.Popen:
         py = py.with_name("python.exe")
     if not py.exists():
         py = Path(sys.executable)
-    creationflags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if os.name == "nt" else 0
+    from app.platform_utils import background_popen_kwargs
+
+    # Windows: CREATE_NO_WINDOW + Job Object (sotto); Linux: gruppo di processi
+    # dedicato e SIGTERM a uvicorn se il launcher muore.
+    popen_kwargs = background_popen_kwargs()
     proc = subprocess.Popen(
         [str(py), "-m", "uvicorn", "app.main:app",
          "--host", "127.0.0.1", "--port", str(port), "--log-level", "warning"],
         cwd=str(root),
         stdout=subprocess.DEVNULL,
         stderr=subprocess.STDOUT,
-        creationflags=creationflags,
+        **popen_kwargs,
     )
     _kill_on_job_close(proc)
     return proc
@@ -376,6 +380,9 @@ def main(argv: Optional[list] = None) -> int:
             resizable=True,
             min_size=(960, 640),
             background_color="#0e121a",
+            # Windows usa la MessageBox con il dettaglio dei lavori in corso
+            # (handler _on_closing); su Linux/macOS la conferma nativa di pywebview.
+            confirm_close=(os.name != "nt"),
         )
 
         def _log_shown():
@@ -438,6 +445,8 @@ def main(argv: Optional[list] = None) -> int:
                 )
                 if res != 6:  # 6 = IDYES
                     return False
+            # Linux/macOS: la conferma la mostra pywebview stesso (confirm_close=True
+            # in create_window); un dialogo aperto da questo handler bloccherebbe GTK/Qt.
             return True
 
         window.events.closing += _on_closing
@@ -455,12 +464,14 @@ def main(argv: Optional[list] = None) -> int:
         return 0
     finally:
         if server_proc is not None and server_proc.poll() is None:
+            from app.platform_utils import terminate_process_tree
+
             try:
-                server_proc.terminate()
+                terminate_process_tree(server_proc)
                 server_proc.wait(timeout=5)
             except Exception:
                 try:
-                    server_proc.kill()
+                    terminate_process_tree(server_proc, force=True)
                 except Exception:
                     pass
         _release_lock()

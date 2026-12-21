@@ -9,6 +9,8 @@
 *.cmd text eol=crlf
 *.ps1 text eol=crlf
 *.sh text eol=lf
+# Lanciatore Linux: letto da sed/desktop environment, deve restare LF.
+*.desktop text eol=lf
 
 # Asset binari: mai toccati dagli EOL
 *.safetensors binary

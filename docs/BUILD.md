@@ -44,6 +44,18 @@ Produce:
 - `dist/MiniMaxH3-Studio-<v>-portable.zip` — il pacchetto (con `wheels/` se
   `-WithWheelhouse`).
 
+### 3b. Pacchetto portable Linux (tar.gz)
+
+```bash
+tools/build_portable.sh --with-wheelhouse
+```
+
+Produce `dist/MiniMaxH3-Studio-<v>-linux.tar.gz` (wheelhouse manylinux x86_64 per
+Python 3.12 se `--with-wheelhouse`). Il formato tar.gz conserva i permessi di
+`start.sh`/`setup/setup.sh` e impedisce che le installazioni Windows lo scelgano come
+aggiornamento (cercano solo `.zip`). Il workflow `release.yml` lo pubblica con il job
+`package-linux`, dopo il pacchetto Windows. Vedi [`LINUX.md`](LINUX.md).
+
 ## 4. Installer Windows (Inno Setup)
 
 ```powershell

@@ -28,6 +28,7 @@ from app.config import (
     H3_OPTIMIZATIONS_REPO,
     ConfigStore,
 )
+from app.platform_utils import venv_python
 
 
 def _store() -> ConfigStore:
@@ -74,7 +75,7 @@ def install_mini_comfy_engine(
 ) -> None:
     cfg = _store().data
     install_dir = Path(cfg.paths.install_dir)
-    py_exe = str(install_dir / "runtime" / "venv" / "Scripts" / "python.exe")
+    py_exe = str(venv_python(install_dir))
     engine_root = install_dir / "engine"
     comfy_dir = engine_root / "ComfyUI"
     custom_nodes = comfy_dir / "custom_nodes"
@@ -127,8 +128,8 @@ def install_mini_comfy_engine(
     #    Il core ComfyUI attuale (comfy-kitchen/comfy-aimdo) richiede un torch
     #    recente: la stable cu124 (torch 2.6) non è compatibile con
     #    comfy_kitchen.backends.eager (infer_schema rifiuta list[int]).
-    #    Si installa la stable cu130 (torch 2.9.x, wheel win_amd64 disponibili),
-    #    coerente con la direzione CUDA 13 della libreria M:.
+    #    Si installa la stable cu130 (torch 2.9.x, wheel win_amd64 e
+    #    linux_x86_64 disponibili), coerente con la direzione CUDA 13 della libreria M:.
     if not skip_torch:
         run_cmd([py_exe, "-m", "pip", "install", "--upgrade", "pip"], log=log)
         run_cmd(
@@ -247,7 +248,7 @@ def check_engine(log: Optional[Callable[[str], None]] = None) -> dict:
         "h3_optimizations": (custom_nodes / "h3-optimizations").is_dir(),
         "comfyui_gguf": (custom_nodes / "ComfyUI-GGUF").is_dir(),
         "extra_model_paths": (comfy_dir / "extra_model_paths.yaml").exists(),
-        "runtime_venv": (Path(cfg.paths.install_dir) / "runtime" / "venv" / "Scripts" / "python.exe").exists(),
+        "runtime_venv": venv_python(cfg.paths.install_dir).exists(),
     }
     for key, ok in status.items():
         print(f"[{'OK' if ok else 'MISSING'}] {key}")

@@ -1484,8 +1484,11 @@ async def get_prompt_library():
 
 
 @app.get("/api/v1/fs/browse", dependencies=[Depends(verify_api_key)])
-async def browse_filesystem(path: str = "C:\\", ext: str = ".safetensors,.gguf"):
-    target = Path(path)
+async def browse_filesystem(path: str = "", ext: str = ".safetensors,.gguf"):
+    from app.platform_utils import default_browse_root
+
+    # Default: C:\\ su Windows (come prima), cartella home su Linux.
+    target = Path(path or default_browse_root())
     if not target.exists():
         raise HTTPException(status_code=404, detail="Percorso non esistente")
     if not target.is_dir():
@@ -1525,6 +1528,7 @@ _ALLOWED_DOC_FILES = {
     "docs/API.md",
     "docs/MODELS.md",
     "docs/FAQ.md",
+    "docs/LINUX.md",
     "docs/ARCHITECTURE.md",
 }
 
@@ -1550,14 +1554,11 @@ async def list_projects(_: None = Depends(verify_api_key)):
 async def open_projects_folder(_: None = Depends(verify_api_key)):
     target = project_store.root_dir.resolve()
     target.mkdir(parents=True, exist_ok=True)
-    try:
-        if hasattr(os, "startfile"):
-            os.startfile(str(target))
-        else:
-            import subprocess
-            subprocess.Popen(["explorer", str(target)])
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Impossibile aprire la cartella: {e}")
+    from app.platform_utils import open_in_file_manager
+
+    # Windows: os.startfile (Esplora file); Linux: xdg-open.
+    if not open_in_file_manager(target):
+        raise HTTPException(status_code=500, detail=f"Impossibile aprire la cartella: {target}")
     return {"path": str(target)}
 
 

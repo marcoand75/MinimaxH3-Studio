@@ -45,6 +45,7 @@ from typing import Dict, List, Optional, Tuple
 from app.asset_manager import AssetLinker, validate_model_header
 from app.bootstrap_engine import check_engine, install_mini_comfy_engine
 from app.config import AppConfig, BASE_DIR, ConfigStore, ModelAssetsConfig
+from app.platform_utils import start_script_name, venv_python as platform_venv_python
 
 # Nomi dei 5 file modello attesi (basename)
 CORE_SLOTS = {"unet_model", "text_encoder", "video_vae", "audio_vae", "turbo_lora"}
@@ -75,22 +76,41 @@ USER_DATA_EXCLUDES = {
 }
 
 # Cartelle candidate per l'auto-rilevamento della libreria modelli
-_MODELS_CANDIDATES = [
-    os.environ.get("COMFYUI_MODELS_DIR", ""),
-    "M:\\ComfyUI_windows_portable\\ComfyUI\\models",
-    "E:\\ComfyUI_windows_portable\\ComfyUI\\models",
-    "C:\\ComfyUI_windows_portable\\ComfyUI\\models",
-    "D:\\ComfyUI_windows_portable\\ComfyUI\\models",
-    "F:\\ComfyUI_windows_portable\\ComfyUI\\models",
-    "G:\\ComfyUI_windows_portable\\ComfyUI\\models",
-]
+if os.name == "nt":
+    _MODELS_CANDIDATES = [
+        os.environ.get("COMFYUI_MODELS_DIR", ""),
+        "M:\\ComfyUI_windows_portable\\ComfyUI\\models",
+        "E:\\ComfyUI_windows_portable\\ComfyUI\\models",
+        "C:\\ComfyUI_windows_portable\\ComfyUI\\models",
+        "D:\\ComfyUI_windows_portable\\ComfyUI\\models",
+        "F:\\ComfyUI_windows_portable\\ComfyUI\\models",
+        "G:\\ComfyUI_windows_portable\\ComfyUI\\models",
+    ]
 
-_NODES_CANDIDATES = [
-    os.environ.get("COMFYUI_CUSTOM_NODES", ""),
-    "M:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes",
-    "E:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes",
-    "C:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes",
-]
+    _NODES_CANDIDATES = [
+        os.environ.get("COMFYUI_CUSTOM_NODES", ""),
+        "M:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes",
+        "E:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes",
+        "C:\\ComfyUI_windows_portable\\ComfyUI\\custom_nodes",
+    ]
+else:
+    # Linux: installazioni ComfyUI tipiche (clone git nella home o in /opt).
+    _HOME = os.path.expanduser("~")
+    _MODELS_CANDIDATES = [
+        os.environ.get("COMFYUI_MODELS_DIR", ""),
+        os.path.join(_HOME, "ComfyUI", "models"),
+        os.path.join(_HOME, "comfyui", "models"),
+        os.path.join(_HOME, "AI", "ComfyUI", "models"),
+        "/opt/ComfyUI/models",
+        "/srv/ComfyUI/models",
+    ]
+
+    _NODES_CANDIDATES = [
+        os.environ.get("COMFYUI_CUSTOM_NODES", ""),
+        os.path.join(_HOME, "ComfyUI", "custom_nodes"),
+        os.path.join(_HOME, "comfyui", "custom_nodes"),
+        "/opt/ComfyUI/custom_nodes",
+    ]
 
 
 # ------------------------------------------------------------------ utilità
@@ -274,11 +294,11 @@ def backup_config(config_path: Path) -> Optional[Path]:
 
 def create_venv(install_dir: Path) -> Path:
     """Crea il venv isolato con il Python corrente se assente."""
-    venv_python = install_dir / "runtime" / "venv" / "Scripts" / "python.exe"
+    venv_python = platform_venv_python(install_dir)
     if venv_python.exists():
         _log("venv", f"già presente: {venv_python}")
         return venv_python
-    _log("venv", "creazione ambiente isolato runtime\\venv ...")
+    _log("venv", f"creazione ambiente isolato {Path('runtime') / 'venv'} ...")
     subprocess.run([sys.executable, "-m", "venv", str(install_dir / "runtime" / "venv")], check=True)
     return venv_python
 
@@ -526,22 +546,26 @@ def run_setup(args: argparse.Namespace) -> int:
             if not all(status.values()):
                 _log("engine", "ATTENZIONE: alcuni componenti del motore risultano mancanti")
     else:
-        _log("engine", "saltato (--skip-engine): eseguire 'py -m app.bootstrap_engine' al primo avvio")
+        _launcher = "py" if os.name == "nt" else "runtime/venv/bin/python"
+        _log("engine", f"saltato (--skip-engine): eseguire '{_launcher} -m app.bootstrap_engine' al primo avvio")
 
     # --- 8. riepilogo ---
     final = detect_existing_install(install_dir)
     _log("setup", f"{mode} completata — versione installata: {final['current_version']}")
     if backup_path:
         _log("setup", f"backup configurazione precedente: {backup_path}")
-    _log("setup", "Avvio con start.bat (o --start-app).")
+    _log("setup", f"Avvio con {start_script_name()} (o --start-app).")
 
     if args.start_app:
-        start_bat = install_dir / "start.bat"
-        if start_bat.exists():
+        start_script = install_dir / start_script_name()
+        if start_script.exists():
             _log("setup", "avvio applicazione ...")
-            subprocess.Popen(["cmd", "/c", "start", "", str(start_bat)])
+            if os.name == "nt":
+                subprocess.Popen(["cmd", "/c", "start", "", str(start_script)])
+            else:
+                subprocess.Popen(["bash", str(start_script)], cwd=str(install_dir), start_new_session=True)
         else:
-            _log("setup", "start.bat non trovato nella cartella di installazione")
+            _log("setup", f"{start_script_name()} non trovato nella cartella di installazione")
     return 0
 
 

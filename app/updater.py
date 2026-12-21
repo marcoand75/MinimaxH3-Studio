@@ -6,6 +6,8 @@ import json
 import logging
 import os
 import shutil
+import sys
+import tarfile
 import time
 import zipfile
 from dataclasses import dataclass, field
@@ -33,6 +35,29 @@ PRESERVE_DIRS = {
     "venv",
 }
 PRESERVE_FILES = {"config.json"}
+
+
+def select_release_asset(assets: List[Dict[str, Any]], platform: Optional[str] = None) -> Optional[Dict[str, Any]]:
+    """Sceglie il pacchetto della release adatto al sistema operativo.
+
+    Windows: il primo ``.zip`` che non sia il wheelhouse né il pacchetto Linux
+    (stesso criterio di prima, con l'esclusione di ``-linux``).
+    Linux: il pacchetto ``*-linux.tar.gz``. Il formato tar.gz è voluto: le
+    versioni Windows già installate cercano solo ``.zip`` e non possono quindi
+    scaricare per errore il pacchetto Linux.
+    """
+    plat = platform or sys.platform
+    for asset in assets or []:
+        name = str(asset.get("name") or "").lower()
+        if "wheels" in name:
+            continue
+        if plat.startswith("win"):
+            if name.endswith(".zip") and "linux" not in name:
+                return asset
+        elif plat.startswith("linux"):
+            if name.endswith("-linux.tar.gz"):
+                return asset
+    return None
 
 
 def get_current_version() -> str:
@@ -136,13 +161,11 @@ class UpdateManager:
         asset_url: Optional[str] = None
         asset_name: Optional[str] = None
         asset_size: int = 0
-        for asset in data.get("assets") or []:
-            name = str(asset.get("name") or "")
-            if name.lower().endswith(".zip") and "wheels" not in name.lower():
-                asset_url = asset.get("browser_download_url")
-                asset_name = name
-                asset_size = int(asset.get("size") or 0)
-                break
+        picked = select_release_asset(data.get("assets") or [])
+        if picked:
+            asset_url = picked.get("browser_download_url")
+            asset_name = str(picked.get("name") or "")
+            asset_size = int(picked.get("size") or 0)
 
         # Fallback: zipball_url del sorgente se non ci sono asset binari
         if not asset_url and data.get("zipball_url"):
@@ -259,12 +282,26 @@ class UpdateManager:
 
     def _extract_and_apply(self, zip_path: Path, extract_dir: Path, target_version: str) -> None:
         base_extract = extract_dir.resolve()
-        with zipfile.ZipFile(zip_path, "r") as zf:
-            for member in zf.infolist():
-                target = (base_extract / member.filename).resolve()
-                if not target.is_relative_to(base_extract):
-                    raise ValueError(f"Archivio ZIP non sicuro: {member.filename}")
-            zf.extractall(base_extract)
+        with open(zip_path, "rb") as fh:
+            magic = fh.read(2)
+        if magic == b"\x1f\x8b":
+            # Pacchetto Linux (tar.gz): conserva i permessi di esecuzione degli script.
+            with tarfile.open(zip_path, "r:gz") as tf:
+                for member in tf.getmembers():
+                    target = (base_extract / member.name).resolve()
+                    if not target.is_relative_to(base_extract) or member.issym() or member.islnk():
+                        raise ValueError(f"Archivio TAR non sicuro: {member.name}")
+                try:
+                    tf.extractall(base_extract, filter="data")
+                except TypeError:  # Python senza filtri di estrazione
+                    tf.extractall(base_extract)
+        else:
+            with zipfile.ZipFile(zip_path, "r") as zf:
+                for member in zf.infolist():
+                    target = (base_extract / member.filename).resolve()
+                    if not target.is_relative_to(base_extract):
+                        raise ValueError(f"Archivio ZIP non sicuro: {member.filename}")
+                zf.extractall(base_extract)
 
         # Se lo zip contiene una singola cartella radice (es. zipball GitHub o portable), entra in essa
         entries = list(extract_dir.iterdir())
@@ -291,6 +328,13 @@ class UpdateManager:
                 shutil.copytree(item, dest, dirs_exist_ok=True)
             else:
                 shutil.copy2(item, dest)
+
+        if os.name != "nt":
+            # Lo zip del sorgente (fallback) non conserva i permessi: gli script
+            # di avvio Linux tornano eseguibili.
+            for script in (ROOT_DIR / "start.sh", ROOT_DIR / "setup" / "setup.sh"):
+                if script.exists():
+                    script.chmod(script.stat().st_mode | 0o111)
 
         if target_version:
             VERSION_FILE.write_text(target_version.strip(), encoding="utf-8")

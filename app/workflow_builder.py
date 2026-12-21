@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from app.config import AppConfig
+from app.platform_utils import native_path
 
 
 def compute_h3_frame_length(duration_sec: float, fps: int = 24) -> int:
@@ -40,18 +41,18 @@ class H3WorkflowBuilder:
 
     def _models_root(self) -> Path:
         try:
-            cand = Path(self.cfg.model_assets.video_vae.path).parent.parent
+            cand = native_path(self.cfg.model_assets.video_vae.path).parent.parent
             if cand.is_dir():
                 return cand
         except Exception:
             pass
-        return Path(self.cfg.paths.default_models_dir)
+        return native_path(self.cfg.paths.default_models_dir)
 
     def _comfy_registry_dir(self) -> Path:
-        return Path(self.cfg.paths.install_dir) / "engine" / "ComfyUI" / "models_registry"
+        return native_path(self.cfg.paths.install_dir) / "engine" / "ComfyUI" / "models_registry"
 
     def _custom_nodes_dir(self) -> Path:
-        return Path(self.cfg.paths.install_dir) / "engine" / "ComfyUI" / "custom_nodes"
+        return native_path(self.cfg.paths.install_dir) / "engine" / "ComfyUI" / "custom_nodes"
 
     def _resolve_model_ref(
         self, subdirs: List[str], candidates: List[str]
@@ -62,7 +63,7 @@ class H3WorkflowBuilder:
         for name in candidates:
             if not name:
                 continue
-            cand_p = Path(name)
+            cand_p = native_path(name)
             if cand_p.is_absolute() and cand_p.is_file():
                 resolved_cand = cand_p.resolve()
                 for root in (reg_dir, m_root):
@@ -78,14 +79,14 @@ class H3WorkflowBuilder:
             for sd in subdirs:
                 reg_file = reg_dir / sd / name
                 if reg_file.exists():
-                    return reg_file, str(Path(name))
+                    return reg_file, str(native_path(name))
             for sd in subdirs:
                 base = m_root / sd
                 if not base.is_dir():
                     continue
                 direct = base / name
                 if direct.is_file():
-                    return direct, str(Path(name))
+                    return direct, str(native_path(name))
                 for p in base.rglob(leaf):
                     if p.is_file():
                         # ComfyUI su Windows indica i percorsi relativi con separatore OS ('\\'),
@@ -94,7 +95,7 @@ class H3WorkflowBuilder:
         return None
 
     def _load_catalog(self) -> Dict[str, Any]:
-        cat_path = Path(__file__).resolve().parent / "models_catalog.json"
+        cat_path = native_path(__file__).resolve().parent / "models_catalog.json"
         if cat_path.is_file():
             return json.loads(cat_path.read_text(encoding="utf-8"))
         return {}
@@ -107,7 +108,7 @@ class H3WorkflowBuilder:
     ) -> Dict[str, Any]:
         arch_mode_early = str(overrides.get("arch_mode") or "auto").strip().lower()
         if arch_mode_early == "char_swap":
-            tpl_path = Path(__file__).resolve().parent / "templates" / "h3_char_swap_api.json"
+            tpl_path = native_path(__file__).resolve().parent / "templates" / "h3_char_swap_api.json"
             cs_tpl = json.loads(tpl_path.read_text(encoding="utf-8"))
             src_video = str(overrides.get("source_video") or "").strip()
             if not src_video:
@@ -166,12 +167,12 @@ class H3WorkflowBuilder:
             slot_unet = "char_swap_unet_int8" if use_int8 else "char_swap_unet"
             unet_spec = getattr(self.cfg.model_assets, slot_unet, None)
             if unet_spec and unet_spec.path:
-                hit = self._resolve_model_ref(["diffusion_models", "unet"], [unet_spec.path, Path(unet_spec.path).name])
+                hit = self._resolve_model_ref(["diffusion_models", "unet"], [unet_spec.path, native_path(unet_spec.path).name])
                 if hit:
                     wf_cs["100"]["inputs"]["unet_name" if not use_int8 else "unet_name"] = hit[1]
             clip_spec = getattr(self.cfg.model_assets, "text_encoder", None)
             if clip_spec and clip_spec.path:
-                hit_clip = self._resolve_model_ref(["text_encoders", "clip"], [clip_spec.path, Path(clip_spec.path).name])
+                hit_clip = self._resolve_model_ref(["text_encoders", "clip"], [clip_spec.path, native_path(clip_spec.path).name])
                 if hit_clip:
                     wf_cs["101"]["inputs"]["clip_name"] = hit_clip[1]
                     if not str(hit_clip[1]).lower().endswith(".gguf"):
@@ -190,12 +191,12 @@ class H3WorkflowBuilder:
                         wf_cs["101"]["inputs"] = {"clip_name": hit_clip[1], "type": "minimax"}
             v_vae = getattr(self.cfg.model_assets, "video_vae", None)
             if v_vae and v_vae.path:
-                hit_v = self._resolve_model_ref(["vae"], [v_vae.path, Path(v_vae.path).name])
+                hit_v = self._resolve_model_ref(["vae"], [v_vae.path, native_path(v_vae.path).name])
                 if hit_v:
                     wf_cs["102"]["inputs"]["vae_name"] = hit_v[1]
             a_vae = getattr(self.cfg.model_assets, "audio_vae", None)
             if a_vae and a_vae.path:
-                hit_a = self._resolve_model_ref(["vae"], [a_vae.path, Path(a_vae.path).name])
+                hit_a = self._resolve_model_ref(["vae"], [a_vae.path, native_path(a_vae.path).name])
                 if hit_a:
                     wf_cs["103"]["inputs"]["vae_name"] = hit_a[1]
             if cs_warnings:
@@ -283,7 +284,7 @@ class H3WorkflowBuilder:
         prof_spec = profiles.get(profile)
         slot_name = prof_spec.slot if prof_spec else "unet_model"
         unet_spec = getattr(assets, slot_name, assets.unet_model)
-        unet_path = Path(overrides.get("unet_path") or unet_spec.path)
+        unet_path = native_path(overrides.get("unet_path") or unet_spec.path)
         unet_comfy_name = unet_path.name
 
         if effective_arch == "fl2va" and "fl2v" not in unet_path.name.lower():
@@ -295,7 +296,7 @@ class H3WorkflowBuilder:
                 fl2_candidates.append(std_spec.fl2va_asset)
             hit = self._resolve_model_ref(["diffusion_models", "unet"], fl2_candidates)
             if hit:
-                if prof_spec and getattr(prof_spec, "fl2va_asset", "") and hit[0].name != Path(prof_spec.fl2va_asset).name:
+                if prof_spec and getattr(prof_spec, "fl2va_asset", "") and hit[0].name != native_path(prof_spec.fl2va_asset).name:
                     warnings.append(f"FL2VA non presente per profilo '{profile}': fallback esplicito su '{hit[0].name}'.")
                 unet_path, unet_comfy_name = hit
             elif arch_mode == "fl2va" or len(staged_image_filenames) == 0:
@@ -327,7 +328,7 @@ class H3WorkflowBuilder:
         int4_path = getattr(getattr(assets, "text_encoder_int4", None), "path", None)
         if te_mode == "int4_convrot":
             int4_hit = (
-                self._resolve_model_ref(["text_encoders", "clip"], [str(int4_path), Path(int4_path).name])
+                self._resolve_model_ref(["text_encoders", "clip"], [str(int4_path), native_path(int4_path).name])
                 if int4_path
                 else None
             )
@@ -338,7 +339,7 @@ class H3WorkflowBuilder:
                 warnings.append("Text Encoder INT4 ConvRot non trovato su disco: fallback su NVFP4.")
         else:
             default_te_path = assets.text_encoder.path
-        clip_path = Path(overrides.get("text_encoder_path") or default_te_path)
+        clip_path = native_path(overrides.get("text_encoder_path") or default_te_path)
         te_device = overrides.get("text_encoder_device") or getattr(
             getattr(self.cfg, "rules", None), "text_encoder_device", "cpu"
         )
@@ -362,16 +363,16 @@ class H3WorkflowBuilder:
         # 3. Video & Audio VAE — fix B2/D5: centralizzato su video_vae_path -> video_vae_mode -> tier auto
         v_vae_mode = str(overrides.get("video_vae_mode") or "").strip().lower()
         if overrides.get("video_vae_path"):
-            v_vae_path = Path(str(overrides["video_vae_path"]))
+            v_vae_path = native_path(str(overrides["video_vae_path"]))
         elif v_vae_mode == "int8":
-            v_vae_path = Path("minimax_h3_video_vae_int8_convrot.safetensors")
+            v_vae_path = native_path("minimax_h3_video_vae_int8_convrot.safetensors")
         elif v_vae_mode == "fp16":
-            v_vae_path = Path("minimax_h3_video_vae_fp16.safetensors")
+            v_vae_path = native_path("minimax_h3_video_vae_fp16.safetensors")
         else:
             auto_vae = "minimax_h3_video_vae_fp16.safetensors" if (tier_key == "16gb" and qpreset in ("hq", "cinema")) else "minimax_h3_video_vae_int8_convrot.safetensors"
-            v_vae_path = Path(auto_vae)
-        a_vae_path = Path(overrides.get("audio_vae_path") or assets.audio_vae.path)
-        v_hit = self._resolve_model_ref(["vae"], [str(v_vae_path), v_vae_path.name, Path(assets.video_vae.path).name])
+            v_vae_path = native_path(auto_vae)
+        a_vae_path = native_path(overrides.get("audio_vae_path") or assets.audio_vae.path)
+        v_hit = self._resolve_model_ref(["vae"], [str(v_vae_path), v_vae_path.name, native_path(assets.video_vae.path).name])
         a_hit = self._resolve_model_ref(["vae"], [a_vae_path.name])
         wf["119"]["inputs"]["vae_name"] = v_hit[1] if v_hit else v_vae_path.name
         wf["120"]["inputs"]["vae_name"] = a_hit[1] if a_hit else a_vae_path.name
@@ -396,12 +397,12 @@ class H3WorkflowBuilder:
         turbo_spec = cat_data.get("turbo_loras", {}).get(f"{effective_arch}_{turbo_steps_hint}step") or {}
         turbo_candidates: List[str] = []
         if overrides.get("turbo_lora_path"):
-            turbo_candidates.append(Path(str(overrides["turbo_lora_path"])).name)
+            turbo_candidates.append(native_path(str(overrides["turbo_lora_path"])).name)
         if turbo_spec.get("filename"):
             turbo_candidates.append(turbo_spec["filename"])
         turbo_candidates.extend(turbo_spec.get("alt_filenames") or [])
-        if effective_arch == "ref2va" and Path(assets.turbo_lora.path).name not in turbo_candidates:
-            turbo_candidates.append(Path(assets.turbo_lora.path).name)
+        if effective_arch == "ref2va" and native_path(assets.turbo_lora.path).name not in turbo_candidates:
+            turbo_candidates.append(native_path(assets.turbo_lora.path).name)
 
         turbo_hit = self._resolve_model_ref(["loras"], turbo_candidates)
         if use_turbo and not turbo_hit:

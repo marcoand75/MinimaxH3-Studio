@@ -25,6 +25,7 @@ sys.path.insert(0, str(BASE_DIR))
 
 from app.asset_manager import AssetLinker  # noqa: E402
 from app.config import config_store  # noqa: E402
+from app.platform_utils import native_path  # noqa: E402  (config Windows letto anche su Linux)
 from app.workflow_builder import H3WorkflowBuilder, compute_h3_frame_length  # noqa: E402
 
 FAILURES = []
@@ -91,7 +92,7 @@ def main() -> int:
     check("builder: LoadImage 900 RNAME", wf["900"]["inputs"]["image"] == "ref_a.png")
     check("builder: 136.length valido (17k+5)", wf["136"]["inputs"]["length"] % 17 == 5 and wf["136"]["inputs"]["length"] <= 243)
     check("builder: 127 loader basename", Path(wf["127"]["inputs"]["unet_name"]).name ==
-          Path(cfg.model_assets.unet_model.path).name)
+          native_path(cfg.model_assets.unet_model.path).name)
     check("builder: 128 type minimax", wf["128"]["inputs"]["type"] == "minimax")
     check("builder: prompt iniettato in 138", wf["138"]["inputs"]["value"] == "prompt di test <Picture 1>")
     check("builder: 154 collegato a 126", wf["126"]["inputs"]["model"] == ["154", 0])
@@ -117,9 +118,9 @@ def main() -> int:
     wf_std = builder.build("x", ["r.png"], {"model_profile": "standard"})
     wf_fast = builder.build("x", ["r.png"], {"model_profile": "compact_w6a8"})
     check("builder: profilo standard usa unet_model",
-          Path(wf_std["127"]["inputs"]["unet_name"]).name == Path(cfg.model_assets.unet_model.path).name)
+          Path(wf_std["127"]["inputs"]["unet_name"]).name == native_path(cfg.model_assets.unet_model.path).name)
     check("builder: profilo compact_w6a8 usa unet_model_fast",
-          Path(wf_fast["127"]["inputs"]["unet_name"]).name == Path(cfg.model_assets.unet_model_fast.path).name)
+          Path(wf_fast["127"]["inputs"]["unet_name"]).name == native_path(cfg.model_assets.unet_model_fast.path).name)
 
     # build NF4 + Turbo LoRA => LoRA disattivata automaticamente
     wf_nf4 = builder.build("x", ["r.png"], {"use_turbo_lora": True, "unet_path": "M:\\models\\minimax-h3-ref2va-nf4.safetensors"})

@@ -6,8 +6,9 @@
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/marcoand75/MinimaxH3-Studio/blob/main/LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.12%2F3.13-3776AB)](https://python.org)
 [![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6)](https://microsoft.com/windows)
+[![Linux](https://img.shields.io/badge/Linux-x86__64%20%2B%20NVIDIA-FCC624)](docs/LINUX.md)
 
-Server applicativo stand-alone (Windows 10/11 x64) che incapsula un motore **Mini-ComfyUI headless**
+Server applicativo stand-alone (Windows 10/11 x64 e Linux x86_64 con GPU NVIDIA) che incapsula un motore **Mini-ComfyUI headless**
 dedicato al workflow **MiniMax H3 Reference-to-Video (`ref2va`)** con generazione audio stereo nativa,
 ed espone REST API + WebSocket per controllo remoto, coda job, telemetria e lifecycle dei modelli.
 
@@ -46,6 +47,9 @@ precompila i 5 slot, crea il venv isolato, installa le dipendenze (anche offline
 wheelhouse `wheels/`) e provisiona il motore. Su un'installazione esistente esegue
 l'**aggiornamento incrementale**: solo i file realmente cambiati, con backup di `config.json`.
 
+**Linux:** `./setup/setup.sh` e poi `./start.sh` — requisiti, opzioni e differenze in
+[`docs/LINUX.md`](docs/LINUX.md).
+
 ## Avvio rapido (dopo il setup)
 
 ```bat
@@ -59,6 +63,7 @@ stati rilevati si apre direttamente la Dashboard, altrimenti il **Setup Wizard**
 
 ```text
 ├── start.bat                 # entry-point Windows
+├── start.sh                  # entry-point Linux (vedi docs/LINUX.md)
 ├── config.json               # configurazione persistente (percorsi, asset singoli, rete)
 ├── AGENTS.md                 # regole operative per agenti/sviluppatori
 ├── docs/                     # ARCHITECTURE, API, MODELS, DEPLOYMENT, DECISIONS

@@ -8,6 +8,13 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Aggiunto
 
+- **Supporto Linux (x86_64 + GPU NVIDIA), con Windows invariato ([app/platform_utils.py](app/platform_utils.py), [start.sh](start.sh), [setup/setup.sh](setup/setup.sh), [docs/LINUX.md](docs/LINUX.md)):**
+  - Nuovo modulo `app/platform_utils.py` che concentra il codice dipendente dal sistema: interprete del venv (`Scripts\python.exe` / `bin/python`), avvio dei processi in background (`CREATE_NO_WINDOW` / gruppo di processi + `PR_SET_PDEATHSIG`), chiusura dell'albero dei processi, apertura cartelle (`os.startfile` / `xdg-open`), cartella iniziale del selettore file (`C:\` / home), percorsi Windows letti su Linux. Su Windows ogni funzione restituisce i valori di prima.
+  - `start.sh` (equivalente di `start.bat`: venv, dipendenze, finestra pywebview o browser con scelta della porta), `setup/setup.sh` (equivalente di `Setup.ps1`, con `--desktop` per `pywebview[qt]`) e lanciatore `packaging/linux/minimax-h3-studio.desktop` aggiunto al menu applicazioni.
+  - Auto-aggiornamento: il pacchetto viene scelto per sistema (`select_release_asset`): Windows continua a scaricare lo zip, Linux il nuovo `*-linux.tar.gz` (estrazione sicura, permessi degli script conservati).
+  - Build e CI: `tools/build_portable.sh`, job `package-linux` nel workflow di release (dopo quello Windows), CI su `windows-latest` e `ubuntu-latest`; `.gitattributes` mantiene LF per i file `.desktop`.
+  - Setup: cartelle modelli/custom node candidate tipiche di Linux (`~/ComfyUI/models`, `/opt/ComfyUI/models`); finestra desktop su Linux con conferma di chiusura nativa di pywebview.
+
 - **Durata video libera e "durata originale" (Step 3 · M4) ([app/ui/index.html](app/ui/index.html), [app/ui/static/i18n.json](app/ui/static/i18n.json), [app/workflow_builder.py](app/workflow_builder.py), [app/main.py](app/main.py)):**
   - Campo **Durata personalizzata (s)** accanto ai preset 5/10/15 s in tutti i template (1–15 s; Character Swap: 3,75 s → lunghezza del sorgente), con anteprima immediata di frame e secondi effettivi dopo l'arrotondamento di produzione `17n+5` a 24 fps; il budget tagli delle durate libere segue la fascia preset inferiore.
   - Template **Character Swap**: nuova opzione **Durata originale del video** (max `17n+5` ≤ frame reali del sorgente, cap 345 frame) che si riallinea automaticamente quando si sostituisce il video sorgente; `duration_mode` (`preset`/`custom`/`source`) salvato nel job, ripristinato da Storico e progetti.
@@ -28,6 +35,9 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Risolto
 
+- Riallineamento portabile di `config.json` (`_self_heal`): i percorsi relativi con `\` di un'installazione Windows diventavano `.../data\inputs` su Linux, e uno spostamento tra cartelle Linux non veniva riconosciuto.
+- Builder: i nomi dei file modello configurati con percorsi Windows (`D:\...\file.gguf`) ora vengono letti correttamente anche su Linux (es. switch a `CLIPLoaderGGUF`).
+- `tests/test_portable_update.py` confrontava la versione con `1.2.0` scritta fissa e falliva a ogni rilascio: ora usa `VERSION`.
 - **Arrotondamento frame UI ≠ motore:** `h3FrameCount` e `h3CalcCharSwapFrames` usavano il modulo JavaScript negativo e arrotondavano **per difetto** quando `raw % 17 > 5` (es. 6 s → 141 frame in UI contro 158 generati); ora replicano esattamente il nodo 131 / `compute_h3_frame_length` (per eccesso).
 - **Prompt allineati alla guida ufficiale MiniMax H3:** `subject_definitions` nel formato `<Picture N>: …`; `summary` con il tipo di task (`[reference generation]`, `+ keyframe completion`, `+ audio reuse/reference`); righe di retention `<Picture N> (appears in [Shot 1]): valore - testo` con soli valori ammessi (`reference` della scena → `partially_preserved`, stile → `attribute_transfer`, identità senza flag → `weak_reference`); shot successivi `[Shot N] At MM:SS.mmm, …` con tempi calcolati sulla durata reale; parlante `(S1)` nei dialoghi; M2 decide sempre la retention della scena. Preset della libreria convertiti al nuovo formato.
 - Template multi-shot: rimosso il marcatore duplicato `[Shot 1] [Shot 1]` nel `detailed_description`.

@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=MiniMax H3 Studio
+GenericName=AI Video Studio
+Comment=MiniMax H3 Studio & API Server (ComfyUI headless)
+Exec=@INSTALL_DIR@/start.sh
+Path=@INSTALL_DIR@
+Icon=@INSTALL_DIR@/app/ui/static/icon.svg
+Terminal=false
+Categories=AudioVideo;Video;Graphics;
+StartupNotify=true

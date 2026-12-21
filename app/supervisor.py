@@ -3,6 +3,8 @@
 Il processo figlio è associato a un Windows Job Object con
 JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE: se l'orchestratore termina (anche per crash),
 il kernel chiude l'intero albero dei processi e libera immediatamente la VRAM.
+Su Linux lo stesso risultato si ottiene con un gruppo di processi dedicato e
+PR_SET_PDEATHSIG (vedi app/platform_utils.py).
 """
 
 import asyncio
@@ -17,6 +19,12 @@ from typing import Callable, Optional
 import httpx
 
 from app.config import AppConfig
+from app.platform_utils import (
+    background_popen_kwargs,
+    start_script_name,
+    terminate_process_tree,
+    venv_python,
+)
 
 # Costanti Win32 per Job Object (chiusura istantanea al termine del padre)
 JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000
@@ -128,13 +136,13 @@ class ComfyEngineSupervisor:
                 return {"status": "ready", "pid": self.process.pid}
 
             install_dir = Path(self.cfg.paths.install_dir)
-            py_exe = install_dir / "runtime" / "venv" / "Scripts" / "python.exe"
+            py_exe = venv_python(install_dir)
             main_py = install_dir / "engine" / "ComfyUI" / "main.py"
 
             if not py_exe.exists():
                 self.status = "error"
                 raise FileNotFoundError(
-                    f"Runtime Python non trovato in {py_exe}. Eseguire start.bat."
+                    f"Runtime Python non trovato in {py_exe}. Eseguire {start_script_name()}."
                 )
             if not main_py.exists():
                 self.status = "error"
@@ -188,7 +196,9 @@ class ComfyEngineSupervisor:
             env.setdefault("TORCH_COMPILE_DISABLE", "1")
             env.setdefault("TORCHINDUCTOR_COMPILE_THREADS", "0")
 
-            creation_flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+            # Windows: CREATE_NO_WINDOW (+ Job Object sotto); Linux: gruppo di
+            # processi dedicato e SIGTERM al motore se l'orchestratore muore.
+            popen_kwargs = background_popen_kwargs()
             self.status = "starting"
             self.process = subprocess.Popen(
                 cmd,
@@ -198,7 +208,7 @@ class ComfyEngineSupervisor:
                 stderr=subprocess.STDOUT,
                 text=True,
                 bufsize=1,
-                creationflags=creation_flags,
+                **popen_kwargs,
             )
 
             if sys.platform == "win32" and self._job_handle:
@@ -229,11 +239,11 @@ class ComfyEngineSupervisor:
             self.status = "error"
             if self.process is not None:
                 try:
-                    self.process.terminate()
+                    terminate_process_tree(self.process)
                     await asyncio.to_thread(self.process.wait, 5)
                 except Exception:
                     try:
-                        self.process.kill()
+                        terminate_process_tree(self.process, force=True)
                         await asyncio.to_thread(self.process.wait, 3)
                     except Exception:
                         pass
@@ -251,11 +261,11 @@ class ComfyEngineSupervisor:
                 return {"status": "stopped"}
 
             self.status = "stopped"
-            proc.terminate()
+            terminate_process_tree(proc)
             try:
                 await asyncio.to_thread(proc.wait, 10)
             except subprocess.TimeoutExpired:
-                proc.kill()
+                terminate_process_tree(proc, force=True)
                 await asyncio.to_thread(proc.wait, 5)
 
             self.process = None
