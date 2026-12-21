@@ -30,6 +30,14 @@ Key, output e dati utente sono preservati (vedi `docs/INSTALLER.md`).
 **L'installer chiede privilegi di amministratore?**
 No: `PrivilegesRequired=lowest`, installazione in spazio utente.
 
+**Funziona con una scheda Intel Arc?**
+Dalla 1.4.1 c'è un supporto **sperimentale** per la serie B su Windows 11 con Python 3.13, mai provato
+su una scheda reale. Si attiva solo su richiesta con `setup\Setup.ps1 -Gpu intel`; chi usa NVIDIA non
+deve fare nulla. Requisiti e limiti in [`INTEL_ARC.md`](INTEL_ARC.md).
+
+**Funziona su Linux?**
+Sì, in modo sperimentale, con GPU NVIDIA: vedi [`LINUX.md`](LINUX.md).
+
 ## Uso
 
 **Il motore non si avvia ("motore non trovato").**
@@ -63,9 +71,9 @@ Scrivi nel prompt `embedding:minimaxh3_art_is_explosion` (nome file senza
 estensione). Gli embedding devono essere raggiungibili dalla libreria modelli
 puntata.
 
-**La UI non si apre / CDN non caricano.**
-La UI usa Tailwind e Alpine.js via CDN: la prima apertura richiede Internet.
-Il server API funziona comunque (curl/REST).
+**La UI richiede Internet?**
+No: l'interfaccia è interamente locale. Internet serve solo per installare il motore, scaricare i
+modelli, cercare aggiornamenti o usare un provider AI online.
 
 **Il job fallisce con errore sul nodo 136.**
 Cause tipiche: 0 reference o più di 9 (ne servono da 1 a 9), prompt vuoto,

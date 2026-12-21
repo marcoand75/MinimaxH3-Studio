@@ -1,116 +1,125 @@
-# MiniMax H3 Studio & API Server (English)
+# MiniMax H3 Studio
 
-Stand-alone Windows application server embedding a headless **Mini-ComfyUI**
-engine dedicated to the **MiniMax H3 Reference-to-Video (`ref2va`)** workflow
-with native stereo audio generation, exposing REST API + WebSocket for remote
-control, job queue, telemetry and model lifecycle.
+### Your PC becomes an AI video studio
 
-- **Web UI** (Setup Wizard + Dashboard + Studio) at `http://127.0.0.1:8000`
-- **REST API** documentation at `/docs` (FastAPI/OpenAPI)
-- **WebSocket** real-time events at `/ws/events`
+[![Release](https://img.shields.io/github/v/release/marcoand75/MiniMaxH3-Studio?label=release)](https://github.com/marcoand75/MiniMaxH3-Studio/releases/latest)
+[![CI](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6)](docs/INSTALLER.md)
+[![Linux](https://img.shields.io/badge/Linux-experimental-FCC624)](docs/LINUX.md)
+[![Intel Arc](https://img.shields.io/badge/Intel%20Arc%20B-experimental-0068B5)](docs/INTEL_ARC.md)
 
-> **New in 1.4.0 — Linux support (experimental):** a `*-linux.tar.gz` package for Linux x86_64 +
-> NVIDIA GPU is available. **It is still to be tested and verified on real hardware**; Windows
-> remains the main platform and is unchanged. Also since 1.3.2: free duration, real reference
-> video/audio and keyframes, a more accurate AI Prompt Director, and fixes for UI duration,
-> RIFE 60 fps and Character Swap — see [CHANGELOG.md](CHANGELOG.md).
+Bring a photo, an idea and a few clicks: MiniMax H3 Studio creates **videos with voice, music and sound
+effects**, right on your graphics card. No subscriptions, no credits to top up, no queues on someone else's
+servers.
 
-> Italiano: **[README.md](README.md)** · Guida utente: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)** · API: **[docs/API.md](docs/API.md)**
+**[⬇ Download the latest version](https://github.com/marcoand75/MinimaxH3-Studio/releases/latest)** ·
+[Official site](https://marcoand75.github.io/MinimaxH3-Studio/) ·
+[Illustrated guide (Italian)](docs/guide/index.md) ·
+[Italiano](README.md)
 
-## Quick start
+![The Studio: quality, duration, format and video enhancers](web/assets/img/06-studio-step4-parametri.webp)
 
-**Linux (x86_64 + NVIDIA, experimental — to be tested and verified):** run `./setup/setup.sh`, then `./start.sh` — see
-[docs/LINUX.md](docs/LINUX.md) (Italian) for requirements and options.
+## Why you'll like it
 
-**Windows:**
+- 🔒 **Everything stays home.** Photos, text and videos are processed and saved on your computer.
+- 💸 **Generate as much as you want.** No cost per video: the program is free and open source.
+- 🎮 **A gaming card is enough.** Optimised for 8 GB NVIDIA GPUs, and it adapts to your hardware.
+- 🔊 **Videos are born with sound.** Dialogue, music and stereo effects created together with the picture.
+- 🧭 **No expertise needed.** Six guided steps, in English and Italian, with a clear message if something is missing.
 
-```bat
-start.bat
-```
+## What you can create
 
-Or use the portable package / installer (see
-[docs/INSTALLER.md](docs/INSTALLER.md)): the setup asks for the destination
-folder, creates the isolated venv environment (offline from the bundled
-wheelhouse), auto-detects your model library on `M:` and performs the engine
-provisioning.
+| | |
+| --- | --- |
+| 🎬 **Scenes with your characters** | Combine people, objects and places from up to 9 photos. |
+| 🗣️ **Talking avatars** | Write the line and the character speaks it with lip-sync. |
+| 📱 **Reels and TikToks** | Vertical format, overlaid content and timed titles. |
+| 🎙️ **Interviews and podcasts** | Two avatars talking in the same scene. |
+| 🛍️ **Product ads** | Animated showcases and spec sheets starting from photos. |
+| 👗 **Outfit and style changes** | Transfer an outfit or a visual look to another subject. |
+| 🖼️ **Animated presentations** | 2 to 6 images turned into a single video. |
+| 🔁 **Character Swap** | Replace the lead in a video while keeping motion, framing and original audio. |
 
-## Structure
+## Everything in one app
 
-```text
-start.bat              Windows entry point (bootstrapper + uvicorn)
-config.json           persistent configuration (paths, per-slot assets, network)
-setup/Setup.ps1        portable setup with destination picker and upgrades
-app/                   orchestrator modules (see docs/ARCHITECTURE.md)
-app/templates/         H3 ref2va API graph template
-app/ui/index.html      full Web UI (Setup Wizard + Admin + Studio)
-docs/                  ARCHITECTURE, API, MODELS, INSTALLER, USER_GUIDE, BUILD, RELEASE, FAQ, DECISIONS
-tests/                 offline verification suites
-tools/, packaging/     build scripts and the Inno Setup installer
-runtime/, engine/      generated at setup (venv, Mini-ComfyUI engine) — gitignored
-```
+**📚 Library.** Save characters, objects and scenes with multiple photos, audio and a description. Search by
+name and bring them into the Studio with a click: each slot only offers the right kind of asset.
 
-`runtime/`, `engine/ComfyUI/` (installed content) and `outputs/` are not
-versioned: they are regenerated by the bootstrap or on first run.
+**📁 Projects.** Images, settings and text stay together. Reopen your work anytime, or export and import it as
+a `.zip` file.
 
-## Models (direct reference, zero duplication)
+**🕘 History.** Every video is there with its preview and settings: watch it, download it, load it back into
+the Studio or generate it again.
 
-All five model files are referenced by absolute path from `M:\ComfyUI_windows_portable\ComfyUI\models`
-(never copied or moved). Per-slot files are hot-swappable via UI/API; `.gguf`
-files automatically switch the loaders to `UnetLoaderGGUF`/`CLIPLoaderGGUF`.
-Details in [docs/MODELS.md](docs/MODELS.md).
+**🎨 Direction.** Choose visual style, camera moves, lighting, music, dialogue and a duration from 1 to 15
+seconds. 14 quick presets get you started right away.
 
-## Key endpoints
+**✨ An AI assistant, if you want one.** It describes your photos and writes the prompt for you. It works with
+local models (Ollama, LM Studio) or an online service of your choice, and stays off until you enable it.
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| `GET` | `/api/v1/engine/status` | engine status + GPU/VRAM/RAM telemetry |
-| `POST` | `/api/v1/engine/start` \| `stop` \| `restart` | engine lifecycle |
-| `POST` | `/api/v1/models/unload` | unload weights (keeps server) |
-| `POST` | `/api/v1/models/preload` | preload UNet/CLIP/VAE |
-| `GET`/`PUT` | `/api/v1/models/assets` | read/update per-slot file paths |
-| `POST` | `/api/v1/generate` | async job (202) — 1..9 reference images |
-| `POST` | `/api/v1/generate/sync` | synchronous job (payload or MP4 stream) |
-| `GET` | `/api/v1/jobs` / `/api/v1/jobs/{id}` | job queue and status |
-| `GET` | `/api/v1/outputs/{filename}` | MP4 download/stream |
-| `GET`/`PATCH` | `/api/v1/config` | configuration |
-| `GET` | `/api/v1/fs/browse` | directory browser for the file picker |
-| `WS` | `/ws/events` | telemetry 2s, engine logs, job/download progress |
+**🚀 Finishing touches.** Double the resolution and make motion smoother, at 48 or 60 fps. The original always
+stays safe next to the enhanced version.
 
-Full contract: [docs/API.md](docs/API.md).
+**📊 Always in control.** Preview while generating, job queue, live memory usage and model downloads from the
+app.
 
-## AI assistant (optional)
+**🔄 Worry-free updates.** The app finds new versions and updates itself, keeping settings, library and
+projects.
 
-Disabled by default. Enable **AIMODE** in Settings and configure an
-OpenAI-compatible provider (Ollama, OpenAI, LM Studio, vLLM) with a chat model
-and, for image descriptions, a vision model. The AI then describes photos with
-the vision model and improves single fields or the complete prompt, always
-receiving the full scene context (setting, camera, lights, style, music,
-action, dialogue and the description of every reference with its role) so the
-generated text never contradicts the content passed to the generator.
+| Style and direction | Review before generating |
+| :---: | :---: |
+| ![Style and direction](web/assets/img/07-studio-step5-stile.webp) | ![Review](web/assets/img/08-studio-step6-review.webp) |
 
-Guides: [docs/guide/index.md](docs/guide/index.md) ·
-[docs/FAQ.md](docs/FAQ.md#assistente-ai)
+## Six steps, one video
 
-## Character Swap (Viggle Remake GGUF) & Global Post-Processing (v1.3.0)
+**1.** Pick what to create → **2.** Add your photos → **3.** Set duration and references → **4.** Choose
+quality and format → **5.** Style the scene → **6.** Review and generate.
 
-- **Character Swap (`T11_character_swap`):** replaces the subject in a source video while preserving camera framing, motion, environment, and the original audio track using `viggle_remake_swap-Q4_K_M.gguf` (14.3 GB, 8 GB VRAM friendly) and `ComfyUI-Viggle-Remake` (`RemakeConditioning`, `RemakeKeyframeUntil`, `RemakeNoise`).
-  - Upload `<Video 1>` (minimum 90 frames / 3.75 s at 24 fps, $17n+5$ rule) plus `ref_1` target character (required) and optional `ref_2` outfit/props and `ref_3` environment. Attached videos are persisted inside saved projects (`assets/`).
-  - Uses official Viggle Remake `ManualSigmas`, optional `pins` (`""` / `"0"`), and dedicated 6-section `[video editing + character replacement]` prompt generation (both local composer and AI Assistant).
-- **Global Post-Processing (Decoupled Pass 2 · Dual-Output):** works across `Ref2VA`, `FL2VA`, and `Character Swap`, and can also be triggered on-demand from History.
-  - After Pass 1 saves `{job_id}_original.mp4`, the worker sends `POST /free` to ComfyUI to clear VRAM and runs **Upscale 2x (`RealESRGAN_x2plus.pth`)** and/or **RIFE Frame Interpolation (`rife49.pth`, 48/60 fps)** producing `{job_id}_enhanced.mp4`.
-  - Runs inside the same single-GPU FIFO queue (`upscaling` status, live progress bar, cancel support), with side-by-side preview in History, delete-with-confirm for the enhanced video, and Dual-Output ZIP export (`/api/v1/jobs/{id}/export`).
-- **Desktop UX:** `start.bat` detaches `pythonw -m app.desktop` and closes the DOS window immediately (`MiniMaxH3Studio.vbs` launches with zero console flash), and closing the desktop window always asks for confirmation.
+## Where it runs
+
+| Platform | Status |
+| --- | --- |
+| **Windows 10/11 + NVIDIA** (8 GB VRAM recommended) | ✅ Main platform |
+| **Linux x86_64 + NVIDIA** | 🧪 Experimental, to be verified on real hardware · [guide (Italian)](docs/LINUX.md) |
+| **Windows 11 + Intel Arc B series** (B570, B580, Pro B50/B60/B70) | 🧪 Experimental, never tested on a real card · [guide (Italian)](docs/INTEL_ARC.md) |
+
+Do you have an Arc B card or a Linux PC? Your test is valuable:
+[tell us how it went](https://github.com/marcoand75/MinimaxH3-Studio/issues).
+
+## Get started
+
+1. Install [Python](https://www.python.org/downloads/) 3.12 or 3.13 (Intel Arc requires 3.13).
+2. [Download the portable package](https://github.com/marcoand75/MinimaxH3-Studio/releases/latest) and extract
+   it wherever you like.
+3. Open PowerShell in that folder and run the guided setup:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File setup\Setup.ps1
+   ```
+
+4. Launch `start.bat` and follow the six steps.
+
+The engine and the AI models are downloaded separately and take tens of GB. If you already have them, the app
+uses them where they are, without copying. Once installed, you can generate without Internet too.
+
+On Linux: `./setup/setup.sh`, then `./start.sh`. With Intel Arc, add `-Gpu intel` to the setup command.
+
+## Learn more
+
+| I want to… | Read |
+| --- | --- |
+| install or update | [Installation](docs/INSTALLER.md) · [Linux](docs/LINUX.md) · [Intel Arc](docs/INTEL_ARC.md) |
+| learn how to use it | [Guide by screen](docs/guide/index.md) · [Full guide](docs/USER_GUIDE.md) · [FAQ](docs/FAQ.md) |
+| see what's new | [Changelog](CHANGELOG.md) · [Roadmap](docs/ROADMAP.md) |
+| automate it (n8n, scripts, apps) | [REST and WebSocket API](docs/API.md) |
+| understand how it works | [Technical overview](docs/TECHNICAL.en.md) · [Architecture](docs/ARCHITECTURE.md) · [Models](docs/MODELS.md) |
+| build or contribute | [Build](docs/BUILD.md) · [Release](docs/RELEASE.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) |
+
+Most of the documentation is in Italian.
 
 ## License
 
-Orchestrator code: **MIT** (see [LICENSE](LICENSE)). Third-party components and
-model licenses: [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).
-
-## Badges
-
-[![CI](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/ci.yml/badge.svg)](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/ci.yml)
-[![Docs](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/pages.yml/badge.svg)](https://github.com/marcoand75/MiniMaxH3-Studio/actions/workflows/pages.yml)
-[![Release](https://img.shields.io/github/v/release/marcoand75/MiniMaxH3-Studio?label=release)](https://github.com/marcoand75/MiniMaxH3-Studio/releases/latest)
-[![License](https://img.shields.io/github/license/marcoand75/MiniMaxH3-Studio)](https://github.com/marcoand75/MiniMaxH3-Studio/blob/main/LICENSE)
-[![Python](https://img.shields.io/badge/Python-3.12%2F3.13-3776AB)](https://python.org)
-[![Windows](https://img.shields.io/badge/Windows-10%2F11-0078D6)](https://microsoft.com/windows)
+The program is released under the **[MIT](LICENSE)** license. The AI models have their own licenses: check
+them before any commercial use ([details](THIRD-PARTY-NOTICES.txt)). Only use images, voices and videos you
+have the rights or consent to use.

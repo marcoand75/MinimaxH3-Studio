@@ -18,10 +18,10 @@ destinazione, crea l'ambiente indipendente, sincronizza i modelli puntati a
 
 ```powershell
 # 1. estrai il pacchetto, es. in C:\MiniMaxH3-Studio
-Expand-Archive .\MiniMaxH3-Studio-1.0.0-portable.zip -DestinationPath C:\MiniMaxH3-Studio
+Expand-Archive .\MiniMaxH3-Studio-1.4.1-portable.zip -DestinationPath C:\MiniMaxH3-Studio
 
 # 2. (opzionale, installazione offline) estrai il wheelhouse
-Expand-Archive .\MiniMaxH3-Studio-1.0.0-wheels.zip -DestinationPath C:\MiniMaxH3-Studio\wheels
+Expand-Archive .\MiniMaxH3-Studio-1.4.1-wheels.zip -DestinationPath C:\MiniMaxH3-Studio\wheels
 
 # 3. avvia il setup (scegli destinazione, modelli, cartelle)
 powershell -ExecutionPolicy Bypass -File C:\MiniMaxH3-Studio\setup\Setup.ps1

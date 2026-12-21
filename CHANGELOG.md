@@ -6,6 +6,8 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+## [1.4.1] — 2026-12-21
+
 ### Aggiunto
 
 - **Supporto Intel Arc serie B, sperimentale e solo su richiesta ([app/gpu_backend.py](app/gpu_backend.py), [docs/INTEL_ARC.md](docs/INTEL_ARC.md), issue #10):** mai provato su una scheda Intel reale. Il backend predefinito resta `cuda` e il percorso NVIDIA è invariato.
@@ -14,11 +16,19 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   - Rilevamento della scheda, limiti prudenti della fascia 8 GB sotto i 20 GB di VRAM, DynamicVRAM attivo, telemetria VRAM letta dal motore, riavvio automatico dopo la perdita del dispositivo.
   - Grafi senza nodi H3-Optimizations; Character Swap con modello INT8.
 - **Test [tests/test_gpu_backend.py](tests/test_gpu_backend.py):** fissano comandi di installazione, argomenti del motore, profilo hardware e grafo NVIDIA della 1.4.0.
+- **Panoramica tecnica ([docs/TECHNICAL.md](docs/TECHNICAL.md), [docs/TECHNICAL.en.md](docs/TECHNICAL.en.md)):** struttura, slot modello ed endpoint, prima nel README.
+
+### Modificato
+
+- **README italiano e inglese** riscritti come presentazione delle funzionalità, con linguaggio non tecnico.
+- **Home del sito** ([web/index.html](web/index.html)) allineata al nuovo README: cosa si può creare, funzioni dell'app, piattaforme supportate. Pagine Download, Installazione e Documentazione aggiornate con Intel Arc.
 
 ### Risolto
 
 - **Nuove installazioni bloccate sul download di H3-Optimizations ([app/config.py](app/config.py)):** l'indirizzo configurato non era accessibile pubblicamente; ora punta a `Zironic/H3-Optimizations`. Chi copia i custom node da una libreria locale non era interessato.
 - **`setup\Setup.ps1` ([setup/Setup.ps1](setup/Setup.ps1)):** il setup si fermava con un errore se la cartella di destinazione non esisteva ancora; ora la crea. Corretto anche il messaggio con la versione di Python.
+- **Documentazione e sito:** la FAQ indicava una UI dipendente da CDN, che invece è locale; la pagina Installazione elencava PyTorch e xformers nel pacchetto offline, che contiene solo le dipendenze dell'app; rimossa la stima «Installazione 5 min».
+- **Menu del sito su schermi stretti:** Installazione, Documentazione e GitHub restavano fuori dal menu a scomparsa e allargavano la pagina oltre lo schermo.
 
 ## [1.4.0] — 2026-12-21
 

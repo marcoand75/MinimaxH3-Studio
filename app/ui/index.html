@@ -212,7 +212,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
     <img class="boot-logo" src="/static/icon.svg" alt="" width="76" height="76"/>
     <div class="boot-title">MiniMax H3 Studio</div>
     <div class="boot-sub" data-i18n="ui2.boot_sub">Reference-to-Video &middot; Audio Stereo</div>
-    <div class="boot-ver" id="boot-ver">v1.4.0</div>
+    <div class="boot-ver" id="boot-ver">v1.4.1</div>
     <div class="boot-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="boot-bar"><div id="boot-fill"></div></div>
     <div class="boot-status" id="boot-status" data-i18n="ui2.boot_starting">Avvio&hellip;</div>
     <div class="boot-error" id="boot-error" role="alert"></div>
@@ -227,7 +227,7 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <div class="title-main">MiniMax H3 Studio</div>
 <div class="title-sub" data-i18n="app.subtitle">Reference-to-Video · Audio Stereo</div>
 </div>
-<span class="version-chip" id="app-version">v1.4.0</span>
+<span class="version-chip" id="app-version">v1.4.1</span>
 <a class="brand-credit" href="https://github.com/marcoand75/MiniMaxH3-Studio" target="_blank" rel="noopener noreferrer" data-i18n-title="brand.repo_title" title="Autore: marcoand75 · Repository GitHub MiniMaxH3-Studio">
 <svg class="brand-gh-icon" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
 <span class="brand-credit-author">marcoand75</span><span class="brand-credit-sep">/</span><span class="brand-credit-repo">MiniMaxH3-Studio</span>
@@ -1967,7 +1967,7 @@ function stageClass(stageId){ var j=state.activeJob; if(!j) return 'pending'; va
 function jobSamples(){ var j=state.activeJob; return (j&&j.samples)?j.samples:[]; }
 function drawSpark(){ var c=document.getElementById('spark'); if(!c) return; var dpr=window.devicePixelRatio||1; var w=c.clientWidth||c.width/dpr; var h=c.clientHeight||c.height/dpr; c.width=w*dpr; c.height=h*dpr; var ctx=c.getContext('2d'); ctx.scale(dpr,dpr); var s=jobSamples(); var left=40, right=10, top=10, bottom=16; var iw=w-left-right, ih=h-top-bottom; ctx.clearRect(0,0,w,h); var cs=getComputedStyle(document.documentElement); var gridColor=cs.getPropertyValue('--chart-grid').trim(); var axisColor=cs.getPropertyValue('--border-subtle').trim()||gridColor; var areaA=cs.getPropertyValue('--chart-area-1').trim(); var areaB=cs.getPropertyValue('--chart-area-2').trim(); var pointStroke=cs.getPropertyValue('--bg-canvas').trim(); if(!gridColor||!areaA||!areaB) return; ctx.strokeStyle=gridColor; ctx.lineWidth=1; for(var k=1;k<4;k++){ var y=top+ih*k/4; ctx.beginPath(); ctx.moveTo(left,y); ctx.lineTo(left+iw,y); ctx.stroke(); } if(!s.length){ ctx.beginPath(); ctx.moveTo(left,top+ih); ctx.lineTo(left+iw,top+ih); ctx.strokeStyle=axisColor; ctx.stroke(); return; } var vramData=s.map(function(x){return x.vram_mb||0;}); var ramData=s.map(function(x){return (x.ram_gb||0)*1024;}); var maxV=Math.max.apply(null,vramData.concat(ramData)); if(maxV<=0) maxV=1; var ramp=ctx.createLinearGradient(0,0,0,h); ramp.addColorStop(0,areaA); ramp.addColorStop(1,areaB); ctx.fillStyle=ramp; ctx.fillRect(left,top,iw,ih); ctx.beginPath(); ctx.moveTo(left+iw,top+ih); ctx.lineTo(left+iw,top); ctx.lineTo(left,top); ctx.strokeStyle=axisColor; ctx.stroke(); var vrColor=cs.getPropertyValue('--app-spark-vram').trim(); var rmColor=cs.getPropertyValue('--app-spark-ram').trim(); if(!vrColor||!rmColor) return; function drawLine(data,color){ ctx.beginPath(); ctx.strokeStyle=color; ctx.lineWidth=2; ctx.lineCap='round'; ctx.lineJoin='round'; for(var i=0;i<data.length;i++){ var x=left+(i/(Math.max(1,data.length-1)))*iw; var y=top+ih*(1-data[i]/maxV); if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y); } ctx.stroke(); } drawLine(vramData,vrColor); drawLine(ramData,rmColor); var last=s[s.length-1]; if(last){ var lx=left+iw; var lyV=top+ih*(1-(last.vram_mb||0)/maxV); var lyR=top+ih*(1-((last.ram_gb||0)*1024)/maxV); ctx.beginPath(); ctx.arc(lx,lyV,4,0,Math.PI*2); ctx.fillStyle=vrColor; ctx.fill(); ctx.strokeStyle=pointStroke; ctx.lineWidth=1; ctx.stroke(); ctx.beginPath(); ctx.arc(lx,lyR,4,0,Math.PI*2); ctx.fillStyle=rmColor; ctx.fill(); ctx.strokeStyle=pointStroke; ctx.stroke(); } }
 async function pollStatus(){ try{ var r=await api('/api/v1/engine/status'); if(r.ok){ state.status=await r.json(); renderHeader(); renderStatusBar(); } }catch(_){} }
-async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.config=await r.json(); loadCatalogUI(); var verTxt='v'+(state.config.app_version||'1.4.0'); document.getElementById('app-version').textContent=verTxt; var bv=document.getElementById('boot-ver'); if(bv) bv.textContent=verTxt; state.previewEnabled=!!(state.config.preview&&state.config.preview.enabled); if(state.config.rules){ state.rules=Object.assign({},state.rules,state.config.rules); state.rules.ref_resize=Object.assign({enabled:true,max_megapixels:1.0},state.config.rules.ref_resize||{}); }
+async function loadConfig(){ var r=await api('/api/v1/config'); if(r.ok){ state.config=await r.json(); loadCatalogUI(); var verTxt='v'+(state.config.app_version||'1.4.1'); document.getElementById('app-version').textContent=verTxt; var bv=document.getElementById('boot-ver'); if(bv) bv.textContent=verTxt; state.previewEnabled=!!(state.config.preview&&state.config.preview.enabled); if(state.config.rules){ state.rules=Object.assign({},state.rules,state.config.rules); state.rules.ref_resize=Object.assign({enabled:true,max_megapixels:1.0},state.config.rules.ref_resize||{}); }
 document.body.classList.toggle('aimode-on',!!(state.config.ai&&state.config.ai.aimode)); if(!state.config.setup_completed) setTab('settings','hardware'); fillModelSelect(); renderEngineForm(); renderAssetsForm(); renderSetup(); } }
 function h3RefreshPromptLibLang(){
   var lib=state.promptLibrary;
@@ -3475,8 +3475,8 @@ function renderAbout(){
   var specs=Array.isArray(t('about.specs_items'))?t('about.specs_items'):[];
   var rawDocs=(I18N&&I18N.about&&Array.isArray(I18N.about.docs_links))?I18N.about.docs_links:[];
   var docs=rawDocs.map(function(d){ return {file:d.file,label:d[LANG]||d.it||d.en||d.file}; });
-  var appVer=state.config.app_version||'1.4.0';
-  var libVer=lib.version||'1.4.0';
+  var appVer=state.config.app_version||'1.4.1';
+  var libVer=lib.version||'1.4.1';
   var engSt=t('top.engine_'+(state.status.engine_status||'stopped'));
   var html='<div class="about-shell">';
   html+='<div class="about-hero"><div class="about-hero-main"><div class="about-hero-icon">H3</div><div><h3 class="about-hero-title">'+esc(t('about.title'))+'</h3><p class="about-hero-sub">'+esc(t('about.intro'))+'</p></div></div>';

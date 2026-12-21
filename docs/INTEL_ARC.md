@@ -1,5 +1,7 @@
 # Intel Arc (sperimentale)
 
+Disponibile dalla versione **1.4.1**.
+
 > **Stato: sperimentale, mai provato su una scheda Intel reale.** L'installazione e la
 > generazione sono state verificate solo con test automatici. Il percorso NVIDIA resta quello
 > predefinito e non cambia.
