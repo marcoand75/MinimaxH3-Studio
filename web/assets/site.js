@@ -829,11 +829,12 @@ function renderGitHubRelease(rel) {
   const installerExe = assets.find((a) => /\.exe$/i.test(a.name));
   const wheels = assets.find((a) => /wheels.*\.zip$/i.test(a.name));
   const secondaryAsset = installerExe || wheels;
+  const linuxAsset = assets.find((a) => /linux.*\.tar\.gz$/i.test(a.name));
 
   document.querySelectorAll('[data-gh-release="kicker"]').forEach((el) => {
     el.textContent = LANG === 'en'
-      ? `Version ${ver} · Windows 10/11 x64`
-      : `Versione ${ver} · Windows 10/11 x64`;
+      ? `Version ${ver} · Windows 10/11 x64${linuxAsset ? ' · Linux (experimental)' : ''}`
+      : `Versione ${ver} · Windows 10/11 x64${linuxAsset ? ' · Linux (sperimentale)' : ''}`;
   });
 
   document.querySelectorAll('[data-gh-release="badge"]').forEach((el) => {
@@ -867,6 +868,18 @@ function renderGitHubRelease(rel) {
           ? `⬇ Offline wheels (.zip${sz ? ' · ' + sz : ''})`
           : `⬇ Dipendenze offline (wheels.zip${sz ? ' · ' + sz : ''})`;
       }
+    } else if (rel.html_url) {
+      el.setAttribute('href', rel.html_url);
+    }
+  });
+
+  document.querySelectorAll('[data-gh-release="linux"]').forEach((el) => {
+    if (linuxAsset?.browser_download_url) {
+      el.setAttribute('href', linuxAsset.browser_download_url);
+      const sz = formatBytesMb(linuxAsset.size);
+      el.textContent = LANG === 'en'
+        ? `⬇ Linux (.tar.gz${sz ? ' · ' + sz : ''}, experimental)`
+        : `⬇ Linux (.tar.gz${sz ? ' · ' + sz : ''}, sperimentale)`;
     } else if (rel.html_url) {
       el.setAttribute('href', rel.html_url);
     }

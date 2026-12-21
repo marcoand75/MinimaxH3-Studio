@@ -19,6 +19,12 @@ ed espone REST API + WebSocket per controllo remoto, coda job, telemetria e life
   installazione offline dal wheelhouse) e **aggiornamento incrementale** che preserva
   configurazioni e dati utente — [`docs/INSTALLER.md`](docs/INSTALLER.md)
 
+> **Novità 1.4.0 — supporto Linux (sperimentale):** disponibile il pacchetto `*-linux.tar.gz` per
+> Linux x86_64 + GPU NVIDIA. **È ancora da testare e verificare su hardware reale**: Windows resta
+> la piattaforma principale e non cambia. Dalla 1.3.2 anche durata libera, reference video/audio e
+> keyframe realmente usati dal modello, Prompt Director AI più preciso e correzioni su durata UI,
+> RIFE 60 fps e Character Swap — vedi [`CHANGELOG.md`](CHANGELOG.md).
+
 > **English version:** [`README.en.md`](README.en.md) · **Sito ufficiale:** https://marcoand75.github.io/MinimaxH3-Studio/
 
 ## Anteprima interfaccia
@@ -47,8 +53,8 @@ precompila i 5 slot, crea il venv isolato, installa le dipendenze (anche offline
 wheelhouse `wheels/`) e provisiona il motore. Su un'installazione esistente esegue
 l'**aggiornamento incrementale**: solo i file realmente cambiati, con backup di `config.json`.
 
-**Linux:** `./setup/setup.sh` e poi `./start.sh` — requisiti, opzioni e differenze in
-[`docs/LINUX.md`](docs/LINUX.md).
+**Linux (sperimentale, da testare e verificare):** `./setup/setup.sh` e poi `./start.sh` — requisiti,
+opzioni e differenze in [`docs/LINUX.md`](docs/LINUX.md). Segnala eventuali problemi su GitHub.
 
 ## Avvio rapido (dopo il setup)
 

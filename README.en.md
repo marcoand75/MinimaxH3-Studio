@@ -9,11 +9,17 @@ control, job queue, telemetry and model lifecycle.
 - **REST API** documentation at `/docs` (FastAPI/OpenAPI)
 - **WebSocket** real-time events at `/ws/events`
 
+> **New in 1.4.0 — Linux support (experimental):** a `*-linux.tar.gz` package for Linux x86_64 +
+> NVIDIA GPU is available. **It is still to be tested and verified on real hardware**; Windows
+> remains the main platform and is unchanged. Also since 1.3.2: free duration, real reference
+> video/audio and keyframes, a more accurate AI Prompt Director, and fixes for UI duration,
+> RIFE 60 fps and Character Swap — see [CHANGELOG.md](CHANGELOG.md).
+
 > Italiano: **[README.md](README.md)** · Guida utente: **[docs/USER_GUIDE.md](docs/USER_GUIDE.md)** · API: **[docs/API.md](docs/API.md)**
 
 ## Quick start
 
-**Linux (x86_64 + NVIDIA):** run `./setup/setup.sh`, then `./start.sh` — see
+**Linux (x86_64 + NVIDIA, experimental — to be tested and verified):** run `./setup/setup.sh`, then `./start.sh` — see
 [docs/LINUX.md](docs/LINUX.md) (Italian) for requirements and options.
 
 **Windows:**

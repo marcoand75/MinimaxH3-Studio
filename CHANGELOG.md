@@ -6,6 +6,10 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-12-21
+
+> **Linux è una novità di questa versione ed è ancora da testare e verificare** su hardware reale: il codice e la CI sono pronti, ma setup, motore e generazione non sono ancora stati provati su una macchina Linux con GPU NVIDIA. Windows resta la piattaforma principale e il suo comportamento è invariato.
+
 ### Aggiunto
 
 - **Supporto Linux (x86_64 + GPU NVIDIA), con Windows invariato ([app/platform_utils.py](app/platform_utils.py), [start.sh](start.sh), [setup/setup.sh](setup/setup.sh), [docs/LINUX.md](docs/LINUX.md)):**
@@ -48,6 +52,8 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 - Documentazione: tag `<Picture N>` al posto di `<Image N>` in API/FAQ/guida, limiti frame applicati per fascia VRAM in `docs/RULES.md`, M1/M3, RIFE e Character Swap descritti in `docs/guide/studio.md`.
 - Prompt composer: i tempi dei cambi di focus prodotto usano la durata effettiva di produzione (`17n+5`) invece del valore digitato.
 - Documentazione Studio: descrizione M1–M4 corretta (M1 keyframe, M2 ambiente, M3 audio/motion, M4 durata e tagli).
+- Test: `tests/test_platform_utils.py` aveva due asserzioni valide solo su Linux (percorsi con `/`) che fallivano su Windows; ora sono indipendenti dal sistema.
+- Sito e documentazione: Linux indicato come piattaforma sperimentale, pulsante di download del pacchetto `*-linux.tar.gz` nella pagina Download, versione della UI allineata a 1.4.0.
 
 ## [1.3.2] — 2026-12-18
 

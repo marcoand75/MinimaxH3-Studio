@@ -3,6 +3,12 @@
 MiniMax H3 Studio gira anche su Linux x86_64 con GPU NVIDIA. L'applicazione è la
 stessa della versione Windows: cambiano solo gli script di avvio e di setup.
 
+!!! warning "Supporto sperimentale"
+    Il supporto Linux è stato introdotto nella 1.4.0 ed è **ancora da testare e verificare**
+    su hardware reale (la CI esegue test offline e controllo degli script, ma non una
+    generazione completa). Se trovi un problema aprilo su GitHub indicando distribuzione,
+    driver NVIDIA e il log in `runtime/`.
+
 ## Requisiti
 
 | Componente | Note |

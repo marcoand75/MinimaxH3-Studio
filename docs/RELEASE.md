@@ -37,6 +37,9 @@ Il push del tag attiva `.github/workflows/release.yml` nel repository:
 4. crea la GitHub Release con le note `docs/RELEASE_NOTES/<v>.md` e carica:
    - `MiniMaxH3-Studio-<v>-portable.zip`
    - `MiniMaxH3-Studio-<v>-wheels.zip`
+5. il job `package-linux` (dopo quello Windows) esegue i test su Ubuntu, costruisce
+   `tools/build_portable.sh --with-wheelhouse` e aggiunge alla stessa release
+   `MiniMaxH3-Studio-<v>-linux.tar.gz`.
 
 L'installer `.exe` (Inno Setup) si builda in locale con
 `pwsh tools/build_installer.ps1 -WithWheelhouse` e si allega manualmente alla

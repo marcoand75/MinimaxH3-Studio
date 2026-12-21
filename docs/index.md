@@ -9,6 +9,7 @@ principale è nel repository su
 | Se... | Vai a |
 | --- | --- |
 | vuoi **installare** o **aggiornare** | [Installazione e aggiornamento](INSTALLER.md) |
+| usi **Linux** (sperimentale, da testare e verificare) | [Installazione su Linux](LINUX.md) |
 | vuoi **usare** la UI con screenshot | [Guida utente](guide/index.md) |
 | vuoi la **guida completa** in testo | [Guida utente](USER_GUIDE.md) |
 | integri il server da script/n8n | [Riferimento API](API.md) |
@@ -21,7 +22,7 @@ principale è nel repository su
 
 ## In sintesi
 
-Server applicativo Windows (FastAPI) che incapsula un motore **Mini-ComfyUI
+Server applicativo Windows e Linux (FastAPI; il supporto Linux è nuovo in 1.4.0 e ancora da testare e verificare) che incapsula un motore **Mini-ComfyUI
 headless** dedicato al workflow MiniMax H3 Reference-to-Video con audio stereo
 nativo:
 

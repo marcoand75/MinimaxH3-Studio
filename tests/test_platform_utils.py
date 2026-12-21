@@ -98,7 +98,8 @@ class NativePathTest(unittest.TestCase):
 
     def test_posix_path_untouched(self) -> None:
         with mock.patch.object(pu, "IS_WINDOWS", False):
-            self.assertEqual(str(pu.native_path("/a/b/c.safetensors")), "/a/b/c.safetensors")
+            # as_posix(): su Windows ``Path`` resta WindowsPath e userebbe ``\\``.
+            self.assertEqual(pu.native_path("/a/b/c.safetensors").as_posix(), "/a/b/c.safetensors")
 
     def test_split_path_parts(self) -> None:
         self.assertEqual(pu.split_path_parts("data\\inputs/x"), ["data", "inputs", "x"])
@@ -147,7 +148,9 @@ class SelfHealTest(unittest.TestCase):
         self.assertEqual(paths.install_dir, str(CFG_BASE))
         self.assertEqual(paths.input_staging_dir, str(CFG_BASE / "data" / "inputs"))
         self.assertEqual(paths.output_dir, str(CFG_BASE / "outputs"))
-        self.assertNotIn("\\", paths.input_staging_dir.replace(str(CFG_BASE), ""))
+        if os.name != "nt":
+            # Solo su Linux/macOS: su Windows il separatore nativo è proprio ``\\``.
+            self.assertNotIn("\\", paths.input_staging_dir.replace(str(CFG_BASE), ""))
 
 
 if __name__ == "__main__":
