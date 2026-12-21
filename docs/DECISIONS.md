@@ -41,7 +41,8 @@ rispetto a `PLAN.md` e le verifiche effettuate contro l'installazione ComfyUI re
   se presente, escludendo `.git`, `__pycache__`, `tests`, `example_workflows`, `.github`; in assenza,
   esegue il clone git dagli URL documentati. `--check` verifica la presenza finale.
 - **Conseguze:** zero dipendenza da URL incerti; i binari/header nativi (`native/`, 53 MB) viaggiano con
-  la copia. La verifica degli URL git resta tracciata come task futuro.
+  la copia. URL di `H3-Optimizations` corretto a
+  dicembre 2026: `https://github.com/Zironic/H3-Optimizations`.
 
 ## ADR-004 — Convenzione tag reference nel prompt
 

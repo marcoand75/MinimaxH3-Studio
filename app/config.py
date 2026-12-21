@@ -16,7 +16,7 @@ CONFIG_FILE = BASE_DIR / "config.json"
 
 # Repository di riferimento per i custom node (fallback git, vedi ADR-003)
 COMFYUI_REPO = "https://github.com/Comfy-Org/ComfyUI.git"
-H3_OPTIMIZATIONS_REPO = "https://github.com/h3-optimizations/h3-optimizations.git"
+H3_OPTIMIZATIONS_REPO = "https://github.com/Zironic/H3-Optimizations.git"
 COMFYUI_GGUF_REPO = "https://github.com/city96/ComfyUI-GGUF.git"
 H3_MODALITY_LORA_LOADER_REPO = "https://github.com/Dantemss/ComfyUI-H3-Modality-Lora-Loader.git"
 

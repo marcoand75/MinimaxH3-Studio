@@ -85,11 +85,10 @@ if (-not $Destination) {
         }
     }
 }
-$Destination = (Resolve-Path -LiteralPath $Destination -ErrorAction SilentlyContinue).Path
-if (-not $Destination) {
+if (-not (Test-Path -LiteralPath $Destination)) {
     New-Item -ItemType Directory -Path $Destination -Force | Out-Null
-    $Destination = (Resolve-Path -LiteralPath $Destination).Path
 }
+$Destination = (Resolve-Path -LiteralPath $Destination).Path
 Write-Step "Installazione portabile in: $Destination"
 
 # Copia dell'albero se la destinazione differisce dalla cartella del setup
@@ -183,7 +182,7 @@ if (-not $PythonExe) {
     Write-Host " (oppure estrai il pacchetto portable che include Python embedded)." -ForegroundColor Red
     exit 1
 }
-Write-Step "Interprete: $PythonExe (& $PythonExe --version)"
+Write-Step "Interprete: $PythonExe ($(& $PythonExe --version))"
 
 # ---------------------------------------------------------------------
 # 4.Setup completo (ambiente indipendente + percorsi + modelli + motore)
