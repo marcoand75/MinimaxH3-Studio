@@ -399,7 +399,7 @@ function initNav() {
       if (menu.classList.contains('open') && !event.target.closest('#site-header')) setMenu(false);
     });
 
-    const desktopQuery = window.matchMedia('(min-width: 861px)');
+    const desktopQuery = window.matchMedia('(min-width: 1241px)');
     desktopQuery.addEventListener('change', (event) => {
       if (event.matches) setMenu(false);
     });

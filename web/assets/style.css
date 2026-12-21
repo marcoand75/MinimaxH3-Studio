@@ -1072,13 +1072,15 @@ footer a:hover { text-decoration: underline; }
 }
 .reveal.visible, .reveal-stagger.visible > *, .reveal-stagger > .visible { opacity: 1; transform: none; }
 
+.menu-toggle svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+
 /* ---------- 8. RESPONSIVE -------------------------------------------------- */
 @media (max-width: 960px) {
   .hero { grid-template-columns: 1fr; }
   .hero-face-frame { max-width: 520px; margin-inline: auto; }
 }
 
-@media (max-width: 860px) {
+@media (max-width: 1240px) {
   .menu-toggle { display: inline-flex; }
   .nav-hub { display: none; }
 
@@ -1126,6 +1128,8 @@ footer a:hover { text-decoration: underline; }
 }
 
 @media (max-width: 560px) {
+  .theme-text { display: none; }
+  .menu-label { display: none; }
   body { font-size: 16px; }
   .btn.lg { width: 100%; }
   .cta { flex-direction: column; }
