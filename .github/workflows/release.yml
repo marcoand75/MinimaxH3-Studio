@@ -85,3 +85,42 @@ jobs:
             dist/MiniMaxH3-Studio-${{ steps.meta.outputs.version }}-wheels.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  package-linux:
+    name: Package and publish (Linux)
+    # Dopo il job Windows: il pacchetto Windows resta il primo asset della release.
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Read VERSION
+        id: meta
+        run: echo "version=$(tr -d '[:space:]' < VERSION)" >> "$GITHUB_OUTPUT"
+
+      - name: Offline tests on Linux before packaging
+        run: |
+          python -m pip install -q -r requirements.txt
+          python -m compileall -q app tests
+          python tests/test_graph_offline.py
+          python tests/test_platform_utils.py
+          bash -n start.sh && bash -n setup/setup.sh
+
+      - name: Build portable package (tar.gz)
+        run: bash tools/build_portable.sh --with-wheelhouse
+
+      - name: Upload Linux asset to the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.meta.outputs.version }}
+          files: |
+            dist/MiniMaxH3-Studio-${{ steps.meta.outputs.version }}-linux.tar.gz
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

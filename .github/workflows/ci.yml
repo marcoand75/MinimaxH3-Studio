@@ -16,9 +16,15 @@ concurrency:
 
 jobs:
   verify:
-    name: Syntax, JSON and offline graph tests (Python 3.12, Windows)
-    runs-on: windows-latest
+    name: Syntax, JSON and offline graph tests (Python 3.12, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows resta la piattaforma principale; Linux verifica che il
+        # supporto multipiattaforma non regredisca.
+        os: [windows-latest, ubuntu-latest]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -41,6 +47,18 @@ jobs:
 
       - name: Offline graph and asset-linker tests
         run: python tests/test_graph_offline.py
+
+      - name: Platform helpers and portable update tests
+        run: |
+          python tests/test_platform_utils.py
+          python tests/test_portable_update.py
+
+      - name: Linux shell scripts syntax
+        if: runner.os == 'Linux'
+        run: |
+          bash -n start.sh
+          bash -n setup/setup.sh
+          bash -n tools/build_portable.sh
 
       - name: Import wiring check (FastAPI app)
         run: python -c "from app.main import app; print('app.main importata OK')"

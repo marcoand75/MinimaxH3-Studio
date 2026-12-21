@@ -43,6 +43,7 @@ nav:
   - Libreria prompt: PROMPT_LIBRARY.md
   - Regole motore: RULES.md
   - Installazione e aggiornamento: INSTALLER.md
+  - Linux: LINUX.md
   - FAQ: FAQ.md
   - API: API.md
   - Architettura: ARCHITECTURE.md
