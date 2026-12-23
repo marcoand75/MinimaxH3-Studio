@@ -346,6 +346,21 @@ def split_prompt(prompt: str, clips: List[Dict[str, Any]], m1: str = "none") -> 
     return result
 
 
+def _add_direction(text: str, action: str, speech: str, speech_line: str) -> str:
+    """Azione e battuta scritte dall'utente per una clip, dentro la descrizione."""
+    head, body, tail = _split_sections(text)
+    lines = [ln for ln in body.strip("\n").split("\n") if ln.strip()]
+    if speech:
+        lines = [ln for ln in lines if "<d>" not in ln and ln != "Nobody speaks in this part."]
+        speech = speech.replace("<d>", "").replace("</d>", "").strip()
+        lines.append(_DIALOGUE_RE.sub(lambda _m: f"<d>{speech}</d>", speech_line, count=1)
+                     if speech_line else f"The character says: <d>{speech}</d>")
+    if action:
+        lines.insert(1 if lines else 0, action if action[-1] in ".!?" else f"{action}.")
+    joined = "\n".join(lines)
+    return f"{head}\n{joined}\n\n{tail}" if head else joined
+
+
 def prompts_for_job(prompt: str, overrides: Dict[str, Any], clips: List[Dict[str, Any]]) -> List[str]:
     """Prompt scritti per clip (dalla UI o via API) oppure divisione automatica del prompt unico."""
     if str(overrides.get("arch_mode") or "") == "char_swap":
@@ -355,13 +370,17 @@ def prompts_for_job(prompt: str, overrides: Dict[str, Any], clips: List[Dict[str
     segments = (overrides.get("extended") or {}).get("segments")
     if not isinstance(segments, list) or not segments:
         return auto
+    speech_line = next((ln.strip() for ln in prompt.split("\n") if "<d>" in ln), "")
     out = []
     for k, clip in enumerate(clips):
         # se la fascia VRAM e' cambiata il numero di clip puo' essere diverso: si tiene l'ordine nel tempo
         seg = segments[k if len(segments) == len(clips) else min(len(segments) - 1, k * len(segments) // len(clips))]
         text = str((seg or {}).get("prompt") or "").strip() if isinstance(seg, dict) else ""
         if not text:
-            out.append(auto[k])
+            seg = seg if isinstance(seg, dict) else {}
+            action = " ".join(str(seg.get("action") or "").split())
+            speech = " ".join(str(seg.get("speech") or "").split())
+            out.append(_add_direction(auto[k], action, speech, speech_line) if action or speech else auto[k])
             continue
         if clip["transition"] == "continue" and CONTINUE_NOTE not in text:
             head, body, tail = _split_sections(text)

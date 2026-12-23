@@ -143,6 +143,19 @@ class PromptTest(unittest.TestCase):
         self.assertIn(lv.CONTINUE_NOTE, out[1])
 
 
+class DirectionTest(unittest.TestCase):
+    def test_action_and_speech_per_clip(self):
+        clips = lv.plan_clips(30, 192)["clips"]
+        segments = [{} for _ in clips]
+        segments[1] = {"action": "she opens an umbrella", "speech": "It is raining."}
+        out = lv.prompts_for_job(PROMPT, {"extended": {"segments": segments}}, clips)
+        self.assertEqual(out[0], lv.split_prompt(PROMPT, clips)[0])
+        self.assertIn("she opens an umbrella.", out[1])
+        self.assertIn("Dialogue (<Subject 1>, calm): <d>It is raining.</d>", out[1])
+        self.assertEqual(out[1].count("<d>"), 1)
+        self.assertIn("overall_soundscape:", out[1])
+
+
 class GraphTest(unittest.TestCase):
     """Ogni architettura: le clip differiscono solo dove devono, e nessun collegamento resta appeso."""
 

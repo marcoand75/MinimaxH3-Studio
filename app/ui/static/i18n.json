@@ -2569,5 +2569,147 @@
     "frames_default_8gb": { "it": "Default 8 GB", "en": "Default 8 GB" },
     "frames_max": { "it": "Max", "en": "Max" },
     "close_word": { "it": "Chiudi", "en": "Close" }
+  },
+  "ext": {
+    "toggle": {
+      "it": "Durata estesa (video oltre 15 secondi)",
+      "en": "Extended duration (videos longer than 15 seconds)"
+    },
+    "intro": {
+      "it": "Il video viene diviso in clip che continuano una dall'altra e unito alla fine. Le clip parziali restano salvate.",
+      "en": "The video is split into clips that continue one another and joined at the end. Partial clips are kept."
+    },
+    "total": {
+      "it": "Durata totale (s)",
+      "en": "Total duration (s)"
+    },
+    "method": {
+      "it": "Continuazione",
+      "en": "Continuation"
+    },
+    "method_auto": {
+      "it": "Automatica (consigliata)",
+      "en": "Automatic (recommended)"
+    },
+    "method_mask": {
+      "it": "Latenti bloccati",
+      "en": "Locked latents"
+    },
+    "method_guide": {
+      "it": "Coda come guida",
+      "en": "Tail as guide"
+    },
+    "use_source": {
+      "it": "Usa tutto il video sorgente",
+      "en": "Use the whole source video"
+    },
+    "loading": {
+      "it": "Calcolo delle clip...",
+      "en": "Working out the clips..."
+    },
+    "plan_err": {
+      "it": "Impossibile calcolare le clip",
+      "en": "Could not work out the clips"
+    },
+    "summary": {
+      "it": "{n} clip, {sec} s in tutto, {over}% di calcolo in più per le sovrapposizioni.",
+      "en": "{n} clips, {sec} s in total, {over}% extra work for the overlaps."
+    },
+    "drift_warn": {
+      "it": "Oltre il minuto colori, volti e voce possono cambiare a poco a poco: controlla le clip man mano.",
+      "en": "Past one minute colours, faces and voice can drift: check the clips as they arrive."
+    },
+    "disk_warn": {
+      "it": "Spazio su disco scarso: servono circa {need} GB, liberi {free} GB.",
+      "en": "Low disk space: about {need} GB needed, {free} GB free."
+    },
+    "one_clip": {
+      "it": "Basta una sola clip: la generazione è quella normale.",
+      "en": "One clip is enough: this is a normal generation."
+    },
+    "per_clip": {
+      "it": "Testi per singola clip (facoltativi)",
+      "en": "Per-clip text (optional)"
+    },
+    "per_clip_hint": {
+      "it": "Se lasci vuoto, inquadrature e dialogo del prompt vengono distribuiti fra le clip in ordine.",
+      "en": "If left empty, the prompt's shots and dialogue are spread across the clips in order."
+    },
+    "clip": {
+      "it": "Clip {n}",
+      "en": "Clip {n}"
+    },
+    "transition": {
+      "it": "Passaggio",
+      "en": "Transition"
+    },
+    "tr_continue": {
+      "it": "Continua la precedente",
+      "en": "Continues the previous one"
+    },
+    "tr_cut": {
+      "it": "Stacco (scena nuova)",
+      "en": "Cut (new scene)"
+    },
+    "action_ph": {
+      "it": "Cosa succede in questa clip",
+      "en": "What happens in this clip"
+    },
+    "speech_ph": {
+      "it": "Battuta detta in questa clip",
+      "en": "Line spoken in this clip"
+    },
+    "running": {
+      "it": "Clip {k} di {n} in generazione",
+      "en": "Generating clip {k} of {n}"
+    },
+    "joining": {
+      "it": "Unione delle clip e codifica finale",
+      "en": "Joining the clips and encoding the final video"
+    },
+    "done_of": {
+      "it": "{k} clip pronte su {n}",
+      "en": "{k} of {n} clips ready"
+    },
+    "eta": {
+      "it": "circa {min} min alla fine",
+      "en": "about {min} min left"
+    },
+    "clips_title": {
+      "it": "Clip del video lungo",
+      "en": "Long video clips"
+    },
+    "show_clips": {
+      "it": "Mostra le clip",
+      "en": "Show clips"
+    },
+    "no_clips": {
+      "it": "Nessuna clip salvata",
+      "en": "No saved clips"
+    },
+    "redo": {
+      "it": "Rigenera da qui",
+      "en": "Regenerate from here"
+    },
+    "redo_confirm": {
+      "it": "Rigenerare la clip {n} e quelle che la continuano? Le versioni attuali vengono conservate.",
+      "en": "Regenerate clip {n} and the ones that continue it? Current versions are kept."
+    },
+    "resume": {
+      "it": "Riprendi",
+      "en": "Resume"
+    },
+    "delete_parts": {
+      "it": "Elimina clip parziali",
+      "en": "Delete partial clips"
+    },
+    "delete_confirm": {
+      "it": "Eliminare clip parziali e latenti? Il video finale resta, ma non potrai più rigenerare singole clip.",
+      "en": "Delete partial clips and latents? The final video stays, but single clips can no longer be regenerated."
+    },
+    "deleted": {
+      "it": "Clip parziali eliminate",
+      "en": "Partial clips deleted"
+    }
   }
 }

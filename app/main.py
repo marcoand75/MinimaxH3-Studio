@@ -400,7 +400,8 @@ async def _run_extended_job(
                 frac = 0.92
             if state["node"] == sampler_node:
                 state["sampled"] = True
-            pct = 95.0 * (done + frac * clips[state["current"]]["frames"]) / sampled
+            current = clips[state["current"]]["frames"] if state["current"] is not None else 0
+            pct = 95.0 * (done + frac * current) / sampled
             p["progress_pct"] = round(max(pct, float(state.get("pct") or 0.0)), 1)
             state["pct"] = p["progress_pct"]
         refresh_chain()
@@ -454,6 +455,7 @@ async def _run_extended_job(
             left.unlink(missing_ok=True)      # miniatura PNG scritta da VideoHelperSuite
         clip["status"], clip["seconds"] = "completed", round(time.time() - state["started"], 1)
         store.save(manifest)
+        state["current"] = None
         announce()
 
     if job["status"] == "cancelled":
