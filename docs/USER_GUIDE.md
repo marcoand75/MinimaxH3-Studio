@@ -191,6 +191,23 @@ Contratto completo: [`docs/API.md`](API.md).
   - **Interpolazione RIFE:** `rife49.pth` tramite `ComfyUI-Frame-Interpolation` (`48 fps` o `60 fps`, con `batch_size=1`, `dtype=float32`, preservando durata e sincronia audio).
 - **Garanzia Dual-Output:** il video originale del Pass 1 (`{job_id}_original.mp4`) viene salvato subito prima di inviare `POST /free` a ComfyUI. Il Pass 2 gira nella coda GPU unica in stato **`upscaling`** (mostrando barra percentuale in-place e pulsante `Annulla`). Al termine compaiono nello Storico i due player affiancati (**Originale** vs **Post-Processato**), il pulsante **Elimina** con conferma (solo sul file enhanced) e l'export **ZIP** completo.
 
+## Video oltre 15 secondi (Durata estesa)
+
+Nella scheda della durata (passo 3 · Modificatori) attiva **Durata estesa** e scrivi la durata totale. Vale per tutti i template, Character Swap compreso (qui il limite è la lunghezza del video sorgente, con il pulsante **Usa tutto il video sorgente**).
+
+**Come funziona.** Il video viene diviso in clip lunghe quanto consente la tua scheda (6 GB: 124 frame, 8 GB: 192, 16 GB: 345). Ogni clip riparte dagli ultimi 39 frame (1,6 s) della precedente, copiati direttamente nei latenti: non si passa da immagini. Alla fine le clip vengono unite e codificate una volta sola. La sovrapposizione costa circa il 20% di calcolo in più su 8 GB.
+
+**Testi.** Il prompt unico viene diviso da solo: inquadrature, tempi e frasi del dialogo vengono distribuiti in ordine. In **Testi per singola clip** puoi scrivere cosa succede e cosa viene detto in ogni tratto, e scegliere se la clip **continua** la precedente o parte con uno **stacco**.
+
+**Durante la generazione** il pannello del lavoro mostra la clip in corso, il tempo stimato (dalla seconda clip) e i link alle clip già pronte: guardale man mano, e se una non ti convince puoi annullare.
+
+**Dallo Storico** (dettaglio del lavoro, riquadro *Clip del video lungo*):
+- **Riprendi** dopo un errore, un annullamento o la chiusura dell'app: le clip già fatte non vengono rifatte;
+- **Rigenera da qui**: rifà quella clip e le successive che la continuano (fino al prossimo stacco) con un seed nuovo; le versioni precedenti restano in `old/`;
+- **Elimina clip parziali**: libera spazio, il video finale resta.
+
+**Limiti.** Oltre il minuto colori, volti e voce possono cambiare a poco a poco. Le immagini di riferimento vengono usate in ogni clip; in FL2VA la prima immagine apre il video e l'ultima lo chiude.
+
 ## Troubleshooting 8 GB VRAM
 
 - Con pesi GGUF (`viggle_remake_swap-Q4_K_M.gguf`, 14.3 GB), imposta `--reserve-vram` nelle regole avanzate (es. `0.9`–`4.0`) per evitare errori CUDA durante i picchi delle attivazioni e consentire lo streaming fluido da RAM di sistema.

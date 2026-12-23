@@ -63,6 +63,13 @@ Real-ESRGAN (`RealESRGAN_x2plus.pth`, https://github.com/xinntao/Real-ESRGAN)
     Licenza: BSD-3-Clause.
     Fornisce: modello upscaling 2x per Pass 2 Post-Processing.
 
+* Video lunghi (app/long_video.py, app/custom_nodes/h3_long_video): codice
+  originale di questo progetto. Si sono studiate, senza includerne il codice,
+  le idee e le misure pubblicate da:
+    - ComfyUI-MiniMaxH3-PrefixStream (MIT) - github.com/knoic/ComfyUI-MiniMaxH3-PrefixStream
+    - ComfyUI-H3-LongTake (MIT)            - github.com/mark9009/ComfyUI-H3-LongTake
+    - ComfyUI-H3-Latent-Relay (MIT)        - github.com/ZenHG/ComfyUI-H3-Latent-Relay
+
 --------------------------------------------------------------------------------
 2. FILE MODELLO (puntati in locale da config.json — mai copiati nel repo)
 --------------------------------------------------------------------------------

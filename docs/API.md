@@ -93,6 +93,41 @@ curl -X POST http://127.0.0.1:8000/api/v1/generate \
   -d '{"prompt":"summary: cinematic shot of <Picture 1> in <Picture 2>","ref_images":[{"local_path":"M:\\\\refs\\\\person.png"},{"local_path":"M:\\\\refs\\\\cave.png"}]}'
 ```
 
+## B2. Video lunghi (durata estesa)
+
+Si attiva con `overrides.duration_mode = "extended"`; tutto il resto della richiesta è quello di sempre.
+
+```json
+"overrides": {
+  "duration_mode": "extended",
+  "extended": {
+    "total_sec": 45,
+    "method": "auto",
+    "max_clip_frames": 192,
+    "segments": [
+      {},
+      {"transition": "continue", "action": "she opens an umbrella", "speech": "It is raining."},
+      {"transition": "cut", "prompt": "prompt completo per questa clip"}
+    ]
+  }
+}
+```
+
+- `total_sec` non ha un limite fisso; viene arrotondato alla griglia `17n+5`.
+- `method`: `auto` | `mask` (coda bloccata nei latenti) | `guide` (coda come keyframe). `auto` usa `guide` quando ci sono video di riferimento M3; Character Swap usa sempre `mask`.
+- `segments` è facoltativo, una voce per clip. Senza, il prompt viene diviso automaticamente.
+- Se basta una sola clip il lavoro segue il percorso normale.
+
+| Metodo | Endpoint | Descrizione |
+| --- | --- | --- |
+| `POST` | `/api/v1/extended/plan` | `{prompt, overrides}` → clip, durate, prompt per clip e spazio necessario, senza generare |
+| `GET` | `/api/v1/jobs/{job_id}/extended` | stato delle clip (`url`, `seed`, `seconds`, `revision`, `prompt`) |
+| `GET` | `/api/v1/jobs/{job_id}/clips/{n}` | MP4 della clip `n` (da 1) |
+| `POST` | `/api/v1/jobs/{job_id}/resume` | riprende; con `{"from_clip": n, "prompt"?, "seed"?}` rigenera da quella clip |
+| `DELETE` | `/api/v1/jobs/{job_id}/extended` | elimina clip parziali e latenti (il video finale resta) |
+
+Gli eventi `job_update` hanno in più il campo `chain` (clip in corso, clip pronte, `eta_sec`). `/generate/sync` aspetta fino a 24 ore per i video estesi. Lo ZIP di `/export` include `clips/` e `long_video.json`.
+
 ## C. Sistema & configurazione
 
 | Metodo | Endpoint | Descrizione |

@@ -44,6 +44,14 @@
 4. Telemetria GPU/VRAM/RAM (`telemetry.py`, campione ogni 2s), log motore e progresso job/download
    sono trasmessi su `/ws/events`.
 
+## Video lunghi (catena di clip)
+
+`app/long_video.py` pianifica le clip, divide il prompt, prepara gli override di ogni clip e aggiunge al grafo normale due nodi: `180 H3ChainContinue` (coda della clip precedente) e `181 H3ChainSaveLatent`. Il builder dei grafi non cambia. Il worker esegue un `/prompt` per clip, poi un grafo a parte con `H3ChainAssemble`, che decodifica i latenti salvati una clip alla volta, taglia a metà della sovrapposizione, applica un unico guadagno audio e codifica una volta.
+
+Griglia: 39 frame di sovrapposizione = 12 latenti video e 65 latenti audio esatti. Il taglio a metà sovrapposizione dà gli stessi fotogrammi di una decodifica continua, perché il VAE lavora a blocchi di 17 frame.
+
+Su disco: `outputs/long_videos/<job_id>/{manifest.json, clips/, latents/, old/}`; il video finale è `outputs/<job_id>_original.mp4`. Il manifest è salvato dopo ogni clip ed è ciò che permette ripresa e rigenerazione.
+
 ## Flusso dell'assistente AI (AIMODE)
 
 L'AI è un **componente client-side assistito dal backend**: l'UI decide *quando* e

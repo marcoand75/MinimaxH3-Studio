@@ -6,6 +6,22 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ## [Unreleased]
 
+### Aggiunto
+
+- **Durata estesa (video oltre 15 secondi)** in tutti i template: il video viene diviso in clip che continuano una dall'altra nello spazio latente (ultimi 39 frame, video e audio), poi unito con una sola codifica. Opzione nella scheda della durata (passo 3); spenta, i grafi sono identici a prima.
+- Clip parziali e latenti conservati in `outputs/long_videos/<job>/`, con manifest; dallo Storico si possono vedere, riprendere dopo un errore o un annullamento e rigenerare da una clip in poi (le versioni precedenti restano in `old/`).
+- Testi facoltativi per singola clip (azione e battuta) e passaggio "continua" o "stacco".
+- Nodi inclusi `app/custom_nodes/h3_long_video` (installati da soli all'avvio del motore) e sezione `long_video` in `config.json`.
+- API: `POST /api/v1/extended/plan`, `GET`/`DELETE /api/v1/jobs/{id}/extended`, `GET /api/v1/jobs/{id}/clips/{n}`, `POST /api/v1/jobs/{id}/resume`.
+- Pass 2 (upscale e RIFE) a pezzi per i video lunghi, per non tenere tutti i fotogrammi in memoria.
+- **Non ancora provato su GPU con i modelli reali:** provato con i nodi di ComfyUI 0.47 su CPU e con un motore simulato.
+
+### Corretto
+
+- Annullando il Pass 2 in corso, la coda dei lavori restava ferma fino al riavvio dell'app.
+- Un job annullato e rimesso in coda non viene più eseguito due volte.
+- Le fasi dei nodi di riferimento e guida (900–999) venivano mostrate come "LoRA Enhancer".
+
 ### Modificato
 
 - **Schermate della guida e del sito:** foto e nomi di persone reali sostituiti con personaggi illustrati inventati (Studio passo 2, Review, Progetti, Libreria).
