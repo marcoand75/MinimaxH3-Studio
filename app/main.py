@@ -25,6 +25,7 @@ from pydantic import BaseModel, Field
 
 import io
 import zipfile
+from app import long_video as lv
 from app.asset_manager import SLOT_TO_COMFY_SUBDIR, AssetLinker, validate_model_header
 from app.comfy_client import ComfyAPIClient
 from app.config import AIPromptsConfig, config_store
@@ -43,6 +44,7 @@ TEMPLATE_PATH = Path(__file__).parent / "templates" / "h3_ref2va_api.json"
 UI_INDEX_PATH = Path(__file__).parent / "ui" / "index.html"
 UI_STATIC_DIR = Path(__file__).parent / "ui" / "static"
 SYNC_JOB_TIMEOUT_SEC = 30 * 60
+SYNC_LONG_VIDEO_TIMEOUT_SEC = 24 * 3600
 
 
 class ConnectionHub:
@@ -99,6 +101,10 @@ JOBS: Dict[str, dict] = {}
 JOB_QUEUE: asyncio.Queue = asyncio.Queue()
 CURRENT_EXEC_TASK: Optional[asyncio.Task] = None
 
+TURBO_SKIPPED_NOTE = (
+    "Turbo LoRA disattivata: il modello selezionato usa una build "
+    "diversa (NF4/full) e le LoRA dist non sono compatibili."
+)
 TERMINAL_JOB_STATES = {"completed", "failed", "cancelled", "interrupted"}
 _PROJECT_ID_RE = re.compile(r"^[A-Za-z0-9_-]{4,64}$")
 
@@ -120,6 +126,427 @@ def get_hardware_telemetry() -> dict:
 
 
 # ------------------------------------------------------------------ worker
+
+def _resolved_info(graph: Dict[str, Any], is_char_swap: bool, warnings: List[str]) -> Dict[str, Any]:
+    """Parametri effettivi letti dal grafo costruito (mostrati nello storico)."""
+    enh_applied = []
+    for nid in sorted(
+        (k for k in graph.keys() if k.isdigit() and int(k) >= 200),
+        key=int,
+    ):
+        node = graph[nid]
+        ctype = node.get("class_type")
+        nin = node.get("inputs") or {}
+        if ctype == "LoraLoaderModelOnly":
+            enh_applied.append(
+                {
+                    "lora": nin["lora_name"],
+                    "strength": nin.get("strength_model"),
+                    "loader": ctype,
+                }
+            )
+        elif ctype == "H3ModalityLoraLoader":
+            try:
+                stack = json.loads(nin.get("stack_data") or "[]")
+            except Exception:
+                stack = []
+            vid = float(nin.get("video", 1.0))
+            aud = float(nin.get("audio", 0.0))
+            txt = float(nin.get("text", 0.0))
+            for slot in stack:
+                if isinstance(slot, dict) and slot.get("lora"):
+                    enh_applied.append(
+                        {
+                            "lora": slot["lora"],
+                            "strength": round(vid * float(slot.get("str", 1.0)), 4),
+                            "loader": ctype,
+                            "modality": {"video": vid, "audio": aud, "text": txt},
+                        }
+                    )
+    turbo_on = bool(graph.get("146", {}).get("inputs", {}).get("value", False))
+    if is_char_swap:
+        return {
+            "arch": "char_swap",
+            "unet_name": graph.get("100", {}).get("inputs", {}).get("unet_name"),
+            "unet_loader": graph.get("100", {}).get("class_type"),
+            "clip_name": graph.get("101", {}).get("inputs", {}).get("clip_name"),
+            "video_vae": graph.get("102", {}).get("inputs", {}).get("vae_name"),
+            "turbo_active": False,
+            "steps": 6,
+            "sampler": "euler",
+            "frames": graph.get("110", {}).get("inputs", {}).get("frames"),
+            "short_edge": graph.get("110", {}).get("inputs", {}).get("short_edge"),
+            "warnings": warnings,
+            "final_prompt": graph.get("110", {}).get("inputs", {}).get("prompt"),
+        }
+    else:
+        return {
+            "arch": "fl2va" if graph.get("136", {}).get("class_type") == "MiniMaxH3ImageToVideo" else "ref2va",
+            "unet_name": graph.get("127", {}).get("inputs", {}).get("unet_name"),
+            "unet_loader": graph.get("127", {}).get("class_type"),
+            "clip_name": graph.get("128", {}).get("inputs", {}).get("clip_name"),
+            "video_vae": graph.get("119", {}).get("inputs", {}).get("vae_name"),
+            "turbo_active": turbo_on,
+            "turbo_lora": graph.get("145", {}).get("inputs", {}).get("lora_name") if turbo_on else None,
+            "turbo_strength": graph.get("145", {}).get("inputs", {}).get("strength_model") if turbo_on else None,
+            "steps": graph.get("143", {}).get("inputs", {}).get("value"),
+            "sampler": graph.get("123", {}).get("inputs", {}).get("sampler_name"),
+            "scheduler": graph.get("124", {}).get("inputs", {}).get("scheduler"),
+            "aspect_ratio": graph.get("115", {}).get("inputs", {}).get("aspect_ratio"),
+            "megapixels": graph.get("115", {}).get("inputs", {}).get("megapixels"),
+            "frames": graph.get("136", {}).get("inputs", {}).get("length"),
+            "vram_opt": graph.get("152", {}).get("class_type"),
+            "residency": graph.get("153", {}).get("inputs", {}).get("residency") if "153" in graph else "none",
+            "sparse_budget": graph.get("154", {}).get("inputs", {}).get("video_budget") if "154" in graph else None,
+            "kitchen_mode": graph.get("152", {}).get("inputs", {}).get("kitchen_v_memory_mode"),
+            "vae_tiled": graph.get("122", {}).get("class_type") == "VAEDecodeTiled",
+            "kj_preview": "148" in graph,
+            "preview_frames": graph.get("148", {}).get("inputs", {}).get("preview_frames") if "148" in graph else 0,
+            "enhancer_loras": enh_applied,
+            "warnings": warnings,
+            "final_prompt": graph.get("138", {}).get("inputs", {}).get("value"),
+        }
+
+
+def _progress_callback(job_id: str, job: dict, arch: str):
+    """Aggiorna il job (nodo, risorse, anteprima) e avvisa la UI a ogni evento del motore."""
+    def on_progress(p: dict):
+        job.update(p)
+        if p.get("node"):
+            lang = "en" if str((job.get("overrides") or {}).get("ui_lang") or "it").lower() == "en" else "it"
+            info = label_for(str(p["node"]), lang, arch=arch)
+            job["node"] = str(p["node"])
+            job["node_label"] = info["label"]
+            job["node_stage"] = info["stage"]
+            job["node_stage_label"] = stage_info(info["stage"], lang)
+            # Campionamento risorse del passaggio in esecuzione
+            snap = telemetry.snapshot()
+            gpu = snap.get("gpu") or {}
+            sample = {
+                "node": str(p["node"]),
+                "label": info["label"],
+                "stage": info["stage"],
+                "vram_mb": gpu.get("vram_used_mb"),
+                "ram_gb": snap.get("ram_used_gb"),
+                "gpu_pct": gpu.get("gpu_util_pct"),
+                "t": round(time.time() - job.get("started_at", time.time()), 1),
+            }
+            job.setdefault("samples", []).append(sample)
+            if len(job["samples"]) > 240:
+                job["samples"] = job["samples"][-240:]
+            job["last_sample"] = sample
+        hub.broadcast_sync({"type": "job_update", "job": job})
+        if p.get("preview"):
+            hub.broadcast_sync(
+                {
+                    "type": "preview",
+                    "job_id": job_id,
+                    "image": p["preview"],
+                    "step": job.get("step", 0),
+                    "total_steps": job.get("total_steps", 0),
+                }
+            )
+
+    return on_progress
+
+
+def _effective_vram_gb() -> float:
+    """VRAM usata per scegliere i limiti di fascia (rilevata o forzata dall'utente)."""
+    if config_store.data.vram_override_gb is not None:
+        return config_store.data.vram_override_gb
+    from app.hardware import detect_hardware_profile
+    hw_now = detect_hardware_profile() or {}
+    return hw_now.get("effective_vram_gb") or hw_now.get("vram_gb") or 8
+
+
+def _add_source_frames(overrides: Dict[str, Any]) -> None:
+    """Frame reali del sorgente Character Swap: servono al builder per la "durata originale"
+    e per non chiedere a VHS/RemakeConditioning piu' frame di quelli esistenti."""
+    if (
+        overrides.get("arch_mode") != "char_swap"
+        or not overrides.get("source_video")
+        or overrides.get("video_frames_24fps")
+    ):
+        return
+    try:
+        src_p = Path(config_store.data.paths.input_staging_dir) / Path(str(overrides["source_video"])).name
+        if src_p.is_file():
+            src_f = int(_probe_video_stats(src_p).get("frames_at_24fps") or 0)
+            if src_f > 0:
+                overrides["video_frames_24fps"] = src_f
+    except Exception:
+        pass
+
+
+def _saved_video(history: Dict[str, Any], node_id: str) -> Path:
+    """File scritto da un nodo di salvataggio.
+
+    Il core ComfyUI restituisce i video in 'images' (con animated=true) nelle versioni recenti,
+    in 'videos'/'gifs' nelle precedenti.
+    """
+    outputs = history.get("outputs", {}).get(node_id, {})
+    videos = outputs.get("videos") or outputs.get("gifs") or outputs.get("images") or []
+    if not videos:
+        raise RuntimeError(f"Nessun file video restituito dal nodo SaveVideo ({node_id})")
+    first = videos[0]
+    return Path(config_store.data.paths.output_dir) / (first.get("subfolder") or "") / first["filename"]
+
+
+async def _execute_graph(graph: Dict[str, Any], progress_cb) -> Dict[str, Any]:
+    """Esegue un grafo tenendo il task annullabile da cancel_job."""
+    global CURRENT_EXEC_TASK
+    CURRENT_EXEC_TASK = asyncio.create_task(comfy_client.execute_prompt_and_wait(graph, progress_cb=progress_cb))
+    try:
+        return await CURRENT_EXEC_TASK
+    finally:
+        CURRENT_EXEC_TASK = None
+
+
+# ------------------------------------------------------- video lunghi (catena)
+
+def _chain_store(job_id: str) -> lv.ChainStore:
+    try:
+        return lv.ChainStore(Path(config_store.data.paths.output_dir), job_id)
+    except lv.LongVideoError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+async def _chain_methods() -> List[str]:
+    """Metodi di continuazione offerti dal motore; errore chiaro se mancano i nodi."""
+    info = await comfy_client.get_object_info()
+    missing = [n for n in lv.REQUIRED_NODES if n not in info]
+    if missing:
+        raise RuntimeError(
+            "Nodi per i video lunghi non caricati dal motore (" + ", ".join(missing) + "): "
+            "riavvia il motore dalle Impostazioni."
+        )
+    return list(info["H3ChainContinue"]["input"]["required"]["method"][0])
+
+
+def _finish_chain_final(store: lv.ChainStore, job_id: str, out_dir: Path) -> None:
+    """Mette da parte il video finale (e il Pass 2) della versione precedente prima di riscriverlo."""
+    stamp = int(time.time())
+    for name in (f"{job_id}_original.mp4", f"{job_id}_enhanced.mp4"):
+        old = out_dir / name
+        if old.is_file():
+            dst = store.root / "old" / f"{old.stem[len(job_id) + 1:]}_{stamp}.mp4"
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(old, dst)
+
+
+async def _run_extended_job(
+    job_id: str, job: dict, builder: H3WorkflowBuilder, overrides: Dict[str, Any], plan: Optional[Dict[str, Any]]
+) -> Optional[Path]:
+    """Genera le clip mancanti, le conserva su disco e unisce i latenti. ``None`` se annullato."""
+    cfg = config_store.data
+    out_dir = Path(cfg.paths.output_dir)
+    images = [str(x) for x in (job.get("staged_images") or []) if x]
+    store = _chain_store(job_id)
+    methods = await _chain_methods()
+
+    manifest = store.load()
+    if manifest is None:
+        free = shutil.disk_usage(out_dir).free
+        need = lv.disk_needed_bytes(plan, float(overrides.get("megapixels") or cfg.defaults.megapixels or 0.4))
+        if free < need + 1_000_000_000:
+            raise lv.LongVideoError(
+                f"Spazio insufficiente nella cartella output: servono circa {need / 1e9 + 1:.1f} GB, "
+                f"liberi {free / 1e9:.1f} GB."
+            )
+        arch = lv.resolve_chain_arch(overrides, len(images), builder)
+        manifest = store.create(
+            plan,
+            lv.prompts_for_job(job["prompt"], overrides, plan["clips"]),
+            arch,
+            lv.pick_method({**overrides, "arch_mode": arch}, methods),
+            int(overrides.get("seed", -1) if overrides.get("seed") is not None else -1),
+        )
+    clips, arch = manifest["clips"], manifest["arch"]
+    is_cs = arch == "char_swap"
+    modifiers = overrides.get("modifiers") if isinstance(overrides.get("modifiers"), dict) else {}
+    m1 = str(modifiers.get("m1") or "none")
+    ref_frames = []
+    for ref in ((modifiers.get("m3") or {}).get("video_refs") or [])[:3]:
+        src = Path(cfg.paths.input_staging_dir) / Path(str((ref or {}).get("file") or "-")).name
+        ref_frames.append(int(_probe_video_stats(src).get("frames_at_24fps") or 0) if src.is_file() else 0)
+
+    sampled = sum(c["frames"] for c in clips)
+    state = {"current": None, "started": 0.0, "node": "", "phase": "clips"}
+    base_progress = _progress_callback(job_id, job, "char_swap" if is_cs else "ref2va")
+    sampler_node = "117" if is_cs else "125"
+
+    def refresh_chain() -> None:
+        view = lv.summary(manifest, job_id, store)
+        for c in view["clips"]:
+            c.pop("prompt", None)
+        cur = state["current"]
+        view["current"] = cur
+        view["phase"] = state["phase"]
+        view["eta_sec"] = lv.eta_seconds(manifest, cur, time.time() - state["started"]) if state["phase"] == "clips" else None
+        job["chain"] = view
+
+    def on_progress(p: dict) -> None:
+        p = dict(p)
+        done = sum(c["frames"] for c in clips if c["status"] == "completed")
+        if p.get("node"):
+            state["node"] = str(p["node"])
+        if state["phase"] == "assemble":
+            p["progress_pct"] = round(95.0 + 0.05 * float(p.get("progress_pct") or 0.0), 1)
+        else:
+            frac = 0.02
+            if state["node"] == sampler_node:
+                frac = 0.05 + 0.85 * float(p.get("progress_pct") or 0.0) / 100.0
+            elif state.get("sampled"):
+                frac = 0.92
+            if state["node"] == sampler_node:
+                state["sampled"] = True
+            pct = 95.0 * (done + frac * clips[state["current"]]["frames"]) / sampled
+            p["progress_pct"] = round(max(pct, float(state.get("pct") or 0.0)), 1)
+            state["pct"] = p["progress_pct"]
+        refresh_chain()
+        base_progress(p)
+
+    def announce() -> None:
+        refresh_chain()
+        hub.broadcast_sync({"type": "job_update", "job": job})
+
+    warnings: List[str] = []
+    for k, clip in enumerate(clips):
+        if store.clip_ready(clip):
+            continue
+        if job["status"] == "cancelled":
+            return None
+        if clip["overlap"] and not store.clip_ready(clips[k - 1]):
+            raise RuntimeError(f"Manca il latente della clip {k}: rigenerala prima di continuare")
+        clip["status"] = "pending"
+        clip_images, clip_ov = lv.clip_inputs(overrides, images, clips, k, arch, int(clip["seed"]))
+        graph = builder.build(clip["prompt"], clip_images, clip_ov)
+        notes = list(graph.pop("_warnings", []) or [])
+        if graph.pop("_turbo_skipped", False) and not notes:
+            notes.append(TURBO_SKIPPED_NOTE)
+        for w in notes:
+            if w not in warnings:
+                warnings.append(w)
+        lv.attach_chain(graph, arch, clips, k, job_id, manifest["method"], m1, ref_frames)
+        got = int(graph["110" if is_cs else "136"]["inputs"]["frames" if is_cs else "length"])
+        if got != clip["frames"]:
+            raise RuntimeError(f"Clip {k + 1}: il grafo produce {got} frame invece di {clip['frames']}")
+
+        info = _resolved_info(graph, is_cs, warnings)
+        info.update({"clip_frames": clip["frames"], "frames": manifest["total_frames"], "clips": len(clips),
+                     "chain_method": manifest["method"], "final_prompt": clips[0]["prompt"]})
+        job["overrides"] = {**(job.get("overrides") or {}), "_resolved": info}
+        await job_store.update_job(job_id, {"overrides": job["overrides"]})
+        if warnings:
+            job["note"] = " | ".join(warnings)
+
+        (store.root / "clips").mkdir(parents=True, exist_ok=True)
+        state.update(current=k, started=time.time(), node="", sampled=False)
+        announce()
+        history = await _execute_graph(graph, on_progress)
+        if job["status"] == "cancelled":
+            return None
+        latent = store.path(clip["latent"])
+        if not latent.is_file():
+            raise RuntimeError(f"Clip {k + 1}: latente non salvato")
+        os.replace(_saved_video(history, "121" if is_cs else "149"), store.path(clip["video"]))
+        for left in (store.root / "clips").glob(f"tmp_{k + 1:03d}*"):
+            left.unlink(missing_ok=True)      # miniatura PNG scritta da VideoHelperSuite
+        clip["status"], clip["seconds"] = "completed", round(time.time() - state["started"], 1)
+        store.save(manifest)
+        announce()
+
+    if job["status"] == "cancelled":
+        return None
+    state.update(phase="assemble", current=None, node="")
+    announce()
+    try:
+        # il decoder lavora meglio con la VRAM libera dal modello di generazione
+        await comfy_client.unload_models_and_free_vram()
+    except Exception:
+        pass
+    first = builder.build(clips[0]["prompt"], *lv.clip_inputs(overrides, images, clips, 0, arch, int(clips[0]["seed"])))
+    vae_nodes = ("102", "103") if is_cs else ("119", "120")
+    tmp_name = f"{lv.rel_dir(job_id)}/final_new.mp4"
+    history = await _execute_graph(
+        lv.build_assemble_graph(
+            clips, job_id, first[vae_nodes[0]]["inputs"]["vae_name"], first[vae_nodes[1]]["inputs"]["vae_name"],
+            tmp_name, not is_cs, cfg.long_video.crf, cfg.long_video.audio_crossfade_ms,
+        ),
+        on_progress,
+    )
+    if job["status"] == "cancelled":
+        return None
+    produced = _saved_video(history, lv.NODE_ASSEMBLE)
+    _finish_chain_final(store, job_id, out_dir)
+    final = out_dir / f"{job_id}_original.mp4"
+    os.replace(produced, final)
+    # i fotogrammi di anteprima estratti da una versione precedente non valgono piu'
+    shutil.rmtree(_job_frames_dir(job_id), ignore_errors=True)
+    manifest["final"] = {
+        "file": final.name,
+        "created_at": time.time(),
+        "seams": history.get("outputs", {}).get(lv.NODE_ASSEMBLE, {}).get("h3_seams") or [],
+    }
+    store.save(manifest)
+    state["phase"] = "done"
+    refresh_chain()
+    job["postprocessed_video_path"] = job["postprocessed_url"] = None
+    await job_store.update_job(job_id, {"postprocessed_video_path": None})
+    return final
+
+
+async def _complete_job(job_id: str, job: dict, orig_path: Path, build_overrides: Dict[str, Any]) -> None:
+    """Chiude il job con il video originale, poi esegue Pass 2 e webhook se richiesti."""
+    upscale_mode = str(build_overrides.get("upscale_mode") or "none").strip().lower()
+    rife_mode = str(build_overrides.get("rife_mode") or "none").strip().lower()
+    wants_pp = upscale_mode != "none" or rife_mode != "none"
+
+    job["status"] = "completed"
+    job["progress_pct"] = 100.0
+    job["output_filename"] = orig_path.name
+    job["output_subfolder"] = ""
+    job["output_url"] = f"/api/v1/outputs/{orig_path.name}"
+    job["output_video_path"] = str(orig_path)
+    job["postprocess_config"] = {"upscale_mode": upscale_mode, "rife_mode": rife_mode}
+    job["postprocess_status"] = "pending" if wants_pp else "none"
+    _set_finished_at(job)
+    hub.broadcast_sync({"type": "job_update", "job": job})
+    await job_store.update_job(
+        job_id,
+        {
+            "status": "completed",
+            "progress_pct": 100.0,
+            "output_filename": orig_path.name,
+            "output_url": job["output_url"],
+            "output_video_path": str(orig_path),
+            "postprocess_config": job["postprocess_config"],
+            "postprocess_status": job["postprocess_status"],
+        },
+    )
+
+    if lv.is_extended(job.get("overrides")) and not config_store.data.long_video.keep_parts:
+        _chain_store(job_id).delete_parts()
+        job.pop("chain", None)
+
+    if wants_pp and orig_path.is_file():
+        job["status"] = "upscaling"
+        await job_store.update_job(job_id, {"status": "upscaling"})
+        hub.broadcast_sync({"type": "job_update", "job": job})
+        try:
+            await _run_postprocess_pass(job_id, job, upscale_mode, rife_mode)
+        finally:
+            job["status"] = "completed"
+            await job_store.update_job(job_id, {"status": "completed"})
+            hub.broadcast_sync({"type": "job_update", "job": job})
+
+    if job.get("webhook_url"):
+        try:
+            async with httpx.AsyncClient(timeout=10.0) as client:
+                await client.post(job["webhook_url"], json=job)
+        except Exception as exc:
+            print(f"[WARN] webhook fallito: {exc}")
+
 
 async def queue_worker():
     """Worker FIFO single-GPU: un job (o Pass 2 upscaling) alla volta, con persistenza su SQLite."""
@@ -151,7 +578,8 @@ async def queue_worker():
 
         job_id = str(item)
         job = JOBS.get(job_id)
-        if not job or job["status"] == "cancelled":
+        if not job or job["status"] != "queued":
+            # annullato, oppure doppione rimasto in coda dopo annulla + riprendi
             JOB_QUEUE.task_done()
             continue
 
@@ -171,248 +599,62 @@ async def queue_worker():
             AssetLinker(config_store.data).sync_all_assets()
             base_tpl = json.loads(TEMPLATE_PATH.read_text(encoding="utf-8"))
             builder = H3WorkflowBuilder(base_tpl, config_store.data)
-            from app.hardware import detect_hardware_profile
-            hw_now = detect_hardware_profile()
-            hw_now = hw_now or {}
-            det_vram = hw_now.get("effective_vram_gb") or hw_now.get("vram_gb") or 8
-            eff_vram = (
-                config_store.data.vram_override_gb
-                if config_store.data.vram_override_gb is not None
-                else det_vram
-            )
             build_overrides = dict(job.get("overrides") or {})
-            build_overrides["effective_vram_gb"] = eff_vram
-            if (
-                build_overrides.get("arch_mode") == "char_swap"
-                and build_overrides.get("source_video")
-                and not build_overrides.get("video_frames_24fps")
-            ):
-                # Frame reali del sorgente: servono al builder per la "durata originale"
-                # e per non chiedere a VHS/RemakeConditioning piu' frame di quelli esistenti.
-                try:
-                    src_p = Path(config_store.data.paths.input_staging_dir) / Path(str(build_overrides["source_video"])).name
-                    if src_p.is_file():
-                        src_f = int(_probe_video_stats(src_p).get("frames_at_24fps") or 0)
-                        if src_f > 0:
-                            build_overrides["video_frames_24fps"] = src_f
-                except Exception:
-                    pass
-            graph = builder.build(job["prompt"], job["staged_images"], build_overrides)
+            build_overrides["effective_vram_gb"] = _effective_vram_gb()
+            _add_source_frames(build_overrides)
+            prompt_text = job["prompt"]
+            chain_plan = None
+            if lv.is_extended(build_overrides):
+                has_chain = _chain_store(job_id).load() is not None
+                if not has_chain:
+                    chain_plan = lv.plan_for_job(config_store.data, build_overrides["effective_vram_gb"], build_overrides)
+                if has_chain or len(chain_plan["clips"]) > 1:
+                    orig_path = await _run_extended_job(job_id, job, builder, build_overrides, chain_plan)
+                    if orig_path is None:
+                        _set_finished_at(job)
+                        hub.broadcast_sync({"type": "job_update", "job": job})
+                        continue
+                    await _complete_job(job_id, job, orig_path, build_overrides)
+                    continue
+                # Basta una clip: si usa il percorso normale con la durata richiesta
+                prompt_text = lv.prompts_for_job(prompt_text, build_overrides, chain_plan["clips"])[0]
+                build_overrides["duration_mode"] = "custom"
+                if build_overrides.get("arch_mode") == "char_swap":
+                    build_overrides["frames"] = chain_plan["clips"][0]["frames"]
+                else:
+                    build_overrides["duration_sec"] = chain_plan["clips"][0]["frames"] / lv.FPS
+            graph = builder.build(prompt_text, job["staged_images"], build_overrides)
             turbo_skipped = bool(graph.pop("_turbo_skipped", False))
             wf_warnings = list(graph.pop("_warnings", []) or [])
-            enh_applied = []
-            for nid in sorted(
-                (k for k in graph.keys() if k.isdigit() and int(k) >= 200),
-                key=int,
-            ):
-                node = graph[nid]
-                ctype = node.get("class_type")
-                nin = node.get("inputs") or {}
-                if ctype == "LoraLoaderModelOnly":
-                    enh_applied.append(
-                        {
-                            "lora": nin["lora_name"],
-                            "strength": nin.get("strength_model"),
-                            "loader": ctype,
-                        }
-                    )
-                elif ctype == "H3ModalityLoraLoader":
-                    try:
-                        stack = json.loads(nin.get("stack_data") or "[]")
-                    except Exception:
-                        stack = []
-                    vid = float(nin.get("video", 1.0))
-                    aud = float(nin.get("audio", 0.0))
-                    txt = float(nin.get("text", 0.0))
-                    for slot in stack:
-                        if isinstance(slot, dict) and slot.get("lora"):
-                            enh_applied.append(
-                                {
-                                    "lora": slot["lora"],
-                                    "strength": round(vid * float(slot.get("str", 1.0)), 4),
-                                    "loader": ctype,
-                                    "modality": {"video": vid, "audio": aud, "text": txt},
-                                }
-                            )
-            turbo_on = bool(graph.get("146", {}).get("inputs", {}).get("value", False))
             job["overrides"] = dict(job.get("overrides") or {})
             is_char_swap = build_overrides.get("arch_mode") == "char_swap"
-            if is_char_swap:
-                job["overrides"]["_resolved"] = {
-                    "arch": "char_swap",
-                    "unet_name": graph.get("100", {}).get("inputs", {}).get("unet_name"),
-                    "unet_loader": graph.get("100", {}).get("class_type"),
-                    "clip_name": graph.get("101", {}).get("inputs", {}).get("clip_name"),
-                    "video_vae": graph.get("102", {}).get("inputs", {}).get("vae_name"),
-                    "turbo_active": False,
-                    "steps": 6,
-                    "sampler": "euler",
-                    "frames": graph.get("110", {}).get("inputs", {}).get("frames"),
-                    "short_edge": graph.get("110", {}).get("inputs", {}).get("short_edge"),
-                    "warnings": wf_warnings,
-                    "final_prompt": graph.get("110", {}).get("inputs", {}).get("prompt"),
-                }
-            else:
-                job["overrides"]["_resolved"] = {
-                    "arch": "fl2va" if graph.get("136", {}).get("class_type") == "MiniMaxH3ImageToVideo" else "ref2va",
-                    "unet_name": graph.get("127", {}).get("inputs", {}).get("unet_name"),
-                    "unet_loader": graph.get("127", {}).get("class_type"),
-                    "clip_name": graph.get("128", {}).get("inputs", {}).get("clip_name"),
-                    "video_vae": graph.get("119", {}).get("inputs", {}).get("vae_name"),
-                    "turbo_active": turbo_on,
-                    "turbo_lora": graph.get("145", {}).get("inputs", {}).get("lora_name") if turbo_on else None,
-                    "turbo_strength": graph.get("145", {}).get("inputs", {}).get("strength_model") if turbo_on else None,
-                    "steps": graph.get("143", {}).get("inputs", {}).get("value"),
-                    "sampler": graph.get("123", {}).get("inputs", {}).get("sampler_name"),
-                    "scheduler": graph.get("124", {}).get("inputs", {}).get("scheduler"),
-                    "aspect_ratio": graph.get("115", {}).get("inputs", {}).get("aspect_ratio"),
-                    "megapixels": graph.get("115", {}).get("inputs", {}).get("megapixels"),
-                    "frames": graph.get("136", {}).get("inputs", {}).get("length"),
-                    "vram_opt": graph.get("152", {}).get("class_type"),
-                    "residency": graph.get("153", {}).get("inputs", {}).get("residency") if "153" in graph else "none",
-                    "sparse_budget": graph.get("154", {}).get("inputs", {}).get("video_budget") if "154" in graph else None,
-                    "kitchen_mode": graph.get("152", {}).get("inputs", {}).get("kitchen_v_memory_mode"),
-                    "vae_tiled": graph.get("122", {}).get("class_type") == "VAEDecodeTiled",
-                    "kj_preview": "148" in graph,
-                    "preview_frames": graph.get("148", {}).get("inputs", {}).get("preview_frames") if "148" in graph else 0,
-                    "enhancer_loras": enh_applied,
-                    "warnings": wf_warnings,
-                    "final_prompt": graph.get("138", {}).get("inputs", {}).get("value"),
-                }
+            job["overrides"]["_resolved"] = _resolved_info(graph, is_char_swap, wf_warnings)
             await job_store.update_job(job_id, {"overrides": job["overrides"]})
             if wf_warnings:
                 job["note"] = " | ".join(wf_warnings)
             elif turbo_skipped:
-                job["note"] = (
-                    "Turbo LoRA disattivata: il modello selezionato usa una build "
-                    "diversa (NF4/full) e le LoRA dist non sono compatibili."
-                )
+                job["note"] = TURBO_SKIPPED_NOTE
             hub.broadcast_sync({"type": "job_update", "job": job})
 
-            def on_progress(p: dict):
-                job.update(p)
-                if p.get("node"):
-                    lang = "en" if str((job.get("overrides") or {}).get("ui_lang") or "it").lower() == "en" else "it"
-                    info = label_for(str(p["node"]), lang, arch="char_swap" if is_char_swap else "ref2va")
-                    job["node"] = str(p["node"])
-                    job["node_label"] = info["label"]
-                    job["node_stage"] = info["stage"]
-                    job["node_stage_label"] = stage_info(info["stage"], lang)
-                    # Campionamento risorse del passaggio in esecuzione
-                    snap = telemetry.snapshot()
-                    gpu = snap.get("gpu") or {}
-                    sample = {
-                        "node": str(p["node"]),
-                        "label": info["label"],
-                        "stage": info["stage"],
-                        "vram_mb": gpu.get("vram_used_mb"),
-                        "ram_gb": snap.get("ram_used_gb"),
-                        "gpu_pct": gpu.get("gpu_util_pct"),
-                        "t": round(time.time() - job.get("started_at", time.time()), 1),
-                    }
-                    job.setdefault("samples", []).append(sample)
-                    if len(job["samples"]) > 240:
-                        job["samples"] = job["samples"][-240:]
-                    job["last_sample"] = sample
-                hub.broadcast_sync({"type": "job_update", "job": job})
-                if p.get("preview"):
-                    hub.broadcast_sync(
-                        {
-                            "type": "preview",
-                            "job_id": job_id,
-                            "image": p["preview"],
-                            "step": job.get("step", 0),
-                            "total_steps": job.get("total_steps", 0),
-                        }
-                    )
+            on_progress = _progress_callback(job_id, job, "char_swap" if is_char_swap else "ref2va")
 
             if job["status"] == "cancelled":
                 _set_finished_at(job)
                 await job_store.update_job(job_id, {"status": "cancelled"})
                 continue
-            global CURRENT_EXEC_TASK
-            CURRENT_EXEC_TASK = asyncio.create_task(
-                comfy_client.execute_prompt_and_wait(graph, progress_cb=on_progress)
-            )
-            try:
-                history = await CURRENT_EXEC_TASK
-            finally:
-                CURRENT_EXEC_TASK = None
+            history = await _execute_graph(graph, on_progress)
             # Se l'utente ha annullato durante l'esecuzione, non estrarre output
             if job["status"] == "cancelled":
                 _set_finished_at(job)
                 hub.broadcast_sync({"type": "job_update", "job": job})
                 continue
-            save_node_id = "121" if is_char_swap else "149"
-            outputs = history.get("outputs", {}).get(save_node_id, {})
-            # Il core ComfyUI restituisce i video in 'images' (con animated=true)
-            # nelle versioni recenti, in 'videos'/'gifs' nelle precedenti.
-            videos = (
-                outputs.get("videos")
-                or outputs.get("gifs")
-                or outputs.get("images")
-                or []
-            )
-            if not videos:
-                raise RuntimeError(f"Nessun file video restituito dal nodo SaveVideo ({save_node_id})")
-
-            first = videos[0]
-            filename = first["filename"]
-            subfolder = first.get("subfolder", "") or ""
-            out_dir = Path(config_store.data.paths.output_dir)
-            src_video_file = (out_dir / subfolder / filename) if subfolder else (out_dir / filename)
-            orig_filename = f"{job_id}_original.mp4"
-            orig_path = out_dir / orig_filename
+            src_video_file = _saved_video(history, "121" if is_char_swap else "149")
+            orig_path = Path(config_store.data.paths.output_dir) / f"{job_id}_original.mp4"
             if src_video_file.is_file() and src_video_file.resolve() != orig_path.resolve():
                 shutil.copy2(src_video_file, orig_path)
             else:
-                orig_filename = filename
                 orig_path = src_video_file
-
-            upscale_mode = str(build_overrides.get("upscale_mode") or "none").strip().lower()
-            rife_mode = str(build_overrides.get("rife_mode") or "none").strip().lower()
-            wants_pp = upscale_mode != "none" or rife_mode != "none"
-
-            job["status"] = "completed"
-            job["progress_pct"] = 100.0
-            job["output_filename"] = orig_filename
-            job["output_subfolder"] = ""
-            job["output_url"] = f"/api/v1/outputs/{orig_filename}"
-            job["output_video_path"] = str(orig_path)
-            job["postprocess_config"] = {"upscale_mode": upscale_mode, "rife_mode": rife_mode}
-            job["postprocess_status"] = "pending" if wants_pp else "none"
-            _set_finished_at(job)
-            hub.broadcast_sync({"type": "job_update", "job": job})
-            await job_store.update_job(
-                job_id,
-                {
-                    "status": "completed",
-                    "progress_pct": 100.0,
-                    "output_filename": orig_filename,
-                    "output_url": job["output_url"],
-                    "output_video_path": str(orig_path),
-                    "postprocess_config": job["postprocess_config"],
-                    "postprocess_status": job["postprocess_status"],
-                },
-            )
-
-            if wants_pp and orig_path.is_file():
-                job["status"] = "upscaling"
-                await job_store.update_job(job_id, {"status": "upscaling"})
-                hub.broadcast_sync({"type": "job_update", "job": job})
-                try:
-                    await _run_postprocess_pass(job_id, job, upscale_mode, rife_mode)
-                finally:
-                    job["status"] = "completed"
-                    await job_store.update_job(job_id, {"status": "completed"})
-                    hub.broadcast_sync({"type": "job_update", "job": job})
-
-            if job.get("webhook_url"):
-                try:
-                    async with httpx.AsyncClient(timeout=10.0) as client:
-                        await client.post(job["webhook_url"], json=job)
-                except Exception as exc:
-                    print(f"[WARN] webhook fallito: {exc}")
+            await _complete_job(job_id, job, orig_path, build_overrides)
 
         except asyncio.CancelledError:
             if job["status"] == "cancelled":
@@ -645,6 +887,18 @@ async def _create_job(
     return job
 
 
+def _check_extended_request(overrides: Dict[str, Any]) -> None:
+    """Rifiuta subito (400) una durata estesa impossibile, invece di farla fallire in coda."""
+    if not lv.is_extended(overrides):
+        return
+    probe = dict(overrides)
+    _add_source_frames(probe)
+    try:
+        lv.plan_for_job(config_store.data, _effective_vram_gb(), probe)
+    except (lv.LongVideoError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
 async def _await_job_terminal(job_id: str, timeout_sec: float) -> dict:
     """Attende lo stato terminale di un job (per /generate/sync)."""
     deadline = time.monotonic() + timeout_sec
@@ -791,6 +1045,7 @@ async def generate_video_async(request: Request):
         body = await request.json()
         req = GenerateRequest(**body)
 
+    _check_extended_request(req.overrides)
     project_id, project_name = _resolve_project_snapshot(req.project_id, req.project_name)
     staged = await _stage_reference_images(req.ref_images)
     job = await _create_job(
@@ -833,6 +1088,7 @@ async def generate_video_sync(
         body = await request.json()
         req = GenerateRequest(**body)
 
+    _check_extended_request(req.overrides)
     project_id, project_name = _resolve_project_snapshot(req.project_id, req.project_name)
     staged = await _stage_reference_images(req.ref_images)
     job = await _create_job(
@@ -845,7 +1101,8 @@ async def generate_video_sync(
     )
     await JOB_QUEUE.put(job["job_id"])
 
-    timeout_sec = float(req.overrides.get("sync_timeout_sec", SYNC_JOB_TIMEOUT_SEC))
+    default_timeout = SYNC_LONG_VIDEO_TIMEOUT_SEC if lv.is_extended(req.overrides) else SYNC_JOB_TIMEOUT_SEC
+    timeout_sec = float(req.overrides.get("sync_timeout_sec", default_timeout))
     final_job = await _await_job_terminal(job["job_id"], timeout_sec)
 
     if final_job["status"] != "completed":
@@ -1223,13 +1480,22 @@ async def _run_postprocess_pass(
 
         pp_tpl_path = Path(__file__).parent / "templates" / "h3_postprocess_api.json"
         pp_tpl = json.loads(pp_tpl_path.read_text(encoding="utf-8"))
-        pp_graph = build_postprocess_graph(
-            pp_tpl,
-            input_video_filename=pp_input_name,
-            upscale_mode=upscale_mode,
-            rife_mode=rife_mode,
-            filename_prefix=f"{job_id}_enhanced",
-        )
+        # Un video lungo non sta tutto in RAM (il Pass 2 tiene i fotogrammi in memoria): si lavora a pezzi
+        # e poi si accodano senza ricodifica. I video normali usano il grafo unico di sempre.
+        total_frames = 0
+        if lv.is_extended(job.get("overrides")):
+            resolved = (job.get("overrides") or {}).get("_resolved") or {}
+            total_frames = int(resolved.get("frames") or 0) if resolved.get("clips") else 0
+        parts = lv.postprocess_chunks(total_frames) if total_frames > lv.PP_CHUNK_THRESHOLD else []
+
+        def make_graph(prefix: str) -> Dict[str, Any]:
+            return build_postprocess_graph(
+                pp_tpl,
+                input_video_filename=pp_input_name,
+                upscale_mode=upscale_mode,
+                rife_mode=rife_mode,
+                filename_prefix=prefix,
+            )
 
         has_up = upscale_mode != "none"
         has_rife = rife_mode != "none"
@@ -1247,7 +1513,11 @@ async def _run_postprocess_pass(
             "204": "Codifica e salvataggio MP4",
             "205": "Selezione frame 60 fps",
         }
-        pp_state = {"node": "200"}
+        pp_state = {"node": "200", "part": 0}
+
+        def overall(pct: float) -> float:
+            """Percentuale del pezzo corrente riportata sull'intero video."""
+            return round((pp_state["part"] * 100.0 + pct) / len(parts), 1) if parts else pct
 
         def on_pp_progress(p: dict):
             if p.get("node"):
@@ -1255,37 +1525,39 @@ async def _run_postprocess_pass(
                 pp_state["node"] = nid
                 start_pct = ranges.get(nid, (5.0, 95.0))[0]
                 lbl = labels.get(nid, f"Post-Processing (nodo {nid})")
+                if parts:
+                    lbl += f" · parte {min(pp_state['part'] + 1, len(parts))}/{len(parts)}"
                 job["postprocess_stage_label"] = lbl
-                job["postprocess_progress_pct"] = max(float(job.get("postprocess_progress_pct") or 0.0), start_pct)
+                job["postprocess_progress_pct"] = max(float(job.get("postprocess_progress_pct") or 0.0), overall(start_pct))
                 job["node_label"] = f"Pass 2 · {lbl}"
                 job["progress_pct"] = job["postprocess_progress_pct"]
             elif "progress_pct" in p:
                 nid = pp_state["node"]
                 lo, hi = ranges.get(nid, (10.0, 95.0))
                 local_pct = float(p.get("progress_pct") or 0.0)
-                mapped = round(lo + (hi - lo) * (local_pct / 100.0), 1)
+                mapped = overall(round(lo + (hi - lo) * (local_pct / 100.0), 1))
                 job["postprocess_progress_pct"] = mapped
                 job["progress_pct"] = mapped
                 job["step"] = int(p.get("step") or 0)
                 job["total_steps"] = int(p.get("total_steps") or 0)
             hub.broadcast_sync({"type": "job_update", "job": job})
 
-        global CURRENT_EXEC_TASK
-        CURRENT_EXEC_TASK = asyncio.create_task(
-            comfy_client.execute_prompt_and_wait(pp_graph, progress_cb=on_pp_progress)
-        )
-        try:
-            history = await CURRENT_EXEC_TASK
-        finally:
-            CURRENT_EXEC_TASK = None
-        outs = history.get("outputs", {}).get("204", {})
-        vids = outs.get("gifs") or outs.get("videos") or outs.get("images") or []
-        if not vids:
-            raise RuntimeError("Nessun file video restituito dal nodo VHS_VideoCombine (204)")
-        first = vids[0]
         out_dir = Path(config_store.data.paths.output_dir)
-        sub = first.get("subfolder", "") or ""
-        src_pp = (out_dir / sub / first["filename"]) if sub else (out_dir / first["filename"])
+        if parts:
+            pieces = []
+            for i, part in enumerate(parts):
+                pp_state["part"] = i
+                piece_graph = lv.limit_postprocess_graph(
+                    make_graph(""), part, rife_mode, f"{lv.rel_dir(job_id)}/pass2/part_{i + 1:03d}"
+                )
+                piece = _saved_video(await _execute_graph(piece_graph, on_pp_progress), "204")
+                pieces.append(piece.resolve().relative_to(out_dir.resolve()).as_posix())
+            history = await _execute_graph(
+                lv.build_concat_graph(pieces, orig_path, out_dir, f"{lv.rel_dir(job_id)}/pass2/joined.mp4"), None
+            )
+            src_pp = _saved_video(history, lv.NODE_CONCAT)
+        else:
+            src_pp = _saved_video(await _execute_graph(make_graph(f"{job_id}_enhanced"), on_pp_progress), "204")
         enh_name = f"{job_id}_enhanced.mp4"
         enh_path = out_dir / enh_name
         if src_pp.is_file() and src_pp.resolve() != enh_path.resolve():
@@ -1293,6 +1565,8 @@ async def _run_postprocess_pass(
         else:
             enh_path = src_pp
             enh_name = src_pp.name
+        if parts:
+            shutil.rmtree(out_dir / lv.rel_dir(job_id) / "pass2", ignore_errors=True)
 
         job["postprocessed_video_path"] = str(enh_path)
         job["postprocessed_url"] = f"/api/v1/outputs/{enh_name}"
@@ -1313,6 +1587,16 @@ async def _run_postprocess_pass(
         job["postprocess_status"] = "failed"
         job["postprocess_error"] = str(exc)
         job["node_label"] = "Post-Processing fallito (originale salvo)"
+        hub.broadcast_sync({"type": "job_update", "job": job})
+        await job_store.update_job(job_id, {"postprocess_status": "failed"})
+    except asyncio.CancelledError:
+        # cancel_job ha gia' riportato il job a "completed"; senza questo ramo l'annullamento
+        # usciva dal worker e la coda restava ferma fino al riavvio dell'app.
+        if job.get("status") == "upscaling":
+            raise
+        job["postprocess_status"] = "failed"
+        job["postprocess_error"] = "Post-Processing annullato"
+        job["node_label"] = "Post-Processing annullato (originale salvo)"
         hub.broadcast_sync({"type": "job_update", "job": job})
         await job_store.update_job(job_id, {"postprocess_status": "failed"})
 
@@ -1411,6 +1695,12 @@ async def export_job_zip(job_id: str):
             zf.write(orig_path, arcname=f"{job_id}_original.mp4")
         if pp_path and pp_path.is_file():
             zf.write(pp_path, arcname=f"{job_id}_enhanced.mp4")
+        if lv.is_extended(job.get("overrides")):
+            store = _chain_store(job_id)
+            for clip in sorted((store.root / "clips").glob("clip_*.mp4")):
+                zf.write(clip, arcname=f"clips/{clip.name}", compress_type=zipfile.ZIP_STORED)
+            if store.manifest_path.is_file():
+                zf.write(store.manifest_path, arcname="long_video.json")
         manifest = {
             "job_id": job_id,
             "prompt": job.get("prompt", ""),
@@ -1456,6 +1746,124 @@ async def rerun_job(job_id: str):
     await JOB_QUEUE.put(new_job["job_id"])
     hub.broadcast_sync({"type": "job_update", "job": new_job})
     return {"job_id": new_job["job_id"], "status": "queued", "source_job_id": job_id}
+
+
+# ------------------------------------------------- endpoint: video lunghi
+
+class ExtendedPlanRequest(BaseModel):
+    prompt: str = ""
+    overrides: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ResumeRequest(BaseModel):
+    from_clip: Optional[int] = Field(default=None, ge=1)   # numero della clip da rigenerare (da 1)
+    prompt: Optional[str] = None                           # nuovo prompt di quella clip
+    seed: Optional[int] = None
+
+
+@app.post("/api/v1/extended/plan", dependencies=[Depends(verify_api_key)])
+async def plan_extended_video(req: ExtendedPlanRequest):
+    """Anteprima della divisione in clip (durate, sovrapposizioni, prompt) senza generare nulla."""
+    overrides = {**req.overrides, "duration_mode": "extended"}
+    _add_source_frames(overrides)
+    vram = _effective_vram_gb()
+    try:
+        plan = lv.plan_for_job(config_store.data, vram, overrides)
+        prompts = lv.prompts_for_job(req.prompt, overrides, plan["clips"]) if req.prompt else []
+    except (lv.LongVideoError, TypeError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    for clip, prompt in zip(plan["clips"], prompts):
+        clip["prompt"] = prompt
+    megapixels = float(overrides.get("megapixels") or config_store.data.defaults.megapixels or 0.4)
+    out_dir = Path(config_store.data.paths.output_dir)
+    return {
+        **plan,
+        "effective_vram_gb": vram,
+        "warn_after_sec": config_store.data.long_video.warn_after_sec,
+        "disk_needed_bytes": lv.disk_needed_bytes(plan, megapixels),
+        "disk_free_bytes": shutil.disk_usage(out_dir).free if out_dir.is_dir() else None,
+    }
+
+
+def _load_chain(job_id: str) -> Tuple[lv.ChainStore, Dict[str, Any]]:
+    store = _chain_store(job_id)
+    manifest = store.load()
+    if manifest is None:
+        raise HTTPException(status_code=404, detail="Nessuna clip salvata per questo job")
+    return store, manifest
+
+
+@app.get("/api/v1/jobs/{job_id}/extended", dependencies=[Depends(verify_api_key)])
+async def get_job_chain(job_id: str):
+    """Clip di un video lungo: stato, tempi, prompt e link ai file parziali."""
+    store, manifest = _load_chain(job_id)
+    return lv.summary(manifest, job_id, store)
+
+
+@app.get("/api/v1/jobs/{job_id}/clips/{number}")
+async def serve_job_clip(job_id: str, number: int):
+    store, manifest = _load_chain(job_id)
+    if not 1 <= number <= len(manifest["clips"]):
+        raise HTTPException(status_code=404, detail="Clip non trovata")
+    target = store.path(manifest["clips"][number - 1]["video"])
+    if not target.is_file():
+        raise HTTPException(status_code=404, detail="Clip non trovata")
+    return FileResponse(target, media_type="video/mp4", filename=f"{job_id}_{target.name}")
+
+
+@app.post("/api/v1/jobs/{job_id}/resume", status_code=202, dependencies=[Depends(verify_api_key)])
+async def resume_job_chain(job_id: str, req: Optional[ResumeRequest] = None):
+    """Riprende un video lungo interrotto, o rigenera dalla clip indicata riusando quelle precedenti."""
+    req = req or ResumeRequest()
+    job = JOBS.get(job_id) or await job_store.get_job(job_id)
+    if not job:
+        raise HTTPException(status_code=404, detail="Job non trovato")
+    if not lv.is_extended(job.get("overrides")):
+        raise HTTPException(status_code=400, detail="Solo i video con durata estesa si possono riprendere")
+    if job.get("status") not in TERMINAL_JOB_STATES or job.get("postprocess_status") in {"running", "pending"}:
+        raise HTTPException(status_code=409, detail="Job ancora in coda o in corso")
+    overrides = job.get("overrides") or {}
+    files = list(job.get("staged_images") or [])
+    if overrides.get("source_video"):
+        files.append(Path(str(overrides["source_video"])).name)
+    missing = [f for f in files if not (Path(config_store.data.paths.input_staging_dir) / f).exists()]
+    if missing:
+        raise HTTPException(
+            status_code=410, detail={"message": "File di riferimento non più disponibili", "missing": missing}
+        )
+    store = _chain_store(job_id)
+    manifest = store.load()
+    if req.from_clip is not None:
+        if manifest is None:
+            raise HTTPException(status_code=404, detail="Nessuna clip salvata per questo job")
+        if req.from_clip > len(manifest["clips"]):
+            raise HTTPException(status_code=400, detail="Clip inesistente")
+        store.invalidate_from(manifest, req.from_clip - 1, (req.prompt or "").strip() or None, req.seed)
+    elif manifest is not None and manifest.get("final"):
+        raise HTTPException(status_code=409, detail="Video già completo: indica from_clip per rigenerare")
+    elif manifest is None and job.get("status") == "completed":
+        raise HTTPException(status_code=409, detail="Le clip di questo video non sono più su disco: usa Riesegui")
+    job.update(status="queued", error=None, finished_at=None, progress_pct=0.0, step=0, total_steps=0)
+    JOBS[job_id] = job
+    await job_store.update_job(
+        job_id, {"status": "queued", "error": None, "finished_at": None, "progress_pct": 0.0}
+    )
+    await JOB_QUEUE.put(job_id)
+    hub.broadcast_sync({"type": "job_update", "job": job})
+    return {"job_id": job_id, "status": "queued", "queue_position": JOB_QUEUE.qsize()}
+
+
+@app.delete("/api/v1/jobs/{job_id}/extended", dependencies=[Depends(verify_api_key)])
+async def delete_job_clips(job_id: str):
+    """Elimina clip parziali e latenti per liberare spazio. Il video finale resta."""
+    job = JOBS.get(job_id) or await job_store.get_job(job_id)
+    if job and job.get("status") not in TERMINAL_JOB_STATES:
+        raise HTTPException(status_code=409, detail="Job in coda o in corso")
+    store, _ = _load_chain(job_id)
+    freed = store.delete_parts()
+    if job_id in JOBS:
+        JOBS[job_id].pop("chain", None)
+    return {"job_id": job_id, "freed_bytes": freed}
 
 
 @app.get("/api/v1/outputs/{filename}")

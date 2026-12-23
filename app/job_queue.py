@@ -180,6 +180,8 @@ class JobStore:
             ("total_steps", "total_steps"),
             ("project_id", "project_id"),
             ("project_name", "project_name"),
+            # azzerata alla ripresa di un video lungo: la prossima fine e' quella vera
+            *((("finished_at", "finished_at"),) if status not in {"completed", "failed", "cancelled", "interrupted"} else ()),
         ):
             if key in updates:
                 fields.append(f"{col} = ?")

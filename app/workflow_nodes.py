@@ -72,6 +72,16 @@ CHAR_SWAP_NODE_LABELS: Dict[str, Dict[str, str]] = {
     "121": {"stage": "output", "it": "Salvataggio MP4", "en": "Saving MP4"},
 }
 
+# Nodi dei video lunghi (app/long_video.py), uguali per tutte le architetture
+CHAIN_NODE_LABELS: Dict[str, Dict[str, str]] = {
+    "180": {"stage": "conditioning", "it": "Aggancio alla clip precedente (latenti)", "en": "Linking to the previous clip (latents)"},
+    "181": {"stage": "output", "it": "Salvataggio latenti della clip", "en": "Saving clip latents"},
+    "185": {"stage": "loaders", "it": "Caricamento Video VAE", "en": "Loading Video VAE"},
+    "186": {"stage": "loaders", "it": "Caricamento Audio VAE", "en": "Loading Audio VAE"},
+    "187": {"stage": "decode", "it": "Unione delle clip dai latenti", "en": "Joining clips from latents"},
+    "188": {"stage": "output", "it": "Unione dei pezzi del Pass 2", "en": "Joining Pass 2 parts"},
+}
+
 # Nodi dinamici iniettati dal builder (riferimenti immagine)
 _DYNAMIC_PREFIXES = ("90", "91")  # 90x = LoadImage, 91x = ResizeImageMaskNode
 
@@ -82,12 +92,15 @@ def label_for(node_id: str, lang: str = "it", arch: str = "ref2va") -> Dict[str,
         cs_entry = CHAR_SWAP_NODE_LABELS.get(node_id)
         if cs_entry:
             return {"stage": cs_entry["stage"], "label": cs_entry.get(lang) or cs_entry["it"]}
+    chain = CHAIN_NODE_LABELS.get(node_id)
+    if chain:
+        return {"stage": chain["stage"], "label": chain.get(lang) or chain["it"]}
     if node_id == "148":
         return {"stage": "sampling", "label": "Anteprima live (TAESD)" if lang != "en" else "Live preview (TAESD)"}
     entry = NODE_LABELS.get(node_id)
     if entry:
         return {"stage": entry["stage"], "label": entry.get(lang) or entry["it"]}
-    if node_id.isdigit() and int(node_id) >= 200:
+    if node_id.isdigit() and 200 <= int(node_id) < 900:
         n = int(node_id) - 199
         return {"stage": "loaders", "label": f"Enhancer LoRA #{n}"}
     extra = {

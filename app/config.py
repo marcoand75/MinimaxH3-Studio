@@ -261,6 +261,16 @@ class PreviewConfig(BaseModel):
     sequence_limit: int = 8
 
 
+class LongVideoConfig(BaseModel):
+    """Video lunghi (durata estesa): valori predefiniti della catena di clip."""
+
+    context_frames: int = 39            # sovrapposizione fra clip (17n+5; 39 = 1,625 s)
+    warn_after_sec: float = 60.0        # oltre, la UI avvisa della possibile deriva; non e' un limite
+    crf: int = 16                       # qualita' H.264 del video finale
+    audio_crossfade_ms: float = 20.0
+    keep_parts: bool = True             # conserva clip parziali e latenti (servono per riprendere e rigenerare)
+
+
 class AIProviderSpec(BaseModel):
     """Configurazione di un singolo endpoint OpenAI-compatible (OpenAPI)."""
 
@@ -381,6 +391,7 @@ class AppConfig(BaseModel):
     )
     preview: PreviewConfig = Field(default_factory=PreviewConfig)
     rules: RulesConfig = Field(default_factory=RulesConfig)
+    long_video: LongVideoConfig = Field(default_factory=LongVideoConfig)
     ai: AIConfig = Field(default_factory=AIConfig)
     vram_tiers: Dict[str, VramTierSpec] = Field(
         default_factory=lambda: {
