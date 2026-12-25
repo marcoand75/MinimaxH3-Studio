@@ -39,6 +39,27 @@ class ErrorI18nTest(unittest.TestCase):
         self.assertGreater(found, 50)
         self.assertEqual(missing, [])
 
+    def test_job_errors_and_warnings_are_translated(self):
+        """Errori e avvisi che finiscono nei job: la UI li traduce con la stessa tabella."""
+        found, missing = 0, []
+        for name in ("workflow_builder", "long_video", "main", "comfy_client", "supervisor", "optional_nodes"):
+            tree = ast.parse((ROOT / "app" / f"{name}.py").read_text(encoding="utf-8"))
+            for node in ast.walk(tree):
+                call = node.exc if isinstance(node, ast.Raise) else node
+                if not isinstance(call, ast.Call) or not call.args:
+                    continue
+                func = call.func
+                kind = getattr(func, "id", "") or getattr(func, "attr", "")
+                raised = isinstance(node, ast.Raise) and kind in ("RuntimeError", "ValueError", "LongVideoError", "FileNotFoundError")
+                warned = kind == "append" and "warnings" in ast.unparse(func)
+                text = _sample(call.args[0]) if raised or warned else None
+                if text and name != "optional_nodes" and not text.startswith("ComfyUI /prompt"):
+                    found += 1
+                    if to_english(text) == text:
+                        missing.append(f"{name}:{node.lineno}: {text}")
+        self.assertGreater(found, 45)
+        self.assertEqual(missing, [])
+
     def test_placeholders_match(self):
         import re
         for it, en in MESSAGES.items():

@@ -15,7 +15,7 @@ import time
 import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Literal, Optional, Tuple
 
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
@@ -30,7 +30,7 @@ from app import long_video as lv
 from app.asset_manager import SLOT_TO_COMFY_SUBDIR, AssetLinker, validate_model_header
 from app.comfy_client import ComfyAPIClient
 from app.config import AIPromptsConfig, config_store
-from app.error_i18n import translate_detail
+from app.error_i18n import MESSAGES, translate_detail
 from app.gpu_backend import BACKEND_XPU, backend_of, is_xpu_fatal_error
 from app.installer_manager import ResilientDownloader
 from app.job_queue import JobStore
@@ -357,6 +357,17 @@ def _finish_chain_final(store: lv.ChainStore, job_id: str, out_dir: Path) -> Non
             os.replace(old, dst)
 
 
+def _check_chain_disk(plan: Dict[str, Any], overrides: Dict[str, Any]) -> None:
+    cfg = config_store.data
+    free = shutil.disk_usage(Path(cfg.paths.output_dir)).free
+    need = lv.disk_needed_bytes(plan, float(overrides.get("megapixels") or cfg.defaults.megapixels or 0.4))
+    if free < need + 1_000_000_000:
+        raise lv.LongVideoError(
+            f"Spazio insufficiente nella cartella output: servono circa {need / 1e9 + 1:.1f} GB, "
+            f"liberi {free / 1e9:.1f} GB."
+        )
+
+
 async def _run_extended_job(
     job_id: str, job: dict, builder: H3WorkflowBuilder, overrides: Dict[str, Any], plan: Optional[Dict[str, Any]]
 ) -> Optional[Path]:
@@ -369,13 +380,7 @@ async def _run_extended_job(
 
     manifest = store.load()
     if manifest is None:
-        free = shutil.disk_usage(out_dir).free
-        need = lv.disk_needed_bytes(plan, float(overrides.get("megapixels") or cfg.defaults.megapixels or 0.4))
-        if free < need + 1_000_000_000:
-            raise lv.LongVideoError(
-                f"Spazio insufficiente nella cartella output: servono circa {need / 1e9 + 1:.1f} GB, "
-                f"liberi {free / 1e9:.1f} GB."
-            )
+        _check_chain_disk(plan, overrides)
         arch = lv.resolve_chain_arch(overrides, len(images), builder)
         manifest = store.create(
             plan,
@@ -1844,10 +1849,8 @@ async def serve_job_clip(job_id: str, number: int):
     return FileResponse(target, media_type="video/mp4", filename=f"{job_id}_{target.name}")
 
 
-@app.post("/api/v1/jobs/{job_id}/resume", status_code=202, dependencies=[Depends(verify_api_key)])
-async def resume_job_chain(job_id: str, req: Optional[ResumeRequest] = None):
-    """Riprende un video lungo interrotto, o rigenera dalla clip indicata riusando quelle precedenti."""
-    req = req or ResumeRequest()
+async def _restartable_chain_job(job_id: str) -> dict:
+    """Job con durata estesa fermo e con i suoi file di riferimento ancora presenti."""
     job = JOBS.get(job_id) or await job_store.get_job(job_id)
     if not job:
         raise HTTPException(status_code=404, detail="Job non trovato")
@@ -1864,6 +1867,26 @@ async def resume_job_chain(job_id: str, req: Optional[ResumeRequest] = None):
         raise HTTPException(
             status_code=410, detail={"message": "File di riferimento non più disponibili", "missing": missing}
         )
+    return job
+
+
+async def _requeue_chain_job(job: dict, **changes: Any) -> dict:
+    job_id = job["job_id"]
+    job.update(status="queued", error=None, finished_at=None, progress_pct=0.0, step=0, total_steps=0, **changes)
+    JOBS[job_id] = job
+    await job_store.update_job(
+        job_id, {"status": "queued", "error": None, "finished_at": None, "progress_pct": 0.0, **changes}
+    )
+    await JOB_QUEUE.put(job_id)
+    hub.broadcast_sync({"type": "job_update", "job": job})
+    return {"job_id": job_id, "status": "queued", "queue_position": JOB_QUEUE.qsize()}
+
+
+@app.post("/api/v1/jobs/{job_id}/resume", status_code=202, dependencies=[Depends(verify_api_key)])
+async def resume_job_chain(job_id: str, req: Optional[ResumeRequest] = None):
+    """Riprende un video lungo interrotto, o rigenera dalla clip indicata riusando quelle precedenti."""
+    req = req or ResumeRequest()
+    job = await _restartable_chain_job(job_id)
     store = _chain_store(job_id)
     manifest = store.load()
     if req.from_clip is not None:
@@ -1876,14 +1899,57 @@ async def resume_job_chain(job_id: str, req: Optional[ResumeRequest] = None):
         raise HTTPException(status_code=409, detail="Video già completo: indica from_clip per rigenerare")
     elif manifest is None and job.get("status") == "completed":
         raise HTTPException(status_code=409, detail="Le clip di questo video non sono più su disco: usa Riesegui")
-    job.update(status="queued", error=None, finished_at=None, progress_pct=0.0, step=0, total_steps=0)
-    JOBS[job_id] = job
-    await job_store.update_job(
-        job_id, {"status": "queued", "error": None, "finished_at": None, "progress_pct": 0.0}
-    )
-    await JOB_QUEUE.put(job_id)
-    hub.broadcast_sync({"type": "job_update", "job": job})
-    return {"job_id": job_id, "status": "queued", "queue_position": JOB_QUEUE.qsize()}
+    return await _requeue_chain_job(job)
+
+
+class ExtendRequest(BaseModel):
+    add_sec: float = Field(gt=0)                           # secondi da aggiungere in coda
+    action: str = ""                                       # cosa succede nel nuovo tratto
+    speech: str = ""                                       # battute del nuovo tratto
+    transition: Literal["continue", "cut"] = "continue"
+
+
+@app.post("/api/v1/jobs/{job_id}/extended/extend", status_code=202, dependencies=[Depends(verify_api_key)])
+async def extend_job_chain(job_id: str, req: ExtendRequest):
+    """Prolunga un video lungo dal latente della sua ultima clip. Si può ripetere quante volte si vuole."""
+    job = await _restartable_chain_job(job_id)
+    store, manifest = _load_chain(job_id)
+    clips = manifest["clips"]
+    if clips[-1]["status"] == "completed" and not store.clip_ready(clips[-1]):
+        raise HTTPException(status_code=409, detail="Il latente dell'ultima clip non è più su disco: rigenerala prima di prolungare")
+    overrides = {**(job.get("overrides") or {}), "arch_mode": manifest["arch"]}
+    _add_source_frames(overrides)
+    is_cs = manifest["arch"] == "char_swap"
+    transition = "continue" if is_cs else req.transition
+    action, speech = " ".join(req.action.split()), " ".join(req.speech.split())
+    try:
+        new = lv.append_clips(
+            clips, req.add_sec, lv.clip_frame_limit(config_store.data, _effective_vram_gb(), overrides),
+            manifest["context_frames"], transition,
+            int(overrides.get("video_frames_24fps") or 0) if is_cs else None,
+        )
+        # anche il finale va riscritto per intero accanto a quello vecchio
+        _check_chain_disk({"sampled_frames": sum(c["frames"] for c in clips + new)}, overrides)
+    except lv.LongVideoError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+    talks = "<d>" in job["prompt"] or any("<d>" in str(c.get("prompt") or "") for c in clips)
+    prompts = [job["prompt"]] * len(new) if is_cs else lv.prompts_for_scene(job["prompt"], new, action, speech, silent=talks)
+
+    # La richiesta salvata descrive il video intero, così Riesegui e Ripristina restano coerenti.
+    ext = dict((job.get("overrides") or {}).get("extended") or {})
+    added = {"transition": transition, "action": action, "speech": speech}
+    if ext.get("scenes"):
+        ext["scenes"] = [*ext["scenes"], {**added, "sec": round(sum(c["new_frames"] for c in new) / lv.FPS, 3)}]
+    elif not is_cs and (ext.get("segments") or action or speech or transition == "cut"):
+        old = list(ext.get("segments") or [])[:len(clips)]
+        old += [{"transition": c["transition"]} for c in clips[len(old):]]
+        parts = zip(new, lv.split_sentences(action, [c["new_frames"] for c in new]),
+                    lv.split_sentences(speech, [c["new_frames"] for c in new]))
+        ext["segments"] = old + [{"transition": c["transition"], "action": a, "speech": s} for c, a, s in parts]
+    store.extend(manifest, new, prompts)
+    ext["total_sec"] = manifest["total_sec"]
+    saved = {**(job.get("overrides") or {}), "extended": ext, "duration_sec": manifest["total_sec"]}
+    return {**await _requeue_chain_job(job, overrides=saved), "clips": len(clips), "total_sec": manifest["total_sec"]}
 
 
 @app.delete("/api/v1/jobs/{job_id}/extended", dependencies=[Depends(verify_api_key)])
@@ -2192,6 +2258,34 @@ async def ai_compose_prompt(payload: Dict[str, Any]):
         return {"prompt": prompt}
     except Exception as e:
         raise HTTPException(status_code=502, detail=f"Errore AI Compose: {e}")
+
+
+class SplitScenesRequest(BaseModel):
+    story: str
+    total_sec: float = Field(default=30.0, gt=0)
+    context: str = ""
+    provider_id: Optional[str] = None
+
+
+@app.post("/api/v1/ai/split-scenes", dependencies=[Depends(verify_api_key)])
+async def ai_split_scenes(req: SplitScenesRequest):
+    """Divide un racconto in scene (durata, azione, battuta, passaggio) per il template a scene."""
+    from app.ai_client import split_scenes
+    if not config_store.data.ai.aimode:
+        raise HTTPException(status_code=400, detail="AIMODE non attivo nelle impostazioni")
+    if not req.story.strip():
+        raise HTTPException(status_code=400, detail="Testo vuoto")
+    prov = _get_ai_provider(req.provider_id)
+    try:
+        return {"scenes": await split_scenes(prov, req.story.strip(), req.total_sec, req.context)}
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"Errore AI Scene: {e}")
+
+
+@app.get("/api/v1/i18n/messages", dependencies=[Depends(verify_api_key)])
+async def localized_messages():
+    """Traduzioni inglesi dei messaggi del backend, per errori e avvisi salvati nei job."""
+    return MESSAGES
 
 
 @app.post("/api/v1/ai/mermaid", dependencies=[Depends(verify_api_key)])

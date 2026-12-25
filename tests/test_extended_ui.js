@@ -57,9 +57,46 @@ check('storico: nessuna azione mentre gira', !ctx.h3ChainPanelHtml(job).includes
 check('storico: lavori normali senza pannello', ctx.h3ChainPanelHtml({ job_id: 'x', overrides: {} }) === '');
 check('riga di avanzamento', ctx.h3ChainLineHtml({ count: 3, done: 1, current: 1, eta_sec: 600, clips: [] }).includes('Clip 2 di 3'));
 
+// ---- prolunga
+job.status = 'completed'; ctx.state.historyChains.abc.final = {};
+const more = ctx.h3ChainPanelHtml(job);
+check('storico: prolunga un video finito', more.includes('data-act="chain-more"') && more.includes('data-more="action"') && !more.includes('chain-resume'));
+job.overrides.arch_mode = 'char_swap';
+check('prolunga in Character Swap: solo i secondi', ctx.h3ChainPanelHtml(job).includes('data-more="sec"') && !ctx.h3ChainPanelHtml(job).includes('data-more="action"'));
+
+// ---- template a scene
+ctx.state.genForm = { arch_mode: 'auto', duration_sec: 10 };
+ctx.h3ExtApplyTier({ constraints: { scene_list: true } });
+check('template a scene: elenco pronto e durata estesa accesa', ctx.h3ExtOn() && ctx.state.genForm.extended.scenes.length === 3 && ctx.h3TotalSec(ctx.state.genForm) === 30);
+Object.assign(ctx.state.genForm.extended.scenes[1], { sec: 25, action: ' corre <b> ', transition: 'continue' });
+const sp = ctx.h3ExtPayload();
+check('scene nella richiesta', sp.total_sec === 45 && !sp.segments && sp.scenes[1].action === 'corre <b>' && sp.scenes.map((s) => s.transition).join() === 'cut,continue,cut');
+const card = ctx.h3ExtCardHtml();
+check('editor delle scene, testi protetti', card.includes('data-sc-action="2"') && card.includes('corre &lt;b&gt;') && !card.includes('m4-ext-total') && !card.includes('m4-ext-on'));
+ctx.h3ExtApplyTier({ constraints: { scene_list: true } });
+check('stesso template: le scene restano', ctx.state.genForm.extended.scenes[1].sec === 25);
+ctx.h3ExtRestore({ duration_mode: 'extended', extended: { total_sec: 45, scenes: sp.scenes } });
+check('ripristino delle scene', ctx.h3ExtPayload().scenes.length === 3);
+ctx.h3ExtApplyTier({ constraints: {} });
+check('altro template: si torna alla durata normale', !ctx.h3ExtOn());
+
+// ---- errori e avvisi dei job in inglese
+const ms = html.slice(html.indexOf('var h3MsgTable=null;'), html.indexOf('\nasync function loadPromptLibrary'));
+const mctx = { LANG: 'en', api: async () => ({ ok: true, json: async () => ({ 'Clip {k}: latente non salvato': 'Clip {k}: latent not saved', 'Errore [x] {m}': 'Error [x] {m}', 'fine.': 'end.' }) }) };
+vm.createContext(mctx); vm.runInContext(ms, mctx);
+mctx.loadMessages().then(() => {
+  check('messaggi annidati e in piu\' parti', mctx.h3Msg('Errore [x] Clip 2: latente non salvato\n\nfine.') === 'Error [x] Clip 2: latent not saved\n\nend.');
+  check('messaggio sconosciuto invariato', mctx.h3Msg('boh') === 'boh');
+  mctx.LANG = 'it';
+  check('in italiano nessuna traduzione', mctx.h3Msg('fine.') === 'fine.');
+  finish();
+});
+
+function finish() {
 const keys = [...html.matchAll(/t\('ext\.([a-z_]+)'\)/g)].map((m) => m[1]).filter((k) => !k.endsWith('_'));
 const missing = keys.filter((k) => !(i18n.ext[k] && i18n.ext[k].it && i18n.ext[k].en));
 check('tutte le stringhe tradotte in IT e EN', missing.length === 0);
 
 console.log(`RISULTATO: ${pass} PASS, ${fail} FAIL`);
 process.exit(fail ? 1 : 0);
+}

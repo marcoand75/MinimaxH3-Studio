@@ -130,9 +130,9 @@ const overlay = documentMock.getElementById("boot-overlay");
 
 B.bootTick();
 B.bootTick();
-check("6.2 bootTick aggiorna la barra di avanzamento", fill.style.width === "20%");
-check("6.3 bootTick aggiorna il valore accessibile della progressbar", bar.getAttribute("aria-valuenow") === "20");
-check("6.4 bootTick mostra il contatore dei dati caricati", /2\/10$/.test(status.textContent));
+check("6.2 bootTick aggiorna la barra di avanzamento", fill.style.width === "18%");
+check("6.3 bootTick aggiorna il valore accessibile della progressbar", bar.getAttribute("aria-valuenow") === "18");
+check("6.4 bootTick mostra il contatore dei dati caricati", /2\/11$/.test(status.textContent));
 check("6.5 l'overlay e' ancora visibile durante il caricamento", overlay.hidden === false);
 
 // Un caricamento lento/fallito non deve interrompere gli altri.
@@ -141,7 +141,7 @@ const failing = B.bootStep(() => { throw new Error("rete giu"); });
 const slow = B.bootStep(() => new Promise((res) => { slowDone = true; res(); }));
 Promise.all([failing, slow]).then(() => {
   check("6.6 un caricamento fallito non blocca gli altri", slowDone === true);
-  check("6.7 l'avanzamento conta anche i caricamenti falliti", /4\/10$/.test(status.textContent));
+  check("6.7 l'avanzamento conta anche i caricamenti falliti", /4\/11$/.test(status.textContent));
 
   B.bootDone();
   check("6.8 bootDone segna il caricamento come pronto", /Pronto|Ready|boot\.ready/.test(status.textContent));

@@ -12,13 +12,16 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 - Clip parziali e latenti conservati in `outputs/long_videos/<job>/`, con manifest; dallo Storico si possono vedere, riprendere dopo un errore o un annullamento e rigenerare da una clip in poi (le versioni precedenti restano in `old/`).
 - Testi facoltativi per singola clip (azione e battuta) e passaggio "continua" o "stacco".
 - Nodi inclusi `app/custom_nodes/h3_long_video` (installati da soli all'avvio del motore) e sezione `long_video` in `config.json`.
+- **Prolunga:** dallo Storico un video lungo già finito si allunga di altri secondi, quante volte si vuole. Si riparte dal latente dell'ultima clip, quelle già fatte non vengono rigenerate e il video precedente resta in `old/`.
+- **Template «Video lungo a scene»:** elenco di scene con durata, azione, battuta e passaggio; ogni scena può superare i 15 secondi. Il pulsante **Dividi in scene con AI** ricava l'elenco da un racconto.
+- API: `POST /api/v1/jobs/{id}/extended/extend`, `POST /api/v1/ai/split-scenes`, `GET /api/v1/i18n/messages`, campo `extended.scenes`.
 - API: `POST /api/v1/extended/plan`, `GET`/`DELETE /api/v1/jobs/{id}/extended`, `GET /api/v1/jobs/{id}/clips/{n}`, `POST /api/v1/jobs/{id}/resume`.
 - Pass 2 (upscale e RIFE) a pezzi per i video lunghi, per non tenere tutti i fotogrammi in memoria.
 - **Non ancora provato su GPU con i modelli reali:** provato con i nodi di ComfyUI 0.47 su CPU e con un motore simulato.
 - **Componenti facoltativi**, in Configurazione: si scaricano con un clic e si scelgono in Studio, modalità Personalizzato. Spenti, i grafi sono identici a prima; se manca qualcosa si torna alla scelta standard con un avviso nel job. **Non ancora provati su GPU.**
   - **AnyFlow 2.0**, accelerazione a 4 step alternativa alla Turbo LoRA, voce «AnyFlow (4)» di «Modalità Campionamento». Richiede ComfyUI 0.47.
 - Nodo incluso `app/custom_nodes/h3_anyflow_bridge`: senza, H3-Optimizations scavalcherebbe le teste di AnyFlow senza segnalare errori.
-- Messaggi di errore dell'API in inglese quando l'interfaccia è in inglese (gli errori salvati nei job restano in italiano).
+- Messaggi di errore dell'API, errori e avvisi dei lavori in inglese quando l'interfaccia è in inglese (nei file restano salvati in italiano).
 - `tools/test_componenti_facoltativi.py` per le prove reali, con picco di VRAM.
 
 ### Corretto

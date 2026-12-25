@@ -27,7 +27,7 @@ Affiancare al compositore di prompt a regole statiche (`buildComposedPrompt`) un
 
 ## 2. Video Lunghi Multi-Scena con Continuità Latente & Contesto (Template Multipli)
 
-> **Realizzato** (in attesa della prova su GPU): vedi "Durata estesa" nella [guida](USER_GUIDE.md) e in [architettura](ARCHITECTURE.md). La continuità usa i nodi inclusi nel progetto, non quelli del workflow *Geiru/Clown*. Il testo che segue è l'analisi iniziale.
+> **Realizzato** (in attesa della prova su GPU): vedi "Durata estesa" nella [guida](USER_GUIDE.md) e in [architettura](ARCHITECTURE.md), con il template «Video lungo a scene» e il comando **Prolunga**. La continuità usa i nodi inclusi nel progetto, non quelli del workflow *Geiru/Clown*. Il testo che segue è l'analisi iniziale.
 
 ### Obiettivo
 Superare il limite della singola clip da 1–15 secondi permettendo di progettare **video lunghi composti da più scene/clip collegate automaticamente in continuità**, evitando la perdita di qualità e gli scatti di movimento/audio tipici del solo riavvio da PNG (`3 · Fine`).

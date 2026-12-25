@@ -204,9 +204,12 @@ Nella scheda della durata (passo 3 · Modificatori) attiva **Durata estesa** e s
 **Dallo Storico** (dettaglio del lavoro, riquadro *Clip del video lungo*):
 - **Riprendi** dopo un errore, un annullamento o la chiusura dell'app: le clip già fatte non vengono rifatte;
 - **Rigenera da qui**: rifà quella clip e le successive che la continuano (fino al prossimo stacco) con un seed nuovo; le versioni precedenti restano in `old/`;
-- **Elimina clip parziali**: libera spazio, il video finale resta.
+- **Prolunga**: aggiunge altri secondi in coda a un video già finito, ripartendo dal latente dell'ultima clip. Scrivi quanti secondi e, se vuoi, cosa succede e cosa viene detto. Si può ripetere senza un limite fisso; il video precedente resta in `old/`;
+- **Elimina clip parziali**: libera spazio, il video finale resta, ma non si può più prolungare o rigenerare.
 
-**Limiti.** Oltre il minuto colori, volti e voce possono cambiare a poco a poco. Le immagini di riferimento vengono usate in ogni clip; in FL2VA la prima immagine apre il video e l'ultima lo chiude.
+**Video lungo a scene.** È un template del passo 1: al passo 3 trovi l'elenco delle scene, ognuna con durata, azione, battuta e passaggio (**stacco** o **continua**). Una scena più lunga di una clip viene divisa da sola. Con **Dividi in scene con AI** scrivi il racconto e l'elenco si compila (serve un provider AI configurato). Camera, luci, stile e musica valgono per tutto il video.
+
+**Limiti.** Si possono prolungare solo i video generati con la durata estesa e composti da almeno due clip: i video normali e quelli importati non hanno il latente salvato. Oltre il minuto colori, volti e voce possono cambiare a poco a poco. Le immagini di riferimento vengono usate in ogni clip; in FL2VA la prima immagine apre il video e l'ultima lo chiude.
 
 ## Troubleshooting 8 GB VRAM
 

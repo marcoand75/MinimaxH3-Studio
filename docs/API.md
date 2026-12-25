@@ -121,6 +121,7 @@ Si attiva con `overrides.duration_mode = "extended"`; tutto il resto della richi
 - `total_sec` non ha un limite fisso; viene arrotondato alla griglia `17n+5`.
 - `method`: `auto` | `mask` (coda bloccata nei latenti) | `guide` (coda come keyframe). `auto` usa `guide` quando ci sono video di riferimento M3; Character Swap usa sempre `mask`.
 - `segments` è facoltativo, una voce per clip. Senza, il prompt viene diviso automaticamente.
+- `scenes`, in alternativa a `total_sec` e `segments`: `[{"sec": 20, "action": "...", "speech": "...", "transition": "cut"}]`. Ogni scena viene divisa in clip se serve; la durata totale è la somma.
 - Se basta una sola clip il lavoro segue il percorso normale.
 
 | Metodo | Endpoint | Descrizione |
@@ -129,6 +130,9 @@ Si attiva con `overrides.duration_mode = "extended"`; tutto il resto della richi
 | `GET` | `/api/v1/jobs/{job_id}/extended` | stato delle clip (`url`, `seed`, `seconds`, `revision`, `prompt`) |
 | `GET` | `/api/v1/jobs/{job_id}/clips/{n}` | MP4 della clip `n` (da 1) |
 | `POST` | `/api/v1/jobs/{job_id}/resume` | riprende; con `{"from_clip": n, "prompt"?, "seed"?}` rigenera da quella clip |
+| `POST` | `/api/v1/jobs/{job_id}/extended/extend` | prolunga un video lungo finito: `{"add_sec": 15, "action"?, "speech"?, "transition"?: "continue"\|"cut"}`; 409 se manca il latente dell'ultima clip |
+| `POST` | `/api/v1/ai/split-scenes` | `{story, total_sec, context?, provider_id?}` → `{scenes}` |
+| `GET` | `/api/v1/i18n/messages` | tabella italiano → inglese di errori e avvisi |
 | `DELETE` | `/api/v1/jobs/{job_id}/extended` | elimina clip parziali e latenti (il video finale resta) |
 
 Gli eventi `job_update` hanno in più il campo `chain` (clip in corso, clip pronte, `eta_sec`). `/generate/sync` aspetta fino a 24 ore per i video estesi. Lo ZIP di `/export` include `clips/` e `long_video.json`.

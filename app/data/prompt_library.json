@@ -1518,6 +1518,64 @@
       },
       "compatible_modifiers": ["M4_shot_budget"],
       "maps_to_templates": ["identity"]
+    },
+    "T12_long_scenes": {
+      "id": "T12_long_scenes",
+      "level": 12,
+      "category": "scene_subject",
+      "name": {
+        "it": "Video lungo a scene",
+        "en": "Long video by scenes"
+      },
+      "desc": {
+        "it": "Un video oltre 15 secondi scritto come elenco di scene: ognuna ha durata, azione e battuta proprie, e parte con uno stacco o continua dalla precedente.",
+        "en": "A video longer than 15 seconds written as a list of scenes: each has its own duration, action and line, and either starts with a cut or continues the previous one."
+      },
+      "slots": [
+        {
+          "index": 1,
+          "role": "subject",
+          "allowed_types": ["character", "prop"],
+          "required": true,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 2,
+          "role": "scene",
+          "allowed_types": ["scene"],
+          "required": false,
+          "default_retention": "partially_preserved",
+          "allowed_retentions": ["weak_reference", "partially_preserved", "fully_preserved"]
+        },
+        {
+          "index": 3,
+          "role": "subject_2",
+          "allowed_types": ["character"],
+          "required": false,
+          "default_retention": "fully_preserved"
+        },
+        {
+          "index": 4,
+          "role": "secondary_prop",
+          "allowed_types": ["prop"],
+          "required": false,
+          "default_retention": "fully_preserved"
+        }
+      ],
+      "constraints": {
+        "max_pictures": 4,
+        "max_shots_by_duration": {
+          "5": 1,
+          "10": 1,
+          "15": 1
+        },
+        "allowed_cameras": ["static", "push", "pan", "tracking", "handheld", "orbit"],
+        "disallowed_cameras": [],
+        "allow_lighting_override": "conditional_on_scene_retention_not_fully_preserved",
+        "scene_list": true
+      },
+      "compatible_modifiers": ["M1_keyframe", "M2_env_mode", "M3_audio_motion", "M4_shot_budget"],
+      "maps_to_templates": ["character_scene"]
     }
   },
   "modifiers": {

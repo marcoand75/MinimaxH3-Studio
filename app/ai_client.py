@@ -201,6 +201,65 @@ async def compose_prompt_ai(
     )
 
 
+SPLIT_SCENES_PROMPT = (
+    "You are a film editor. Split the user's story into consecutive scenes for one continuous video. "
+    "Return ONLY a JSON object: {\"scenes\": [{\"sec\": number, \"transition\": \"cut\" or \"continue\", "
+    "\"action\": string, \"speech\": string}]}.\n"
+    "- Use as many scenes as the story needs, each at least 4 seconds, adding up to total_sec.\n"
+    "- transition: how the scene starts. 'continue' if place and framing stay the same as in the previous scene, else 'cut'.\n"
+    "- action: what is seen, in English, present tense, one or two short sentences that can be filmed. Refer to the reference "
+    "images with their <Picture N> tags when they are listed in the context. Never repeat an action of an earlier scene.\n"
+    "- speech: only words actually spoken aloud, in the user's language, short enough to be said within the scene "
+    "(about 2 words per second); empty string if nobody speaks. Never invent dialogue that the story does not ask for."
+)
+
+
+def parse_scenes(text: str, total_sec: float = 0.0) -> List[Dict[str, Any]]:
+    """Legge le scene dalla risposta del modello e ne adatta le durate al totale richiesto."""
+    start, end = text.find("{"), text.rfind("}")
+    try:
+        raw = json.loads(text[start:end + 1]).get("scenes")
+    except (ValueError, AttributeError):
+        raw = None
+    scenes = []
+    for item in raw if isinstance(raw, list) else []:
+        if not isinstance(item, dict) or not str(item.get("action") or "").strip():
+            continue
+        try:
+            sec = min(600.0, max(4.0, float(item.get("sec") or 0)))
+        except (TypeError, ValueError):
+            sec = 8.0
+        scenes.append({
+            "sec": sec,
+            "transition": "continue" if scenes and item.get("transition") == "continue" else "cut",
+            "action": " ".join(str(item["action"]).split()),
+            "speech": " ".join(str(item.get("speech") or "").split()),
+        })
+    if not scenes:
+        raise ValueError("Il modello non ha restituito scene valide: riprova o usa un modello più capace")
+    if total_sec > 0:
+        ratio = total_sec / sum(s["sec"] for s in scenes)
+        for s in scenes:
+            s["sec"] = max(4.0, round(s["sec"] * ratio, 1))
+    return scenes
+
+
+async def split_scenes(provider: Dict[str, Any], story: str, total_sec: float, context: str = "") -> List[Dict[str, Any]]:
+    """Divide un racconto in scene per il template "Video lungo a scene"."""
+    user = json.dumps({"story": story, "total_sec": total_sec, "context": context}, ensure_ascii=False)
+    text = await chat_completion(
+        provider.get("base_url", ""),
+        provider.get("api_key", ""),
+        provider.get("chat_model") or provider.get("vision_model") or "",
+        [{"role": "system", "content": SPLIT_SCENES_PROMPT}, {"role": "user", "content": user}],
+        temperature=0.4,
+        max_tokens=3000,
+        strict_length=True,
+        timeout_sec=float(provider.get("timeout_sec") or 90.0),
+    )
+    return parse_scenes(text, total_sec)
+
+
 async def generate_mermaid(
     provider: Dict[str, Any],
     spec: Dict[str, Any],

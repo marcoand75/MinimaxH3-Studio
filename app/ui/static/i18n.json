@@ -2582,6 +2582,26 @@
     "close_word": { "it": "Chiudi", "en": "Close" }
   },
   "ext": {
+    "scenes_title": { "it": "Elenco delle scene", "en": "Scene list" },
+    "scenes_intro": { "it": "Ogni scena ha la sua durata e può superare i 15 secondi: viene divisa in clip che si continuano. Camera, luci, stile e musica valgono per tutto il video.", "en": "Each scene has its own duration and can exceed 15 seconds: it is split into clips that continue one another. Camera, lighting, style and music apply to the whole video." },
+    "scene": { "it": "Scena {n}", "en": "Scene {n}" },
+    "scene_sec": { "it": "Durata della scena in secondi", "en": "Scene duration in seconds" },
+    "scene_action_ph": { "it": "Cosa succede in questa scena", "en": "What happens in this scene" },
+    "scene_speech_ph": { "it": "Battuta detta in questa scena (facoltativa)", "en": "Line spoken in this scene (optional)" },
+    "scene_add": { "it": "+ Aggiungi scena", "en": "+ Add scene" },
+    "scene_del": { "it": "Elimina scena", "en": "Delete scene" },
+    "scene_up": { "it": "Sposta prima", "en": "Move earlier" },
+    "story_ph": { "it": "Racconta il video in poche righe e lascia che l'AI lo divida in scene (serve AIMODE)", "en": "Tell the video in a few lines and let the AI split it into scenes (needs AIMODE)" },
+    "story_ai": { "it": "Dividi in scene con AI", "en": "Split into scenes with AI" },
+    "story_empty": { "it": "Scrivi prima il racconto del video", "en": "Write the story of the video first" },
+    "story_done": { "it": "Scene create: controllale prima di generare", "en": "Scenes created: check them before generating" },
+    "more_title": { "it": "Prolunga il video", "en": "Make the video longer" },
+    "more_hint": { "it": "Riparte dagli ultimi fotogrammi dell'ultima clip, senza rifare le altre. Puoi prolungarlo quante volte vuoi.", "en": "Restarts from the last frames of the last clip without redoing the others. You can extend it as many times as you like." },
+    "more_hint_cs": { "it": "Continua a seguire il video sorgente, finché dura.", "en": "Keeps following the source video for as long as it lasts." },
+    "more_sec": { "it": "Secondi da aggiungere", "en": "Seconds to add" },
+    "more_btn": { "it": "Prolunga", "en": "Extend" },
+    "more_action_ph": { "it": "Cosa succede dopo (vuoto: continua quello che sta facendo)", "en": "What happens next (empty: keeps doing the same)" },
+    "more_speech_ph": { "it": "Battuta del nuovo tratto (facoltativa)", "en": "Line spoken in the new part (optional)" },
     "toggle": {
       "it": "Durata estesa (video oltre 15 secondi)",
       "en": "Extended duration (videos longer than 15 seconds)"

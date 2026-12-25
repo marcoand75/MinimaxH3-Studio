@@ -146,7 +146,11 @@ def plan_clips(
                 last["end_sec"] = round((last["start_frame"] + last["frames"]) / FPS, 3)
             else:
                 clips.pop()
-        end = clips[-1]["start_frame"] + clips[-1]["frames"]
+    return _plan_result(clips, context_frames, limit)
+
+
+def _plan_result(clips: List[Dict[str, Any]], context_frames: int, limit: int) -> Dict[str, Any]:
+    end = clips[-1]["start_frame"] + clips[-1]["frames"]
     sampled = sum(c["frames"] for c in clips)
     return {
         "clips": clips,
@@ -159,6 +163,85 @@ def plan_clips(
     }
 
 
+def append_clips(
+    clips: List[Dict[str, Any]],
+    seconds: float,
+    max_clip_frames: int,
+    context_frames: int = CONTEXT_FRAMES,
+    transition: str = "continue",
+    source_frames: Optional[int] = None,
+) -> List[Dict[str, Any]]:
+    """Clip da accodare a una catena esistente per ``seconds`` secondi in piu'; quelle esistenti non cambiano."""
+    if not math.isfinite(seconds) or seconds <= 0:
+        raise LongVideoError("Indica una durata maggiore di zero.")
+    lost = (context_frames - 5) // BLOCK
+    max_blocks = (int(max_clip_frames) - 5) // BLOCK
+    if max_blocks <= lost:
+        raise LongVideoError("Clip troppo corte per la sovrapposizione scelta.")
+    cut = transition == "cut"
+    end = clips[-1]["start_frame"] + clips[-1]["frames"]
+    min_blocks = (MIN_CLIP_FRAMES - 5) // BLOCK - (0 if cut else lost)
+    blocks_new = max(min_blocks, int(round(seconds * FPS / BLOCK)))
+    if source_frames is not None:
+        room = (int(source_frames) - end) // BLOCK
+        if room < min_blocks:
+            raise LongVideoError("Il video sorgente è già stato usato tutto: non c'è altro movimento da seguire.")
+        blocks_new = min(blocks_new, room)
+    if cut:
+        count = 1 + max(0, math.ceil((blocks_new - max_blocks) / (max_blocks - lost)))
+        sampled = blocks_new + lost * (count - 1)
+    else:
+        count = math.ceil(blocks_new / (max_blocks - lost))
+        sampled = blocks_new + lost * count
+    share, extra = divmod(sampled, count)
+    out: List[Dict[str, Any]] = []
+    for i in range(count):
+        frames = (share + (1 if i < extra else 0)) * BLOCK + 5
+        overlap = 0 if cut and i == 0 else context_frames
+        start = end - overlap
+        end = start + frames
+        out.append({
+            "index": len(clips) + i,
+            "frames": frames,
+            "start_frame": start,
+            "overlap": overlap,
+            "new_frames": frames - overlap,
+            "transition": "continue" if overlap else "cut",
+            "start_sec": round((start + overlap) / FPS, 3),
+            "end_sec": round(end / FPS, 3),
+        })
+    return out
+
+
+def scenes_of(overrides: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Elenco scene del template "Video lungo a scene"; vuoto negli altri casi."""
+    scenes = (overrides.get("extended") or {}).get("scenes")
+    if not isinstance(scenes, list) or str(overrides.get("arch_mode") or "") == "char_swap":
+        return []
+    return [s for s in scenes if isinstance(s, dict)]
+
+
+def plan_scenes(scenes: List[Dict[str, Any]], max_clip_frames: int, context_frames: int = CONTEXT_FRAMES) -> Dict[str, Any]:
+    """Ogni scena ha la sua durata e diventa una o piu' clip; fra due scene c'e' uno stacco o una continuazione."""
+    clips: List[Dict[str, Any]] = []
+    limit = max_clip_frames
+    for i, scene in enumerate(scenes):
+        try:
+            seconds = float(scene.get("sec") or 0)
+        except (TypeError, ValueError):
+            seconds = 0.0
+        if not math.isfinite(seconds) or seconds <= 0:
+            raise LongVideoError(f"Scena {i + 1}: indica una durata maggiore di zero.")
+        if not clips:
+            plan = plan_clips(max(seconds, MIN_CLIP_FRAMES / FPS), max_clip_frames, context_frames)
+            new, limit = plan["clips"], plan["max_clip_frames"]
+        else:
+            new = append_clips(clips, seconds, max_clip_frames, context_frames,
+                               "continue" if scene.get("transition") == "continue" else "cut")
+        clips.extend({**c, "scene": i} for c in new)
+    return _plan_result(clips, context_frames, limit)
+
+
 def cuts_from_segments(segments: Any) -> List[int]:
     if not isinstance(segments, list):
         return []
@@ -169,6 +252,9 @@ def plan_for_job(cfg: Any, vram_gb: float, overrides: Dict[str, Any]) -> Dict[st
     ext = overrides.get("extended") or {}
     lv = getattr(cfg, "long_video", None)
     context = int(ext.get("context_frames") or getattr(lv, "context_frames", CONTEXT_FRAMES))
+    scenes = scenes_of(overrides)
+    if scenes:
+        return plan_scenes(scenes, clip_frame_limit(cfg, vram_gb, overrides), context)
     source_frames = None
     if str(overrides.get("arch_mode") or "") == "char_swap":
         source_frames = int(overrides.get("video_frames_24fps") or 0)
@@ -193,7 +279,7 @@ _SECTION_RE = re.compile(
     r"^(subject_definitions|summary|retention_analysis|detailed_description|integrated_multimodal_description"
     r"|overall_soundscape|non_diegetic_music):", re.M)
 _SHOT_RE = re.compile(r"\[Shot\s*(\d+)\]\s*", re.I)
-_TIME = r"(\d{1,2}):(\d{2}(?:\.\d{1,3})?)"
+_TIME = r"(\d{1,3}):(\d{2}(?:\.\d{1,3})?)"
 _AT_RE = re.compile(rf"^At\s+{_TIME}\s*,?\s*", re.I)
 _RANGE_RE = re.compile(rf"^At\s+{_TIME}\s+to\s+{_TIME}\s*,?\s*", re.I)
 _DIALOGUE_RE = re.compile(r"<d>(.*?)</d>", re.S)
@@ -361,11 +447,72 @@ def _add_direction(text: str, action: str, speech: str, speech_line: str) -> str
     return f"{head}\n{joined}\n\n{tail}" if head else joined
 
 
+def prompts_for_scene(
+    prompt: str, clips: List[Dict[str, Any]], action: str = "", speech: str = "", silent: bool = False
+) -> List[str]:
+    """Prompt delle clip di una scena, o del tratto aggiunto in coda a un video gia' finito.
+
+    Dal prompt del video restano soggetti, riferimenti, stile e ambiente; azione e battute sono solo quelle date
+    qui, divise per frase fra le clip. Senza un'azione nuova la clip prosegue quella in corso.
+    """
+    head, body, tail = _split_sections(prompt)
+    lines = [ln.strip() for ln in re.sub(r"\s*(?=\[Shot\s*\d+\]\s)", "\n", body).split("\n") if ln.strip()]
+    speech_line = next((ln for ln in lines if "<d>" in ln and not _SHOT_RE.match(ln)), "")
+    shots = [_AT_RE.sub("", _SHOT_RE.sub("", ln, count=1), count=1) for ln in lines if _SHOT_RE.match(ln)]
+    kept = [ln for ln in lines if not _SHOT_RE.match(ln) and "<d>" not in ln and not _AT_RE.match(ln)
+            and not _RANGE_RE.match(ln) and not ln.startswith("Keyframe anchor:")]
+    shot = _DIALOGUE_RE.sub("", shots[-1]).strip() if shots else ""
+    head = re.sub(r"\(appears in [^)]*\)", "(appears in [Shot 1])", head)
+    weights = [float(c["new_frames"]) for c in clips]
+    actions, lines_said = split_sentences(action, weights), split_sentences(speech, weights)
+    out = []
+    for k, clip in enumerate(clips):
+        first = [f"[Shot 1] {shot}".strip()] if shots else kept[:1]
+        others = kept if shots else kept[1:]
+        if clip["transition"] == "continue":
+            first = [f"{first[0]} {CONTINUE_NOTE}"] if first else [CONTINUE_NOTE]
+        text = "\n".join(first + others)
+        if head:
+            text = f"{head}\n{text}\n\n{tail}"
+        if actions[k] or lines_said[k]:
+            text = _add_direction(text, actions[k], lines_said[k], speech_line)
+        if silent and not lines_said[k]:
+            text = _add_direction(text, "Nobody speaks in this part.", "", "")
+        out.append(text)
+    return out
+
+
+def _clean(value: Any) -> str:
+    return " ".join(str(value or "").split())
+
+
+def _scene_prompts_for_job(prompt: str, scenes: List[Dict[str, Any]], clips: List[Dict[str, Any]], m1: str) -> List[str]:
+    speeches = [_clean(s.get("speech")) for s in scenes]
+    if not any(speeches):
+        # dialogo scritto una volta sola nel prompt: si divide fra le scene in ordine
+        said = " ".join(_clean(d) for d in _DIALOGUE_RE.findall(_split_sections(prompt)[1]))
+        weights = [float(sum(c["new_frames"] for c in clips if c["scene"] == i)) for i in range(len(scenes))]
+        speeches = split_sentences(said, weights)
+    out: List[str] = []
+    for i, scene in enumerate(scenes):
+        own = [c for c in clips if c["scene"] == i]
+        out += prompts_for_scene(prompt, own, _clean(scene.get("action")), speeches[i], silent=any(speeches))
+    if m1 in ("first_frame", "first_and_last"):
+        out[0] = _add_direction(out[0], "Keyframe anchor: <Picture 1> anchors the opening frame.", "", "")
+    if m1 in ("last_frame", "first_and_last"):
+        pic = 2 if m1 == "first_and_last" else 1
+        out[-1] = _add_direction(out[-1], f"Keyframe anchor: <Picture {pic}> anchors the final frame.", "", "")
+    return out
+
+
 def prompts_for_job(prompt: str, overrides: Dict[str, Any], clips: List[Dict[str, Any]]) -> List[str]:
     """Prompt scritti per clip (dalla UI o via API) oppure divisione automatica del prompt unico."""
     if str(overrides.get("arch_mode") or "") == "char_swap":
         return [prompt] * len(clips)     # il movimento viene dal tratto di video sorgente
     mods = overrides.get("modifiers") if isinstance(overrides.get("modifiers"), dict) else {}
+    scenes = scenes_of(overrides)
+    if scenes:
+        return _scene_prompts_for_job(prompt, scenes, clips, str(mods.get("m1") or "none"))
     auto = split_prompt(prompt, clips, str(mods.get("m1") or "none"))
     segments = (overrides.get("extended") or {}).get("segments")
     if not isinstance(segments, list) or not segments:
@@ -439,6 +586,11 @@ def resolve_chain_arch(overrides: Dict[str, Any], n_images: int, builder: Any = 
     return "ref2va"
 
 
+def is_ending(clips: List[Dict[str, Any]], k: int) -> bool:
+    """La clip che arriva sull'ultimo fotogramma scelto; prolungando il video resta quella di prima."""
+    return bool(clips[k].get("ending", k == len(clips) - 1))
+
+
 def clip_inputs(
     overrides: Dict[str, Any], images: List[str], clips: List[Dict[str, Any]], k: int, arch: str, seed: int
 ) -> Tuple[List[str], Dict[str, Any]]:
@@ -448,7 +600,7 @@ def clip_inputs(
     ov.pop("extended", None)
     ov["seed"] = seed
     ov["arch_mode"] = arch
-    first, last = k == 0, k == len(clips) - 1
+    first, last = k == 0, is_ending(clips, k)
     if arch == "char_swap":
         ov["duration_mode"] = "custom"
         ov["frames"] = clip["frames"]
@@ -506,7 +658,7 @@ def attach_chain(
         # stesso punto del sorgente: VHS taglia video e audio a partire da questo frame (a 24 fps)
         graph["104"]["inputs"]["skip_first_frames"] = clip["start_frame"]
     else:
-        if arch == "ref2va" and m1 == "first_and_last" and k == len(clips) - 1 and k > 0:
+        if arch == "ref2va" and m1 == "first_and_last" and is_ending(clips, k) and k > 0:
             # l'ultimo fotogramma e' la seconda immagine, ma con m1=last_frame il builder ancora la prima
             for nid in ("970", "971"):
                 if nid in graph and graph[nid]["inputs"].get("frame_idx") == -1:
@@ -589,15 +741,19 @@ class ChainStore:
         tmp.write_text(json.dumps(manifest, indent=2, ensure_ascii=False), encoding="utf-8")
         os.replace(tmp, self.manifest_path)
 
+    @staticmethod
+    def _clip_entry(clip: Dict[str, Any], prompt: str, seed: int) -> Dict[str, Any]:
+        n = clip["index"] + 1
+        return {
+            **clip, "prompt": prompt, "seed": seed, "status": "pending", "seconds": None,
+            "revision": 1, "latent": f"latents/clip_{n:03d}.safetensors", "video": f"clips/clip_{n:03d}.mp4",
+        }
+
     def create(self, plan: Dict[str, Any], prompts: List[str], arch: str, method: str, seed: int) -> Dict[str, Any]:
         base_seed = seed if seed >= 0 else random.randint(1, 2**50)
         clips = []
         for clip, prompt in zip(plan["clips"], prompts):
-            n = clip["index"] + 1
-            clips.append({
-                **clip, "prompt": prompt, "seed": base_seed + clip["index"], "status": "pending", "seconds": None,
-                "revision": 1, "latent": f"latents/clip_{n:03d}.safetensors", "video": f"clips/clip_{n:03d}.mp4",
-            })
+            clips.append(self._clip_entry(clip, prompt, base_seed + clip["index"]))
         manifest = {
             "version": MANIFEST_VERSION, "job_id": self.job_id, "created_at": time.time(), "arch": arch,
             "method": method, "context_frames": plan["context_frames"], "total_frames": plan["total_frames"],
@@ -648,6 +804,18 @@ class ChainStore:
         manifest["final"] = None
         self.save(manifest)
         return touched
+
+    def extend(self, manifest: Dict[str, Any], new_clips: List[Dict[str, Any]], prompts: List[str]) -> None:
+        """Accoda clip a un video gia' generato: le precedenti non si rifanno, si riunisce solo il finale."""
+        clips = manifest["clips"]
+        for k, clip in enumerate(clips):
+            clip["ending"] = is_ending(clips, k)
+        seed = max(int(c["seed"]) for c in clips) + 1
+        for i, (clip, prompt) in enumerate(zip(new_clips, prompts)):
+            clips.append({**self._clip_entry(clip, prompt, seed + i), "ending": False})
+        end = clips[-1]["start_frame"] + clips[-1]["frames"]
+        manifest.update(total_frames=end, total_sec=round(end / FPS, 3), final=None)
+        self.save(manifest)
 
     def delete_parts(self) -> int:
         """Elimina clip parziali e latenti (il video finale sta fuori da questa cartella). Byte liberati."""

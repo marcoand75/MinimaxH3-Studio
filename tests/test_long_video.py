@@ -289,6 +289,88 @@ class GraphTest(unittest.TestCase):
                 self.assertEqual(broken_links(g), [])
 
 
+class AppendAndScenesTest(unittest.TestCase):
+    def check_chain(self, clips, limit, ctx=39):
+        end = 0
+        for i, c in enumerate(clips):
+            self.assertEqual((c["frames"] - 5) % 17, 0)
+            self.assertLessEqual(c["frames"], limit)
+            self.assertGreater(c["frames"], c["overlap"])
+            self.assertEqual(c["index"], i)
+            self.assertEqual(c["overlap"], 0 if c["transition"] in ("start", "cut") else ctx)
+            self.assertEqual(c["start_frame"], end - c["overlap"])
+            end = c["start_frame"] + c["frames"]
+        return end
+
+    def test_append_keeps_the_timeline(self):
+        for limit in (124, 192, 345):
+            for total in (20, 47.3):
+                base = lv.plan_clips(total, limit)["clips"]
+                for sec in (1, 8, 15, 60, 3600):
+                    for transition in ("continue", "cut"):
+                        with self.subTest(limit=limit, total=total, sec=sec, transition=transition):
+                            new = lv.append_clips(base, sec, limit, transition=transition)
+                            self.assertEqual(new[0]["transition"], transition)
+                            self.assertTrue(all(c["transition"] == "continue" for c in new[1:]))
+                            added = self.check_chain(base + new, limit) - self.check_chain(base, limit)
+                            want = sec * 24 if sec >= 4 else 90
+                            self.assertLessEqual(abs(added - want), 17 if sec >= 4 else 51)
+
+    def test_append_never_exceeds_the_source(self):
+        base = lv.plan_clips(10, 192, source_frames=500)["clips"]
+        new = lv.append_clips(base, 60, 192, source_frames=500)
+        self.assertLessEqual(new[-1]["start_frame"] + new[-1]["frames"], 500)
+        with self.assertRaises(lv.LongVideoError):
+            lv.append_clips(base + new, 5, 192, source_frames=500)
+
+    def test_scenes_plan_and_prompts(self):
+        ov = {"extended": {"scenes": [
+            {"sec": 5, "action": "She opens a door."},
+            {"sec": 20, "action": "She climbs the stairs. She looks back.", "speech": "Wait for me. I am coming.", "transition": "cut"},
+            {"sec": 8, "action": "She sits down", "transition": "continue"}]}}
+        plan = lv.plan_for_job(main.config_store.data, 8, ov)
+        self.check_chain(plan["clips"], 192)
+        self.assertAlmostEqual(plan["total_sec"], 33, delta=1.5)
+        by_scene = [[c for c in plan["clips"] if c["scene"] == i] for i in range(3)]
+        self.assertEqual([g[0]["transition"] for g in by_scene], ["start", "cut", "continue"])
+        self.assertGreater(len(by_scene[1]), 1)
+        prompts = lv.prompts_for_job(PROMPT, ov, plan["clips"])
+        text = "\n".join(prompts)
+        for said in ("She opens a door.", "She climbs the stairs.", "She looks back.", "Wait for me.", "I am coming.", "She sits down."):
+            self.assertEqual(text.count(said), 1, said)
+        self.assertNotIn("<d>", prompts[0])
+        self.assertIn("Nobody speaks in this part.", prompts[0])
+        for clip, prompt in zip(plan["clips"], prompts):
+            self.assertEqual(lv.CONTINUE_NOTE in prompt, clip["transition"] == "continue")
+            self.assertNotIn("[Shot 2]", prompt)
+
+    def test_scene_errors(self):
+        for sec in (0, -3, "x", float("nan")):
+            with self.assertRaises(lv.LongVideoError):
+                lv.plan_scenes([{"sec": 5}, {"sec": sec}], 192)
+
+    def test_ending_frame_stays_where_it_was(self):
+        ov = {"modifiers": {"m1": "first_and_last"}}
+        clips = lv.plan_clips(20, 192)["clips"]
+        last = len(clips) - 1
+        for k, c in enumerate(clips):
+            c["ending"] = lv.is_ending(clips, k)
+        clips += [{**c, "ending": False} for c in lv.append_clips(clips, 10, 192)]
+        images = [lv.clip_inputs(ov, ["a.png", "b.png"], clips, k, "fl2va", 1)[0] for k in range(len(clips))]
+        self.assertEqual([k for k, i in enumerate(images) if i == ["b.png"]], [last])
+        self.assertEqual(images[-1], [])
+
+    def test_ai_scenes(self):
+        from app.ai_client import parse_scenes
+        out = parse_scenes('```json\n{"scenes":[{"sec":10,"action":" a  b ","transition":"continue"},'
+                           '{"sec":"30","action":"c","speech":"ciao","transition":"continue"},{"sec":5}]}\n```', 20)
+        self.assertEqual(out, [{"sec": 5.0, "transition": "cut", "action": "a b", "speech": ""},
+                               {"sec": 15.0, "transition": "continue", "action": "c", "speech": "ciao"}])
+        for bad in ("no", "{}", '{"scenes": []}', "[1]"):
+            with self.assertRaises(ValueError):
+                parse_scenes(bad)
+
+
 class FakeEngine:
     """Sostituisce ComfyUI: registra i grafi e crea i file che i nodi scriverebbero."""
 
@@ -406,6 +488,56 @@ class QueueTest(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(main.HTTPException) as ctx:
             await main.resume_job_chain(jid, None)
         self.assertEqual(ctx.exception.status_code, 409)
+
+    async def test_extend_a_finished_video_twice(self):
+        job = await self.submit()
+        await self.drain()
+        jid = job["job_id"]
+        for k in (1, 2):
+            before, graphs = await main.get_job_chain(jid), len(self.engine.graphs)
+            req = main.ExtendRequest(add_sec=12, action="She enters a shop.", speech="Buongiorno.")
+            reply = await main.extend_job_chain(jid, req)
+            await self.drain()
+            self.assertEqual(job["status"], "completed", job.get("error"))
+            view = await main.get_job_chain(jid)
+            self.assertEqual(reply["clips"], view["count"])
+            self.assertGreaterEqual(view["total_sec"], before["total_sec"] + 11)
+            new = view["count"] - before["count"]
+            self.assertEqual(len(self.engine.graphs) - graphs, new + 1)       # clip nuove + unione, nessuna rifatta
+            first = self.engine.graphs[graphs]["180"]["inputs"]
+            self.assertTrue(first["previous"].endswith(f"clip_{before['count']:03d}.safetensors"))
+            self.assertEqual([c["seed"] for c in view["clips"][:before["count"]]], [c["seed"] for c in before["clips"]])
+            self.assertIn("She enters a shop.", view["clips"][before["count"]]["prompt"])
+            self.assertEqual(len({c["seed"] for c in view["clips"]}), view["count"])
+            stored = (await self.store.get_job(jid))["overrides"]
+            self.assertEqual(stored["extended"]["total_sec"], view["total_sec"])
+            self.assertEqual(len(stored["extended"]["segments"]), view["count"])
+            self.assertEqual(stored["_resolved"]["frames"], view["total_frames"])
+        self.assertTrue(list((self.out / "long_videos" / jid / "old").glob("original_*")))
+
+    async def test_extend_needs_the_last_latent(self):
+        job = await self.submit()
+        with self.assertRaises(main.HTTPException) as ctx:
+            await main.extend_job_chain(job["job_id"], main.ExtendRequest(add_sec=5))
+        self.assertEqual(ctx.exception.status_code, 409)
+        await self.drain()
+        last = sorted((self.out / "long_videos" / job["job_id"] / "latents").glob("*"))[-1]
+        last.unlink()
+        with self.assertRaises(main.HTTPException) as ctx:
+            await main.extend_job_chain(job["job_id"], main.ExtendRequest(add_sec=5))
+        self.assertEqual(ctx.exception.status_code, 409)
+
+    async def test_scenes_job(self):
+        job = await self.submit(extended={"scenes": [{"sec": 5, "action": "a"}, {"sec": 12, "action": "b", "transition": "cut"}]})
+        await self.drain()
+        self.assertEqual(job["status"], "completed", job.get("error"))
+        view = await main.get_job_chain(job["job_id"])
+        await main.extend_job_chain(job["job_id"], main.ExtendRequest(add_sec=6, action="c", transition="cut"))
+        await self.drain()
+        self.assertEqual(job["status"], "completed", job.get("error"))
+        scenes = job["overrides"]["extended"]["scenes"]
+        self.assertEqual([s["action"] for s in scenes], ["a", "b", "c"])
+        self.assertGreater((await main.get_job_chain(job["job_id"]))["count"], view["count"])
 
     async def test_short_request_uses_normal_path(self):
         job = await self.submit(extended={"total_sec": 6})

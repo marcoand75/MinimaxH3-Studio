@@ -4,7 +4,7 @@
     python tools/test_video_lunghi.py --dry-run all        solo il piano delle clip, senza generare
     python tools/test_video_lunghi.py --run A1,A2 --image C:\\foto\\a.png
 
-Immagini e video: --image (B, C, F), --image2 (B), --video (F, almeno 12 secondi).
+Immagini e video: --image (B, C, F, M), --image2 (B), --video (F, M, almeno 12 secondi), --audio (M, facoltativo).
 Rapporto in outputs/test_video_lunghi/. Il giudizio sulle giunzioni resta visivo e all'ascolto.
 """
 
@@ -38,6 +38,9 @@ TESTS = {
     "E": ("Pass 2 (upscale + 48 fps) a pezzi sul risultato di C", 70),
     "F": ("Character Swap, 10 s", 40),
     "G": ("Durata lunga: 60 s solo testo (deriva di colore, volto, voce)", 100),
+    "M": ("Ref2VA con video e audio di riferimento, 16 s", 40),
+    "P": ("Prolunga: 12 s in piu' in coda a un video lungo gia' finito (A1 o --job)", 25),
+    "S": ("Video lungo a scene: 3 scene, uno stacco e una continuazione, 24 s", 40),
 }
 
 
@@ -64,12 +67,12 @@ def call(method, path, body=None, raw=None, ctype="application/json"):
         raise RuntimeError(f"{method} {path}: HTTP {exc.code} {exc.read().decode(errors='replace')[:400]}")
 
 
-def upload_video(path):
+def upload_video(path, route="/api/v1/staging/video"):
     mark = uuid.uuid4().hex
     head = (f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="source{path.suffix}"\r\n'
             "Content-Type: video/mp4\r\n\r\n").encode()
     raw = head + path.read_bytes() + f"\r\n--{mark}--\r\n".encode()
-    return call("POST", "/api/v1/staging/video", raw=raw, ctype=f"multipart/form-data; boundary={mark}")["filename"]
+    return call("POST", route, raw=raw, ctype=f"multipart/form-data; boundary={mark}")["filename"]
 
 
 def request(test, args, dry=False):
@@ -85,6 +88,26 @@ def request(test, args, dry=False):
         ov["extended"] = {"total_sec": 24, "method": "auto"}
     if test == "G":
         ov["extended"] = {"total_sec": 60, "method": "auto"}
+    if test == "S":
+        ov["extended"] = {"method": "auto", "scenes": [
+            {"sec": 8, "action": "She walks along the river and slows down."},
+            {"sec": 8, "action": "Inside a small cafe, she sits by the window and picks up a cup.",
+             "speech": "I needed a break.", "transition": "cut"},
+            {"sec": 8, "action": "She puts the cup down and smiles at someone outside.", "transition": "continue"}]}
+    if test == "M":
+        if not (args.image and args.video):
+            if not dry:
+                raise RuntimeError("servono --image e --video")
+            return None
+        route = "/api/v1/staging/media?kind="
+        m3 = {"video_refs": [{"name": "video", "retention": "partially_preserved",
+                              "file": "" if dry else upload_video(Path(args.video), route + "video")}], "audio_refs": []}
+        if args.audio:
+            m3["audio_refs"] = [{"name": "audio", "retention": "reference",
+                                 "file": "" if dry else upload_video(Path(args.audio), route + "audio")}]
+        images = [args.image]
+        prompt = PROMPT + "\nThe movement follows <Video 1>."
+        ov.update(arch_mode="ref2va", extended={"total_sec": 16, "method": "auto"}, modifiers={"m1": "none", "m3": m3})
     if test == "F":
         ov.update(arch_mode="char_swap", extended={"total_sec": 10, "method": "auto"})
         if not args.video:
@@ -134,6 +157,14 @@ def run(test, args, done):
         if job.get("postprocess_status") != "completed":
             raise RuntimeError(f"Pass 2 fallito: {job.get('postprocess_error')}")
         return {"job_id": job_id}
+    if test == "P":
+        job_id = done.get("A1", {}).get("job_id") or args.job
+        if not job_id:
+            raise RuntimeError("esegui prima A1, oppure indica --job <id>")
+        call("POST", f"/api/v1/jobs/{job_id}/extended/extend",
+             {"add_sec": 12, "action": "She reaches the bridge and stops to look at the sunset."})
+        finish(job_id)
+        return report(job_id)
     job_id = call("POST", "/api/v1/generate", request(test, args))["job_id"]
     print(f"  job {job_id}")
     if test == "D":
@@ -142,6 +173,10 @@ def run(test, args, done):
         finish(job_id)
         call("POST", f"/api/v1/jobs/{job_id}/resume", {"from_clip": 2})
     finish(job_id)
+    return report(job_id)
+
+
+def report(job_id):
     view = call("GET", f"/api/v1/jobs/{job_id}/extended")
     return {"job_id": job_id, "clips": view["count"], "total_sec": view["total_sec"], "method": view["method"],
             "clip_seconds": [c["seconds"] for c in view["clips"]], "revisions": [c["revision"] for c in view["clips"]],
@@ -155,6 +190,7 @@ def main():
     ap.add_argument("--image")
     ap.add_argument("--image2")
     ap.add_argument("--video")
+    ap.add_argument("--audio")
     ap.add_argument("--job")
     args = ap.parse_args()
     wanted = args.run or args.dry
@@ -177,11 +213,11 @@ def main():
         started = time.time()
         try:
             if args.dry:
-                if test == "E":
+                if test in ("E", "P"):
                     continue
                 body = request(test, args, dry=True)
                 if body is None:
-                    print("  saltata: serve --video")
+                    print("  saltata: serve --video (e --image per la prova M)")
                     continue
                 plan = call("POST", "/api/v1/extended/plan", {"prompt": body["prompt"], "overrides": body["overrides"]})
                 print(f"  {len(plan['clips'])} clip {[c['frames'] for c in plan['clips']]} frame, {plan['total_sec']} s")

@@ -187,6 +187,7 @@ check("11 slot vuoto in mezzo non rompe il render", errHole === null && single.s
 const X2 = sandbox.__h3x;
 check("12 h3FrameCount replica la formula dei frame H3", X2.h3FrameCount(10) === 243 && X2.h3FrameCount(5) === 124 && X2.h3FrameCount(15) === 362);
 X2.state.refImages = [];
+X2.state.genForm.extended = undefined;
 let mmErr = null, mm = "";
 try { mm = X2.buildFlowMermaid(libData, X2.state); } catch (e) { mmErr = e; }
 check("13 buildFlowMermaid non lancia eccezioni", mmErr === null && mm.indexOf("flowchart TD") === 0);
@@ -348,6 +349,7 @@ const expectedCatByTier = {
   T8_product_showcase: ["props", "scenes", "avatars"],
   T9_animated_slideshow: ["props", "props", "props", "props"],
   T10_tech_spec_promo: ["props", "scenes", "avatars"],
+  T12_long_scenes: ["avatars", "scenes", "avatars", "props"],
 };
 Object.keys(expectedCatByTier).forEach((tierId) => {
   X2.state.tier = tierId;
