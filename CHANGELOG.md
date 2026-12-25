@@ -15,6 +15,12 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 - API: `POST /api/v1/extended/plan`, `GET`/`DELETE /api/v1/jobs/{id}/extended`, `GET /api/v1/jobs/{id}/clips/{n}`, `POST /api/v1/jobs/{id}/resume`.
 - Pass 2 (upscale e RIFE) a pezzi per i video lunghi, per non tenere tutti i fotogrammi in memoria.
 - **Non ancora provato su GPU con i modelli reali:** provato con i nodi di ComfyUI 0.47 su CPU e con un motore simulato.
+- **Componenti facoltativi**, in Configurazione: si scaricano con un clic e si scelgono in Studio, modalità Personalizzato. Spenti, i grafi sono identici a prima; se manca qualcosa si torna alla scelta standard con un avviso nel job. **Non ancora provati su GPU.**
+  - **CrispVAE**, decoder video alternativo più nitido, terza voce di «Video VAE». Usa più VRAM del VAE INT8. In Character Swap serve solo per la decodifica; nei video oltre 15 secondi resta il VAE INT8.
+  - **AnyFlow 2.0**, accelerazione a 4 step alternativa alla Turbo LoRA, voce «AnyFlow (4)» di «Modalità Campionamento». Richiede ComfyUI 0.47.
+- Nodo incluso `app/custom_nodes/h3_anyflow_bridge`: senza, H3-Optimizations scavalcherebbe le teste di AnyFlow senza segnalare errori.
+- Messaggi di errore dell'API in inglese quando l'interfaccia è in inglese (gli errori salvati nei job restano in italiano).
+- `tools/test_componenti_facoltativi.py` per le prove reali, con picco di VRAM.
 
 ### Corretto
 
@@ -24,6 +30,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Modificato
 
+- La CI esegue tutti i test del progetto (prima 3 file) e l'avvio manuale di `release.yml` riceve la versione indicata.
 - **Schermate della guida e del sito:** foto e nomi di persone reali sostituiti con personaggi illustrati inventati (Studio passo 2, Review, Progetti, Libreria).
 
 ## [1.4.1] — 2026-12-21

@@ -285,6 +285,65 @@
       "scheduler": "simple"
     }
   },
+  "optional_addons": [
+    {
+      "id": "crispvae",
+      "label": "CrispVAE (dettagli più nitidi)",
+      "label_en": "CrispVAE (sharper details)",
+      "description": "Decoder video alternativo: più nitido e più veloce di quello standard, ma usa più VRAM del VAE INT8. Si sceglie in Studio, Personalizzato, Video VAE. Non usato nei video oltre 15 secondi.",
+      "description_en": "Alternative video decoder: sharper and faster than the standard one, but uses more VRAM than the INT8 VAE. Select it in Studio, Custom, Video VAE. Not used for videos over 15 seconds.",
+      "size_gb": 2.2,
+      "min_comfyui": "",
+      "node": {
+        "dir": "ComfyUI-H3-CrispVAE",
+        "repo": "dheeai/ComfyUI-H3-CrispVAE",
+        "commit": "d5081eaeb163af01731e9fee29011d79420e901a",
+        "license": "GPL-3.0"
+      },
+      "weights_license": "MiniMax H3 Community License",
+      "files": [
+        {
+          "filename": "minimax_h3_crispvae_enc_int8_convrot.safetensors",
+          "alt_filenames": ["minimax_h3_crispvae_enc_bf16.safetensors"],
+          "repo": "indhic-ai/MiniMax-H3-CrispVAE",
+          "subfolder": "",
+          "category": "vae"
+        }
+      ]
+    },
+    {
+      "id": "anyflow2",
+      "label": "AnyFlow 2.0 (4 step di qualità)",
+      "label_en": "AnyFlow 2.0 (quality 4-step)",
+      "description": "Accelerazione NVIDIA a 4 step, alternativa alla Turbo LoRA. Stessa VRAM della modalità Turbo. Si sceglie in Studio, Personalizzato, Modalità Campionamento.",
+      "description_en": "NVIDIA 4-step acceleration, an alternative to the Turbo LoRA. Same VRAM as Turbo mode. Select it in Studio, Custom, Sampling Mode.",
+      "size_gb": 5.6,
+      "min_comfyui": "0.47.0",
+      "node": {
+        "dir": "AnyFlow2",
+        "repo": "NVlabs/AnyFlow",
+        "commit": "6f1bba6ca7c61e138a9dad6ea988ed759e8aa29a",
+        "license": "Apache-2.0"
+      },
+      "weights_license": "Apache-2.0",
+      "files": [
+        {
+          "filename": "AnyFlow2-H3-Ref2VA-33B-4step.pt",
+          "repo": "dc-ai/AnyFlow2-LoRA-Collections",
+          "subfolder": "H3-Ref2VA-33B",
+          "category": "loras",
+          "arch": "ref2va"
+        },
+        {
+          "filename": "AnyFlow2-H3-T2VA-33B-4step.pt",
+          "repo": "dc-ai/AnyFlow2-LoRA-Collections",
+          "subfolder": "H3-T2VA-33B",
+          "category": "loras",
+          "arch": "fl2va"
+        }
+      ]
+    }
+  ],
   "enhancer_loras": [
     {
       "id": "avatar_realism",

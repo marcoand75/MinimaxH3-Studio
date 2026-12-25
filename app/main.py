@@ -19,6 +19,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 import httpx
 from fastapi import BackgroundTasks, Depends, FastAPI, File, Header, HTTPException, Request, UploadFile, WebSocket, WebSocketDisconnect
+from fastapi.exception_handlers import http_exception_handler
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse, Response
 from pydantic import BaseModel, Field
@@ -29,9 +30,11 @@ from app import long_video as lv
 from app.asset_manager import SLOT_TO_COMFY_SUBDIR, AssetLinker, validate_model_header
 from app.comfy_client import ComfyAPIClient
 from app.config import AIPromptsConfig, config_store
+from app.error_i18n import translate_detail
 from app.gpu_backend import BACKEND_XPU, backend_of, is_xpu_fatal_error
 from app.installer_manager import ResilientDownloader
 from app.job_queue import JobStore
+from app.optional_nodes import comfy_at_least, install_node, node_installed
 from app.projects import ProjectStore
 from app.resource_library import ResourceLibraryStore
 from app.supervisor import ComfyEngineSupervisor
@@ -188,10 +191,12 @@ def _resolved_info(graph: Dict[str, Any], is_char_swap: bool, warnings: List[str
             "video_vae": graph.get("119", {}).get("inputs", {}).get("vae_name"),
             "turbo_active": turbo_on,
             "turbo_lora": graph.get("145", {}).get("inputs", {}).get("lora_name") if turbo_on else None,
-            "turbo_strength": graph.get("145", {}).get("inputs", {}).get("strength_model") if turbo_on else None,
+            "turbo_strength": (graph["145"]["inputs"].get("strength_model") or graph["145"]["inputs"].get("strength"))
+            if turbo_on else None,
             "steps": graph.get("143", {}).get("inputs", {}).get("value"),
             "sampler": graph.get("123", {}).get("inputs", {}).get("sampler_name"),
-            "scheduler": graph.get("124", {}).get("inputs", {}).get("scheduler"),
+            "scheduler": "AnyFlow 2.0" if graph.get("124", {}).get("class_type") == "AnyFlow2Sigmas"
+            else graph.get("124", {}).get("inputs", {}).get("scheduler"),
             "aspect_ratio": graph.get("115", {}).get("inputs", {}).get("aspect_ratio"),
             "megapixels": graph.get("115", {}).get("inputs", {}).get("megapixels"),
             "frames": graph.get("136", {}).get("inputs", {}).get("length"),
@@ -292,9 +297,27 @@ def _saved_video(history: Dict[str, Any], node_id: str) -> Path:
     return Path(config_store.data.paths.output_dir) / (first.get("subfolder") or "") / first["filename"]
 
 
+ADDON_NODE_CLASSES = {"MiniMaxH3CrispVAELoader", "AnyFlow2LoraLoader", "AnyFlow2Sigmas", "H3AnyFlowBridge"}
+
+
+async def _require_addon_nodes(graph: Dict[str, Any]) -> None:
+    """Errore chiaro se un componente facoltativo e' installato ma il motore non e' ancora stato riavviato."""
+    used = {n.get("class_type") for n in graph.values() if isinstance(n, dict)} & ADDON_NODE_CLASSES
+    if not used:
+        return
+    info = await comfy_client.get_object_info()
+    missing = sorted(used - set(info))
+    if missing:
+        raise RuntimeError(
+            "Componenti facoltativi non caricati dal motore (" + ", ".join(missing) + "): "
+            "riavvia il motore dalle Impostazioni."
+        )
+
+
 async def _execute_graph(graph: Dict[str, Any], progress_cb) -> Dict[str, Any]:
     """Esegue un grafo tenendo il task annullabile da cancel_job."""
     global CURRENT_EXEC_TASK
+    await _require_addon_nodes(graph)
     CURRENT_EXEC_TASK = asyncio.create_task(comfy_client.execute_prompt_and_wait(graph, progress_cb=progress_cb))
     try:
         return await CURRENT_EXEC_TASK
@@ -412,6 +435,10 @@ async def _run_extended_job(
         hub.broadcast_sync({"type": "job_update", "job": job})
 
     warnings: List[str] = []
+    if str(overrides.get("video_vae_mode") or "").strip().lower() == "crisp":
+        # Il taglio fra le clip è esatto solo con il decoder standard, che lavora a blocchi fissi.
+        overrides = {**overrides, "video_vae_mode": "int8"}
+        warnings.append("CrispVAE non è usato nei video oltre 15 secondi: usato il VAE INT8 per unire le clip senza salti.")
     for k, clip in enumerate(clips):
         if store.clip_ready(clip):
             continue
@@ -735,6 +762,14 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="MiniMax H3 Studio & API Server", version=get_current_version(), lifespan=lifespan)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+
+
+@app.exception_handler(HTTPException)
+async def _localized_http_exception(request: Request, exc: HTTPException):
+    """Messaggi in inglese se la UI è in inglese (header X-UI-Lang), altrimenti invariati."""
+    if (request.headers.get("x-ui-lang") or "").lower() == "en":
+        exc = HTTPException(status_code=exc.status_code, detail=translate_detail(exc.detail), headers=exc.headers)
+    return await http_exception_handler(request, exc)
 
 
 # ------------------------------------------------------------------ schemi
@@ -2353,6 +2388,9 @@ def _verify_models_integrity(cfg) -> Dict[str, Any]:
         _collect(["loras"], f"turbo/{k}", tl)
     for e in (cat.get("enhancer_loras") or []):
         _collect(["loras"], f"enhancer/{e['id']}", e)
+    for a in (cat.get("optional_addons") or []):
+        for f in a["files"]:
+            _collect([f["category"]], f"addon/{a['id']}", f)
 
     taeh3_user = models_root / "vae_approx" / "taeh3.safetensors"
     taeh3_reg = Path(cfg.paths.install_dir) / "engine" / "ComfyUI" / "models_registry" / "vae_approx" / "taeh3.safetensors"
@@ -2520,6 +2558,14 @@ async def get_models_catalog():
     for t in data.get("turbo_loras", {}).values():
         t.update(_find_catalog_file(models_root, ["loras"], t))
 
+    for a in data.get("optional_addons", []):
+        for f in a["files"]:
+            f.update(_find_catalog_file(models_root, [f["category"]], f))
+        a["node_installed"] = node_installed(custom_nodes_dir, a["node"])
+        a["comfyui_ok"] = comfy_at_least(custom_nodes_dir.parent, a.get("min_comfyui") or "")
+        a["backend_ok"] = backend_of(cfg) != BACKEND_XPU
+        a["installed"] = a["node_installed"] and all(f["installed"] for f in a["files"])
+
     enhancers = []
     for e in data.get("enhancer_loras", []):
         if e.get("nsfw") and not cfg.enable_nsfw:
@@ -2616,6 +2662,28 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
                         e.get("sha256", ""),
                     )
 
+    node_added = False
+    addon_id = payload.get("addon")
+    if addon_id:
+        addon = next((a for a in data.get("optional_addons", []) if a["id"] == addon_id), None)
+        if not addon:
+            raise HTTPException(status_code=404, detail="Componente facoltativo non trovato")
+        if backend_of(cfg) == BACKEND_XPU:
+            raise HTTPException(status_code=400, detail="Componente non disponibile su Intel Arc")
+        custom_nodes_dir = Path(cfg.paths.install_dir) / "engine" / "ComfyUI" / "custom_nodes"
+        if not (custom_nodes_dir.parent / "main.py").is_file():
+            raise HTTPException(status_code=409, detail="Installa prima il motore")
+        minimum = addon.get("min_comfyui") or ""
+        if not comfy_at_least(custom_nodes_dir.parent, minimum):
+            raise HTTPException(status_code=409, detail=f"Aggiorna il motore: serve ComfyUI {minimum} o successivo")
+        try:
+            node_added = await asyncio.to_thread(install_node, custom_nodes_dir, addon["node"])
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail=f"Installazione del nodo non riuscita: {exc}")
+        for f in addon["files"]:
+            if not _find_catalog_file(models_root, [f["category"]], f)["installed"]:
+                _enqueue(f["repo"], f["filename"], f.get("subfolder", ""), models_root / f["category"])
+
     def _run_downloads(dl_items: List[Dict[str, str]]):
         from huggingface_hub import hf_hub_download
 
@@ -2696,7 +2764,10 @@ async def catalog_download(payload: Dict[str, Any], background_tasks: Background
                 "error": None,
             }
         background_tasks.add_task(_run_downloads, items)
-    return {"queued": len(items), "files": [i["filename"] for i in items]}
+    out: Dict[str, Any] = {"queued": len(items), "files": [i["filename"] for i in items]}
+    if addon_id:
+        out["restart_required"] = node_added
+    return out
 
 
 @app.post("/api/v1/models/scan-folder", dependencies=[Depends(verify_api_key)])

@@ -625,6 +625,8 @@
       "it": "Preset rapidi",
       "en": "Quick presets"
     },
+    "mode_anyflow_short": { "it": "AnyFlow (4)", "en": "AnyFlow (4)" },
+    "vae_crisp": { "it": "CrispVAE · 2.2 GB (Più nitido, più VRAM di INT8)", "en": "CrispVAE · 2.2 GB (Sharper, more VRAM than INT8)" },
     "mode_superdraft_short": {
       "it": "SuperDraft (4)",
       "en": "SuperDraft (4)"
@@ -685,6 +687,7 @@
       "it": "Nessuna titolazione a tempo impostata.",
       "en": "No timed titles set."
     },
+    "anyflow_hint": { "it": "AnyFlow 2.0: 4 step con una LoRA diversa dalla Turbo", "en": "AnyFlow 2.0: 4 steps with a different LoRA than Turbo" },
     "superdraft_hint": {
       "it": "SuperDraft: LoRA 4-step + 0.2 MP per prove ultra-rapide",
       "en": "SuperDraft: 4-step LoRA + 0.2 MP for ultra-fast drafts"
@@ -2224,6 +2227,14 @@
     "node_missing": { "it": "Nodo {n} mancante", "en": "Missing node {n}" },
     "installed": { "it": "✓ Installata", "en": "✓ Installed" },
     "dl_btn": { "it": "⬇️ Scarica", "en": "⬇️ Download" },
+    "addons_title": { "it": "Componenti facoltativi", "en": "Optional components" },
+    "addons_desc": { "it": "Alternative ai componenti standard. Non cambiano nulla finché non le scegli in Studio, modalità Personalizzato.", "en": "Alternatives to the standard components. Nothing changes until you select them in Studio, Custom mode." },
+    "addon_ok": { "it": "✓ Installato", "en": "✓ Installed" },
+    "addon_no_xpu": { "it": "Non disponibile su Intel Arc", "en": "Not available on Intel Arc" },
+    "addon_old_engine": { "it": "Serve ComfyUI {v}: aggiorna il motore", "en": "Requires ComfyUI {v}: update the engine" },
+    "addon_license": { "it": "Licenze: nodo {n} · modello {w}", "en": "Licenses: node {n} · model {w}" },
+    "addon_started": { "it": "Download avviato.", "en": "Download started." },
+    "addon_restart": { "it": "Nodo installato e download avviato. Al termine riavvia il motore per usarlo.", "en": "Node installed and download started. Restart the engine when it finishes to use it." },
     "local_only": { "it": "Solo locale", "en": "Local only" },
     "rule_lbl": { "it": "Regola:", "en": "Rule:" },
     "dl_started_n": { "it": "Download avviato ({n} file mancanti)...", "en": "Download started ({n} missing files)..." },
@@ -2385,7 +2396,9 @@
     "wrap_title": { "it": "⚙️ Parametri Tecnici Avanzati (Modalità Personalizzata)", "en": "⚙️ Advanced Technical Parameters (Custom Mode)" },
     "wrap_desc": { "it": "Questa sezione è visibile e attiva solo quando scegli Personalizzato (Avanzato). Ogni campo controlla direttamente il grafo ComfyUI.", "en": "This section is visible and active only when Custom (Advanced) is selected. Each field directly controls the ComfyUI graph." },
     "model_hint": { "it": "Checkpoint di diffusione caricato dal motore (INT8/W6A8/GGUF)", "en": "Diffusion checkpoint loaded by engine (INT8/W6A8/GGUF)" },
-    "mode_hint_all": { "it": "Full = nessuna Turbo LoRA · Turbo = accelerazione 8 step · SuperDraft = 4 step", "en": "Full = no Turbo LoRA · Turbo = 8-step speed · SuperDraft = 4 steps" },
+    "mode_hint_all": { "it": "Full = nessuna Turbo LoRA · Turbo = accelerazione 8 step · SuperDraft = 4 step · AnyFlow = 4 step di qualità (facoltativo)", "en": "Full = no Turbo LoRA · Turbo = 8-step speed · SuperDraft = 4 steps · AnyFlow = quality 4-step (optional)" },
+    "anyflow_missing": { "it": "AnyFlow 2.0 non è installato: scaricalo in Configurazione, Componenti facoltativi. Fino ad allora viene usata la Turbo LoRA a 4 step.", "en": "AnyFlow 2.0 is not installed: download it in Settings, Optional components. Until then the 4-step Turbo LoRA is used." },
+    "crisp_missing": { "it": "CrispVAE non è installato: scaricalo in Configurazione, Componenti facoltativi. Fino ad allora viene usato il VAE standard.", "en": "CrispVAE is not installed: download it in Settings, Optional components. Until then the standard VAE is used." },
     "vae_hint": { "it": "Decoder dei fotogrammi video: INT8 dimezza l'uso VRAM su GPU 6–8 GB", "en": "Video frame decoder: INT8 halves VRAM usage on 6–8 GB GPUs" },
     "te_lbl": { "it": "Text Encoder (Qwen3-VL)", "en": "Text Encoder (Qwen3-VL)" },
     "te_hint": { "it": "Modello di comprensione testo/immagini eseguito in RAM di sistema", "en": "Text/image comprehension model executed in system RAM" },

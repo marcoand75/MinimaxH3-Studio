@@ -14,6 +14,8 @@ ComfyUI valido e privo di incompatibilità:
 - Ottimizzazioni VRAM: ``H3MemoryOptimization`` + ``H3AIMDOResidencyLimiter`` (omesso su
   ``16gb``) + ``H3SparseAttention`` (OFF su 4-step e ``cinema``) su checkpoint INT8/W6A8;
   i modelli UNet ``.gguf`` sono bloccati finché non si migra a ``molbal/ComfyUI-GGUF``;
+- Alternative facoltative e spente per impostazione predefinita: CrispVAE (``video_vae_mode="crisp"``) e
+  AnyFlow 2.0 a 4 step (``accelerator="anyflow2"``); se mancano nodo o file si torna alle scelte standard;
 - Da 1 a 9 reference image per Ref2VA oppure 0/1/2 fotogrammi guida per FL2VA.
 """
 
@@ -26,6 +28,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from app.config import AppConfig
 from app.gpu_backend import BACKEND_XPU, backend_of, strip_h3_optimizations
+from app.optional_nodes import comfy_at_least, node_installed
 from app.platform_utils import native_path
 
 
@@ -100,6 +103,28 @@ class H3WorkflowBuilder:
         if cat_path.is_file():
             return json.loads(cat_path.read_text(encoding="utf-8"))
         return {}
+
+    def _resolve_addon(
+        self, cat_data: Dict[str, Any], addon_id: str, arch: str = ""
+    ) -> Tuple[Optional[str], str]:
+        """(nome del file per ComfyUI, "") se il componente facoltativo è utilizzabile, altrimenti (None, motivo)."""
+        spec = next((a for a in cat_data.get("optional_addons", []) if a["id"] == addon_id), None)
+        if not spec:
+            return None, "non presente nel catalogo"
+        if backend_of(self.cfg) == BACKEND_XPU:
+            return None, "non provato su Intel Arc"
+        if not node_installed(self._custom_nodes_dir(), spec["node"]):
+            return None, f"nodo '{spec['node']['dir']}' mancante"
+        minimum = spec.get("min_comfyui") or ""
+        if not comfy_at_least(self._custom_nodes_dir().parent, minimum):
+            return None, f"serve ComfyUI {minimum} o successivo"
+        for f in spec["files"]:
+            if arch and f.get("arch") != arch:
+                continue
+            hit = self._resolve_model_ref([f["category"]], [f["filename"]] + list(f.get("alt_filenames") or []))
+            if hit:
+                return hit[1], ""
+        return None, "file del modello non trovato su disco"
 
     def build(
         self,
@@ -217,6 +242,14 @@ class H3WorkflowBuilder:
                 hit_v = self._resolve_model_ref(["vae"], [v_vae.path, native_path(v_vae.path).name])
                 if hit_v:
                     wf_cs["102"]["inputs"]["vae_name"] = hit_v[1]
+            if str(overrides.get("video_vae_mode") or "").strip().lower() == "crisp":
+                # Solo la decodifica: Remake codifica il video sorgente con il VAE standard.
+                crisp_name, why = self._resolve_addon(self._load_catalog(), "crispvae")
+                if crisp_name:
+                    wf_cs["122"] = {"class_type": "MiniMaxH3CrispVAELoader", "inputs": {"vae_name": crisp_name}}
+                    wf_cs["118"]["inputs"]["vae"] = ["122", 0]
+                else:
+                    cs_warnings.append(f"CrispVAE non utilizzabile ({why}): usato il VAE standard.")
             a_vae = getattr(self.cfg.model_assets, "audio_vae", None)
             if a_vae and a_vae.path:
                 hit_a = self._resolve_model_ref(["vae"], [a_vae.path, native_path(a_vae.path).name])
@@ -400,6 +433,32 @@ class H3WorkflowBuilder:
         a_hit = self._resolve_model_ref(["vae"], [a_vae_path.name])
         wf["119"]["inputs"]["vae_name"] = v_hit[1] if v_hit else v_vae_path.name
         wf["120"]["inputs"]["vae_name"] = a_hit[1] if a_hit else a_vae_path.name
+        crisp_vae = False
+        if v_vae_mode == "crisp" and not overrides.get("video_vae_path"):
+            crisp_name, why = self._resolve_addon(cat_data, "crispvae")
+            if crisp_name:
+                crisp_vae = True
+                wf["119"] = {"class_type": "MiniMaxH3CrispVAELoader", "inputs": {"vae_name": crisp_name}}
+                if tier_key == "6gb":
+                    warnings.append("CrispVAE usa più VRAM del VAE INT8: con 6 GB, se la memoria non basta, scegli INT8.")
+            else:
+                warnings.append(f"CrispVAE non utilizzabile ({why}): usato il VAE standard.")
+
+        # 3-bis. AnyFlow 2.0: alternativa alla Turbo LoRA, sempre a 4 step
+        anyflow_name: Optional[str] = None
+        if str(overrides.get("accelerator") or "").strip().lower() == "anyflow2":
+            if incompatible_turbo:
+                why = "modello NF4"
+            else:
+                anyflow_name, why = self._resolve_addon(cat_data, "anyflow2", effective_arch)
+            overrides.update(use_turbo_lora=True, steps=4, sampler_name="euler", scheduler="simple")
+            turbo_steps_hint = 4
+            if not anyflow_name:
+                warnings.append(f"AnyFlow 2.0 non utilizzabile ({why}): usata la Turbo LoRA a 4 step.")
+            elif effective_arch == "fl2va" and staged_image_filenames:
+                warnings.append(
+                    "AnyFlow 2.0 per FL2VA è addestrato solo da testo: con immagini di inizio o fine il risultato può variare."
+                )
 
         # 4. Turbo LoRA (coerente con architettura fl2va vs ref2va e 4/8 step) & Steps
         use_turbo = bool(overrides.get("use_turbo_lora", defaults.use_turbo_lora))
@@ -428,7 +487,7 @@ class H3WorkflowBuilder:
         if effective_arch == "ref2va" and native_path(assets.turbo_lora.path).name not in turbo_candidates:
             turbo_candidates.append(native_path(assets.turbo_lora.path).name)
 
-        turbo_hit = self._resolve_model_ref(["loras"], turbo_candidates)
+        turbo_hit = (None, anyflow_name) if anyflow_name else self._resolve_model_ref(["loras"], turbo_candidates)
         if use_turbo and not turbo_hit:
             # Fix D6: mai eseguire 4/8 step senza Turbo LoRA -> fallback esplicito a 20 step
             use_turbo = False
@@ -444,6 +503,11 @@ class H3WorkflowBuilder:
             wf["145"]["inputs"]["strength_model"] = float(
                 overrides.get("lora_strength", defaults.lora_strength)
             )
+            if anyflow_name:
+                wf["145"] = {
+                    "class_type": "AnyFlow2LoraLoader",
+                    "inputs": {"model": ["127", 0], "lora_name": anyflow_name, "strength": 1.0},
+                }
             model_after_loras = ["141", 0]
         else:
             # Fix R1: mantenere nodo 146=False per non lasciare link pendente su nodo 142
@@ -463,6 +527,12 @@ class H3WorkflowBuilder:
         wf["123"]["inputs"]["sampler_name"] = overrides.get("sampler_name") or default_sampler
         wf["124"]["inputs"]["scheduler"] = overrides.get("scheduler") or defaults.scheduler
         wf["124"]["inputs"]["denoise"] = float(overrides.get("denoise", defaults.denoise))
+        if anyflow_name:
+            # Griglia su cui è stata addestrata la LoRA (ultimo passo accorciato).
+            wf["124"] = {
+                "class_type": "AnyFlow2Sigmas",
+                "inputs": {"steps": 4, "mode": "ref2va" if effective_arch == "ref2va" else "t2va"},
+            }
 
         seed = int(overrides.get("seed", -1))
         if seed < 0:
@@ -638,12 +708,20 @@ class H3WorkflowBuilder:
         else:
             tier_kitchen = "Standard"
 
+        chunk_rows = int(overrides.get("chunk_rows") or user_h3_opt.get("chunk_rows") or tier_chunk_rows)
+        if anyflow_name:
+            # Senza questo nodo H3MemoryOptimization scavalcherebbe le teste di AnyFlow.
+            wf["155"] = {
+                "class_type": "H3AnyFlowBridge",
+                "inputs": {"model": model_after_loras, "chunk_rows": chunk_rows},
+            }
+            model_after_loras = ["155", 0]
         wf["152"]["inputs"].update(
             {
                 "model": model_after_loras,
                 "fused_qkv": opt["fused_qkv"],
                 "mlp_memory": opt["mlp_memory"],
-                "chunk_rows": int(overrides.get("chunk_rows") or user_h3_opt.get("chunk_rows") or tier_chunk_rows),
+                "chunk_rows": chunk_rows,
                 "precision_mode": opt["precision_mode"],
                 "qkv_streaming_mode": opt["qkv_streaming_mode"],
                 "kitchen_v_memory_mode": user_h3_opt.get("kitchen_v_memory_mode") or tier_kitchen,
@@ -677,7 +755,7 @@ class H3WorkflowBuilder:
 
         u_bud = user_h3_opt.get("video_attention_budget")
         sparse_off = (use_turbo and steps <= 4) or qpreset == "cinema" or steps >= 28
-        if sparse_off and u_bud is None:
+        if anyflow_name or (sparse_off and u_bud is None):
             wf.pop("154", None)
         else:
             tier_budget = 0.35 if use_turbo else (0.25 if tier_key == "6gb" else 0.20)
@@ -857,7 +935,8 @@ class H3WorkflowBuilder:
         use_tiled = overrides.get("vae_tiled")
         if use_tiled is None:
             use_tiled = bool(tier_spec.get("vae_tiled", False)) or (tier_key == "16gb" and target_frames > 243)
-        if bool(use_tiled):
+        # CrispVAE decodifica già a blocchi e ignora le impostazioni di tiling.
+        if bool(use_tiled) and not crisp_vae:
             tile_size = int(tier_spec.get("vae_tile_size", 512) if tier_key != "16gb" else 512)
             overlap = int(tier_spec.get("vae_overlap", 64))
             wf["122"] = {

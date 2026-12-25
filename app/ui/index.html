@@ -348,8 +348,8 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
 <p class="hint" style="margin-bottom:.5rem" data-i18n="adv.wrap_desc">Questa sezione è visibile e attiva solo quando scegli Personalizzato (Avanzato). Ogni campo controlla direttamente il grafo ComfyUI.</p>
 <div id="step4-advanced-grid" class="step4-grid">
 <div><label for="f-model" data-i18n="params.model">Modello Base (UNet)</label><select id="f-model" name="model_profile" class="fld"></select><span class="hint" id="model-hint" data-i18n="adv.model_hint">Checkpoint di diffusione caricato dal motore (INT8/W6A8/GGUF)</span></div>
-<div><label id="lbl-mode" data-i18n="params.mode">Modalità Campionamento</label><div class="segmented w-full" id="seg-mode" role="radiogroup" aria-labelledby="lbl-mode"><button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="full" data-i18n="params.mode_full_short">Full (20)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="turbo" data-i18n="params.mode_turbo_short">Turbo (8)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="superdraft" data-i18n="params.mode_superdraft_short">SuperDraft (4)</button></div><select id="f-mode" name="quality_mode" class="sr-file" tabindex="-1" aria-hidden="true"><option value="full">Full</option><option value="turbo">Turbo</option><option value="superdraft">SuperDraft</option></select><span class="hint" id="mode-hint" data-i18n="adv.mode_hint_all">Full = nessuna Turbo LoRA · Turbo = accelerazione 8 step · SuperDraft = 4 step</span></div>
-<div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option></select><span class="hint" data-i18n="adv.vae_hint">Decoder dei fotogrammi video: INT8 dimezza l'uso VRAM su GPU 6–8 GB</span></div>
+<div><label id="lbl-mode" data-i18n="params.mode">Modalità Campionamento</label><div class="segmented w-full" id="seg-mode" style="display:grid;grid-template-columns:1fr 1fr" role="radiogroup" aria-labelledby="lbl-mode"><button type="button" class="seg-option" role="radio" aria-checked="true" data-mode="full" data-i18n="params.mode_full_short">Full (20)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="turbo" data-i18n="params.mode_turbo_short">Turbo (8)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="superdraft" data-i18n="params.mode_superdraft_short">SuperDraft (4)</button><button type="button" class="seg-option" role="radio" aria-checked="false" data-mode="anyflow" data-i18n="params.mode_anyflow_short">AnyFlow (4)</button></div><select id="f-mode" name="quality_mode" class="sr-file" tabindex="-1" aria-hidden="true"><option value="full">Full</option><option value="turbo">Turbo</option><option value="superdraft">SuperDraft</option><option value="anyflow">AnyFlow 2.0</option></select><span class="hint" id="mode-hint" data-i18n="adv.mode_hint_all">Full = nessuna Turbo LoRA · Turbo = accelerazione 8 step · SuperDraft = 4 step · AnyFlow = 4 step di qualità (facoltativo)</span><span class="hint warn-note" id="anyflow-hint" data-i18n="adv.anyflow_missing" hidden>AnyFlow 2.0 non è installato: scaricalo in Configurazione, Componenti facoltativi. Fino ad allora viene usata la Turbo LoRA a 4 step.</span></div>
+<div><label for="f-vae" data-i18n="params.vae">Video VAE</label><select id="f-vae" name="video_vae_mode" class="fld"><option value="fp16" data-i18n="params.vae_fp16">FP16 · 4.85 GB (Max qualità)</option><option value="int8" data-i18n="params.vae_int8">INT8 · 2.95 GB (-40% VRAM / Veloce)</option><option value="crisp" data-i18n="params.vae_crisp">CrispVAE · 2.2 GB (Più nitido, più VRAM di INT8)</option></select><span class="hint" data-i18n="adv.vae_hint">Decoder dei fotogrammi video: INT8 dimezza l'uso VRAM su GPU 6–8 GB</span><span class="hint warn-note" id="crisp-hint" data-i18n="adv.crisp_missing" hidden>CrispVAE non è installato: scaricalo in Configurazione, Componenti facoltativi. Fino ad allora viene usato il VAE standard.</span></div>
 <div><label for="f-te-mode" data-i18n="adv.te_lbl">Text Encoder (Qwen3-VL)</label><select id="f-te-mode" class="fld"><option value="nvfp4">Qwen3-VL NVFP4 (14.6 GB RAM)</option><option value="int4_convrot">Qwen3-VL INT4 ConvRot (13.9 GB RAM)</option></select><span class="hint" data-i18n="adv.te_hint">Modello di comprensione testo/immagini eseguito in RAM di sistema</span></div>
 <div><label for="f-steps" data-i18n="params.steps">Steps di Denoise</label><input id="f-steps" name="steps" type="number" class="fld" min="1" max="100" value="20" inputmode="numeric"/><span class="hint" data-i18n="adv.steps_hint">Numero di passaggi: 4–8 con Turbo LoRA, 20–28 senza Turbo LoRA</span></div>
 <div><label for="f-mp" data-i18n="params.mp">Megapixel Output</label><select id="f-mp" name="megapixels" class="fld"><option value="0.2">0.2 · Test (~512×288)</option><option value="0.25">0.25 · Draft 6GB (~640×384)</option><option value="0.3">0.3 · Fast (~640×360)</option><option value="0.35">0.35 · Balanced 6GB (~768×448)</option><option value="0.4">0.4 · Recommended (~864×480)</option><option value="0.5">0.5 · Balanced 8GB (~960×512)</option><option value="0.6">0.6 · High (~960×544)</option><option value="0.65">0.65 · HQ 8GB (~1056×608)</option><option value="0.7">0.7 · Balanced 16GB (~1120×640)</option><option value="0.98">0.98 · HD (~1280×720)</option><option value="1">1.0 · Native (~1344×736)</option><option value="1.04">1.04 · Native 16:9 (1344×768)</option></select><span class="hint" data-i18n="adv.mp_hint">Area pixel totale: valori alti aumentano dettaglio ma richiedono più VRAM/tempo</span></div>
@@ -575,6 +575,11 @@ label{display:block;font-size: var(--fs-xs);color:var(--app-text-muted);margin-b
     <div id="catalog-tiers" class="bundle-grid"></div>
   </div>
 
+  <div class="app-card" id="setup-addons-card" style="margin-bottom:16px">
+    <h3 class="step-name" style="margin-top:0" data-i18n="hw.addons_title">Componenti facoltativi</h3>
+    <p class="hint" style="margin-bottom:8px" data-i18n="hw.addons_desc">Alternative ai componenti standard. Non cambiano nulla finché non le scegli in Studio, modalità Personalizzato.</p>
+    <div id="setup-addons" class="lora-cat-grid"></div>
+  </div>
   <div class="app-card" id="setup-loras-common-card" style="margin-bottom:16px">
     <h3 class="step-name" style="margin-top:0" data-i18n="hw.lora_common_title">✨ 3 · LoRA Comuni (Volti, Fisica, Movimento, Stile &amp; Camera)</h3>
     <p class="hint" data-i18n="hw.lora_common_desc">Add-on facoltativi scaricabili con un clic: una volta installati compaiono automaticamente come semplici spunte nel Wizard di creazione video.</p>
@@ -960,7 +965,7 @@ function h3CalcCharSwapFrames(durSec, maxSvF){
   return Math.max(90,Math.min(cap,down));
 }
 var ws=null;
-function apiHeaders(){ return state.config.network&&state.config.network.api_key?{'X-API-Key':state.config.network.api_key}:{}; }
+function apiHeaders(){ var h={'X-UI-Lang':LANG}; if(state.config.network&&state.config.network.api_key) h['X-API-Key']=state.config.network.api_key; return h; }
 // Il body della risposta e monouso: json()/text() e blob() non possono essere
 // letti insieme (il secondo throw "Body has already been consumed").
 async function api(path,opts){ var baseH=(opts&&opts.body instanceof FormData)?{}:{'Content-Type':'application/json'}; var h=Object.assign(baseH,apiHeaders(),opts&&opts.headers||{}); var resp=await fetch(path,Object.assign({headers:h},opts)); var bodyPromise=null; var blobPromise=null; function readBody(){ if(!bodyPromise) bodyPromise=resp.text(); return bodyPromise; } function readBlob(){ if(!blobPromise) blobPromise=resp.blob(); return blobPromise; } return { ok:resp.ok, status:resp.status, headers:resp.headers, json:function(){ return readBody().then(function(b){ try{ return JSON.parse(b); }catch(e){ return {}; } }); }, text:function(){ return readBody(); }, blob:function(){ return readBlob(); } }; }
@@ -1006,6 +1011,8 @@ function h3NormalizeProfile(p){
 }
 function usableProfiles(){ var profs=state.config.model_profiles||{}; var out=[]; for(var id of ['standard','compact_w6a8']){ var p=profs[id]; if(!p) continue; var info=state.assetStatus[p.slot]; if(info&&info.valid){ out.push({id:id,label:p.label||id,vram:p.vram||'',note:p.note||''}); } } if(!out.length) out.push({id:'standard',label:'Standard · INT8 ConvRot (19,5 GB)',vram:'6–24+ GB',note:''}); return out; }
 function profileHint(){ var p=usableProfiles().find(function(x){return x.id===state.genForm.model_profile;})||usableProfiles()[0]; return (p.note||'')+(p.vram?' · '+t('params.profile_vram')+' '+p.vram:''); }
+function h3AddonReady(id){ var a=((state.catalog&&state.catalog.optional_addons)||[]).find(function(x){return x.id===id;}); return !a||(a.installed&&a.comfyui_ok&&a.backend_ok); }
+function h3AddonHints(qm){ var ah=document.getElementById('anyflow-hint'); if(ah) ah.hidden=!(qm==='anyflow'&&!h3AddonReady('anyflow2')); var ch=document.getElementById('crisp-hint'); if(ch) ch.hidden=!(state.genForm.video_vae_mode==='crisp'&&!h3AddonReady('crispvae')); }
 function turboWarning(){ var p=usableProfiles().find(function(x){return x.id===state.genForm.model_profile;}); if(!p||state.genForm.use_turbo_lora!=='true') return ''; var slot=state.config.model_profiles?state.config.model_profiles[state.genForm.model_profile]?.slot:null; var path=slot&&state.assetStatus[slot]?state.assetStatus[slot].path:''; return /nf4/i.test(path); }
 function allowedRoles(){ var tmpl=state.templates.find(function(t){return t.id===state.pb.template;}); var ids=tmpl?tmpl.roles:['character','scene']; var lib=state.promptLibrary||{}; return ids.map(function(id){ return {id:id,label:(lib.roles&&lib.roles[id]&&lib.roles[id].label)||t('roles.'+id)||id}; }); }
 function roleLabel(i){ var id=state.pb.roles[i]||(i===0?'character':'scene'); var lib=state.promptLibrary||{}; return (lib.roles&&lib.roles[id]&&lib.roles[id].label)||t('roles.'+id)||id; }
@@ -1881,7 +1888,8 @@ async function submitGeneration(){
       prompt:state.genForm.prompt,
       ref_images:refPayload,
       overrides:{
-        use_turbo_lora:state.genForm.use_turbo_lora==='true'||state.genForm.quality_mode==='superdraft',
+        use_turbo_lora:state.genForm.use_turbo_lora==='true'||state.genForm.quality_mode==='superdraft'||state.genForm.quality_mode==='anyflow',
+        accelerator:(!qp&&state.genForm.quality_mode==='anyflow')?'anyflow2':'',
         quality_mode:state.genForm.quality_mode||'full',
         quality_preset:qp,
         arch_mode:archMode,
@@ -1896,7 +1904,7 @@ async function submitGeneration(){
         enable_kj_preview:!!state.previewEnabled,
         preview_frames:parseInt((document.getElementById('f-kj-frames')||{}).value,10)||20,
         steps:state.genForm.steps,
-        sampler_name:(!qp && state.genForm.quality_mode==='superdraft')?'euler':'',
+        sampler_name:(!qp && (state.genForm.quality_mode==='superdraft'||state.genForm.quality_mode==='anyflow'))?'euler':'',
         scheduler:state.genForm.scheduler||(document.getElementById('f-scheduler')||{}).value||'simple',
         video_vae_mode:qp?'':(state.genForm.video_vae_mode||'int8'),
         text_encoder_mode:state.genForm.text_encoder_mode||(document.getElementById('f-te-mode')||{}).value||'nvfp4',
@@ -2006,7 +2014,7 @@ async function loadJob(id){
   }
   var r=await api('/api/v1/jobs/'+id); if(!r.ok){ notify(t('history.rerun_err'),'error'); return; }
   var j=await r.json();
-  state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.duration_mode=o.duration_mode||([5,10,15].indexOf(Number(state.genForm.duration_sec))>=0?'preset':'custom'); h3ExtRestore(o); state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=h3NormalizeProfile(o.model_profile); if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.camera) state.pb.camera=o.camera; if(o.lighting) state.pb.lighting=o.lighting; if(o.music) state.pb.music=o.music; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_mode==='int8'||(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0)) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; state.genForm.scheduler=o.scheduler||'simple';
+  state.genForm.prompt=j.prompt||''; state.promptEdited=!!j.prompt; var fp=document.getElementById('f-prompt'); if(fp) fp.value=state.genForm.prompt; var o=j.overrides||{}; state.genForm.use_turbo_lora=o.use_turbo_lora?'true':'false'; state.genForm.steps=o.steps||20; state.genForm.duration_sec=o.duration_sec||10.0; state.genForm.duration_mode=o.duration_mode||([5,10,15].indexOf(Number(state.genForm.duration_sec))>=0?'preset':'custom'); h3ExtRestore(o); state.genForm.aspect_ratio=o.aspect_ratio||'9:16 (Portrait Widescreen)'; state.genForm.megapixels=o.megapixels||0.4; state.genForm.seed=o.seed!==undefined?o.seed:-1; state.genForm.model_profile=h3NormalizeProfile(o.model_profile); if(o.tier) state.tier=o.tier; if(o.modifiers){ state.modifiers=Object.assign({m1:'none',m2:'partially_preserved',m3:{video_refs:[],audio_refs:[]},m4:{duration_sec:10,max_shots:3}},o.modifiers); } if(o.style) state.pb.style=o.style; if(o.camera) state.pb.camera=o.camera; if(o.lighting) state.pb.lighting=o.lighting; if(o.music) state.pb.music=o.music; if(o.action!==undefined) state.pb.action=o.action; if(o.speech_text!==undefined) state.pb.speechText=o.speech_text; if(o.avatar_enabled!==undefined) state.pb.avatarEnabled=!!o.avatar_enabled; if(o.avatar_layout) state.pb.avatarLayout=o.avatar_layout; if(o.avatar_bg) state.pb.avatarBg=o.avatar_bg; if(o.avatar_framing) state.pb.avatarFraming=o.avatar_framing; if(o.avatar_mode) state.pb.avatarMode=o.avatar_mode; if(o.text_overlay!==undefined) state.pb.textOverlay=o.text_overlay; if(Array.isArray(o.title_tracks)) state.pb.titleTracks=o.title_tracks; if(o.quality_mode) state.genForm.quality_mode=o.quality_mode; else state.genForm.quality_mode=o.use_turbo_lora?'turbo':'full'; if(o.video_vae_mode==='crisp') state.genForm.video_vae_mode='crisp'; else if(o.video_vae_mode==='int8'||(o.video_vae_path&&String(o.video_vae_path).indexOf('int8')>=0)) state.genForm.video_vae_mode='int8'; else state.genForm.video_vae_mode='fp16'; state.genForm.scheduler=o.scheduler||'simple';
 state.genForm.text_encoder_mode=(o.text_encoder_mode&&o.text_encoder_mode!=='gguf')?o.text_encoder_mode:'nvfp4';
 state.genForm.ref_image_size=o.ref_image_size||'';
 var fsch=document.getElementById('f-scheduler'); if(fsch) fsch.value=state.genForm.scheduler;
@@ -2229,6 +2237,7 @@ function syncFreeFields(){
   var qm=state.genForm.quality_mode||(state.genForm.use_turbo_lora==='true'?'turbo':'full');
   var fm=document.getElementById('f-mode'); if(fm) fm.value=qm;
   document.querySelectorAll('#seg-mode .seg-option').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.mode===qm?'true':'false'); });
+  h3AddonHints(qm);
   var ff=document.getElementById('f-format'); if(ff) ff.value=state.genForm.aspect_ratio;
   document.querySelectorAll('#seg-format .seg-option').forEach(function(b){ b.setAttribute('aria-checked',b.dataset.fmt===state.genForm.aspect_ratio?'true':'false'); });
   var fp=document.getElementById('f-prompt'); if(fp&&document.activeElement!==fp) fp.value=state.genForm.prompt||'';
@@ -2336,7 +2345,7 @@ function buildFlowMermaid(lib,ctx){
   if(nT){ L.push('  '+next+' --> T2["Titoli: '+nT+' tracce su schermo"]'); next='T2'; }
   var gf=st.genForm||{};
   var qMode=gf.quality_mode||(gf.use_turbo_lora==='true'?'turbo':'full');
-  var qLabel=qMode==='superdraft'?'SuperDraft 4 step':(qMode==='turbo'?'Turbo 8 step':'Full '+(gf.steps||20)+' step');
+  var qLabel=qMode==='anyflow'?'AnyFlow 4 step':qMode==='superdraft'?'SuperDraft 4 step':(qMode==='turbo'?'Turbo 8 step':'Full '+(gf.steps||20)+' step');
   var flowSamp=((typeof t==='function'&&t('ui2.flow_sampling')!=='ui2.flow_sampling')?t('ui2.flow_sampling'):'Campionamento: modello');
   L.push('  '+next+' --> S1["'+flowSamp+' '+h3MmLabel(gf.model_profile)+' · '+qLabel+' · scheduler '+h3MmLabel(gf.scheduler)+' · VAE '+h3MmLabel(gf.video_vae_mode)+' · '+(gf.megapixels!=null?gf.megapixels:'-')+' MP · seed '+gf.seed+'"]');
   L.push('  S1 --> O1["Output: '+dur+' s ('+h3FrameCount(dur)+' '+t('ui2.frames_unit')+' @ 24 fps) · '+h3MmLabel(String(gf.aspect_ratio||'').split(' ')[0])+' · '+t('ui2.flow_out_suffix')+'"]');
@@ -2422,7 +2431,7 @@ function renderFlowDiagram(){
   var profs=usableProfiles();
   var prof=profs.find(function(p){return p.id===gf.model_profile;})||profs[0];
   var qMode=gf.quality_mode||(gf.use_turbo_lora==='true'?'turbo':'full');
-  var qLabel=qMode==='superdraft'?'SuperDraft (4)':(qMode==='turbo'?'Turbo (8)':'Full ('+(gf.steps||20)+')');
+  var qLabel=qMode==='anyflow'?'AnyFlow (4)':qMode==='superdraft'?'SuperDraft (4)':(qMode==='turbo'?'Turbo (8)':'Full ('+(gf.steps||20)+')');
   var arch=(gf.arch_mode)||'auto';
   var archLabel=arch==='auto'?(refs.length>1?'Ref2VA (auto)':(refs.length?'Ref2VA (auto)':'FL2VA (auto)')):(arch==='ref2va'?'Ref2VA':'FL2VA');
   var qual='<div class="flow-chips">'
@@ -2557,7 +2566,7 @@ function renderStepPanels(){
     var qp=(state.genForm&&state.genForm.quality_preset!==undefined)?state.genForm.quality_preset:'balanced';
     applySmartPreset(qp);
   }
-  document.getElementById('mode-hint').textContent=turboWarning()?t('params.turbo_warn'):(state.genForm.quality_mode==='superdraft'?t('params.superdraft_hint'):t('params.turbo_hint'));
+  document.getElementById('mode-hint').textContent=turboWarning()?t('params.turbo_warn'):(state.genForm.quality_mode==='anyflow'?t('params.anyflow_hint'):state.genForm.quality_mode==='superdraft'?t('params.superdraft_hint'):t('params.turbo_hint'));
   document.getElementById('mode-hint').classList.toggle('warning',!!turboWarning());
   document.getElementById('model-hint').textContent=profileHint();
   if(state.step===1) renderTierGrid();
@@ -3892,9 +3901,9 @@ function renderHistoryDetailHtml(j){
   var clipShown=res.clip_name?String(res.clip_name).split(/[\\/]/).pop():(o.text_encoder_path?String(o.text_encoder_path).split(/[\\/]/).pop():teModeLbl);
   var turboOn=(res.turbo_active!==undefined)?res.turbo_active:!!o.use_turbo_lora;
   var turboFile=res.turbo_lora||o.turbo_lora_path||'';
-  var loraLbl=!turboOn?t('ui2.none_word'):(String(turboFile).indexOf('4step')>=0?'Turbo 4-step':'Turbo 8-step')+(turboFile?' · '+String(turboFile).split(/[\\/]/).pop():'');
+  var loraLbl=!turboOn?t('ui2.none_word'):(String(turboFile).indexOf('AnyFlow2')>=0?'AnyFlow 2.0 4-step':String(turboFile).indexOf('4step')>=0?'Turbo 4-step':'Turbo 8-step')+(turboFile?' · '+String(turboFile).split(/[\\/]/).pop():'');
   var vaeFile=res.video_vae||o.video_vae_path||'';
-  var vae=(!vaeFile&&!o.video_vae_mode)?'Auto (tier)':(((vaeFile&&String(vaeFile).indexOf('int8')>=0)||o.video_vae_mode==='int8')?'INT8 (2.95 GB)':'FP16 (4.85 GB)');
+  var vae=(!vaeFile&&!o.video_vae_mode)?'Auto (tier)':(String(vaeFile).indexOf('crispvae')>=0?'CrispVAE':((vaeFile&&String(vaeFile).indexOf('int8')>=0)||o.video_vae_mode==='int8')?'INT8 (2.95 GB)':'FP16 (4.85 GB)');
   var stepsVal=res.steps||o.steps||20;
   var samplerTxt=(res.sampler||'res_multistep')+' / '+(res.scheduler||o.scheduler||'simple');
   var mpVal=res.megapixels||o.megapixels||'0.4';
@@ -4682,6 +4691,7 @@ function renderSetupCatalog(cat){
     el.querySelectorAll('[data-dl-enh]').forEach(function(b){ b.onclick=function(){ downloadCatalogEnhancer(b.dataset.dlEnh); }; });
   }
 
+  renderAddons(cat,dlMap);
   var allEnh=cat.enhancer_loras||[];
   renderLoraGrid(document.getElementById('setup-loras-common'), allEnh.filter(function(e){return !e.nsfw;}), false);
   var nsfwCard=document.getElementById('setup-loras-nsfw-card');
@@ -4775,6 +4785,27 @@ async function downloadCatalogTier(tid){
   var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({tier:tid})});
   if(r.ok){ var d=await r.json(); notify(d.queued?t('hw.dl_started_n').replace('{n}',String(d.queued)):t('hw.dl_all_present')); loadCatalogUI(); loadTasksUI(); if(d.queued) openTasksModal(false); }
   else { notify(await h3ApiErr(r),'error'); }
+}
+function renderAddons(cat,dlMap){
+  var el=document.getElementById('setup-addons'); if(!el) return;
+  el.innerHTML=(cat.optional_addons||[]).map(function(a){
+    var busy=a.files.some(function(f){ var d=dlMap[f.filename]; return d&&(d.status==='queued'||d.status==='downloading'); });
+    var act;
+    if(!a.backend_ok) act='<span class="pill-badge warn">'+esc(t('hw.addon_no_xpu'))+'</span>';
+    else if(!a.comfyui_ok) act='<span class="pill-badge warn">'+esc(t('hw.addon_old_engine').replace('{v}',a.min_comfyui))+'</span>';
+    else if(a.installed) act='<span class="pill-badge ok">'+esc(t('hw.addon_ok'))+'</span>';
+    else if(busy) act='<span class="pill-badge info">'+esc(t('hw.dl_running'))+'</span>';
+    else act='<button type="button" class="btn btn-primary btn-sm" data-dl-addon="'+esc(a.id)+'">'+esc(t('hw.dl_btn'))+'</button>';
+    return '<div class="lora-card"><div><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px"><strong>'+esc(h3L(a,'label'))+'</strong>'+act+'</div><div class="enh-desc" style="margin-top:4px">'+esc(h3L(a,'description'))+'</div><div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:6px"><span class="pill-badge info">~'+esc(String(a.size_gb))+' GB</span></div><div class="enh-meta">'+esc(t('hw.addon_license').replace('{n}',a.node.license).replace('{w}',a.weights_license))+'</div></div></div>';
+  }).join('');
+  el.querySelectorAll('[data-dl-addon]').forEach(function(b){ b.onclick=function(){ b.disabled=true; downloadCatalogAddon(b.dataset.dlAddon); }; });
+}
+async function downloadCatalogAddon(id){
+  var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({addon:id})});
+  if(!r.ok){ notify(await h3ApiErr(r),'error'); loadCatalogUI(); return; }
+  var d=await r.json();
+  notify(d.restart_required?t('hw.addon_restart'):t('hw.addon_started'));
+  loadCatalogUI(); loadTasksUI(); if(d.queued) openTasksModal(false);
 }
 async function downloadCatalogEnhancer(eid){
   var r=await api('/api/v1/catalog/download',{method:'POST',body:JSON.stringify({enhancer_id:eid})});
@@ -5086,7 +5117,12 @@ async function init(){
     safeOn('f-kj-frames','onchange',async function(){ var n=parseInt(this.value,10)||20; var r=await api('/api/v1/config',{method:'PATCH',body:JSON.stringify({preview:{sequence_limit:n}})}); if(r.ok) state.config=await r.json(); });
     safeOn('f-mode','onchange',function(){
       state.genForm.quality_mode=this.value;
-      if(this.value==='superdraft'){
+      if(this.value==='anyflow'){
+        state.genForm.use_turbo_lora='true';
+        state.genForm.steps=4;
+        if(state.genForm.megapixels===0.2) state.genForm.megapixels=0.4;
+        state.genForm.scheduler='simple';
+      }else if(this.value==='superdraft'){
         state.genForm.use_turbo_lora='true';
         state.genForm.steps=4;
         state.genForm.megapixels=0.2;
@@ -5110,7 +5146,7 @@ async function init(){
     safeOn('f-format','onchange',function(){ state.genForm.aspect_ratio=this.value; renderStepPanels(); });
     document.querySelectorAll('#seg-format .seg-option').forEach(function(b){ b.onclick=function(){ var ff=document.getElementById('f-format'); if(ff){ ff.value=b.dataset.fmt; ff.onchange(); } }; });
     safeOn('f-mp','onchange',function(){ state.genForm.megapixels=parseFloat(this.value)||0.4; });
-    safeOn('f-vae','onchange',function(){ state.genForm.video_vae_mode=this.value; });
+    safeOn('f-vae','onchange',function(){ state.genForm.video_vae_mode=this.value; h3AddonHints(state.genForm.quality_mode); });
     safeOn('btn-add-title','onclick',function(){
       state.pb.titleTracks=state.pb.titleTracks||[];
       var prevEnd=state.pb.titleTracks.length?Number(state.pb.titleTracks[state.pb.titleTracks.length-1].end||0):0;

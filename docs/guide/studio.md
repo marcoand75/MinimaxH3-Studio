@@ -99,6 +99,14 @@ così la durata e la sincronia con l'audio restano identiche.
 
 ![Parametri](../UI/screenshots/06-studio-step4-parametri.png)
 
+In modalità **Personalizzato** ci sono anche due alternative facoltative, da scaricare prima in
+Configurazione, **Componenti facoltativi**:
+
+- **Video VAE → CrispVAE**: fotogrammi più nitidi, ma più VRAM del VAE INT8;
+- **Modalità Campionamento → AnyFlow (4)**: 4 step con una LoRA diversa dalla Turbo.
+
+Se il componente non è installato lo Studio lo segnala sotto il campo e il job usa la scelta standard.
+
 ### Prompt composto e pulsanti AI
 
 Il prompt è generato automaticamente da template e impostazioni e resta

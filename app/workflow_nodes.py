@@ -47,6 +47,7 @@ NODE_LABELS: Dict[str, Dict[str, str]] = {
     "152": {"stage": "sampling", "it": "Ottimizzazione memoria H3", "en": "H3 memory optimization"},
     "153": {"stage": "sampling", "it": "Limite residenza VBAR", "en": "VBAR residency limiter"},
     "154": {"stage": "sampling", "it": "Attenzione sparsa H3", "en": "H3 sparse attention"},
+    "155": {"stage": "loaders", "it": "Preparazione AnyFlow 2.0", "en": "AnyFlow 2.0 setup"},
 }
 
 CHAR_SWAP_NODE_LABELS: Dict[str, Dict[str, str]] = {
@@ -70,6 +71,7 @@ CHAR_SWAP_NODE_LABELS: Dict[str, Dict[str, str]] = {
     "119": {"stage": "decode", "it": "Decodifica audio", "en": "Audio decode"},
     "120": {"stage": "output", "it": "Assemblaggio video + audio", "en": "Video + audio assembly"},
     "121": {"stage": "output", "it": "Salvataggio MP4", "en": "Saving MP4"},
+    "122": {"stage": "loaders", "it": "Caricamento CrispVAE", "en": "Loading CrispVAE"},
 }
 
 # Nodi dei video lunghi (app/long_video.py), uguali per tutte le architetture

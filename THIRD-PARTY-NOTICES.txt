@@ -63,6 +63,18 @@ Real-ESRGAN (`RealESRGAN_x2plus.pth`, https://github.com/xinntao/Real-ESRGAN)
     Licenza: BSD-3-Clause.
     Fornisce: modello upscaling 2x per Pass 2 Post-Processing.
 
+Componenti facoltativi, scaricati solo su richiesta dell'utente dal sito
+dell'autore; il loro codice non è incluso in questo repository.
+
+ComfyUI-H3-CrispVAE (https://github.com/dheeai/ComfyUI-H3-CrispVAE)
+    Licenza: GPL-3.0.
+    Fornisce: MiniMaxH3CrispVAELoader.
+
+AnyFlow, ramo anyflow2-comfyui (https://github.com/NVlabs/AnyFlow)
+    Licenza: Apache-2.0 (dichiarata nel ramo principale; il ramo dei nodi non
+    contiene un file LICENSE).
+    Fornisce: AnyFlow2LoraLoader, AnyFlow2Sigmas.
+
 * Video lunghi (app/long_video.py, app/custom_nodes/h3_long_video): codice
   originale di questo progetto. Si sono studiate, senza includerne il codice,
   le idee e le misure pubblicate da:
@@ -82,6 +94,15 @@ MiniMax H3 (modelli ref2va / fl2va, VAE video/audio, Turbo LoRA)
     Modello base: https://huggingface.co/MiniMaxAI/MiniMax-H3
     Licenza dichiarata su HuggingFace: minimax-h3-community-license-agreement.
     Turbo LoRA: lightx2v/Minimax-h3-Turbo (stessa licenza community).
+
+CrispVAE (facoltativo)
+    Host: https://huggingface.co/indhic-ai/MiniMax-H3-CrispVAE
+    Licenza: MiniMax H3 Community License. Il testo esclude alcuni territori,
+    fra cui l'Unione Europea: leggerlo prima dell'uso.
+
+AnyFlow 2.0 LoRA (facoltativo)
+    Host: https://huggingface.co/dc-ai/AnyFlow2-LoRA-Collections
+    Licenza: Apache-2.0.
 
 Qwen3-VL-32B (text encoder)
     Host: https://huggingface.co/Qwen/Qwen3-VL-32B (quantizzazione nvfp4_awq

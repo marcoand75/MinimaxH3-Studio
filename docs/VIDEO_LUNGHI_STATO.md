@@ -3,7 +3,7 @@
 ## Stato
 
 Fatto: nodi di continuazione e unione, pianificazione delle clip, coda con ripresa e rigenerazione, Pass 2 a pezzi,
-interfaccia IT/EN, API, documentazione. Il codice è sul ramo `claude/project-thread-mzrq78`; `main` è invariato.
+interfaccia IT/EN, API, documentazione. Il codice è sul ramo `claude/project-thread-rwn8d7` (che include `claude/project-thread-mzrq78`); `main` è invariato.
 
 Verificato senza GPU: test Python e JS (un solo controllo di `test_graph_offline.py`, "unet su M:", fallisce fuori
 dal tuo PC anche senza queste modifiche), nodi su ComfyUI 0.47 in CPU, flusso nel browser con motore simulato.
