@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-chcp 65001 >nul
+chcp 65001 >nul <nul
 set "PYTHONIOENCODING=utf-8"
 title Prove MiniMax H3 Studio
 set "PY=runtime\venv\Scripts\python.exe"
