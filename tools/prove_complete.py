@@ -773,8 +773,9 @@ def main():
     ids = list(TESTS) if args.run in (None, "all") else [t.strip().upper() for t in args.run.split(",")]
     if any(t not in TESTS for t in ids):
         ap.error(f"prove sconosciute: {[t for t in ids if t not in TESTS]}")
-    connect(args.porta, open_app=bool(args.run))
     held = lock()  # noqa: F841 (il blocco dura finché il file resta aperto)
+    STOP_FILE.unlink(missing_ok=True)      # subito: una pausa chiesta mentre il motore si avvia deve valere
+    connect(args.porta, open_app=bool(args.run))
     state = State(args.fresh)
     if args.pulisci:
         clean(state)
@@ -796,7 +797,6 @@ def main():
             state.data["prove"].pop(test)
     if args.run == "all":
         state.data["serie"] = ids
-    STOP_FILE.unlink(missing_ok=True)
     failed, paused = run_all(state, todo, args.ore)
     STOP_FILE.unlink(missing_ok=True)
     if paused:
