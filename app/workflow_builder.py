@@ -14,8 +14,8 @@ ComfyUI valido e privo di incompatibilità:
 - Ottimizzazioni VRAM: ``H3MemoryOptimization`` + ``H3AIMDOResidencyLimiter`` (omesso su
   ``16gb``) + ``H3SparseAttention`` (OFF su 4-step e ``cinema``) su checkpoint INT8/W6A8;
   i modelli UNet ``.gguf`` sono bloccati finché non si migra a ``molbal/ComfyUI-GGUF``;
-- Alternative facoltative e spente per impostazione predefinita: CrispVAE (``video_vae_mode="crisp"``) e
-  AnyFlow 2.0 a 4 step (``accelerator="anyflow2"``); se mancano nodo o file si torna alle scelte standard;
+- Alternativa facoltativa e spenta per impostazione predefinita: AnyFlow 2.0 a 4 step (``accelerator="anyflow2"``);
+  se mancano nodo o file si torna alla Turbo LoRA;
 - Da 1 a 9 reference image per Ref2VA oppure 0/1/2 fotogrammi guida per FL2VA.
 """
 
@@ -242,14 +242,6 @@ class H3WorkflowBuilder:
                 hit_v = self._resolve_model_ref(["vae"], [v_vae.path, native_path(v_vae.path).name])
                 if hit_v:
                     wf_cs["102"]["inputs"]["vae_name"] = hit_v[1]
-            if str(overrides.get("video_vae_mode") or "").strip().lower() == "crisp":
-                # Solo la decodifica: Remake codifica il video sorgente con il VAE standard.
-                crisp_name, why = self._resolve_addon(self._load_catalog(), "crispvae")
-                if crisp_name:
-                    wf_cs["122"] = {"class_type": "MiniMaxH3CrispVAELoader", "inputs": {"vae_name": crisp_name}}
-                    wf_cs["118"]["inputs"]["vae"] = ["122", 0]
-                else:
-                    cs_warnings.append(f"CrispVAE non utilizzabile ({why}): usato il VAE standard.")
             a_vae = getattr(self.cfg.model_assets, "audio_vae", None)
             if a_vae and a_vae.path:
                 hit_a = self._resolve_model_ref(["vae"], [a_vae.path, native_path(a_vae.path).name])
@@ -433,16 +425,6 @@ class H3WorkflowBuilder:
         a_hit = self._resolve_model_ref(["vae"], [a_vae_path.name])
         wf["119"]["inputs"]["vae_name"] = v_hit[1] if v_hit else v_vae_path.name
         wf["120"]["inputs"]["vae_name"] = a_hit[1] if a_hit else a_vae_path.name
-        crisp_vae = False
-        if v_vae_mode == "crisp" and not overrides.get("video_vae_path"):
-            crisp_name, why = self._resolve_addon(cat_data, "crispvae")
-            if crisp_name:
-                crisp_vae = True
-                wf["119"] = {"class_type": "MiniMaxH3CrispVAELoader", "inputs": {"vae_name": crisp_name}}
-                if tier_key == "6gb":
-                    warnings.append("CrispVAE usa più VRAM del VAE INT8: con 6 GB, se la memoria non basta, scegli INT8.")
-            else:
-                warnings.append(f"CrispVAE non utilizzabile ({why}): usato il VAE standard.")
 
         # 3-bis. AnyFlow 2.0: alternativa alla Turbo LoRA, sempre a 4 step
         anyflow_name: Optional[str] = None
@@ -935,8 +917,7 @@ class H3WorkflowBuilder:
         use_tiled = overrides.get("vae_tiled")
         if use_tiled is None:
             use_tiled = bool(tier_spec.get("vae_tiled", False)) or (tier_key == "16gb" and target_frames > 243)
-        # CrispVAE decodifica già a blocchi e ignora le impostazioni di tiling.
-        if bool(use_tiled) and not crisp_vae:
+        if bool(use_tiled):
             tile_size = int(tier_spec.get("vae_tile_size", 512) if tier_key != "16gb" else 512)
             overlap = int(tier_spec.get("vae_overlap", 64))
             wf["122"] = {

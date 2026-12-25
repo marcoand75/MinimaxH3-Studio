@@ -77,9 +77,9 @@ Il builder commuta automaticamente `UNETLoader` → `UnetLoaderGGUF` per le este
   informativo per Ref2VA/FL2VA; con `arch_mode = "char_swap"` il valore `source` usa la durata del
   video sorgente (max `17n+5` ≤ frame reali, cap 345) se `frames` non è indicato. In Character Swap
   `frames` viene comunque riportato entro la lunghezza reale del video sorgente.
-- `video_vae_mode`: `int8` | `fp16` | `crisp` (CrispVAE). `accelerator`: `anyflow2` usa AnyFlow 2.0 a 4 step al
-  posto della Turbo LoRA. Sono componenti facoltativi: `POST /api/v1/catalog/download` con `{"addon": "crispvae"}` o
-  `{"addon": "anyflow2"}` li scarica; con `restart_required: true` nella risposta va riavviato il motore. Lo stato è in
+- `video_vae_mode`: `int8` | `fp16`. `accelerator`: `anyflow2` usa AnyFlow 2.0 a 4 step al
+  posto della Turbo LoRA. È un componente facoltativo: `POST /api/v1/catalog/download` con
+  `{"addon": "anyflow2"}` lo scarica; con `restart_required: true` nella risposta va riavviato il motore. Lo stato è in
   `optional_addons` di `GET /api/v1/catalog`.
 - L'intestazione `X-UI-Lang: en` restituisce in inglese il campo `detail` degli errori HTTP.
 - `modifiers.m3.video_refs[]` / `audio_refs[]` (max 3 + 3): `{name, file, retention}`, dove `file` è il nome

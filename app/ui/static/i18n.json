@@ -626,7 +626,6 @@
       "en": "Quick presets"
     },
     "mode_anyflow_short": { "it": "AnyFlow (4)", "en": "AnyFlow (4)" },
-    "vae_crisp": { "it": "CrispVAE · 2.2 GB (Più nitido, più VRAM di INT8)", "en": "CrispVAE · 2.2 GB (Sharper, more VRAM than INT8)" },
     "mode_superdraft_short": {
       "it": "SuperDraft (4)",
       "en": "SuperDraft (4)"
@@ -2398,7 +2397,6 @@
     "model_hint": { "it": "Checkpoint di diffusione caricato dal motore (INT8/W6A8/GGUF)", "en": "Diffusion checkpoint loaded by engine (INT8/W6A8/GGUF)" },
     "mode_hint_all": { "it": "Full = nessuna Turbo LoRA · Turbo = accelerazione 8 step · SuperDraft = 4 step · AnyFlow = 4 step di qualità (facoltativo)", "en": "Full = no Turbo LoRA · Turbo = 8-step speed · SuperDraft = 4 steps · AnyFlow = quality 4-step (optional)" },
     "anyflow_missing": { "it": "AnyFlow 2.0 non è installato: scaricalo in Configurazione, Componenti facoltativi. Fino ad allora viene usata la Turbo LoRA a 4 step.", "en": "AnyFlow 2.0 is not installed: download it in Settings, Optional components. Until then the 4-step Turbo LoRA is used." },
-    "crisp_missing": { "it": "CrispVAE non è installato: scaricalo in Configurazione, Componenti facoltativi. Fino ad allora viene usato il VAE standard.", "en": "CrispVAE is not installed: download it in Settings, Optional components. Until then the standard VAE is used." },
     "vae_hint": { "it": "Decoder dei fotogrammi video: INT8 dimezza l'uso VRAM su GPU 6–8 GB", "en": "Video frame decoder: INT8 halves VRAM usage on 6–8 GB GPUs" },
     "te_lbl": { "it": "Text Encoder (Qwen3-VL)", "en": "Text Encoder (Qwen3-VL)" },
     "te_hint": { "it": "Modello di comprensione testo/immagini eseguito in RAM di sistema", "en": "Text/image comprehension model executed in system RAM" },

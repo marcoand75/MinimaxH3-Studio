@@ -66,10 +66,6 @@ Real-ESRGAN (`RealESRGAN_x2plus.pth`, https://github.com/xinntao/Real-ESRGAN)
 Componenti facoltativi, scaricati solo su richiesta dell'utente dal sito
 dell'autore; il loro codice non è incluso in questo repository.
 
-ComfyUI-H3-CrispVAE (https://github.com/dheeai/ComfyUI-H3-CrispVAE)
-    Licenza: GPL-3.0.
-    Fornisce: MiniMaxH3CrispVAELoader.
-
 AnyFlow, ramo anyflow2-comfyui (https://github.com/NVlabs/AnyFlow)
     Licenza: Apache-2.0 (dichiarata nel ramo principale; il ramo dei nodi non
     contiene un file LICENSE).
@@ -94,11 +90,6 @@ MiniMax H3 (modelli ref2va / fl2va, VAE video/audio, Turbo LoRA)
     Modello base: https://huggingface.co/MiniMaxAI/MiniMax-H3
     Licenza dichiarata su HuggingFace: minimax-h3-community-license-agreement.
     Turbo LoRA: lightx2v/Minimax-h3-Turbo (stessa licenza community).
-
-CrispVAE (facoltativo)
-    Host: https://huggingface.co/indhic-ai/MiniMax-H3-CrispVAE
-    Licenza: MiniMax H3 Community License. Il testo esclude alcuni territori,
-    fra cui l'Unione Europea: leggerlo prima dell'uso.
 
 AnyFlow 2.0 LoRA (facoltativo)
     Host: https://huggingface.co/dc-ai/AnyFlow2-LoRA-Collections

@@ -1,4 +1,4 @@
-"""CrispVAE e AnyFlow 2.0: componenti facoltativi, spenti per impostazione predefinita.
+"""AnyFlow 2.0: componente facoltativo, spento per impostazione predefinita.
 
 Senza motore: grafi, ripieghi e installazione dei nodi. Con ``H3_COMFY_DIR`` (e facoltativamente ``H3_ADDON_DIR``,
 una cartella con ``AnyFlow2`` e ``H3-Optimizations``) esegue anche i nodi reali su un modello H3 minuscolo, su CPU.
@@ -28,7 +28,6 @@ from app.workflow_builder import H3WorkflowBuilder  # noqa: E402
 TPL = json.loads((ROOT / "app/templates/h3_ref2va_api.json").read_text(encoding="utf-8"))
 CATALOG = json.loads((ROOT / "app/models_catalog.json").read_text(encoding="utf-8"))
 ADDONS = {a["id"]: a for a in CATALOG["optional_addons"]}
-CRISP = "minimax_h3_crispvae_enc_int8_convrot.safetensors"
 UNETS = ("minimax_h3_ref2va_pruned_int8_convrot.safetensors", "minimax_h3_fl2va_pruned_int8_convrot.safetensors")
 
 
@@ -82,31 +81,8 @@ class GraphTest(unittest.TestCase):
         cases = [{}, {"use_turbo_lora": True, "steps": 4}, {"quality_preset": "balanced"},
                  {"quality_preset": "draft"}, {"video_vae_mode": "fp16"}]
         before = [self.build(**c) for c in cases]
-        self.install("crispvae", "anyflow2")
+        self.install("anyflow2")
         self.assertEqual([self.build(**c, accelerator="") for c in cases], before)
-
-    def test_crisp_vae(self):
-        self.install("crispvae")
-        g = self.build(video_vae_mode="crisp")
-        ref = self.build(video_vae_mode="int8")
-        self.assertEqual(g["119"], {"class_type": "MiniMaxH3CrispVAELoader", "inputs": {"vae_name": CRISP}})
-        self.assertEqual(g["122"]["class_type"], "VAEDecode")
-        self.assertEqual({k for k in g if g[k] != ref.get(k)}, {"119", "122"})
-        self.assertNotIn("119", [k for k in ref if ref[k]["class_type"] == "MiniMaxH3CrispVAELoader"])
-
-    def test_crisp_vae_fallback(self):
-        for prepare in (lambda: None, lambda: self.touch("vae", CRISP)):
-            prepare()
-            g = self.build(video_vae_mode="crisp")
-            self.assertEqual(g["119"]["class_type"], "VAELoader")
-            self.assertTrue(any("CrispVAE non utilizzabile" in w for w in g["_warnings"]))
-
-    def test_crisp_vae_char_swap_decodes_only(self):
-        self.install("crispvae")
-        g = self.build(arch_mode="char_swap", source_video="v.mp4", video_frames_24fps=124, video_vae_mode="crisp")
-        self.assertEqual(g["118"]["inputs"]["vae"], ["122", 0])
-        self.assertEqual(g["110"]["inputs"]["vae"], ["102", 0])
-        self.assertEqual(g["102"]["class_type"], "VAELoader")
 
     def test_anyflow(self):
         self.install("anyflow2")
@@ -137,11 +113,11 @@ class GraphTest(unittest.TestCase):
             self.assertEqual(g, want)
 
     def test_intel_never_uses_addons(self):
-        self.install("crispvae", "anyflow2")
+        self.install("anyflow2")
         self.cfg.engine.gpu_backend = "xpu"
-        g = self.build(accelerator="anyflow2", video_vae_mode="crisp")
+        g = self.build(accelerator="anyflow2")
         kinds = {n["class_type"] for n in g.values() if isinstance(n, dict)}
-        self.assertFalse(kinds & {"AnyFlow2LoraLoader", "AnyFlow2Sigmas", "H3AnyFlowBridge", "MiniMaxH3CrispVAELoader"})
+        self.assertFalse(kinds & {"AnyFlow2LoraLoader", "AnyFlow2Sigmas", "H3AnyFlowBridge"})
 
 
 class InstallTest(unittest.TestCase):

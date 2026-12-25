@@ -297,7 +297,7 @@ def _saved_video(history: Dict[str, Any], node_id: str) -> Path:
     return Path(config_store.data.paths.output_dir) / (first.get("subfolder") or "") / first["filename"]
 
 
-ADDON_NODE_CLASSES = {"MiniMaxH3CrispVAELoader", "AnyFlow2LoraLoader", "AnyFlow2Sigmas", "H3AnyFlowBridge"}
+ADDON_NODE_CLASSES = {"AnyFlow2LoraLoader", "AnyFlow2Sigmas", "H3AnyFlowBridge"}
 
 
 async def _require_addon_nodes(graph: Dict[str, Any]) -> None:
@@ -435,10 +435,6 @@ async def _run_extended_job(
         hub.broadcast_sync({"type": "job_update", "job": job})
 
     warnings: List[str] = []
-    if str(overrides.get("video_vae_mode") or "").strip().lower() == "crisp":
-        # Il taglio fra le clip è esatto solo con il decoder standard, che lavora a blocchi fissi.
-        overrides = {**overrides, "video_vae_mode": "int8"}
-        warnings.append("CrispVAE non è usato nei video oltre 15 secondi: usato il VAE INT8 per unire le clip senza salti.")
     for k, clip in enumerate(clips):
         if store.clip_ready(clip):
             continue

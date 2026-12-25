@@ -1,9 +1,9 @@
-"""Prove reali di CrispVAE e AnyFlow 2.0: avviale con l'app aperta. Usa la GPU.
+"""Prove reali di AnyFlow 2.0: avviale con l'app aperta. Usa la GPU.
 
     python tools/test_componenti_facoltativi.py                    elenco delle prove
     python tools/test_componenti_facoltativi.py --run all --image C:\\foto\\a.png
 
-Prima installa i due componenti da Configurazione, Componenti facoltativi, e riavvia il motore.
+Prima installa AnyFlow 2.0 da Configurazione, Componenti facoltativi, e riavvia il motore.
 Stesso prompt, stesso seed e 5 secondi per tutte le prove: cambia un solo elemento alla volta.
 Rapporto in outputs/test_componenti_facoltativi/, con il picco di VRAM letto da nvidia-smi.
 """
@@ -25,10 +25,9 @@ ANYFLOW = {**TURBO, "quality_mode": "anyflow", "accelerator": "anyflow2"}
 # id: (descrizione, scelte, usa l'immagine)
 TESTS = {
     "T1": ("Solo testo, Turbo 4 step, VAE INT8 (riferimento)", {**TURBO, "video_vae_mode": "int8"}, False),
-    "T2": ("Solo testo, Turbo 4 step, CrispVAE", {**TURBO, "video_vae_mode": "crisp"}, False),
-    "T3": ("Solo testo, AnyFlow 2.0, VAE INT8", {**ANYFLOW, "video_vae_mode": "int8"}, False),
-    "T4": ("Con immagine, Turbo 4 step, VAE INT8 (riferimento)", {**TURBO, "video_vae_mode": "int8"}, True),
-    "T5": ("Con immagine, AnyFlow 2.0, CrispVAE", {**ANYFLOW, "video_vae_mode": "crisp"}, True),
+    "T2": ("Solo testo, AnyFlow 2.0, VAE INT8", {**ANYFLOW, "video_vae_mode": "int8"}, False),
+    "T3": ("Con immagine, Turbo 4 step, VAE INT8 (riferimento)", {**TURBO, "video_vae_mode": "int8"}, True),
+    "T4": ("Con immagine, AnyFlow 2.0, VAE INT8", {**ANYFLOW, "video_vae_mode": "int8"}, True),
 }
 
 

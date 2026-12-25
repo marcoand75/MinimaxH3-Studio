@@ -287,31 +287,6 @@
   },
   "optional_addons": [
     {
-      "id": "crispvae",
-      "label": "CrispVAE (dettagli più nitidi)",
-      "label_en": "CrispVAE (sharper details)",
-      "description": "Decoder video alternativo: più nitido e più veloce di quello standard, ma usa più VRAM del VAE INT8. Si sceglie in Studio, Personalizzato, Video VAE. Non usato nei video oltre 15 secondi.",
-      "description_en": "Alternative video decoder: sharper and faster than the standard one, but uses more VRAM than the INT8 VAE. Select it in Studio, Custom, Video VAE. Not used for videos over 15 seconds.",
-      "size_gb": 2.2,
-      "min_comfyui": "",
-      "node": {
-        "dir": "ComfyUI-H3-CrispVAE",
-        "repo": "dheeai/ComfyUI-H3-CrispVAE",
-        "commit": "d5081eaeb163af01731e9fee29011d79420e901a",
-        "license": "GPL-3.0"
-      },
-      "weights_license": "MiniMax H3 Community License",
-      "files": [
-        {
-          "filename": "minimax_h3_crispvae_enc_int8_convrot.safetensors",
-          "alt_filenames": ["minimax_h3_crispvae_enc_bf16.safetensors"],
-          "repo": "indhic-ai/MiniMax-H3-CrispVAE",
-          "subfolder": "",
-          "category": "vae"
-        }
-      ]
-    },
-    {
       "id": "anyflow2",
       "label": "AnyFlow 2.0 (4 step di qualità)",
       "label_en": "AnyFlow 2.0 (quality 4-step)",

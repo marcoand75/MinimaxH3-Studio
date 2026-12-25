@@ -77,7 +77,7 @@ mmproj nella stessa cartella `text_encoders`): `workflow_builder.py` commuta il 
 
 Con LoRA turbo attiva gli step passano a `defaults.steps_turbo` (8) tramite il nodo switch 146.
 
-### Componenti facoltativi — CrispVAE e AnyFlow 2.0
+### Componenti facoltativi — AnyFlow 2.0
 
 Si installano da **Configurazione → Componenti facoltativi** (nodo a un commit fisso e file del modello), poi si
 riavvia il motore. Sono alternative: finché non si scelgono, il grafo non cambia. Se manca il nodo, il file o la
@@ -85,13 +85,9 @@ versione di ComfyUI richiesta, il job usa la scelta standard e lo scrive negli a
 
 | Componente | File | Dimensione | Cartella | Scelta in Studio (Personalizzato) |
 | --- | --- | --- | --- | --- |
-| CrispVAE | `minimax_h3_crispvae_enc_int8_convrot.safetensors` | 2,23 GB | `vae` | Video VAE → CrispVAE |
 | AnyFlow 2.0 con immagini | `AnyFlow2-H3-Ref2VA-33B-4step.pt` | 2,8 GB | `loras` | Modalità Campionamento → AnyFlow (4) |
 | AnyFlow 2.0 solo testo | `AnyFlow2-H3-T2VA-33B-4step.pt` | 2,8 GB | `loras` | Modalità Campionamento → AnyFlow (4) |
 
-- **CrispVAE** è più nitido del VAE standard ma usa più VRAM del VAE INT8 (misure dell'autore a 1280×736 per 5 s:
-  4,7 GB contro 3,3 GB). Non va caricato con il normale `VAELoader`, che ignora parte del decoder. In Character Swap
-  sostituisce solo la decodifica. Non è usato oltre 15 secondi: il taglio fra le clip è esatto solo con il VAE standard.
 - **AnyFlow 2.0** sostituisce la Turbo LoRA: sempre 4 step, sampler `euler`, CFG 1, sigma dal nodo `AnyFlow2Sigmas`.
   La LoRA per FL2VA è addestrata solo da testo: con immagini di inizio o fine il job riporta un avviso. Serve
   ComfyUI 0.47. Il nodo `H3AnyFlowBridge` (155) lo rende compatibile con `H3MemoryOptimization`.
