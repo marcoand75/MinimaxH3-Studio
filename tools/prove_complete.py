@@ -477,8 +477,8 @@ def connect(port):
     raise SystemExit(f"L'app non risponde (porte provate: {ports}). Aprila e riprova.")
 
 
-def ready():
-    """Controlli prima di cominciare. Non usa la GPU."""
+def ready(ids):
+    """Controlli prima di cominciare. Non usa la GPU. Senza AnyFlow si toglie da ids solo ciò che lo richiede."""
     problems = []
 
     def check(name, test):
@@ -517,7 +517,8 @@ def ready():
     def anyflow():
         addon = next(a for a in long.call("GET", "/api/v1/catalog")["optional_addons"] if "anyflow" in a["id"])
         if not addon["installed"]:
-            raise RuntimeError("non installato (Configurazione, Componenti facoltativi)")
+            ids[:] = [t for t in ids if t not in ("T2", "T4")]
+            return "non installato (Configurazione, Componenti facoltativi): le prove T2 e T4 vengono saltate"
         return "installato"
 
     def disk():
@@ -594,7 +595,7 @@ def main():
         clean(state)
         print("Storico pulito.")
         return 0
-    problems = ready()
+    problems = ready(ids)
     if args.controlla or problems:
         print("Tutto pronto." if not problems else f"Da sistemare: {', '.join(problems)}")
         return 1 if problems else 0
