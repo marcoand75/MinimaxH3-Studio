@@ -20,6 +20,8 @@ runtime\venv\Scripts\python tools\prove_complete.py --run all
 ```
 
    Rapporto e fogli di fotogrammi sono in `outputs\prove_complete\`. Rilanciato, rifà solo le prove non riuscite.
+   Con un doppio clic su `prove.bat` si sceglie quante ore dedicare alla sessione, si mette in pausa e si vede cosa manca:
+   i video lunghi riprendono dalle clip già fatte e in pausa la GPU viene liberata.
 3. In alternativa, prove singole con file tuoi. Con l'app aperta, da `E:\PWA\MinimaxH3-Studio`, con il Python dell'app o qualunque Python 3:
 
 ```

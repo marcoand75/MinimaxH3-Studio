@@ -1,10 +1,18 @@
-"""Tutte le prove reali del progetto con un solo comando. Usa la GPU per circa 12 ore; l'app deve essere aperta.
+"""Tutte le prove reali del progetto, in una o più sessioni. In tutto usano la GPU per circa 11 ore.
+
+Su Windows basta un doppio clic su prove.bat, nella cartella del progetto. Gli stessi comandi a mano:
 
     runtime\\venv\\Scripts\\python tools\\prove_complete.py --controlla      verifica che sia tutto pronto, senza usare la GPU
     runtime\\venv\\Scripts\\python tools\\prove_complete.py --run all        tutte le prove; rilanciato, rifà solo quelle non riuscite
+    runtime\\venv\\Scripts\\python tools\\prove_complete.py --run all --ore 2   si mette in pausa da solo dopo 2 ore
+    runtime\\venv\\Scripts\\python tools\\prove_complete.py --ferma          pausa subito (da un'altra finestra; va bene anche Ctrl+C)
+    runtime\\venv\\Scripts\\python tools\\prove_complete.py --ferma dopo     pausa alla fine della prova in corso
+    runtime\\venv\\Scripts\\python tools\\prove_complete.py --stato          cosa è fatto e cosa manca
     runtime\\venv\\Scripts\\python tools\\prove_complete.py --run P,S        solo alcune, anche se già riuscite
     runtime\\venv\\Scripts\\python tools\\prove_complete.py --pulisci        toglie dallo Storico i lavori di prova rimasti
 
+Le prove riuscite non si ripetono. Un video lungo in pausa riprende dalle clip già fatte; le prove brevi, D ed E ricominciano.
+In pausa la memoria della GPU viene liberata.
 Non serve nessun file: le prime due prove creano le immagini, il video e la voce usati dalle altre.
 I lavori di prova vengono tolti dallo Storico appena non servono più; i video restano in outputs/.
 Rapporto, dati dei lavori e fogli di fotogrammi da guardare sono in outputs/prove_complete/.
@@ -13,7 +21,9 @@ Va lanciato con il Python dell'app (serve PyAV). Opzioni: --porta, --da-capo.
 
 import argparse
 import json
+import os
 import shutil
+import subprocess
 import sys
 import time
 import urllib.error
@@ -27,6 +37,7 @@ import test_video_lunghi as long  # noqa: E402
 
 OUT = long.ROOT / "outputs" / "prove_complete"
 STATE = OUT / "stato.json"
+STOP_FILE = OUT / "ferma.txt"
 FILES = {"image": OUT / "donna_1.png", "image2": OUT / "donna_2.png", "man": OUT / "uomo_1.png", "man2": OUT / "uomo_2.png",
          "voice": OUT / "voce.wav"}
 MAN = (
@@ -62,6 +73,7 @@ TESTS = {
     "T4": (addons.TESTS["T4"][0], 10, ("A1",)),
     "G": (long.TESTS["G"][0], 100, ()),
 }
+RESUMABLE = {"A1", "A2", "B", "C", "P", "P2", "S", "M", "F", "G"}      # video lunghi: ripartono dalle clip già fatte
 SAME_JOB = {"P": "A1", "P2": "A1", "E": "C", "R3": "R0", "N2": "R0"}   # lavorano sul job di un'altra prova
 
 
@@ -69,12 +81,12 @@ class State:
     """Esiti e lavori creati, salvati a ogni passo: dopo un'interruzione si riparte da qui."""
 
     def __init__(self, fresh=False):
-        self.data = {"prove": {}, "lavori": {}}
+        empty = {"prove": {}, "serie": [], "lista": None, "prima": None}
+        self.data = {**empty, "lavori": {}}
         if STATE.is_file():
-            old = json.loads(STATE.read_text(encoding="utf-8"))
-            self.data["lavori"] = old.get("lavori") or {}      # restano da togliere anche ripartendo da capo
-            if not fresh:
-                self.data["prove"] = old.get("prove") or {}
+            self.data.update(json.loads(STATE.read_text(encoding="utf-8")))
+        if fresh:
+            self.data.update(empty)      # i lavori restano da togliere dallo Storico
 
     def save(self):
         OUT.mkdir(parents=True, exist_ok=True)
@@ -353,8 +365,13 @@ def run_n2(state):
 
 def run_extend(state, test, body):
     job_id = state.job("A1")
-    before = clips(job_id)
-    long.call("POST", f"/api/v1/jobs/{job_id}/extended/extend", body)
+    if long.RESUME:
+        before = state.data["prima"]
+        long.submit(None)
+    else:
+        before = state.data["prima"] = clips(job_id)
+        state.save()
+        long.call("POST", f"/api/v1/jobs/{job_id}/extended/extend", body)
     long.finish(job_id)
     after = clips(job_id)
     old = before["count"]
@@ -430,9 +447,11 @@ def forget(state, job_id):
     state.save()
 
 
-def clean(state, todo=()):
+def clean(state, todo=None):
     """Toglie i lavori che nessuna prova ancora da fare userà."""
+    todo = {*todo, *(t for t in state.data["serie"] if not state.ok(t))} if todo is not None else ()
     needed = {state.data["prove"].get(d, {}).get("job_id") for t in todo for d in TESTS[t][2]}
+    needed |= {r.get("job_id") for t, r in state.data["prove"].items() if t in todo and r["esito"] == "in pausa"}
     for job_id in list(state.data["lavori"]):
         if job_id not in needed:
             forget(state, job_id)
@@ -462,19 +481,71 @@ def with_bases(state, wanted, redo):
 
 # ------------------------------------------------------------- comandi
 
-def connect(port):
-    ports = [port] if port else [long.CFG.get("port") or 8000]
+def connect(port, open_app=False):
     last = long.ROOT / "runtime" / "last_port.txt"
-    if not port and last.is_file():
-        ports.append(last.read_text().strip())
-    for p in ports:
-        long.BASE = f"http://127.0.0.1:{p}"
-        try:
-            with urllib.request.urlopen(long.BASE + "/health", timeout=5):
-                return
-        except OSError:
-            continue
+    for attempt in range(120):
+        ports = [port] if port else [long.CFG.get("port") or 8000]
+        if not port and last.is_file():
+            ports.append(last.read_text().strip())
+        for p in ports:
+            long.BASE = f"http://127.0.0.1:{p}"
+            try:
+                with urllib.request.urlopen(long.BASE + "/health", timeout=5):
+                    return
+            except OSError:
+                continue
+        launcher = long.ROOT / "MiniMaxH3Studio.vbs"
+        if not open_app or port or os.name != "nt" or not launcher.is_file():
+            break
+        if attempt == 0:
+            print("Apro MiniMax H3 Studio...", flush=True)
+            subprocess.Popen(["wscript.exe", str(launcher)], cwd=long.ROOT)
+        time.sleep(2)
     raise SystemExit(f"L'app non risponde (porte provate: {ports}). Aprila e riprova.")
+
+
+def wait_engine():
+    """All'apertura dell'app il motore impiega qualche minuto."""
+    for attempt in range(120):
+        status = long.call("GET", "/api/v1/engine/status")["engine_status"]
+        if status == "ready":
+            return
+        if status in ("stopped", "error", "offline") and attempt in (6, 60):
+            try:
+                long.call("POST", "/api/v1/engine/start", {})
+            except (RuntimeError, OSError):
+                pass                       # l'avvio può durare più dell'attesa della risposta
+        if attempt == 0:
+            print("Aspetto il motore...", flush=True)
+        time.sleep(5)
+
+
+def free_gpu():
+    try:
+        long.call("POST", "/api/v1/models/unload", {})
+    except (RuntimeError, OSError):
+        pass
+
+
+def pace(state):
+    """Quanto le prove riuscite sono durate rispetto alla stima."""
+    done = [(r["minuti"], TESTS[t][1]) for t, r in state.data["prove"].items() if r["esito"] == "ok" and TESTS[t][1] >= 10]
+    return sum(d[0] for d in done) / sum(d[1] for d in done) if done else 1.0
+
+
+def show(state):
+    left = 0
+    for test, (text, minutes, _) in TESTS.items():
+        row = state.data["prove"].get(test) or {}
+        outcome = row.get("esito") or "da fare"
+        if outcome != "ok":
+            left += minutes
+        spent = f"{row['minuti']} min" if outcome == "ok" else f"~{minutes * pace(state):.0f} min"
+        print(f"  {test:3} {outcome:12} {spent:>10}  {text}")
+        if row.get("errore"):
+            print(f"      {row['errore']}")
+    done = sum(state.ok(t) for t in TESTS)
+    print(f"Riuscite {done} su {len(TESTS)}. Mancano circa {left * pace(state) / 60:.1f} ore.")
 
 
 def ready(ids):
@@ -542,16 +613,101 @@ def ready(ids):
     return problems
 
 
-def run_all(state, ids):
-    failed = []
+def lock():
+    """Una sola esecuzione alla volta. Il blocco cade da solo se il programma si chiude."""
+    OUT.mkdir(parents=True, exist_ok=True)
+    handle = open(OUT / "in_corso.lock", "a+")
+    try:
+        handle.seek(0)
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        raise SystemExit("Le prove sono già in corso in un'altra finestra.")
+    if os.name == "nt":
+        import ctypes
+        ctypes.windll.kernel32.SetThreadExecutionState(0x80000001)      # il PC non va in sospensione durante le prove
+    return handle
+
+
+def stop_leftovers(state):
+    """Se la finestra è stata chiusa durante una prova, il suo lavoro gira ancora nell'app: va in pausa e poi riprende."""
+    for job_id in state.data["lavori"]:
+        if exists(job_id) and job_of(job_id)["status"] in ("queued", "running", "upscaling"):
+            try:
+                long.pause(job_id)
+            except long.Paused:
+                pass
+
+
+def interrupted(job_id, exc):
+    """L'errore viene da un annullo fatto nell'app, o dall'app chiusa: si riprende più tardi."""
+    if "tempo massimo" in str(exc):
+        return False
+    if isinstance(exc, OSError) or "non risponde" in str(exc):
+        return True
+    return bool(job_id) and str(exc).startswith(("stato cancelled", "stato interrupted"))
+
+
+def stop_wanted():
+    return STOP_FILE.read_text(encoding="utf-8").strip() if STOP_FILE.is_file() else ""
+
+
+def resumable(state, test, row):
+    """Il lavoro in pausa di questa prova, se ha già delle clip pronte."""
+    job_id = row.get("job_id")
+    if row.get("esito") != "in pausa" or test not in RESUMABLE or not job_id or not exists(job_id):
+        return None
+    if test in SAME_JOB and job_id != state.job(SAME_JOB[test]):
+        return None          # nel frattempo la prova di base è stata rifatta
+    if job_of(job_id)["status"] == "completed":
+        return None
+    try:
+        return job_id if clips(job_id)["count"] else None
+    except RuntimeError:
+        return None          # fermato prima di cominciare
+
+
+def run_all(state, ids, hours=None):
+    """Ritorna (prove non riuscite, True se in pausa)."""
+    failed, paused = [], False
+    end = time.time() + hours * 3600 if hours else None
     for n, test in enumerate(ids):
         text, minutes, deps = TESTS[test]
+        if stop_wanted() or (end and time.time() >= end):
+            paused = True
+            break
+        if end and test not in RESUMABLE and time.time() + minutes * pace(state) * 60 > end:
+            print(f"== {test}: rimandata, non sta nel tempo rimasto", flush=True)
+            paused = True
+            continue
         print(f"== {test} ({n + 1}/{len(ids)}, ~{minutes} min): {text}", flush=True)
         started, row = time.time(), None
         missing = [d for d in deps if d in failed or not state.ok(d)]
-        state.data["prove"].pop(test, None)
-        long.ON_JOB = lambda job_id: (state.data["lavori"].update({job_id: test}), state.save())
+        if missing and paused:
+            continue              # la prova di base è solo rimandata
+        before = state.data["prove"].pop(test, None) or {}
+        started_row = {"esito": "in pausa", "minuti": before.get("minuti") or 0 if before.get("esito") == "in pausa" else 0}
+        current = {"job_id": SAME_JOB.get(test) and state.data["prove"].get(SAME_JOB[test], {}).get("job_id")}
+
+        def created(job_id, test=test, current=current, started_row=started_row):
+            current["job_id"] = started_row["job_id"] = job_id
+            state.data["lavori"][job_id] = test
+            state.save()
+
+        if current["job_id"]:
+            started_row["job_id"] = current["job_id"]
+        long.ON_JOB = created
         long.LIMIT = started + max(30, minutes * 4) * 60
+        long.STOP = lambda: stop_wanted() == "subito" or (end and time.time() >= end)
+        long.RESUME = None if missing else resumable(state, test, before)
+        if long.RESUME:
+            current["job_id"] = started_row["job_id"] = long.RESUME
+        state.data["prove"][test] = started_row        # se tutto si chiude di colpo, risulta già in pausa
+        state.save()
         if missing:
             row = {"esito": "non eseguita", "errore": f"dipende da {', '.join(missing)}"}
         else:
@@ -559,17 +715,34 @@ def run_all(state, ids):
                 with addons.PeakVram() as vram:
                     row = {"esito": "ok", **execute(state, test)}
                 row["vram_max_mb"] = vram.peak
+            except (long.Paused, KeyboardInterrupt) as exc:
+                if isinstance(exc, KeyboardInterrupt) and current["job_id"]:
+                    try:
+                        if job_of(current["job_id"])["status"] in ("queued", "running", "upscaling"):
+                            long.pause(current["job_id"])
+                    except (long.Paused, RuntimeError, OSError):
+                        pass
+                row = {"esito": "in pausa", "job_id": current["job_id"]}
             except Exception as exc:
-                row = {"esito": "errore", "errore": f"{type(exc).__name__}: {exc}"}
-        row["minuti"] = round((time.time() - started) / 60, 1)
+                if interrupted(current["job_id"], exc):
+                    row = {"esito": "in pausa", "job_id": current["job_id"], "errore": f"fermata: {exc}"}
+                else:
+                    row = {"esito": "errore", "errore": f"{type(exc).__name__}: {exc}"}
+        row["minuti"] = round((time.time() - started) / 60 + started_row["minuti"], 1)
         row["quando"] = time.strftime("%Y-%m-%d %H:%M")
-        if row["esito"] != "ok":
-            failed.append(test)
         state.data["prove"][test] = row
         state.save()
+        if row["esito"] == "in pausa":
+            print("  in pausa", flush=True)
+            paused = True
+            break
+        if row["esito"] != "ok":
+            failed.append(test)
         print(f"  {row['esito']} in {row['minuti']} min {row.get('errore') or ''} {row.get('avvisi') or ''}", flush=True)
-        clean(state, [t for t in TESTS if t in ids[n + 1:] or t in failed])
-    return failed
+        clean(state, [t for t in ids if not state.ok(t)])
+    long.STOP = long.ON_JOB = long.LIMIT = long.RESUME = None
+    free_gpu()
+    return failed, paused
 
 
 def main():
@@ -579,7 +752,18 @@ def main():
     ap.add_argument("--da-capo", dest="fresh", action="store_true")
     ap.add_argument("--pulisci", action="store_true")
     ap.add_argument("--porta", type=int)
+    ap.add_argument("--ore", type=float, help="pausa automatica dopo queste ore")
+    ap.add_argument("--ferma", nargs="?", const="subito", choices=("subito", "dopo"))
+    ap.add_argument("--stato", action="store_true")
     args = ap.parse_args()
+    if args.ferma:
+        OUT.mkdir(parents=True, exist_ok=True)
+        STOP_FILE.write_text(args.ferma, encoding="utf-8")
+        print("Pausa richiesta: " + ("entro un minuto." if args.ferma == "subito" else "alla fine della prova in corso."))
+        return 0
+    if args.stato:
+        show(State())
+        return 0
     if not (args.controlla or args.run or args.pulisci):
         print(__doc__)
         for key, (text, minutes, _) in TESTS.items():
@@ -589,18 +773,39 @@ def main():
     ids = list(TESTS) if args.run in (None, "all") else [t.strip().upper() for t in args.run.split(",")]
     if any(t not in TESTS for t in ids):
         ap.error(f"prove sconosciute: {[t for t in ids if t not in TESTS]}")
-    connect(args.porta)
+    connect(args.porta, open_app=bool(args.run))
+    held = lock()  # noqa: F841 (il blocco dura finché il file resta aperto)
     state = State(args.fresh)
     if args.pulisci:
         clean(state)
         print("Storico pulito.")
         return 0
+    if args.run:
+        wait_engine()
+        stop_leftovers(state)
     problems = ready(ids)
     if args.controlla or problems:
         print("Tutto pronto." if not problems else f"Da sistemare: {', '.join(problems)}")
         return 1 if problems else 0
-    todo = with_bases(state, ids, redo=args.run != "all")
-    failed = run_all(state, todo)
+    # la stessa lista rilanciata dopo una pausa continua, non ricomincia
+    redo = args.run != "all" and state.data.get("lista") != ids
+    todo = with_bases(state, ids, redo)
+    state.data["lista"] = None if args.run == "all" else ids
+    for test in todo:
+        if state.ok(test):
+            state.data["prove"].pop(test)
+    if args.run == "all":
+        state.data["serie"] = ids
+    STOP_FILE.unlink(missing_ok=True)
+    failed, paused = run_all(state, todo, args.ore)
+    STOP_FILE.unlink(missing_ok=True)
+    if paused:
+        state.save()
+        show(state)
+        print("In pausa, GPU liberata. Rilancia lo stesso comando per continuare da qui.")
+        return 0
+    state.data["lista"] = None
+    state.save()
     print(f"Riuscite {len(todo) - len(failed)} su {len(todo)}." + (f" Da rivedere: {', '.join(failed)}" if failed else ""))
     print(f"Rapporto: {STATE}")
     return 1 if failed else 0

@@ -69,9 +69,30 @@ def call(method, path, body=None, raw=None, ctype="application/json"):
 
 ON_JOB = None      # chiamata con l'id di ogni lavoro creato (la usa prove_complete.py)
 LIMIT = None       # ora (time.time) oltre la quale un lavoro va annullato
+STOP = None        # funzione che dice se mettere in pausa adesso
+RESUME = None      # lavoro in pausa da riprendere al posto di crearne uno nuovo
+
+
+class Paused(Exception):
+    """Prova messa in pausa: il lavoro e' annullato, le clip gia' fatte restano."""
+
+
+def pause(job_id):
+    call("DELETE", f"/api/v1/jobs/{job_id}")
+    for _ in range(60):
+        if call("GET", f"/api/v1/jobs/{job_id}")["status"] not in ("queued", "running", "upscaling"):
+            break
+        time.sleep(1)
+    raise Paused(job_id)
 
 
 def submit(body):
+    global RESUME
+    if RESUME:
+        job_id, RESUME = RESUME, None
+        print(f"  riprendo il job {job_id}", flush=True)
+        call("POST", f"/api/v1/jobs/{job_id}/resume", {})
+        return job_id
     job_id = call("POST", "/api/v1/generate", body)["job_id"]
     print(f"  job {job_id}", flush=True)
     if ON_JOB:
@@ -160,6 +181,8 @@ def wait(job_id, stop_after_first=False):
         if stop_after_first and (chain.get("done") or 0) >= 1 and job["status"] == "running":
             call("DELETE", f"/api/v1/jobs/{job_id}")
             stop_after_first = False
+        if STOP and job["status"] in ("queued", "running", "upscaling") and STOP():
+            pause(job_id)
         busy = job["status"] in ("queued", "running", "upscaling") or job.get("postprocess_status") in ("pending", "running")
         if not busy:
             return job
