@@ -44,6 +44,7 @@ nav:
   - Regole motore: RULES.md
   - Installazione e aggiornamento: INSTALLER.md
   - Linux: LINUX.md
+  - Intel Arc: INTEL_ARC.md
   - FAQ: FAQ.md
   - API: API.md
   - Architettura: ARCHITECTURE.md

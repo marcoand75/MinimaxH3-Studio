@@ -17,10 +17,11 @@ ROOT = Path(__file__).resolve().parent.parent
 COMFY = Path(os.environ.get("H3_COMFY_DIR") or ROOT / "engine" / "ComfyUI")
 READY = False
 REASON = f"ComfyUI non trovato in {COMFY}"
+_argv = sys.argv
 if (COMFY / "comfy" / "ldm" / "minimax").is_dir():
     try:
         sys.path.insert(0, str(COMFY))
-        _argv, sys.argv = sys.argv, [sys.argv[0], "--cpu"]
+        sys.argv = [sys.argv[0], "--cpu"]
         import comfy.options
         comfy.options.enable_args_parsing()
         import av
@@ -29,7 +30,6 @@ if (COMFY / "comfy" / "ldm" / "minimax").is_dir():
         import comfy.ldm.minimax.vae as h3_vae
         import comfy.nested_tensor
         import folder_paths
-        sys.argv = _argv
         spec = importlib.util.spec_from_file_location(
             "h3_long_video", ROOT / "app" / "custom_nodes" / "h3_long_video" / "__init__.py")
         node = importlib.util.module_from_spec(spec)
@@ -37,6 +37,8 @@ if (COMFY / "comfy" / "ldm" / "minimax").is_dir():
         READY = True
     except Exception as exc:  # dipendenze del motore assenti
         REASON = f"ComfyUI non importabile: {exc}"
+    finally:
+        sys.argv = _argv
 
 
 def latent(frames, h=4, w=4, seed=0):

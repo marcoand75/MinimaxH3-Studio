@@ -53,6 +53,53 @@ jobs:
           python tests/test_platform_utils.py
           python tests/test_portable_update.py
 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # av, numpy e torch non sono dipendenze dell'orchestratore: servono solo a
+      # test_h3_audio_fix.py, eseguito solo su Linux (torch CPU, niente CUDA).
+      - name: Install audio test dependencies
+        if: runner.os == 'Linux'
+        run: |
+          python -m pip install av numpy
+          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+      # shell: bash anche su Windows (Git Bash), cosi' il ciclo e' uno solo.
+      # Il glob include da solo i test nuovi; il passo fallisce se fallisce un file.
+      - name: All Python tests
+        shell: bash
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          PYTHONIOENCODING: utf-8
+        run: |
+          failed=""
+          for f in tests/test_*.py; do
+            if [ "$RUNNER_OS" != "Linux" ] && [ "$f" = "tests/test_h3_audio_fix.py" ]; then
+              echo "SKIP $f (solo Linux)"
+              continue
+            fi
+            echo "::group::$f"
+            python "$f" || failed="$failed $f"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Test falliti:$failed"; exit 1; fi
+
+      # I test JS usano solo moduli integrati di Node: nessun npm install.
+      # Il passo gira anche se i test Python falliscono, per vedere tutti gli errori.
+      - name: All JavaScript tests
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          failed=""
+          for f in tests/test_*.*js; do
+            echo "::group::$f"
+            node "$f" || failed="$failed $f"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Test falliti:$failed"; exit 1; fi
+
       - name: Linux shell scripts syntax
         if: runner.os == 'Linux'
         run: |

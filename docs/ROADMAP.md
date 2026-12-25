@@ -6,19 +6,22 @@ Questo documento raccoglie le prossime evoluzioni pianificate per **MiniMax H3 S
 
 ## 1. Integrazione LLM Vision & Prompt Director (Endpoint OpenAI-compatible / OpenAPI)
 
-### Obiettivo
-Affiancare (e potenziare) l'attuale compositore di prompt a regole statiche (`buildComposedPrompt`) con un modulo AI capace di **vedere le immagini di riferimento**, comprendere le intenzioni composte dell'utente e generare un **prompt Ref2VA ottimizzato** sui contenuti reali.
+> **Realizzato** (opzionale, disattivato per impostazione predefinita): si abilita con «Attiva AIMODE» in Configurazione. Vedi l'assistente AI in [architettura](ARCHITECTURE.md) e nell'[API](API.md). Il codice è in `app/ai_client.py` e negli endpoint `/api/v1/ai/*` di `app/main.py`.
 
-### Funzionalità previste
+### Obiettivo
+Affiancare al compositore di prompt a regole statiche (`buildComposedPrompt`) un modulo AI che descrive le **immagini di riferimento** e genera un **prompt Ref2VA** a partire da quelle descrizioni e dalle scelte dell'utente. Il compositore a regole resta disponibile e fornisce la base (`baseline_prompt`) al Prompt Director.
+
+### Funzionalità realizzate
 - **Gestione endpoint OpenAI-compatible (OpenAPI):**
-  - Configurazione persistente in `config.json` / UI (Base URL, API Key opzionale, Modello Vision/Chat, Timeout) compatibile con provider locali (Ollama, LM Studio, vLLM, llama.cpp server) e cloud (OpenAI, OpenRouter, ecc.).
-  - Test connessione e selezione rapida del modello disponibile.
-- **Analisi visiva automatica delle reference:**
-  - Invio delle immagini caricate nello Step 2 (o prese dalla Libreria Risorse) al modello Vision per estrarre descrizioni fedeli di volto, abbigliamento, pose, oggetti, materiali, ambientazione, illuminazione e palette cromatica.
-- **Prompt Director (sintesi intelligente):**
-  - Combina: (a) descrizioni reali estratte dalle immagini, (b) descrizioni salvate nella Libreria Risorse, (c) note/azioni/dialoghi/titolazioni dell'utente, (d) vincoli del Tier e dei modificatori `M1`–`M4`.
-  - Produce automaticamente le **6 sezioni obbligatorie MiniMax H3** (`subject_definitions`, `summary`, `retention_analysis`, `detailed_description`, `overall_soundscape`, `non_diegetic_music`) rispettando `<Picture N>`, `<d>...</d>` e i tag espressivi (`<chuckle>`, `<sighs>`, `<whisper>`, ecc.).
-  - L'utente mantiene sempre la possibilità di modificare o rigenerare manualmente il prompt nello Step 4.
+  - Più provider in `config.json`, modificabili dalla UI (Base URL, API Key opzionale, Chat Model e Vision Model); il timeout (`timeout_sec`) si imposta solo in `config.json`.
+  - «Testa connessione» legge i modelli dal provider e li propone nei campi modello.
+- **Analisi visiva delle reference (su richiesta, con un pulsante):**
+  - Il modello Vision descrive l'immagine caricata in uno slot oppure le foto di una risorsa della Libreria; la descrizione entra nel prompt.
+- **Prompt Director:**
+  - Invia al modello: (a) descrizioni delle reference, da Vision o dalla Libreria Risorse, (b) scena, azione, note, dialoghi, testi e titoli, (c) vincoli del Tier e modificatori, (d) prompt composto dalle regole. Riceve testo, non le immagini.
+  - Le istruzioni di sistema, personalizzabili, chiedono le **6 sezioni MiniMax H3** (`subject_definitions`, `summary`, `retention_analysis`, `detailed_description`, `overall_soundscape`, `non_diegetic_music`) e il rispetto di `<Picture N>` e `<d>...</d>`. Il testo ricevuto non viene validato.
+  - Il prompt resta modificabile e rigenerabile a mano nello Step 5.
+- **Altre funzioni AI:** miglioramento dei singoli testi e del prompt completo, diagramma Mermaid del flusso.
 
 ---
 
