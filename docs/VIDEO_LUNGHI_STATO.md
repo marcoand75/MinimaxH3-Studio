@@ -12,7 +12,15 @@ Verificato senza GPU: test Python e JS, nodi su ComfyUI 0.47 in CPU, flusso nel 
 ## Prove reali (le lanci tu)
 
 1. Chiudi l'app e riaprila (i nodi nuovi si copiano da soli all'avvio del motore).
-2. Con l'app aperta, da `E:\PWA\MinimaxH3-Studio`, con il Python dell'app o qualunque Python 3:
+2. Per fare tutto con un solo comando (circa 11 ore; crea da sé i file di prova e pulisce lo Storico):
+
+```
+runtime\venv\Scripts\python tools\prove_complete.py --controlla
+runtime\venv\Scripts\python tools\prove_complete.py --run all
+```
+
+   Rapporto e fogli di fotogrammi sono in `outputs\prove_complete\`. Rilanciato, rifà solo le prove non riuscite.
+3. In alternativa, prove singole con file tuoi. Con l'app aperta, da `E:\PWA\MinimaxH3-Studio`, con il Python dell'app o qualunque Python 3:
 
 ```
 python tools\test_video_lunghi.py

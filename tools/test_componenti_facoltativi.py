@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_video_lunghi import PROMPT, ROOT, SPEECH, call, finish  # noqa: E402
+from test_video_lunghi import PROMPT, ROOT, SPEECH, finish, submit  # noqa: E402
 
 TURBO = {"quality_mode": "superdraft", "use_turbo_lora": True, "steps": 4, "sampler_name": "euler", "scheduler": "simple"}
 ANYFLOW = {**TURBO, "quality_mode": "anyflow", "accelerator": "anyflow2"}
@@ -63,9 +63,7 @@ def run(key, args):
                  "arch_mode": "ref2va" if with_image else "fl2va", **choices}
     refs = [{"local_path": str(Path(args.image).resolve())}] if with_image else []
     with PeakVram() as vram:
-        job_id = call("POST", "/api/v1/generate",
-                      {"prompt": PROMPT + SPEECH, "ref_images": refs, "overrides": overrides})["job_id"]
-        print(f"  job {job_id}")
+        job_id = submit({"prompt": PROMPT + SPEECH, "ref_images": refs, "overrides": overrides})
         job = finish(job_id)
     used = (job.get("overrides") or {}).get("_resolved") or {}
     return {"job_id": job_id, "vram_max_mb": vram.peak, "lora": used.get("turbo_lora"), "vae": used.get("video_vae"),

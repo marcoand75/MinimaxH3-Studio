@@ -22,6 +22,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
   - **AnyFlow 2.0**, accelerazione a 4 step alternativa alla Turbo LoRA, voce «AnyFlow (4)» di «Modalità Campionamento». Richiede ComfyUI 0.47.
 - Nodo incluso `app/custom_nodes/h3_anyflow_bridge`: senza, H3-Optimizations scavalcherebbe le teste di AnyFlow senza segnalare errori.
 - Messaggi di errore dell'API, errori e avvisi dei lavori in inglese quando l'interfaccia è in inglese (nei file restano salvati in italiano).
+- `tools/prove_complete.py`: tutte le prove reali con un solo comando. Crea da sé immagini, video e voce di prova, controlla durata, fps, audio e giunzioni, ripete solo le prove non riuscite e toglie i lavori di prova dallo Storico (i video restano).
 - `tools/test_componenti_facoltativi.py` per le prove reali, con picco di VRAM.
 
 ### Corretto

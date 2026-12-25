@@ -36,7 +36,7 @@ TESTS = {
     "C": ("Ref2VA con dialogo, 20 s", 35),
     "D": ("Annullo dopo la prima clip, ripresa, poi rigenerazione dalla clip 2", 60),
     "E": ("Pass 2 (upscale + 48 fps) a pezzi sul risultato di C", 70),
-    "F": ("Character Swap, 10 s", 40),
+    "F": ("Character Swap, 12 s in due clip", 40),
     "G": ("Durata lunga: 60 s solo testo (deriva di colore, volto, voce)", 100),
     "M": ("Ref2VA con video e audio di riferimento, 16 s", 40),
     "P": ("Prolunga: 12 s in piu' in coda a un video lungo gia' finito (A1 o --job)", 25),
@@ -67,12 +67,28 @@ def call(method, path, body=None, raw=None, ctype="application/json"):
         raise RuntimeError(f"{method} {path}: HTTP {exc.code} {exc.read().decode(errors='replace')[:400]}")
 
 
-def upload_video(path, route="/api/v1/staging/video"):
+ON_JOB = None      # chiamata con l'id di ogni lavoro creato (la usa prove_complete.py)
+LIMIT = None       # ora (time.time) oltre la quale un lavoro va annullato
+
+
+def submit(body):
+    job_id = call("POST", "/api/v1/generate", body)["job_id"]
+    print(f"  job {job_id}", flush=True)
+    if ON_JOB:
+        ON_JOB(job_id)
+    return job_id
+
+
+def call_upload(path, route):
     mark = uuid.uuid4().hex
     head = (f'--{mark}\r\nContent-Disposition: form-data; name="file"; filename="source{path.suffix}"\r\n'
             "Content-Type: video/mp4\r\n\r\n").encode()
     raw = head + path.read_bytes() + f"\r\n--{mark}--\r\n".encode()
-    return call("POST", route, raw=raw, ctype=f"multipart/form-data; boundary={mark}")["filename"]
+    return call("POST", route, raw=raw, ctype=f"multipart/form-data; boundary={mark}")
+
+
+def upload_video(path, route="/api/v1/staging/video"):
+    return call_upload(path, route)["filename"]
 
 
 def request(test, args, dry=False):
@@ -109,7 +125,7 @@ def request(test, args, dry=False):
         prompt = PROMPT + "\nThe movement follows <Video 1>."
         ov.update(arch_mode="ref2va", extended={"total_sec": 16, "method": "auto"}, modifiers={"m1": "none", "m3": m3})
     if test == "F":
-        ov.update(arch_mode="char_swap", extended={"total_sec": 10, "method": "auto"})
+        ov.update(arch_mode="char_swap", extended={"total_sec": 12, "method": "auto", "max_clip_frames": 192})
         if not args.video:
             if not dry:
                 raise RuntimeError("serve --video")
@@ -123,9 +139,19 @@ def request(test, args, dry=False):
 
 
 def wait(job_id, stop_after_first=False):
-    last = ""
+    last, silent = "", 0
     while True:
-        job = call("GET", f"/api/v1/jobs/{job_id}")
+        try:
+            job, silent = call("GET", f"/api/v1/jobs/{job_id}"), 0
+        except OSError as exc:       # app occupata o in riavvio: riprova per 5 minuti
+            silent += 1
+            if silent > 30:
+                raise RuntimeError(f"l'app non risponde più: {exc}")
+            time.sleep(10)
+            continue
+        if LIMIT and time.time() > LIMIT:
+            call("DELETE", f"/api/v1/jobs/{job_id}")
+            raise RuntimeError("tempo massimo superato, lavoro annullato")
         chain = job.get("chain") or {}
         line = f"{job['status']} clip {chain.get('done', '-')}/{chain.get('count', '-')} {job.get('node_label') or ''}"
         if line != last:
@@ -165,8 +191,7 @@ def run(test, args, done):
              {"add_sec": 12, "action": "She reaches the bridge and stops to look at the sunset."})
         finish(job_id)
         return report(job_id)
-    job_id = call("POST", "/api/v1/generate", request(test, args))["job_id"]
-    print(f"  job {job_id}")
+    job_id = submit(request(test, args))
     if test == "D":
         finish(job_id, expect="cancelled", stop_after_first=True)
         call("POST", f"/api/v1/jobs/{job_id}/resume", {})
