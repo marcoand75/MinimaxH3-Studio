@@ -1002,7 +1002,7 @@ def build_char_swap_graph(
             "weight_dtype": "default",
         }
     else:
-        # Il GGUF non usa DynamicVRAM: senza questo nodo i pesi riempiono la VRAM e il calcolo resta senza spazio.
+        # H3-Optimizations non divide a blocchi il calcolo dei GGUF: a 736 px servirebbero piu' di 8 GB.
         wf["122"] = {"class_type": "H3SwapMemory", "inputs": {"model": wf["116"]["inputs"]["model"]}}
         wf["116"]["inputs"]["model"] = ["122", 0]
     wf["104"]["inputs"]["video"] = source_video_filename

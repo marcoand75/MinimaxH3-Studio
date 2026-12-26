@@ -27,7 +27,7 @@ aderisce al [Semantic Versioning](https://semver.org/lang/it/).
 
 ### Corretto
 
-- **Character Swap (GGUF) a 736 px con 8 GB di VRAM:** si fermava per memoria esaurita, perché il motore riempiva la scheda di pesi senza contare il video sorgente e le foto. Il nodo incluso `app/custom_nodes/h3_swap_memory` tiene i pesi in RAM quando pesi e calcolo non ci stanno insieme.
+- **Character Swap (GGUF) a 736 px con 8 GB di VRAM:** si fermava per memoria esaurita, perché con il modello GGUF il calcolo non veniva diviso a blocchi. Lo fa il nodo incluso `app/custom_nodes/h3_swap_memory`, che tiene anche i pesi in RAM quando pesi e calcolo non ci stanno insieme.
 - **Upscale 2x (Real-ESRGAN):** il Pass 2 falliva con «Value not in list» se il modello era già collegato al motore ma il percorso salvato in configurazione non esisteva più.
 - Annullando il Pass 2 in corso, la coda dei lavori restava ferma fino al riavvio dell'app.
 - Un job annullato e rimesso in coda non viene più eseguito due volte.

@@ -1,15 +1,20 @@
-"""Character Swap con il modello GGUF: lascia in VRAM lo spazio che serve al calcolo.
+"""Character Swap con il modello GGUF: fa stare il calcolo nella VRAM.
 
-ComfyUI decide quanti pesi caricare in base alla sola dimensione del video da generare e non conta il video
-sorgente e le foto, che in Viggle Remake raddoppiano i token. I modelli GGUF non usano DynamicVRAM, che libera
-i pesi quando serve: con 8 GB la scheda resta quasi piena e il calcolo si ferma per memoria esaurita.
+In Viggle Remake il video sorgente e le foto raddoppiano i token, e H3-Optimizations non divide a blocchi il
+calcolo dei modelli GGUF. A 736 px il solo strato MLP chiederebbe piu' di 7 GB: qui lavora ``MLP_ROWS`` token
+alla volta. Ogni token e' indipendente dagli altri, quindi il risultato non cambia.
+
+Inoltre ComfyUI decide quanti pesi caricare senza contare sorgente e foto, e i modelli GGUF non usano
+DynamicVRAM, che libera i pesi quando serve.
 
 Se pesi e calcolo non ci stanno insieme, i pesi restano in RAM e passano dalla scheda un blocco alla volta.
-Il risultato non cambia. Con schede abbastanza grandi il caricamento resta quello normale.
+Con schede abbastanza grandi il caricamento resta quello normale.
 """
 
 import logging
 import math
+
+import torch
 
 import comfy.model_management as mm
 import comfy.patcher_extension
@@ -19,6 +24,7 @@ _LOGGER = logging.getLogger("h3_swap_memory")
 VALUES_PER_TOKEN = 24 * 2 * 2  # canali latenti per la patch 2x2 di MiniMax H3
 # q|k|v fusi (3 x 7168), uscita dell'attenzione (7168), ingresso normalizzato e residuo (2 x 5376), a 16 bit
 BYTES_PER_TOKEN = (4 * 7168 + 2 * 5376) * 2
+MLP_ROWS = 16384
 MARGIN = 1536 * 1024 * 1024  # altri programmi, un blocco di pesi, frammentazione
 
 
@@ -36,6 +42,20 @@ def count_tokens(noise_shape, conds):
 
 def must_offload(tokens, model_bytes, total_bytes):
     return tokens * BYTES_PER_TOKEN + model_bytes + MARGIN > total_bytes
+
+
+def chunked_mlp(mlp, rows=MLP_ROWS):
+    run = mlp.forward
+
+    def forward(x):
+        if x.shape[0] <= rows:
+            return run(x)
+        out = torch.empty_like(x)
+        for a in range(0, x.shape[0], rows):
+            out[a:a + rows] = run(x[a:a + rows])
+        return out
+
+    return forward
 
 
 def _prepare(executor, model, noise_shape, conds, *args, **kwargs):
@@ -58,6 +78,8 @@ class H3SwapMemory:
 
     def patch(self, model):
         model = model.clone()
+        for i, block in enumerate(model.get_model_object("diffusion_model.blocks")):
+            model.add_object_patch(f"diffusion_model.blocks.{i}.mlp.forward", chunked_mlp(block.mlp))
         model.add_wrapper_with_key(comfy.patcher_extension.WrappersMP.PREPARE_SAMPLING, "h3_swap_memory", _prepare)
         return (model,)
 

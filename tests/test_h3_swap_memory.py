@@ -24,6 +24,8 @@ if (COMFY / "comfy").is_dir():
         import torch
         import comfy.model_patcher
         import comfy.sampler_helpers
+        import comfy.ldm.minimax.model as h3
+        import comfy.ops
         spec = importlib.util.spec_from_file_location(
             "h3_swap_memory", ROOT / "app" / "custom_nodes" / "h3_swap_memory" / "__init__.py")
         node = importlib.util.module_from_spec(spec)
@@ -54,7 +56,9 @@ class SwapMemoryTest(unittest.TestCase):
         class Tiny(torch.nn.Module):
             def __init__(self):
                 super().__init__()
-                self.w = torch.nn.Linear(4, 4)
+                self.diffusion_model = torch.nn.Module()
+                self.diffusion_model.blocks = torch.nn.ModuleList([torch.nn.Module()])
+                self.diffusion_model.blocks[0].mlp = torch.nn.Linear(4, 4)
 
         cpu = torch.device("cpu")
         patcher = node.H3SwapMemory().patch(comfy.model_patcher.ModelPatcher(Tiny(), cpu, cpu))[0]
@@ -70,6 +74,17 @@ class SwapMemoryTest(unittest.TestCase):
         finally:
             comfy.sampler_helpers._prepare_sampling, node.mm.get_total_memory = original, memory
         return seen["force_offload"]
+
+    def test_chunked_mlp_gives_the_same_result(self):
+        mlp = h3.MLP(16, 32, dtype=torch.float32, device="cpu", operations=comfy.ops.disable_weight_init)
+        for p in mlp.parameters():
+            torch.nn.init.normal_(p, std=0.1)
+        x = torch.randn(103, 16)
+        whole = mlp(x)
+        calls, run = [], mlp.forward
+        mlp.forward = lambda part: calls.append(part.shape[0]) or run(part)
+        torch.testing.assert_close(node.chunked_mlp(mlp, 25)(x), whole)
+        self.assertEqual(calls, [25, 25, 25, 25, 3])
 
     def test_engine_receives_the_choice(self):
         self.assertTrue(self.run_prepare(4 * GB))
