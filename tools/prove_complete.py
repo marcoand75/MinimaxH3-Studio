@@ -207,7 +207,8 @@ def inspect(path, seconds=None, fps=24, seams=(), tag=""):
     for seam in seams or ():
         where = f"giunzione a {seam.get('at_sec')} s"
         for key, limit in (("join_ratio", 3.0), ("new_content_ratio", 4.0)):
-            if (seam.get(key) or 0) > limit:
+            # senza new_content_ratio e' uno stacco: il salto e' voluto
+            if "new_content_ratio" in seam and (seam.get(key) or 0) > limit:
                 warn.append(f"{where}: salto {seam[key]} volte il movimento normale")
         if len(audio) and seam.get("at_sec"):
             at, near = int(seam["at_sec"] * rate), int(0.02 * rate)
