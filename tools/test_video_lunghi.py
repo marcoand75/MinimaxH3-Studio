@@ -26,6 +26,26 @@ PROMPT = (
     "[Shot 3] At 00:14.000, she turns and keeps walking towards a bridge.\n"
     "overall_soundscape: footsteps, soft city ambience."
 )
+# descrive chi deve comparire: con PROMPT, che parla della donna del video sorgente, lo scambio non avviene
+SWAP_PROMPT = (
+    "subject_definitions:\n"
+    "<Video 1>: source video of a person walking outdoors.\n"
+    "<Picture 1>: target character reference.\n"
+    "<Subject 1>: the man in <Picture 1>, with his face, hair, beard, navy jacket and trousers, replacing the original "
+    "person in <Video 1>.\n"
+    "summary: [video editing + character replacement] The original person in <Video 1> becomes <Subject 1>, looking "
+    "exactly as in <Picture 1>, keeping camera, motion, timing and setting.\n"
+    "retention_analysis:\n"
+    "<Video 1> (source video editing): fully_preserved camera, motion, timing and setting.\n"
+    "<Picture 1> (appears in [Shot 1]): reference for face, hair and clothing.\n"
+    "<Subject 1> (appears in [Shot 1]): fully_preserved.\n"
+    "detailed_description:\n"
+    "[Shot 1] From 00:00.000 <Subject 1> performs the same actions as the person in <Video 1>. In every frame, from the "
+    "first to the last, the person in <Video 1> is this same character exactly as in <Picture 1>, with no trace of the "
+    "original person. Only this character changes, and everything else stays as in <Video 1>.\n"
+    "overall_soundscape: The source soundtrack continues throughout.\n"
+    "non_diegetic_music: N/A"
+)
 SPEECH = "\nThe woman speaks: <d>I have walked this street many times. Today it looks different. Let us see where it goes.</d>"
 
 # id: (descrizione, minuti stimati su 8 GB)
@@ -152,7 +172,7 @@ def request(test, args, dry=False):
                 raise RuntimeError("serve --video")
             return None
         ov["source_video"] = upload_video(Path(args.video))
-        images = [args.image]
+        images, prompt = [args.image], SWAP_PROMPT
     if not dry and any(not i for i in images):
         raise RuntimeError("serve --image (e --image2 per la prova B)")
     refs = [{"local_path": str(Path(i).resolve())} for i in images if i]
