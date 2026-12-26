@@ -1001,6 +1001,10 @@ def build_char_swap_graph(
             "unet_name": "viggle_remake_swap_pruned_int8_convrot.safetensors",
             "weight_dtype": "default",
         }
+    else:
+        # Il GGUF non usa DynamicVRAM: senza questo nodo i pesi riempiono la VRAM e il calcolo resta senza spazio.
+        wf["122"] = {"class_type": "H3SwapMemory", "inputs": {"model": wf["116"]["inputs"]["model"]}}
+        wf["116"]["inputs"]["model"] = ["122", 0]
     wf["104"]["inputs"]["video"] = source_video_filename
     wf["104"]["inputs"]["frame_load_cap"] = int(frames)
     wf["110"]["inputs"]["prompt"] = prompt or ""

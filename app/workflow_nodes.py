@@ -71,6 +71,7 @@ CHAR_SWAP_NODE_LABELS: Dict[str, Dict[str, str]] = {
     "119": {"stage": "decode", "it": "Decodifica audio", "en": "Audio decode"},
     "120": {"stage": "output", "it": "Assemblaggio video + audio", "en": "Video + audio assembly"},
     "121": {"stage": "output", "it": "Salvataggio MP4", "en": "Saving MP4"},
+    "122": {"stage": "sampling", "it": "Memoria Character Swap", "en": "Character Swap memory"},
 }
 
 # Nodi dei video lunghi (app/long_video.py), uguali per tutte le architetture

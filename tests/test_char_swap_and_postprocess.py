@@ -90,6 +90,15 @@ class CharSwapAndPostprocessTest(unittest.TestCase):
         self.assertEqual(sanitize_char_swap_pins("0,60", 2, 124)[0].replace(" ", ""), "0,60")
         self.assertEqual(sanitize_char_swap_pins("", 3, 124)[0], "")
 
+    def test_char_swap_gguf_reserves_memory(self):
+        tpl = json.loads((BASE_DIR / "app" / "templates" / "h3_char_swap_api.json").read_text(encoding="utf-8"))
+        gguf = build_char_swap_graph(tpl, "x", "src.mp4", ["p1.png"])
+        self.assertEqual(gguf["122"], {"class_type": "H3SwapMemory", "inputs": {"model": ["112", 0]}})
+        self.assertEqual(gguf["116"]["inputs"]["model"], ["122", 0])
+        int8 = build_char_swap_graph(tpl, "x", "src.mp4", ["p1.png"], use_int8=True)
+        self.assertNotIn("122", int8)
+        self.assertEqual(int8["116"]["inputs"]["model"], ["112", 0])
+
     def test_builder_char_swap_warns_and_fixes_invalid_inputs(self):
         from app.config import AppConfig
         from app.workflow_builder import H3WorkflowBuilder
