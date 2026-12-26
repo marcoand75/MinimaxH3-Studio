@@ -349,7 +349,10 @@ def run_n2(state):
     seconds = len(read_media(job_of(job_id)["output_video_path"], 16)["frames"]) / 24
     long.call("POST", f"/api/v1/jobs/{job_id}/postprocess", body)
     limit = time.time() + 300
-    while job_of(job_id).get("postprocess_status") != "running" and time.time() < limit:
+    while (job := job_of(job_id)).get("postprocess_status") != "running":
+        # annullare un lavoro gia' concluso lo toglierebbe dallo Storico
+        if job.get("postprocess_status") == "failed" or time.time() > limit:
+            raise RuntimeError(f"il Pass 2 non parte: {job.get('postprocess_error')}")
         time.sleep(0.5)
     long.call("DELETE", f"/api/v1/jobs/{job_id}")
     job = long.finish(job_id)

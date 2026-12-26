@@ -339,8 +339,14 @@ class AssetLinker:
             return
 
         data: Dict[str, dict] = {}
-        if linked:
-            categories = sorted({cat for cat, _ in linked})
+        # Anche le categorie con file collegati in precedenza: se il percorso nel config non e' piu' valido
+        # il file resta nel registry e i workflow lo cercano per nome.
+        categories = sorted({cat for cat, _ in linked} | {
+            cat for cat in REGISTRY_CATEGORIES
+            if (self.registry_dir / cat).is_dir()
+            and any(p.is_file() and p.suffix.lower() in _MODEL_EXTENSIONS for p in (self.registry_dir / cat).iterdir())
+        })
+        if categories:
             entry: Dict[str, str] = {"base_path": str(self.registry_dir)}
             for cat in categories:
                 entry[cat] = f"{cat}/"
