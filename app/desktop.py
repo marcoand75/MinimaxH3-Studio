@@ -336,6 +336,7 @@ def main(argv: Optional[list] = None) -> int:
             pass
 
     server_proc = None
+    tray_proc = None
     try:
         port = find_free_port()
         print(f"[desktop] server su 127.0.0.1:{port}", flush=True)
@@ -344,6 +345,36 @@ def main(argv: Optional[list] = None) -> int:
         if not wait_ready(port):
             print("[desktop] server non raggiungibile entro 90 s", flush=True)
             return 1
+
+        # Companion tray Windows (stessa icona/stato/menu di OmniMCP-Studio)
+        if os.name == "nt":
+            tray_script = Path(__file__).resolve().parent.parent / "tools" / "tray.ps1"
+            if tray_script.exists():
+                py_console = Path(sys.executable)
+                if py_console.name.lower().startswith("pythonw"):
+                    cand = py_console.with_name("python.exe")
+                    if cand.exists():
+                        py_console = cand
+                from app.platform_utils import background_popen_kwargs
+                try:
+                    tray_proc = subprocess.Popen(
+                        [
+                            "powershell.exe", "-NoProfile", "-STA", "-WindowStyle", "Hidden",
+                            "-ExecutionPolicy", "Bypass", "-File", str(tray_script),
+                            "-Port", str(port),
+                            "-UiPid", str(os.getpid()),
+                            "-ServerPid", str(server_proc.pid),
+                            "-RootDir", str(Path(__file__).resolve().parent.parent),
+                            "-PythonExe", str(py_console),
+                            "-Icon", str(_ICON_ICO) if _ICON_ICO.exists() else "",
+                        ],
+                        stdout=subprocess.DEVNULL,
+                        stderr=subprocess.DEVNULL,
+                        **background_popen_kwargs(),
+                    )
+                    _kill_on_job_close(tray_proc)
+                except Exception as exc:
+                    print(f"[desktop] tray non avviato: {exc}", flush=True)
 
         try:
             import webview  # pywebview
@@ -463,6 +494,11 @@ def main(argv: Optional[list] = None) -> int:
         print("[desktop] arresto", flush=True)
         return 0
     finally:
+        if tray_proc is not None and tray_proc.poll() is None:
+            try:
+                tray_proc.terminate()
+            except Exception:
+                pass
         if server_proc is not None and server_proc.poll() is None:
             from app.platform_utils import terminate_process_tree
 
